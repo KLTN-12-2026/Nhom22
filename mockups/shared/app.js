@@ -335,7 +335,7 @@
     { group: "Tài khoản", items: [
       { key: "support-tickets", label: "Phiếu hỗ trợ", icon: "mail", href: "dot3/phieu-ho-tro.html" },
       { key: "thong-bao", label: "Thông báo của tôi", icon: "bell", href: "dot3/thong-bao.html" },
-      { key: "ca-nhan-du-lieu", label: "Dữ liệu cá nhân", icon: "user", href: "dot3/ca-nhan-du-lieu.html" },
+      { key: "ca-nhan-du-lieu", label: "Dữ liệu & xóa tài khoản", icon: "user", href: "dot3/ca-nhan-du-lieu.html" },
       { key: "profile", label: "Hồ sơ", icon: "user", href: "dot1/ca-nhan.html" },
       { key: "learning", label: "Thiết lập học", icon: "target", href: "dot1/ca-nhan-hoc-tap.html" },
       { key: "security", label: "Bảo mật", icon: "shield", href: "dot1/ca-nhan-bao-mat.html" },

@@ -129,6 +129,16 @@ Linh vật hỗ trợ kéo bằng chuột/cảm ứng, Alt + phím mũi tên và
 - Onboarding (`/bat-dau`) gọi tuần tự 3 PUT/PATCH, không nằm trong một giao dịch; bước đã xong được ghi nhớ nên bấm gửi lại chỉ lặp phần còn lỗi (thiết lập học ghi sau cùng).
 - `tests/contract-server.mjs` là fixture thủ công, không script nào gọi; không có `test:contract` hay Playwright.
 
+## Xóa tài khoản (UI44)
+
+`/ca-nhan/du-lieu` triển khai giao diện từ `mockups/dot3/ca-nhan-du-lieu.html`, có lối vào trong tab tài khoản, menu cài đặt và trang Bảo mật. Người dùng đọc phạm vi xử lý, tích xác nhận rồi nhập lại email và mật khẩu hiện tại. Tài khoản chỉ dùng Google và chưa đặt mật khẩu để trống; `/me` hiện chưa trả cờ cho biết đã có mật khẩu, nên việc kiểm tra bắt buộc do backend quyết định.
+
+Trang gọi `POST /api/v1/me/deletion-requests` qua cookie/CSRF thật. Lỗi email/mật khẩu hiện tại trường; lỗi 422 quản trị viên cuối và lỗi kết nối hiện trong hộp xác nhận. Không tự gửi lại yêu cầu xóa khi lỗi mạng, khóa thao tác gửi trùng và đóng hộp trong lúc gửi.
+
+Khi nhận 202, frontend hủy các query đang chạy, đặt lại CSRF và điều hướng tải trang đầy đủ sang `/yeu-cau-xoa-tai-khoan` ngoài layout cần đăng nhập. Điều hướng này bỏ toàn bộ cache tài khoản trong bộ nhớ; không gọi `queryClient.clear()` trên cây giao diện đang bảo vệ để tránh chuyển nhầm về đăng nhập. Chỉ mã, phạm vi, trạng thái và thời điểm yêu cầu được giữ trong sessionStorage để hiển thị biên nhận; không lưu email hay mật khẩu. Trang kết quả không gọi API riêng tư và ghi rõ trạng thái tại thời điểm gửi, chờ email khi xóa hoàn tất. Nếu không đọc được biên nhận, trang hướng dẫn kiểm tra email mà không khẳng định một yêu cầu đã được tạo.
+
+Kiểm tra hợp đồng gửi, lỗi, biên nhận và dọn phiên: `node --test tests/account-deletion.test.mjs`. Đây là kiểm tra giả lập HTTP, không xóa tài khoản thật.
+
 ## Kết nối API đợt 3 (17/11/2026)
 
 Đã thay fixture của 9 trang AI/phát âm/gợi ý/bản đồ kỹ năng/tổng kết tuần/thành tích bằng API backend. [Bảng rà soát và giới hạn](../docs/frontend/API_AUDIT_2026-11-17.md). Tác vụ AI được theo dõi theo requestId; lưu thẻ có Idempotency-Key khi retry; phát âm gửi WAV PCM mono 16 kHz/16 bit. Không tự tạo điểm hoặc phản hồi mẫu ở frontend. Nếu backend dùng provider fake, giao diện vẫn ghi rõ nguồn mô phỏng theo phản hồi máy chủ.

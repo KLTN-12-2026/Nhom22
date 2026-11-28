@@ -15,8 +15,7 @@ import '@/styles/skins-palette.css';
 import '@/styles/skins.css';
 import '@/styles/skins-play.css';
 import { Providers } from './providers';
-import { MucCompanion } from '@/components/mascot/MucCompanion';
-import { OnboardingTour } from '@/components/onboarding/OnboardingTour';
+import { SessionCompanions } from '@/components/layout/SessionCompanions';
 import { RouteProgress } from '@/components/layout/RouteProgress';
 
 export const metadata = {
@@ -45,8 +44,7 @@ export default function RootLayout({ children }) {
         <Providers>
           <RouteProgress />
           {children}
-          <MucCompanion />
-          <OnboardingTour />
+          <SessionCompanions />
         </Providers>
         <Script src="/fx.js" strategy="afterInteractive" />
       </body>

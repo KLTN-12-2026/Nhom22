@@ -1,0 +1,38 @@
+/* UI44 — reuse the account palette and controls in both themes. */
+body[data-screen="ca-nhan-du-lieu"] .d3-page { max-width: 1200px; }
+.deletion-tabs { margin-bottom: var(--sp-6); }
+.deletion-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(17rem, 1fr); gap: var(--sp-6); align-items: start; }
+.deletion-policy { display: grid; gap: var(--sp-5); }
+.deletion-policy > header p { margin-top: var(--sp-2); color: var(--ink-2); }
+.deletion-policy-list { margin: 0; padding: 0; list-style: none; }
+.deletion-policy-list li { padding-block: var(--sp-4); border-bottom: var(--rule) solid var(--primary-line); }
+.deletion-policy-list li:first-child { padding-top: 0; }
+.deletion-policy-list h3 { font-size: 1rem; margin-bottom: var(--sp-2); }
+.deletion-policy-list p { color: var(--ink-2); font-size: 1rem; }
+.deletion-zone { border: var(--rule) solid var(--danger); border-top-width: 3px; border-radius: var(--radius-btn); padding: var(--sp-5); background: var(--sheet); }
+.deletion-zone > .icon { color: var(--danger); width: 2rem; height: 2rem; }
+.deletion-zone h2 { color: var(--danger); }
+.deletion-account { display: grid; gap: var(--sp-1); padding: var(--sp-4); border-radius: var(--radius-btn); background: var(--field); border: var(--rule) solid var(--primary-line); overflow-wrap: anywhere; }
+.deletion-account span { color: var(--ink-2); font-size: .875rem; }
+.deletion-zone .btn { justify-content: center; width: 100%; }
+.deletion-zone .small { color: var(--ink-2); }
+.deletion-steps { display: flex; flex-wrap: wrap; gap: var(--sp-3); list-style: none; margin: 0; padding: 0; color: var(--ink-2); font-size: .875rem; }
+.deletion-steps [aria-current="step"] { color: var(--primary-strong); font-weight: 700; }
+.deletion-dialog .d3-actions { justify-content: flex-end; padding-top: var(--sp-3); }
+.deletion-dialog .choice { align-items: flex-start; }
+.deletion-dialog .deletion-account { margin: 0; }
+.deletion-result { max-width: 44rem; margin-inline: auto; padding-block: var(--sp-5); }
+.deletion-result > .icon { width: 3rem; height: 3rem; color: var(--secondary); }
+.deletion-result .kv { margin-block: var(--sp-2); }
+.deletion-result h2 { font-size: var(--fs-h2); }
+.deletion-demo-tools { margin-top: var(--sp-4); max-width: 36rem; }
+body[data-screen="ca-nhan-du-lieu"] .d3-status:empty { display: none; }
+@media (max-width: 900px) {
+  .deletion-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 479px) {
+  .deletion-zone { padding: var(--sp-4); }
+  .deletion-dialog { padding: var(--sp-4); }
+  .deletion-dialog .d3-actions { flex-direction: column-reverse; align-items: stretch; }
+  .deletion-dialog .d3-actions > .btn { width: 100%; }
+}

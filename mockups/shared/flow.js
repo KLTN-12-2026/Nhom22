@@ -29,7 +29,7 @@
       'bo-the-chi-tiet.html':[['Tạo thẻ từ đoạn văn','ai-xuong-the'],['Bản đồ làm chủ','ban-do-lam-chu']],
       'so-tay.html':[['Gợi ý ôn tập','goi-y'],['Viết câu vận dụng','ai-viet-cau'],['Luyện phát âm','phat-am']],
       'thong-ke.html':[['Bản đồ làm chủ','ban-do-lam-chu'],['Tổng kết tuần','tong-ket-tuan'],['Thành tích','thanh-tich']],
-      'ca-nhan.html':[['Thông báo của tôi','thong-bao'],['Dữ liệu cá nhân','ca-nhan-du-lieu']],
+      'ca-nhan.html':[['Thông báo của tôi','thong-bao'],['Dữ liệu & xóa tài khoản','ca-nhan-du-lieu']],
       'hoc-tong-ket.html':[['Viết câu vận dụng','ai-viet-cau'],['Luyện phát âm','phat-am'],['Thành tích','thanh-tich']],
       'luyen-tap-ket-qua.html':[['Gợi ý ôn tập','goi-y'],['Viết câu vận dụng','ai-viet-cau']],
       'thu-vien-chi-tiet.html':[['Báo cáo nội dung','bao-cao-noi-dung']]

@@ -236,9 +236,11 @@ frontend/
 - UI36 = bảng bộ thẻ × kỹ năng, có "Chưa đủ dữ liệu"; UI37 có mục "Từ đã vượt qua" (R-04).
 - **Gọn** (S9). **Cắt:** lưới màu từng từ.
 
-### [ ] F3.10 Dữ liệu & xóa tài khoản — UI44 ← B3.10
-- **Đối chiếu 27/11/2026:** FE chưa gọi `POST /me/deletion-requests`; chưa có nút xóa tài khoản trong `/ca-nhan`.
-- Xác nhận hai bước, hiển thị trạng thái xử lý.
+### [x] F3.10 Dữ liệu & xóa tài khoản — UI44 ← B3.10
+- **Triển khai 27/11/2026:** `/ca-nhan/du-lieu` theo mockup UI44; có tab tài khoản, mục cài đặt và lối vào ở Bảo mật. Hiển thị chính sách dữ liệu, bộ công khai ẩn danh, giao dịch giữ để đối soát, gói kết thúc không hoàn tiền.
+- Xác nhận hai bước: đọc/tích xác nhận, nhập email + mật khẩu; Google chưa có mật khẩu để trống (DTO `/me` chưa có cờ mật khẩu). Gọi `POST /api/v1/me/deletion-requests` qua `apiFetch` có cookie/CSRF; lỗi tại trường, lỗi quản trị viên cuối, giữ form khi gửi lỗi, chống gửi trùng/đóng khi đang gửi.
+- Thành công 202: chỉ lưu biên nhận không chứa thông tin đăng nhập trong sessionStorage, hủy query, đặt lại CSRF và chuyển bằng điều hướng đầy đủ sang `/yeu-cau-xoa-tai-khoan` ngoài layout bảo vệ (cache trong bộ nhớ được bỏ khi tải trang mới; tránh xóa cache trước điều hướng làm auth guard chuyển nhầm về đăng nhập). Trang kết quả không gọi API tài khoản, hiển thị trạng thái lúc gửi và hướng dẫn chờ email; không giả lập đã xóa xong. Thiếu biên nhận hiện thông báo trung tính.
+- Kiểm tra: 7 test `tests/account-deletion.test.mjs` qua; build production qua. Chrome với API bị chặn/trả fixture: desktop 1440px, mobile 360px, theme tối, quay lại/giữ tài khoản, lỗi nhập liệu/503/mạng/422, chống gửi trùng và Escape lúc đang gửi, Google không mật khẩu, chuyển/refresh trang kết quả và không gọi API riêng tư sau 202 đều qua. Không gọi endpoint xóa trên tài khoản thật để kiểm giao diện. Hai test sẵn có về hiệu ứng linh vật trong `api-client.test.mjs` vẫn lỗi (nguồn `api-client.js` không đổi).
 - **Gọn** (S9).
 
 ### [x] F3.11 Quản trị vận hành — UI51 ← B3.11

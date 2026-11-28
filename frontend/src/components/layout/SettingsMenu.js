@@ -14,7 +14,8 @@ export const SETTINGS_LINKS = [
     { key: 'skins', label: 'Giao diện', icon: 'sparkles', href: '/ca-nhan/giao-dien' },
     { key: 'notify', label: 'Thông báo', icon: 'bell', href: '/ca-nhan/thong-bao' },
     { key: 'security', label: 'Bảo mật', icon: 'shield', href: '/ca-nhan/bao-mat' },
-    { key: 'privacy', label: 'Quyền riêng tư', icon: 'eye', href: '/ca-nhan/rieng-tu' }
+    { key: 'privacy', label: 'Quyền riêng tư', icon: 'eye', href: '/ca-nhan/rieng-tu' },
+    { key: 'account-data', label: 'Dữ liệu & xóa tài khoản', icon: 'trash', href: '/ca-nhan/du-lieu' }
   ],
   [
     { key: 'plans', label: 'Gói dịch vụ', icon: 'card', href: '/thanh-toan-goi' },

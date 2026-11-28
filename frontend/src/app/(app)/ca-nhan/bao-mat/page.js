@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import Link from 'next/link';
 import { useMutation } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
 import { Icon } from '@/components/ui';
@@ -142,6 +143,11 @@ export default function SecurityPage() {
         </div>
         <div className="saved-at" style={{ marginTop: '8px' }}>{successMsg}</div>
       </form>
+      <section aria-labelledby="delete-account-title" style={{ marginTop: 'var(--sp-6)', paddingTop: 'var(--sp-5)', borderTop: 'var(--rule) solid var(--line)' }}>
+        <h2 id="delete-account-title">Xóa tài khoản</h2>
+        <p className="muted" style={{ marginBlock: 'var(--sp-3)' }}>Xem dữ liệu sẽ bị xóa, nội dung được giữ lại và xác nhận yêu cầu xóa tài khoản của bạn.</p>
+        <Link className="btn btn-danger" href="/ca-nhan/du-lieu"><Icon name="trash" />Dữ liệu &amp; xóa tài khoản</Link>
+      </section>
     </>
   );
 }
