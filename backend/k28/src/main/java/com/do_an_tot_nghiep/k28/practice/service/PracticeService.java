@@ -1,5 +1,6 @@
 package com.do_an_tot_nghiep.k28.practice.service;
 
+import com.do_an_tot_nghiep.k28.billing.service.EntitlementService;
 import com.do_an_tot_nghiep.k28.ai.dto.AiRequestAcceptedResponse;
 import com.do_an_tot_nghiep.k28.ai.dto.MistakeExplanationInput;
 import com.do_an_tot_nghiep.k28.ai.entity.enums.TrangThaiYeuCauAi;
@@ -71,6 +72,7 @@ public class PracticeService {
     private final NotebookService notebookService;
     private final RecentReviewService recentReviewService;
     private final QuotaService quota;
+    private final EntitlementService entitlements;
     private final AiTaskService aiTasks;
     private final JsonMapper json;
 
@@ -94,6 +96,11 @@ public class PracticeService {
         }
         if (nguon != NguonBaiLuyen.VUA_HOC && request.danhGia() != null && !request.danhGia().isEmpty()) {
             throw new ApiException(ErrorCode.VALIDATION_FAILED, "danhGia", "Chỉ lọc mức chấm khi luyện từ vừa học");
+        }
+
+        if (loaiBai == LoaiBai.NGHE_VIET || loaiBai == LoaiBai.PHAN_BIET_CAP) {
+            entitlements.requireAdvancedPractice(userId,
+                    loaiBai == LoaiBai.NGHE_VIET ? "nghe và viết" : "phân biệt cặp từ dễ nhầm");
         }
 
         String boTheTen = PracticeResults.deckLabel(null, nguon);

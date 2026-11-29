@@ -13,6 +13,8 @@ public record SubscriptionResponse(
         String id,
         Long version,
         Instant huyAt,
-        NguonDangKy nguon
+        NguonDangKy nguon,
+        boolean duocDungThu,
+        Integer soNgayHocConThieu
 ) {
 }

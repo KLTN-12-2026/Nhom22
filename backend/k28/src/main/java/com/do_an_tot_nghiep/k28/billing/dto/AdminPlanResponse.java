@@ -8,6 +8,7 @@ public record AdminPlanResponse(
         Integer gioiHanThe,
         boolean phatAm,
         boolean thongKeNangCao,
+        boolean baiNangCao,
         boolean hoatDong,
         long soDangKyHieuLuc,
         Long version

@@ -6,6 +6,7 @@ import { apiFetch } from '@/lib/api-client';
 import { localDate } from '@/lib/remote-contract.mjs';
 import { ErrorState, Icon } from '@/components/ui';
 import { SKILL, SKILL_PRACTICE, label } from '@/lib/practice-labels.mjs';
+import { useUpsellMoment } from '@/components/billing/PlanAccess';
 import styles from './page.module.css';
 
 const shift = (day, n) => {
@@ -48,6 +49,7 @@ export default function WeeklySummaryPage() {
   });
   const r = query.data;
   const empty = r && !r.soLuotOn && !r.soCauLuyen;
+  useUpsellMoment(!!r && !empty);
   const improved = r?.kyNang?.filter(k => k.tienBo) || [];
   const thin = r?.kyNang?.filter(k => !k.duDuLieu).map(k => label(SKILL, k.kyNang)) || [];
 

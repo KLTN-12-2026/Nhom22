@@ -49,6 +49,7 @@ class FR15OffersTest extends AbstractIntegrationTest {
     @Test
     void tc27_trialOnceThenPurchaseReplacesTrial() throws Exception {
         Actor learner = actor(false, "test.local");
+        learningDays(learner, 3);
         send(learner, post("/api/v1/me/subscription/trial"), null)
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.goiMa").value("PREMIUM"))
@@ -155,7 +156,65 @@ class FR15OffersTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void tc31_trialNeedsLearningDaysAndStudentDefaultIsHalfPrice() throws Exception {
+        Actor learner = actor(false, "test.local");
+        learningDays(learner, 2);
+        send(learner, get("/api/v1/me/subscription"), null)
+                .andExpect(jsonPath("$.trangThai").value("CHUA_CO_GOI"))
+                .andExpect(jsonPath("$.duocDungThu").value(false))
+                .andExpect(jsonPath("$.soNgayHocConThieu").value(1));
+        send(learner, post("/api/v1/me/subscription/trial"), null)
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.details.quyenLoi").value("CHUA_DU_DIEU_KIEN_DUNG_THU"))
+                .andExpect(jsonPath("$.details.soNgayConThieu").value(1));
+        learningDays(learner, 3);
+        send(learner, get("/api/v1/me/subscription"), null).andExpect(jsonPath("$.duocDungThu").value(true));
+        send(learner, post("/api/v1/me/subscription/trial"), null).andExpect(status().isCreated());
+        send(learner, get("/api/v1/me/subscription"), null).andExpect(jsonPath("$.duocDungThu").value(false));
+
+        Actor admin = actor(true, "test.local");
+        JsonNode dungThu = null;
+        for (JsonNode item : body(send(admin, get("/api/v1/admin/offers"), null).andExpect(status().isOk()))) {
+            if (item.get("ma").asString().equals("DUNG_THU")) {
+                dungThu = item;
+            }
+        }
+        assertThat(dungThu).isNotNull();
+        assertThat(dungThu.get("soNgayHocToiThieu").asInt()).isEqualTo(3);
+        Map<String, Object> update = new HashMap<>(Map.of("goiMa", "PREMIUM", "phanTramGiam", 100, "soNgay", 7,
+                "hoatDong", true, "soNgayHocToiThieu", 0, "lyDo", REASON, "version", dungThu.get("version").asLong()));
+        JsonNode updated = body(send(admin, put("/api/v1/admin/offers/DUNG_THU"), update).andExpect(status().isOk()));
+        try {
+            Actor fresh = actor(false, "test.local");
+            send(fresh, post("/api/v1/me/subscription/trial"), null).andExpect(status().isCreated());
+        } finally {
+            update.put("soNgayHocToiThieu", 3);
+            update.put("version", updated.get("version").asLong());
+            send(admin, put("/api/v1/admin/offers/DUNG_THU"), update).andExpect(status().isOk());
+        }
+
+        Actor student = actor(false, "hcmut.edu.vn");
+        send(student, post("/api/v1/me/student-verifications"), Map.of("tenTruong", "ĐH Bách khoa"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.phanTramGiam").value(50))
+                .andExpect(jsonPath("$.coTheNhan").value(false));
+        send(student, post("/api/v1/billing/quotes"), Map.of("goiMa", "PRO", "chuKy", "THANG"))
+                .andExpect(jsonPath("$.uuDaiHssv").value(true))
+                .andExpect(jsonPath("$.soTien").value(39500));
+        send(student, post("/api/v1/me/student-offer/claim"), null).andExpect(status().isUnprocessableContent());
+    }
+
+    @Test
     void tc27_studentEmailAutoApprovesAndFreeProIsClaimedOnce() throws Exception {
+        jdbc.update("UPDATE chuong_trinh_uu_dai SET phan_tram_giam = 100 WHERE ma = 'HSSV'");
+        try {
+            studentClaimsFreePro();
+        } finally {
+            jdbc.update("UPDATE chuong_trinh_uu_dai SET phan_tram_giam = 50 WHERE ma = 'HSSV'");
+        }
+    }
+
+    private void studentClaimsFreePro() throws Exception {
         Actor student = actor(false, "hcmut.edu.vn");
         send(student, get("/api/v1/me/student-offer"), null)
                 .andExpect(jsonPath("$.goiMa").value("PRO"))
@@ -219,17 +278,17 @@ class FR15OffersTest extends AbstractIntegrationTest {
             }
         }
         assertThat(hssv).isNotNull();
-        Map<String, Object> update = new HashMap<>(Map.of("goiMa", "PRO", "phanTramGiam", 50, "soNgay", 180,
+        Map<String, Object> update = new HashMap<>(Map.of("goiMa", "PRO", "phanTramGiam", 40, "soNgay", 180,
                 "tenMien", List.of("edu.vn"), "hoatDong", true, "lyDo", REASON, "version", hssv.get("version").asLong()));
         JsonNode updated = body(send(admin, put("/api/v1/admin/offers/HSSV"), update).andExpect(status().isOk()));
         try {
             send(student, post("/api/v1/billing/quotes"), Map.of("goiMa", "PRO", "chuKy", "NAM"))
                     .andExpect(jsonPath("$.uuDaiHssv").value(true))
-                    .andExpect(jsonPath("$.giamGia").value(299500))
-                    .andExpect(jsonPath("$.soTien").value(299500));
+                    .andExpect(jsonPath("$.giamGia").value(239600))
+                    .andExpect(jsonPath("$.soTien").value(359400));
             send(student, post("/api/v1/me/student-offer/claim"), null).andExpect(status().isUnprocessableContent());
         } finally {
-            update.put("phanTramGiam", 100);
+            update.put("phanTramGiam", 50);
             update.put("version", updated.get("version").asLong());
             send(admin, put("/api/v1/admin/offers/HSSV"), update).andExpect(status().isOk());
         }
@@ -287,6 +346,16 @@ class FR15OffersTest extends AbstractIntegrationTest {
             request.contentType(MediaType.APPLICATION_JSON).content(toJson(body));
         }
         return mockMvc.perform(request);
+    }
+
+    private void learningDays(Actor actor, int soNgay) {
+        for (int i = 1; i <= soNgay; i++) {
+            jdbc.update("""
+                    INSERT INTO su_dung_hoc_ngay (nguoi_dung_id, ngay_dia_phuong, so_luot_hop_le)
+                    VALUES (?, CURRENT_DATE - INTERVAL ? DAY, 5)
+                    ON DUPLICATE KEY UPDATE so_luot_hop_le = 5
+                    """, actor.id(), i);
+        }
     }
 
     private JsonNode body(ResultActions result) throws Exception {

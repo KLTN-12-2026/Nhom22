@@ -1,6 +1,6 @@
 export const RANGES = [7, 30, 90];
 
-export const SERVICE_LABEL = { AI: 'Trợ lý AI', ANH: 'Ảnh thẻ AI', TTS: 'Đọc phát âm', PHAT_AM: 'Chấm phát âm' };
+export const SERVICE_LABEL = { AI_TAO_THE: 'AI tạo thẻ', AI_GIAI_THICH: 'AI giải thích', AI_SUA_CAU: 'AI sửa câu', LUYEN_TAP: 'Bài luyện tập', ANH: 'Ảnh thẻ AI', TTS: 'Đọc phát âm', PHAT_AM: 'Chấm phát âm' };
 
 export const USER_STATUS = {
   HOAT_DONG: ['Hoạt động', 'ok'],

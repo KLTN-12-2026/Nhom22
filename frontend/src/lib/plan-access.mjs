@@ -1,10 +1,13 @@
 export const FEATURES = {
-  AI: { label: 'AI văn bản', unit: 'lượt AI', quota: 'hanMucAi', icon: 'sparkles' },
+  AI_TAO_THE: { label: 'Tạo thẻ bằng AI', unit: 'lượt tạo thẻ AI', quota: 'hanMucAiTaoThe', icon: 'sparkles' },
+  AI_GIAI_THICH: { label: 'AI giải thích', unit: 'lượt AI giải thích', quota: 'hanMucAiGiaiThich', icon: 'sparkles' },
+  AI_SUA_CAU: { label: 'AI sửa câu', unit: 'lượt AI sửa câu', quota: 'hanMucAiSuaCau', icon: 'sparkles' },
   ANH: { label: 'Ảnh AI', unit: 'ảnh AI', quota: 'hanMucAnh', icon: 'image' },
   TTS: { label: 'Giọng đọc mẫu', unit: 'lượt nghe giọng mẫu', quota: 'hanMucTts', icon: 'volume' },
   PHAT_AM: { label: 'Chấm phát âm', unit: 'lượt chấm phát âm', quota: 'hanMucPhatAm', flag: 'phatAm', icon: 'mic' },
   LUYEN_TAP: { label: 'Bài luyện tập', unit: 'bài luyện tập', quota: 'hanMucLuyenTap', icon: 'practice' },
   THONG_KE_NANG_CAO: { label: 'Thống kê nâng cao', flag: 'thongKeNangCao', icon: 'chart' },
+  BAI_NANG_CAO: { label: 'Dạng bài nghe–viết và phân biệt cặp từ', flag: 'baiNangCao', icon: 'practice' },
   GIOI_HAN_THE: { label: 'Số thẻ tối đa', limit: 'gioiHanThe', icon: 'decks' }
 };
 

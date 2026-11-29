@@ -17,6 +17,8 @@ public interface SuDungHocNgayRepository extends JpaRepository<SuDungHocNgay, Lo
 
     Optional<SuDungHocNgay> findByNguoiDungIdAndNgayDiaPhuong(Long nguoiDungId, LocalDate ngayDiaPhuong);
 
+    long countByNguoiDungIdAndSoLuotHopLeGreaterThanEqual(Long nguoiDungId, int soLuotHopLe);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select s from SuDungHocNgay s where s.nguoiDungId = :userId and s.ngayDiaPhuong = :ngay")
     Optional<SuDungHocNgay> lockDay(@Param("userId") Long userId, @Param("ngay") LocalDate ngay);

@@ -92,7 +92,7 @@ class FR09CardDraftTest extends AbstractIntegrationTest {
 
     @AfterEach
     void restoreLimit() {
-        jdbc.update("UPDATE han_muc_dich_vu SET so_luot_ngay = 20 WHERE goi_ma = 'PRO' AND loai = 'AI'");
+        jdbc.update("UPDATE han_muc_dich_vu SET so_luot_ngay = 20 WHERE goi_ma = 'PRO' AND loai = 'AI_TAO_THE'");
     }
 
     @Test
@@ -194,7 +194,7 @@ class FR09CardDraftTest extends AbstractIntegrationTest {
 
     @Test
     void tc12_dailyQuotaReturns429WithRetryAfter() throws Exception {
-        jdbc.update("UPDATE han_muc_dich_vu SET so_luot_ngay = 1 WHERE goi_ma = 'PRO' AND loai = 'AI'");
+        jdbc.update("UPDATE han_muc_dich_vu SET so_luot_ngay = 1 WHERE goi_ma = 'PRO' AND loai = 'AI_TAO_THE'");
         accepted(Map.of("doanVan", PASSAGE));
         create(Map.of("doanVan", PASSAGE)).andExpect(status().isTooManyRequests())
                 .andExpect(header().exists("Retry-After"))
@@ -532,7 +532,7 @@ class FR09CardDraftTest extends AbstractIntegrationTest {
 
     private int quota(String column) {
         Integer value = jdbc.queryForObject("SELECT COALESCE(SUM(" + column + "), 0) FROM su_dung_dich_vu "
-                + "WHERE nguoi_dung_id = ? AND loai = 'AI'", Integer.class, userId);
+                + "WHERE nguoi_dung_id = ? AND loai = 'AI_TAO_THE'", Integer.class, userId);
         return value == null ? 0 : value;
     }
 

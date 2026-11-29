@@ -6,6 +6,7 @@ import { Icon, Modal } from '@/components/ui';
 import { usePlanAccess } from '@/hooks/usePlanAccess';
 import { FEATURES, cardUsageKey, formatLimit, planValue, quotaKey, upgradeFromError } from '@/lib/plan-access.mjs';
 import { METALS, TIERS, tierFromCode } from '@/lib/tier.mjs';
+import { TrialButton, useTrial } from './TrialInvite';
 import styles from './PlanAccess.module.css';
 
 export function requestUpgrade(feature, reason = 'KHONG_CO_QUYEN') {
@@ -33,12 +34,13 @@ function unitText(feature, value) {
   return value > 0 ? 'Có' : 'Không có';
 }
 
-const HIGHLIGHTS = ['GIOI_HAN_THE', 'AI', 'ANH', 'PHAT_AM', 'LUYEN_TAP', 'THONG_KE_NANG_CAO'];
+const HIGHLIGHTS = ['BAI_NANG_CAO', 'AI_GIAI_THICH', 'AI_SUA_CAU', 'AI_TAO_THE', 'PHAT_AM', 'ANH', 'LUYEN_TAP', 'THONG_KE_NANG_CAO', 'GIOI_HAN_THE'];
 
 export function UpgradeDialog() {
   const client = useQueryClient();
   const { plan, plans } = usePlanAccess();
   const [state, setState] = useState(null);
+  const trial = useTrial(!!state && !!plan && !plan.quanTri);
 
   useEffect(() => {
     const fromServer = event => {
@@ -81,6 +83,7 @@ export function UpgradeDialog() {
 
   return <Modal isOpen onClose={close} title={title} footer={<>
     <button type="button" className="btn btn-quiet" onClick={close}>Để sau</button>
+    {trial.eligible && !trial.message && <TrialButton trial={trial} className="btn btn-secondary" />}
     {info.target && <Link className={`btn btn-primary ${styles.ctaPlan}`} style={tone(info.target.ma)} href={`/thanh-toan-goi?goi=${info.target.ma}`} onClick={close}>
       <Icon name="star" />Nâng cấp lên {info.target.ten}
     </Link>}
@@ -90,6 +93,7 @@ export function UpgradeDialog() {
         <span className={styles.ticketTag}><Icon name={info.reason === 'HET_LUOT' ? 'clock' : 'lock'} />{info.target ? `Gói ${info.target.ten}` : `Gói ${current?.ten || plan.goiMa}`}</span>
         <p>{message}</p>
       </div>
+      {trial.message && <p className="notice" role="status">{trial.message}</p>}
       {info.target && <div className={styles.compare}>
         <div className={styles.side}>
           <span className={styles.sideHead}>Gói hiện tại · {current?.ten || plan.goiMa}</span>
@@ -110,6 +114,21 @@ export function UpgradeDialog() {
       </ul>}
     </div>
   </Modal>;
+}
+
+export function useUpsellMoment(when) {
+  const { plan, plans } = usePlanAccess();
+  const free = !!plan && !!plans && !plan.quanTri && plan.goiMa === 'FREE';
+  useEffect(() => {
+    if (!when || !free) return undefined;
+    const key = `vocab:upsell:${new Date().toLocaleDateString('sv')}`;
+    if (localStorage.getItem(key)) return undefined;
+    const timer = setTimeout(() => {
+      localStorage.setItem(key, '1');
+      requestUpgrade('BAI_NANG_CAO');
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [when, free]);
 }
 
 export function QuotaMeter({ feature, className = '' }) {

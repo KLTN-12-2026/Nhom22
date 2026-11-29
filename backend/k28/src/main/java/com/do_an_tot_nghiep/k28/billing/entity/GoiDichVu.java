@@ -35,19 +35,22 @@ public class GoiDichVu extends BaseEntity {
     @Column(nullable = false)
     private boolean thongKeNangCao;
     @Column(nullable = false)
+    private boolean baiNangCao;
+    @Column(nullable = false)
     private boolean hoatDong;
 
     @Version
     private Long version;
 
     public void capNhat(String ten, long giaThang, long giaNam, Integer gioiHanThe, boolean phatAm,
-                        boolean thongKeNangCao, boolean hoatDong) {
+                        boolean thongKeNangCao, boolean baiNangCao, boolean hoatDong) {
         this.ten = ten;
         this.giaThang = giaThang;
         this.giaNam = giaNam;
         this.gioiHanThe = gioiHanThe;
         this.phatAm = phatAm;
         this.thongKeNangCao = thongKeNangCao;
+        this.baiNangCao = baiNangCao;
         this.hoatDong = hoatDong;
     }
 

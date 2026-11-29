@@ -43,18 +43,21 @@ public class ChuongTrinhUuDai extends BaseEntity {
     private String tenMien;
     @Column(nullable = false)
     private boolean hoatDong;
+    @Column(nullable = false)
+    private int soNgayHocToiThieu;
 
     @Version
     private Long version;
 
     public void capNhat(String goiMa, int phanTramGiam, int soNgay, Integer soSuatToiDa, String tenMien,
-                        boolean hoatDong) {
+                        boolean hoatDong, int soNgayHocToiThieu) {
         this.goiMa = goiMa;
         this.phanTramGiam = phanTramGiam;
         this.soNgay = soNgay;
         this.soSuatToiDa = soSuatToiDa;
         this.tenMien = tenMien;
         this.hoatDong = hoatDong;
+        this.soNgayHocToiThieu = soNgayHocToiThieu;
     }
 
     public boolean mienPhi() {

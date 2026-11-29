@@ -47,14 +47,14 @@ public class AiTaskService {
     @Transactional
     public AiRequestAcceptedResponse explain(Long userId, ContextExplanationRequest request) {
         String nguCanh = request.nguCanh() == null || request.nguCanh().isBlank() ? null : request.nguCanh();
-        return enqueue(userId, LoaiYeuCauAi.NGU_CANH, LoaiDichVu.AI, AiTaskPrompt.PHIEN_BAN_NGU_CANH,
+        return enqueue(userId, LoaiYeuCauAi.NGU_CANH, LoaiDichVu.AI_GIAI_THICH, AiTaskPrompt.PHIEN_BAN_NGU_CANH,
                 aiClient.nhaCungCap(), AiTaskJobHandler.LOAI,
                 request.tu().strip(), nguCanh, null, null);
     }
 
     @Transactional
     public AiRequestAcceptedResponse feedback(Long userId, SentenceFeedbackRequest request) {
-        return enqueue(userId, LoaiYeuCauAi.SUA_CAU, LoaiDichVu.AI, AiTaskPrompt.PHIEN_BAN_SUA_CAU,
+        return enqueue(userId, LoaiYeuCauAi.SUA_CAU, LoaiDichVu.AI_SUA_CAU, AiTaskPrompt.PHIEN_BAN_SUA_CAU,
                 aiClient.nhaCungCap(), AiTaskJobHandler.LOAI,
                 request.tu().strip(), null, request.cau().strip(), null);
     }
@@ -69,7 +69,7 @@ public class AiTaskService {
 
     @Transactional
     public AiRequestAcceptedResponse explainMistake(Long userId, MistakeExplanationInput input) {
-        GiuCho giuCho = quota.giuCho(userId, LoaiDichVu.AI);
+        GiuCho giuCho = quota.giuCho(userId, LoaiDichVu.AI_GIAI_THICH);
         String inputRef = input.tu() == null ? null : input.tu().substring(0, Math.min(100, input.tu().length()));
         YeuCauAi yeuCau = requests.saveAndFlush(YeuCauAi.moi(userId, LoaiYeuCauAi.GIAI_THICH_LOI, inputRef,
                 AiTaskPrompt.PHIEN_BAN_GIAI_THICH_LOI, aiClient.nhaCungCap(), giuCho));

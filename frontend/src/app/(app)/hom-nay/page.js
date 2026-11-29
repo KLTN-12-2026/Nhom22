@@ -11,6 +11,8 @@ import { LeaderboardMini } from '@/components/engagement/LeaderboardMini';
 import { TodayRoadmap } from '@/components/dashboard/TodayRoadmap';
 import { ReviewSchedule } from '@/components/dashboard/ReviewSchedule';
 import { OnboardingChecklist } from '@/components/onboarding/OnboardingChecklist';
+import { TrialPanel } from '@/components/billing/TrialInvite';
+import { useUpsellMoment } from '@/components/billing/PlanAccess';
 import styles from './page.module.css';
 
 const MINUTE_OPTIONS = [5, 10, 20];
@@ -305,6 +307,7 @@ export default function TodayPage() {
     queryFn: () => apiFetch(`/api/v1/learning/today${qs ? `?${qs}` : ''}`),
     placeholderData: (prev) => prev
   });
+  useUpsellMoment(!!plan?.homNayDaTinhChuoi && (plan?.chuoiNgay || 0) >= 7);
 
   const { data: activity } = useQuery({
     queryKey: ['statistics-overview-week', plan?.ngay],
@@ -518,6 +521,7 @@ export default function TodayPage() {
           </section>
 
           <aside className="side-col" data-when="ready">
+            <TrialPanel />
             <LeaderboardMini />
 
             <section className="panel" aria-labelledby="goal-title">

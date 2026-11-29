@@ -45,7 +45,9 @@ public class QuotaService {
             Instant nuaDem = ngay.plusDays(1).atStartOfDay(props.zone()).toInstant();
             throw new ApiException(ErrorCode.RATE_LIMITED,
                     "Bạn đã dùng hết lượt " + switch (loai) {
-                        case AI -> "AI";
+                        case AI_TAO_THE -> "tạo thẻ bằng AI";
+                        case AI_GIAI_THICH -> "AI giải thích";
+                        case AI_SUA_CAU -> "AI sửa câu";
                         case ANH -> "tạo ảnh AI";
                         case TTS -> "giọng đọc mẫu";
                         case PHAT_AM -> "đánh giá phát âm";

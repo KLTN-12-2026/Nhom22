@@ -70,7 +70,7 @@ public class CardDraftService {
         }
         String inputRef = doanVan != null ? "TEXT:" + sha256(doanVan).substring(0, 16) : "FILE:" + tepId;
         return tx.execute(status -> {
-            GiuCho giuCho = quota.giuCho(userId, LoaiDichVu.AI);
+            GiuCho giuCho = quota.giuCho(userId, LoaiDichVu.AI_TAO_THE);
             YeuCauAi yeuCau = requests.saveAndFlush(YeuCauAi.taoThe(userId, inputRef, limits.phienBanPrompt(),
                     client.nhaCungCap(), giuCho));
             jobs.enqueue(CardDraftJobHandler.LOAI, new CardDraftPayload(yeuCau.getId(), doanVan, tepId, boTheId));

@@ -30,7 +30,8 @@ public class AdminServiceOpsService {
 
     static final int SO_NGAY_MAC_DINH = 7;
     static final int SO_NGAY_TOI_DA = 90;
-    private static final Set<LoaiDichVu> CO_GHI_LOI = EnumSet.of(LoaiDichVu.AI, LoaiDichVu.ANH);
+    private static final Set<LoaiDichVu> CO_GHI_LOI = EnumSet.of(LoaiDichVu.AI_TAO_THE, LoaiDichVu.AI_GIAI_THICH,
+            LoaiDichVu.AI_SUA_CAU, LoaiDichVu.ANH);
 
     private final QuotaService quota;
     private final AiTaskService aiTasks;

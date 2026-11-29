@@ -50,11 +50,12 @@ class FR09AiTaskTest extends AbstractIntegrationTest {
         String email = UUID.randomUUID() + "@test.local";
         userId = register(email);
         session = login(email);
+        jdbc.update("UPDATE han_muc_dich_vu SET so_luot_ngay = 10 WHERE goi_ma = 'PRO' AND loai = 'ANH'");
     }
 
     @AfterEach
     void restoreLimit() {
-        jdbc.update("UPDATE han_muc_dich_vu SET so_luot_ngay = 10 WHERE goi_ma = 'PRO' AND loai = 'ANH'");
+        jdbc.update("UPDATE han_muc_dich_vu SET so_luot_ngay = 0 WHERE goi_ma = 'PRO' AND loai = 'ANH'");
     }
 
     @Test
@@ -77,8 +78,8 @@ class FR09AiTaskTest extends AbstractIntegrationTest {
         assertThat(ketQua.get("viDuEn").asString()).contains("resilient");
         assertThat(ketQua.get("doanLienQuan").asString()).isEqualTo("Resilient children adapt quickly.");
         assertThat(ketQua.has("phienAm")).isTrue();
-        assertThat(usage("AI", "so_dung")).isEqualTo(1);
-        assertThat(usage("AI", "so_giu")).isZero();
+        assertThat(usage("AI%", "so_dung")).isEqualTo(1);
+        assertThat(usage("AI%", "so_giu")).isZero();
         assertThat(jdbc.queryForObject("SELECT input_ref FROM yeu_cau_ai WHERE id = ?", String.class, Long.valueOf(id)))
                 .isEqualTo("Resilient");
     }
@@ -116,8 +117,8 @@ class FR09AiTaskTest extends AbstractIntegrationTest {
         assertThat(failed.get("ketQua").isNull()).isTrue();
 
         assertThat(request(unknown).get("trangThai").asString()).isEqualTo("KHONG_XAC_DINH");
-        assertThat(usage("AI", "so_dung")).isEqualTo(2);
-        assertThat(usage("AI", "so_giu")).isZero();
+        assertThat(usage("AI%", "so_dung")).isEqualTo(2);
+        assertThat(usage("AI%", "so_giu")).isZero();
     }
 
     @Test
@@ -133,7 +134,7 @@ class FR09AiTaskTest extends AbstractIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.mimeType").value("image/png"));
         assertThat(usage("ANH", "so_dung")).isEqualTo(1);
-        assertThat(usage("AI", "so_dung")).isZero();
+        assertThat(usage("AI%", "so_dung")).isZero();
 
         Long deckId = decks.saveAndFlush(BoThe.create(userId, null, "Ảnh AI", null, TrinhDo.CO_BAN,
                 QuyenTruyCap.RIENG_TU)).getId();
@@ -179,15 +180,17 @@ class FR09AiTaskTest extends AbstractIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.goiMa").value("PRO"))
                 .andExpect(jsonPath("$.datLaiAt").isNotEmpty())
-                .andExpect(jsonPath("$.hanMuc[?(@.loai == 'AI')].gioiHan").value(20))
-                .andExpect(jsonPath("$.hanMuc[?(@.loai == 'AI')].soDung").value(2))
-                .andExpect(jsonPath("$.hanMuc[?(@.loai == 'AI')].conLai").value(18))
+                .andExpect(jsonPath("$.hanMuc[?(@.loai == 'AI_GIAI_THICH')].gioiHan").value(20))
+                .andExpect(jsonPath("$.hanMuc[?(@.loai == 'AI_GIAI_THICH')].soDung").value(1))
+                .andExpect(jsonPath("$.hanMuc[?(@.loai == 'AI_GIAI_THICH')].conLai").value(19))
+                .andExpect(jsonPath("$.hanMuc[?(@.loai == 'AI_SUA_CAU')].gioiHan").value(10))
+                .andExpect(jsonPath("$.hanMuc[?(@.loai == 'AI_SUA_CAU')].soDung").value(1))
                 .andExpect(jsonPath("$.hanMuc[?(@.loai == 'ANH')].gioiHan").value(10));
 
         send("/api/v1/ai/context-explanations", Map.of("tu", " ")).andExpect(status().isBadRequest());
         send("/api/v1/ai/sentence-feedback", Map.of("tu", "apple", "cau", "x".repeat(501)))
                 .andExpect(status().isBadRequest());
-        assertThat(usage("AI", "so_dung") + usage("AI", "so_giu")).isEqualTo(2);
+        assertThat(usage("AI%", "so_dung") + usage("AI%", "so_giu")).isEqualTo(2);
 
         String email = UUID.randomUUID() + "@test.local";
         register(email);
@@ -238,7 +241,7 @@ class FR09AiTaskTest extends AbstractIntegrationTest {
 
     private int usage(String loai, String column) {
         Integer value = jdbc.queryForObject("SELECT COALESCE(SUM(" + column + "), 0) FROM su_dung_dich_vu "
-                + "WHERE nguoi_dung_id = ? AND loai = ?", Integer.class, userId, loai);
+                + "WHERE nguoi_dung_id = ? AND loai LIKE ?", Integer.class, userId, loai);
         return value == null ? 0 : value;
     }
 }

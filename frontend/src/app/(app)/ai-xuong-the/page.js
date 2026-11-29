@@ -112,7 +112,7 @@ export default function AiCardWorkshopPage() {
           <h1 id="page-title">Xưởng thẻ AI</h1>
           <p>Từ một đoạn văn đến thẻ nháp bạn đã kiểm tra.</p>
         </div>
-        <QuotaMeter feature="AI" />
+        <QuotaMeter feature="AI_TAO_THE" />
 
         <p className={styles.status} role="status" aria-live="polite">{status || request.error || (request.data ? `${AI_STATUS[request.data.trangThai]}${request.data.moPhong ? " · Nhà cung cấp mô phỏng" : ""}` : "")}</p>
 
@@ -140,7 +140,7 @@ export default function AiCardWorkshopPage() {
               </select>
             </div>
 
-            <GuardedAction feature="AI" className="btn btn-primary" type="submit" disabled={isGenerating || !!attempt || saving}>
+            <GuardedAction feature="AI_TAO_THE" className="btn btn-primary" type="submit" disabled={isGenerating || !!attempt || saving}>
               {isGenerating ? 'Đang tạo bản nháp…' : 'Tạo bản nháp'}
             </GuardedAction>
             <p className="muted small">Nội dung gốc không bị thay đổi. Thẻ chưa được lưu tự động.</p>

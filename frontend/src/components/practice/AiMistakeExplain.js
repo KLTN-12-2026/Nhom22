@@ -9,7 +9,7 @@ const box = { marginTop: 'var(--space-3)', padding: 'var(--space-3)', border: '1
 
 export function AiMistakeExplain({ sessionId, questionId, existing }) {
   const ai = useAiRequest();
-  const quota = usePlanAccess().of('AI');
+  const quota = usePlanAccess().of('AI_GIAI_THICH');
   const { resume } = ai;
   const existingId = existing?.requestId;
   useEffect(() => {
@@ -31,7 +31,7 @@ export function AiMistakeExplain({ sessionId, questionId, existing }) {
   const start = () => ai.start(`/api/v1/practice/sessions/${encodeURIComponent(sessionId)}/questions/${encodeURIComponent(questionId)}/ai-explanation`);
   const remaining = quota && quota.remaining != null ? `còn ${quota.remaining}/${quota.limit} lượt AI hôm nay` : null;
   return <div style={{ marginTop: 'var(--space-3)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--space-2)' }}>
-    <GuardedAction feature="AI" className="btn btn-quiet btn-sm" onClick={start} disabled={ai.busy}>
+    <GuardedAction feature="AI_GIAI_THICH" className="btn btn-quiet btn-sm" onClick={start} disabled={ai.busy}>
       <Icon name="sparkles" />{ai.busy ? 'AI đang giải thích...' : 'AI giải thích vì sao sai'}
     </GuardedAction>
     {remaining && !ai.busy && <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-ink-2)' }}>{remaining}</span>}

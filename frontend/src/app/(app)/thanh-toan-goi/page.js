@@ -10,6 +10,7 @@ import { usePlans } from '@/hooks/usePlanAccess';
 import { usePlan } from '@/components/tier/useTier';
 import { FEATURES, formatLimit, planValue } from '@/lib/plan-access.mjs';
 import { planKey } from '@/lib/tier.mjs';
+import { TrialButton, missingText, useTrial } from '@/components/billing/TrialInvite';
 import styles from './page.module.css';
 
 const CYCLES = [
@@ -17,7 +18,7 @@ const CYCLES = [
   ['NAM', 'Hàng năm', 'năm'],
 ];
 
-const ROWS = ['GIOI_HAN_THE', 'AI', 'ANH', 'TTS', 'PHAT_AM'];
+const ROWS = ['GIOI_HAN_THE', 'BAI_NANG_CAO', 'AI_GIAI_THICH', 'AI_SUA_CAU', 'AI_TAO_THE', 'ANH', 'TTS', 'PHAT_AM', 'LUYEN_TAP', 'THONG_KE_NANG_CAO'];
 const SOURCE = { DUNG_THU: 'dùng thử', HSSV: 'ưu đãi học sinh, sinh viên', MUA: '' };
 
 const formatPrice = value => `${Number(value || 0).toLocaleString('vi-VN')} đ`;
@@ -34,7 +35,7 @@ export default function ThanhToanGoiPage() {
   const client = useQueryClient();
   const [selected, setSelected] = useState(null);
   const [pick, setPick] = useState(null);
-  const [cycle, setCycle] = useState('THANG');
+  const [cycle, setCycle] = useState('NAM');
   const [code, setCode] = useState('');
   const [appliedCode, setAppliedCode] = useState('');
   const [pending, setPending] = useState(false);
@@ -71,13 +72,9 @@ export default function ThanhToanGoiPage() {
     client.invalidateQueries({ queryKey: ['card-usage'] });
   };
 
-  const selectPlan = key => { setSelected(key); setCycle('THANG'); setError(''); };
+  const selectPlan = key => { setSelected(key); setCycle('NAM'); setError(''); };
 
-  const startTrial = async () => {
-    setOfferMessage('');
-    try { await apiFetch('/api/v1/me/subscription/trial', { method: 'POST' }); refresh(); setOfferMessage('Đã bật dùng thử Premium 7 ngày.'); }
-    catch (e) { setOfferMessage(e.message); }
-  };
+  const trial = useTrial();
 
   const studentAction = async path => {
     setOfferMessage('');
@@ -118,7 +115,7 @@ export default function ThanhToanGoiPage() {
     : `Từ ${formatPrice(pickPlan.giaThang)}/tháng. Chọn chu kỳ và mã khuyến mãi ở bước sau.`;
   const choose = code => { setPick(code); if (selected) setSelected(code === 'FREE' ? null : code); };
 
-  const neverSubscribed = subscription?.trangThai === 'CHUA_CO_GOI' && !current?.quanTri;
+  const showTrial = !current?.quanTri && (trial.eligible || trial.missing);
 
   return (
     <div className="page">
@@ -126,7 +123,7 @@ export default function ThanhToanGoiPage() {
         <div className="form-head">
           <div className="form-code"><span>Tài khoản</span></div>
           <h1 id="page-title">Gói dịch vụ</h1>
-          <p>Gói Free dùng mãi. Nâng cấp để có nhiều thẻ, nhiều lượt AI và chấm phát âm hơn.</p>
+          <p>Gói Free dùng mãi. Pro mở dạng bài nghe–viết, phân biệt cặp từ và AI giải thích mọi câu sai; Premium thêm ảnh AI và chấm phát âm nhiều hơn.</p>
         </div>
 
         <div className={styles.currentBanner}>
@@ -141,17 +138,18 @@ export default function ThanhToanGoiPage() {
           <CancelSubscriptionButton subscription={subscription} />
         </div>
 
-        {(neverSubscribed || (student?.hoatDong && !current?.quanTri)) && <div className={styles.offers}>
-          {neverSubscribed && <div className={styles.offer}>
+        {(showTrial || trial.message || (student?.hoatDong && !current?.quanTri)) && <div className={styles.offers}>
+          {showTrial && <div className={styles.offer}>
             <Icon name="star" />
-            <div><strong>Dùng thử Premium 7 ngày miễn phí</strong><span>Mở toàn bộ quyền lợi Premium, không cần thanh toán. Mỗi tài khoản một lần.</span></div>
-            <button type="button" className="btn btn-primary btn-sm" onClick={startTrial}>Dùng thử ngay</button>
+            <div><strong>Dùng thử Premium 7 ngày miễn phí</strong><span>{trial.eligible ? 'Bạn đã học đều đặn, mở toàn bộ quyền lợi Premium mà không cần thanh toán. Mỗi tài khoản một lần.' : missingText(trial.missing)}</span></div>
+            {trial.eligible && <TrialButton trial={trial} />}
           </div>}
+          {trial.message && <p className="notice" role="status">{trial.message}</p>}
           {student?.hoatDong && !current?.quanTri && <div className={styles.offer}>
             <Icon name="user" />
             <div>
               <strong>Ưu đãi học sinh, sinh viên: {student.phanTramGiam >= 100 ? `${student.tenGoi} miễn phí ${student.soNgay} ngày` : `giảm ${student.phanTramGiam}% gói ${student.tenGoi}`}</strong>
-              <span>{student.xacMinh?.trangThai === 'DA_DUYET' ? (student.xacMinh.daNhanUuDaiAt ? 'Bạn đã nhận ưu đãi.' : 'Đã xác minh là học sinh, sinh viên.')
+              <span>{student.xacMinh?.trangThai === 'DA_DUYET' ? (student.xacMinh.daNhanUuDaiAt ? 'Bạn đã nhận ưu đãi.' : student.phanTramGiam < 100 ? `Đã xác minh. Phần giảm tự trừ khi bạn thanh toán gói ${student.tenGoi}.` : 'Đã xác minh là học sinh, sinh viên.')
                 : student.xacMinh?.trangThai === 'CHO_DUYET' ? 'Ảnh thẻ đang chờ quản trị viên duyệt.'
                 : student.xacMinh?.trangThai === 'TU_CHOI' ? `Yêu cầu bị từ chối: ${student.xacMinh.lyDoTuChoi || ''}`
                 : `Xác minh tự động nếu email tài khoản thuộc tên miền ${student.tenMien.join(', ') || 'trường học'}.`}</span>

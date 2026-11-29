@@ -57,7 +57,7 @@ export function SettingsMenu({ user, avatar, tier, plan, isAdmin, open, onOpenCh
   const theme = useSyncExternalStore(themeSubscribe, themeSnapshot, () => 'system');
   const sound = useSyncExternalStore(soundSubscribe, soundSnapshot, () => true);
   const { of } = usePlanAccess(!!user);
-  const ai = of('AI');
+  const ai = of('AI_GIAI_THICH');
   const tierLabel = TIERS[tier]?.label;
   const planLine = tier === 'admin' ? 'Quản trị viên' : plan?.soNgayConLai != null ? `${tierLabel} · còn ${plan.soNgayConLai} ngày` : tierLabel ? `Gói ${tierLabel}` : 'Cài đặt';
 
@@ -101,7 +101,7 @@ export function SettingsMenu({ user, avatar, tier, plan, isAdmin, open, onOpenCh
       </div>
 
       {tier === 'free' && <div className="settings-plan">
-        <span>{ai && ai.remaining != null ? <>Còn <b>{ai.remaining}/{ai.limit}</b> lượt AI hôm nay</> : <>Bạn đang dùng gói <b>Free</b></>}</span>
+        <span>{ai && ai.remaining != null ? <>Còn <b>{ai.remaining}/{ai.limit}</b> lượt AI giải thích hôm nay</> : <>Bạn đang dùng gói <b>Free</b></>}</span>
         <Link href="/thanh-toan-goi" role="menuitem">Nâng cấp</Link>
       </div>}
 

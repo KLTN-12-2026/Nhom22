@@ -34,6 +34,10 @@ public record UpdateOfferRequest(
         @NotNull(message = "Chọn trạng thái")
         Boolean hoatDong,
 
+        @Min(value = 0, message = "Số ngày học tối thiểu từ 0 đến 60")
+        @Max(value = 60, message = "Số ngày học tối thiểu từ 0 đến 60")
+        Integer soNgayHocToiThieu,
+
         @NotNull(message = "Nhập lý do từ 10 đến 500 ký tự")
         @Size(min = 10, max = 500, message = "Nhập lý do từ 10 đến 500 ký tự")
         String lyDo,

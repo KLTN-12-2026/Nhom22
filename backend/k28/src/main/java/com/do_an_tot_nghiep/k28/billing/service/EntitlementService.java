@@ -121,6 +121,15 @@ public class EntitlementService {
     }
 
     @Transactional(readOnly = true)
+    public void requireAdvancedPractice(Long nguoiDungId, String tenDangBai) {
+        plan(nguoiDungId).filter(goi -> !goi.isBaiNangCao()).ifPresent(goi -> {
+            Optional<GoiDichVu> nangCap = upgrade(goi, GoiDichVu::isBaiNangCao);
+            throw denied("BAI_NANG_CAO", nangCap, "Gói " + goi.getTen() + " chưa có dạng bài " + tenDangBai
+                    + nangCap.map(g -> ". Gói " + g.getTen() + " mở dạng bài này").orElse(""), Map.of());
+        });
+    }
+
+    @Transactional(readOnly = true)
     public Optional<DangKyGoi> latest(Long nguoiDungId) {
         return current(nguoiDungId)
                 .or(() -> dangKyGoi.findFirstByNguoiDungIdOrderByIdDesc(nguoiDungId));

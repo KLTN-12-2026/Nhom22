@@ -20,7 +20,7 @@ export const NAV = [
     { key: 'notebook', label: 'Sổ tay', icon: 'notebook', href: '/so-tay' }
   ] },
   { group: 'Công cụ AI', items: [
-    { key: 'ai-workshop', label: 'Xưởng thẻ AI', icon: 'sparkles', href: '/ai-xuong-the', feature: 'AI', subs: [
+    { key: 'ai-workshop', label: 'Xưởng thẻ AI', icon: 'sparkles', href: '/ai-xuong-the', feature: 'AI_TAO_THE', subs: [
       { key: 'ai-sentence', label: 'Viết câu', icon: 'edit', href: '/ai-viet-cau' },
       { key: 'ai-history', label: 'Lịch sử AI', icon: 'clock', href: '/ai-lich-su' }
     ] },

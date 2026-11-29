@@ -50,7 +50,7 @@ class FR13ServiceOpsTest extends AbstractIntegrationTest {
     void fr13_updateQuotasIsAtomicVersionedAuditedAndAppliesImmediately() throws Exception {
         Actor admin = actor(true);
         Actor learner = actor(false);
-        int proAi = limit("PRO", "AI");
+        int proAi = limit("PRO", "AI_TAO_THE");
         int proTts = limit("PRO", "TTS");
         try {
             mockMvc.perform(get("/api/v1/admin/service-quotas").cookie(learner.session()))
@@ -59,20 +59,20 @@ class FR13ServiceOpsTest extends AbstractIntegrationTest {
                             .cookie(admin.session()))
                     .andExpect(status().isOk())
                     .andReturn().getResponse().getContentAsString());
-            assertThat(list.size()).isEqualTo(15);
-            JsonNode ai = find(list, "PRO", "AI");
+            assertThat(list.size()).isEqualTo(21);
+            JsonNode ai = find(list, "PRO", "AI_TAO_THE");
             JsonNode tts = find(list, "PRO", "TTS");
             assertThat(ai.get("soLuotNgay").asInt()).isEqualTo(proAi);
 
-            update(admin, List.of(item("PRO", "AI", proAi + 5, ai.get("version").asLong()),
+            update(admin, List.of(item("PRO", "AI_TAO_THE", proAi + 5, ai.get("version").asLong()),
                     item("PRO", "TTS", proTts + 1, tts.get("version").asLong() + 7)), REASON)
                     .andExpect(status().isConflict());
-            assertThat(limit("PRO", "AI")).isEqualTo(proAi);
+            assertThat(limit("PRO", "AI_TAO_THE")).isEqualTo(proAi);
 
-            update(admin, List.of(item("PRO", "AI", proAi + 5, ai.get("version").asLong()),
+            update(admin, List.of(item("PRO", "AI_TAO_THE", proAi + 5, ai.get("version").asLong()),
                     item("PRO", "TTS", proTts, tts.get("version").asLong())), REASON)
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$[?(@.goiMa == 'PRO' && @.loai == 'AI')].soLuotNgay").value(proAi + 5));
+                    .andExpect(jsonPath("$[?(@.goiMa == 'PRO' && @.loai == 'AI_TAO_THE')].soLuotNgay").value(proAi + 5));
             assertThat(auditCount()).isEqualTo(1);
             String raw = jdbc.queryForObject("SELECT CONCAT(ten_doi_tuong, '|', ly_do, '|', truoc_json, '|', sau_json) "
                     + "FROM nhat_ky_quan_tri WHERE hanh_dong = 'SUA_HAN_MUC' AND nguoi_thuc_hien_id = ?",
@@ -82,20 +82,20 @@ class FR13ServiceOpsTest extends AbstractIntegrationTest {
 
             mockMvc.perform(get("/api/v1/me/service-quota").cookie(learner.session()))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.hanMuc[?(@.loai == 'AI')].gioiHan").value(proAi + 5));
+                    .andExpect(jsonPath("$.hanMuc[?(@.loai == 'AI_TAO_THE')].gioiHan").value(proAi + 5));
 
-            update(admin, List.of(item("PRO", "AI", 1, ai.get("version").asLong())), REASON)
+            update(admin, List.of(item("PRO", "AI_TAO_THE", 1, ai.get("version").asLong())), REASON)
                     .andExpect(status().isConflict());
-            update(admin, List.of(item("PRO", "AI", 1, 0), item("PRO", "AI", 2, 0)), REASON)
+            update(admin, List.of(item("PRO", "AI_TAO_THE", 1, 0), item("PRO", "AI_TAO_THE", 2, 0)), REASON)
                     .andExpect(status().isBadRequest());
-            update(admin, List.of(item("KHONG", "AI", 1, 0)), REASON).andExpect(status().isNotFound());
-            update(admin, List.of(item("PRO", "AI", 10001, 0)), REASON).andExpect(status().isBadRequest());
-            update(admin, List.of(item("PRO", "AI", 1, 0)), "ngắn")
+            update(admin, List.of(item("KHONG", "AI_TAO_THE", 1, 0)), REASON).andExpect(status().isNotFound());
+            update(admin, List.of(item("PRO", "AI_TAO_THE", 10001, 0)), REASON).andExpect(status().isBadRequest());
+            update(admin, List.of(item("PRO", "AI_TAO_THE", 1, 0)), "ngắn")
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.fieldErrors[0].field").value("lyDo"));
             assertThat(auditCount()).isEqualTo(1);
         } finally {
-            jdbc.update("UPDATE han_muc_dich_vu SET so_luot_ngay = ? WHERE goi_ma = 'PRO' AND loai = 'AI'", proAi);
+            jdbc.update("UPDATE han_muc_dich_vu SET so_luot_ngay = ? WHERE goi_ma = 'PRO' AND loai = 'AI_TAO_THE'", proAi);
             jdbc.update("UPDATE han_muc_dich_vu SET so_luot_ngay = ? WHERE goi_ma = 'PRO' AND loai = 'TTS'", proTts);
         }
     }
@@ -105,23 +105,23 @@ class FR13ServiceOpsTest extends AbstractIntegrationTest {
         Actor admin = actor(true);
         Actor first = actor(false);
         Actor second = actor(false);
-        usageRow(first.id(), "2020-03-02", "AI", 3, 1);
-        usageRow(second.id(), "2020-03-03", "AI", 2, 0);
+        usageRow(first.id(), "2020-03-02", "AI_TAO_THE", 3, 1);
+        usageRow(second.id(), "2020-03-03", "AI_TAO_THE", 2, 0);
         usageRow(first.id(), "2020-03-03", "TTS", 4, 0);
-        usageRow(first.id(), "2020-03-10", "AI", 50, 0);
-        aiRow(first.id(), "AI", "2020-03-02", "LOI");
-        aiRow(first.id(), "AI", "2020-03-02", "LOI");
-        aiRow(first.id(), "AI", "2020-03-03", "KHONG_XAC_DINH");
-        aiRow(second.id(), "AI", "2020-03-03", "HOAN_TAT");
+        usageRow(first.id(), "2020-03-10", "AI_TAO_THE", 50, 0);
+        aiRow(first.id(), "AI_TAO_THE", "2020-03-02", "LOI");
+        aiRow(first.id(), "AI_TAO_THE", "2020-03-02", "LOI");
+        aiRow(first.id(), "AI_TAO_THE", "2020-03-03", "KHONG_XAC_DINH");
+        aiRow(second.id(), "AI_TAO_THE", "2020-03-03", "HOAN_TAT");
         aiRow(second.id(), "ANH", "2020-03-04", "LOI");
-        aiRow(second.id(), "AI", "2020-03-12", "LOI");
+        aiRow(second.id(), "AI_TAO_THE", "2020-03-12", "LOI");
 
         JsonNode body = jsonMapper.readTree(mockMvc.perform(get("/api/v1/admin/service-usage").cookie(admin.session())
                         .param("tuNgay", "2020-03-01").param("denNgay", "2020-03-07"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.muiGio").value("Asia/Ho_Chi_Minh"))
                 .andReturn().getResponse().getContentAsString());
-        JsonNode ai = service(body, "AI");
+        JsonNode ai = service(body, "AI_TAO_THE");
         assertThat(ai.get("soLuotDung").asLong()).isEqualTo(5);
         assertThat(ai.get("soDangGiu").asLong()).isEqualTo(1);
         assertThat(ai.get("soNguoiDung").asLong()).isEqualTo(2);
@@ -135,7 +135,7 @@ class FR13ServiceOpsTest extends AbstractIntegrationTest {
 
         mockMvc.perform(get("/api/v1/admin/service-usage").cookie(admin.session()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.dichVu.length()").value(5));
+                .andExpect(jsonPath("$.dichVu.length()").value(7));
         mockMvc.perform(get("/api/v1/admin/service-usage").cookie(admin.session())
                         .param("tuNgay", "2020-01-01").param("denNgay", "2020-06-01"))
                 .andExpect(status().isBadRequest())
