@@ -8,6 +8,10 @@ export const FEATURES = {
   LUYEN_TAP: { label: 'Bài luyện tập', unit: 'bài luyện tập', quota: 'hanMucLuyenTap', icon: 'practice' },
   THONG_KE_NANG_CAO: { label: 'Thống kê nâng cao', flag: 'thongKeNangCao', icon: 'chart' },
   BAI_NANG_CAO: { label: 'Dạng bài nghe–viết và phân biệt cặp từ', flag: 'baiNangCao', icon: 'practice' },
+  CA_NHAN_HOA: { label: 'Ôn riêng từ hồ sơ lỗi, AI nhớ lỗi hay lặp, dự báo mục tiêu thi', flag: 'caNhanHoa', icon: 'target' },
+  PHAT_AM_CHUYEN_SAU: { label: 'Theo dõi phát âm từng âm và bài luyện âm yếu', flag: 'phatAmChuyenSau', icon: 'mic' },
+  HOI_THOAI_AI: { label: 'Luyện hội thoại AI bằng từ đang học', flag: 'hoiThoaiAi', icon: 'sparkles' },
+  HOI_THOAI: { label: 'Hội thoại AI', unit: 'lượt hội thoại AI', quota: 'hanMucHoiThoai', flag: 'hoiThoaiAi', icon: 'sparkles' },
   GIOI_HAN_THE: { label: 'Số thẻ tối đa', limit: 'gioiHanThe', icon: 'decks' }
 };
 

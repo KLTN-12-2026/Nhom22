@@ -59,6 +59,7 @@ public class PracticeService {
     static final String TAT_CA_BO = "Tất cả bộ của tôi";
     static final String SO_TAY_TEN = "Sổ tay từ khó";
     static final String VUA_HOC_TEN = "Từ vừa học cần ôn";
+    static final String HO_SO_LOI_TEN = "Ôn riêng từ hồ sơ lỗi";
     static final int GIOI_HAN_DU_LIEU_AI = 2000;
 
     private final BaiLuyenRepository practices;
@@ -71,6 +72,7 @@ public class PracticeService {
     private final TtsService ttsService;
     private final NotebookService notebookService;
     private final RecentReviewService recentReviewService;
+    private final PersonalReviewService personalReview;
     private final QuotaService quota;
     private final EntitlementService entitlements;
     private final AiTaskService aiTasks;
@@ -87,6 +89,12 @@ public class PracticeService {
         List<Long> picked = request.cardIds();
         if (nguon == NguonBaiLuyen.SO_TAY && boTheId != null) {
             throw new ApiException(ErrorCode.VALIDATION_FAILED, "boTheId", "Không chọn bộ thẻ khi luyện từ sổ tay");
+        }
+        if (nguon == NguonBaiLuyen.HO_SO_LOI && boTheId != null) {
+            throw new ApiException(ErrorCode.VALIDATION_FAILED, "boTheId", "Không chọn bộ thẻ khi ôn từ hồ sơ lỗi");
+        }
+        if (nguon == NguonBaiLuyen.HO_SO_LOI) {
+            entitlements.requirePersonalization(userId, "bài ôn riêng từ hồ sơ lỗi");
         }
         if (nguon == NguonBaiLuyen.VUA_HOC && boTheId != null) {
             throw new ApiException(ErrorCode.VALIDATION_FAILED, "boTheId", "Không chọn bộ thẻ khi luyện từ vừa học");
@@ -122,6 +130,8 @@ public class PracticeService {
             pool = pick(notebookService.cardIds(userId), cards);
         } else if (nguon == NguonBaiLuyen.VUA_HOC) {
             pool = pick(recentReviewService.cardIds(userId, request.ratings()), cards);
+        } else if (nguon == NguonBaiLuyen.HO_SO_LOI) {
+            pool = pick(personalReview.cardIds(userId), cards);
         } else if (boTheId != null) {
             String deck = String.valueOf(boTheId);
             pool = distract.stream().filter(card -> card.boTheId().equals(deck)).toList();
@@ -133,6 +143,8 @@ public class PracticeService {
                     ? "Các thẻ đã chọn đang tạm ngưng, chưa thể luyện."
                     : nguon == NguonBaiLuyen.SO_TAY
                     ? "Sổ tay đang trống, chưa có từ nào để luyện."
+                    : nguon == NguonBaiLuyen.HO_SO_LOI
+                    ? "Chưa có lỗi nào trong " + PersonalReviewService.SO_NGAY + " ngày qua để ôn riêng."
                     : nguon == NguonBaiLuyen.VUA_HOC
                     ? "Chưa có từ nào vừa học trong " + RecentReviewService.SO_NGAY + " ngày qua khớp mức đã chọn."
                     : "Chưa có thẻ nào để luyện. Thêm thẻ vào bộ trước.");

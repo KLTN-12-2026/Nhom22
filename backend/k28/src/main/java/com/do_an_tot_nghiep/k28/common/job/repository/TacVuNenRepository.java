@@ -2,6 +2,8 @@ package com.do_an_tot_nghiep.k28.common.job.repository;
 
 import com.do_an_tot_nghiep.k28.common.job.entity.TacVuNen;
 import com.do_an_tot_nghiep.k28.common.job.entity.enums.TrangThaiTacVu;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -45,4 +47,36 @@ public interface TacVuNenRepository extends JpaRepository<TacVuNen, Long> {
                @Param("now") Instant now);
 
     List<TacVuNen> findTop50ByTrangThaiAndKhoaDenAtBefore(TrangThaiTacVu trangThai, Instant now);
+
+    long countByTrangThaiAndKhoaDenAtBefore(TrangThaiTacVu trangThai, Instant now);
+
+    @Query(value = """
+            select t from TacVuNen t
+            where (:trangThai is null or t.trangThai = :trangThai)
+              and (:loai is null or t.loai = :loai)
+            order by t.id desc
+            """, countQuery = """
+            select count(t) from TacVuNen t
+            where (:trangThai is null or t.trangThai = :trangThai)
+              and (:loai is null or t.loai = :loai)
+            """)
+    Page<TacVuNen> adminPage(@Param("trangThai") TrangThaiTacVu trangThai, @Param("loai") String loai,
+                             Pageable pageable);
+
+    @Query("""
+            select t.loai as loai, t.trangThai as trangThai, count(t) as soLuong
+            from TacVuNen t
+            group by t.loai, t.trangThai
+            order by t.loai
+            """)
+    List<TypeStateRow> typeStateCounts();
+
+    interface TypeStateRow {
+
+        String getLoai();
+
+        TrangThaiTacVu getTrangThai();
+
+        long getSoLuong();
+    }
 }

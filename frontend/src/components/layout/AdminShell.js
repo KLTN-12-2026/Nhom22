@@ -10,7 +10,6 @@ import { useAvatar } from '@/hooks/useAvatar';
 import { useEventStream } from '@/hooks/useEventStream';
 import { apiFetch, logout } from '@/lib/api-client';
 import '@/styles/admin.css';
-import { SkinOff } from '@/components/skin/SkinSync';
 
 export const ADMIN_NAV = [
   { group: 'Hằng ngày', tab: 'daily', items: [
@@ -30,8 +29,8 @@ export const ADMIN_NAV = [
     { key: 'revenue', icon: 'chart', label: 'Doanh thu', href: '/quan-tri/doanh-thu' },
     { key: 'services', icon: 'clock', label: 'Dịch vụ và hạn mức', href: '/quan-tri/dich-vu' },
     { key: 'announcements', icon: 'bell', label: 'Thông báo hệ thống', href: '/quan-tri/thong-bao' },
-    { key: 'skins', icon: 'calendar', label: 'Lịch giao diện lễ hội', href: '/quan-tri/giao-dien' },
     { key: 'audit', icon: 'file', label: 'Nhật ký thao tác', href: '/quan-tri/nhat-ky' },
+    { key: 'jobs', icon: 'refresh', label: 'Tác vụ nền', href: '/quan-tri/tac-vu' },
   ] },
 ];
 
@@ -165,7 +164,7 @@ export function AdminShell({ children, user }) {
             </div>
           </div>
         </header>
-        <main className="adm-content" id="main"><SkinOff />{children}</main>
+        <main className="adm-content" id="main">{children}</main>
       </div>
     </div>
   );

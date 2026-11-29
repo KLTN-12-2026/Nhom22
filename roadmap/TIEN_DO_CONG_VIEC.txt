@@ -1,0 +1,74 @@
+TIẾN ĐỘ CÔNG VIỆC — VocabLearning
+Cập nhật: 30/11/2026. Nhánh làm việc: huynh_gia_pho_be. Nguồn số liệu: roadmap/TienDoDuKien_backend.md, roadmap/TienDoDuKien_fronend.md, kết quả chạy test 30/11/2026.
+
+======================================================================
+1. TỔNG QUAN
+======================================================================
+  Backend : 58/73 bước đã tick (79%). 15 bước chưa tick, phần lớn chỉ còn chờ gọi dịch vụ thật hoặc Postman.
+  Frontend: 44/58 bước đã tick (76%). 14 bước chưa tick, gồm 8 bước kiểm thử/triển khai GĐ4–GĐ5.
+  Test BE : 640 test, 639 đạt (1 lỗi có sẵn FR04LibrarySearchTest).
+  Test FE : 161 test, 159 đạt (2 lỗi mascot có sẵn). npm run build: thành công.
+  DB dev  : Flyway đã chạy tới V55.
+
+======================================================================
+2. ĐÃ LÀM NGÀY 30/11/2026
+======================================================================
+
+2.1 Ưu tiên 1 — sửa mô hình gói (B3.28 / F3.28, làm trước đó trong ngày)
+  - Tách hạn mức AI Free theo tính năng: tạo thẻ 1, giải thích 2, sửa câu 1 lượt/ngày.
+  - Luyện tập Free 15 bài/ngày; khóa dạng nghe–viết và phân biệt cặp cho Free.
+  - Dùng thử Premium chỉ mở sau 3 ngày học đủ điều kiện.
+  - Ưu đãi HSSV đổi thành giảm 50% gói Pro.
+
+2.2 Ưu tiên 2 — lý do trả tiền ngoài số lượt (B3.29 / F3.29)
+  BE (migration V54__ca_nhan_hoa.sql, V55__nguon_ho_so_loi.sql):
+  - Cờ gói mới: ca_nhan_hoa (Pro, Premium), phat_am_chuyen_sau và hoi_thoai_ai (Premium); hạn mức mới HOI_THOAI (Premium 60/ngày).
+  - Ôn riêng từ hồ sơ lỗi: GET /practice/personal-review (mọi gói xem được), POST /practice/personal-review/plan (AI soạn bài ôn mỗi tuần từ lỗi 28 ngày, cần Pro), bài luyện nguon=HO_SO_LOI.
+  - Sửa câu nhớ lỗi hay lặp: gói Pro trở lên, AI nhận tóm tắt lỗi 30 câu gần nhất, trả thêm loiLapLai.
+  - Mục tiêu thi: GET/PUT/DELETE /me/exam-goal; mọi gói thấy số từ cần học mỗi ngày; Pro trở lên thấy tốc độ 14 ngày, ngày dự kiến đạt và kịp/không kịp.
+  - Phát âm từng âm: Azure chấm tới âm vị (IPA), lưu bảng diem_am_vi; GET /pronunciation/phonemes (7/30/90 ngày, âm yếu, so với kỳ trước, mẹo cho người Việt), GET /pronunciation/phonemes/drill (từ của chính người học có âm đó).
+  - Hội thoại AI: /ai/conversations; AI dùng 6 từ người học đang học, nhận xét từng tin nhắn, ghi từ đã dùng đúng; tối đa 20 lượt người học/cuộc.
+  - Xóa tài khoản xóa thêm 3 bảng mới.
+  - Test mới FR15PersonalizationTest (TC-32…35), 5/5 đạt; sửa FR13ServiceOpsTest theo 8 loại hạn mức.
+  - Tài liệu: TK §6.9 mục "Lý do trả tiền ngoài số lượt", TK §19 TC-32…35, docs/luong-backend/B3.29-ca-nhan-hoa.md.
+  FE:
+  - Trang mới: /on-tap-ca-nhan, /muc-tieu-thi, /phat-am-am-vi, /hoi-thoai-ai.
+  - /ai-viet-cau hiện "Lỗi bạn hay lặp lại".
+  - plan-access: quyền lợi CA_NHAN_HOA, PHAT_AM_CHUYEN_SAU, HOI_THOAI_AI, HOI_THOAI; bảng so sánh gói và hộp nâng cấp đưa 3 quyền lợi mới lên đầu.
+  - Rail: Ôn riêng từ lỗi, Hội thoại AI, Phát âm từng âm, Mục tiêu thi.
+
+2.3 Ưu tiên 3 — hộp nâng cấp đúng lúc (F3.28)
+  - Mở sau kết quả tốt: chuỗi ≥ 7 ngày (/hom-nay) và tổng kết tuần có học (/tong-ket-tuan), tối đa 1 lần/ngày.
+  - Free được mời quyền lợi cá nhân hóa (Pro), Pro được mời hội thoại AI (Premium); Premium/Admin không bị mời.
+  - Tiêu đề là lời khen, nội dung ghi rõ nhận được gì; quyền lợi ghi số cụ thể theo ngày.
+  - Dòng giá: "Gói năm X đ, khoảng Y đ/tháng (gói tháng Z đ)"; trang thanh toán vẫn chọn sẵn gói năm.
+
+2.4 Đồng bộ giao diện AI và màn còn thiếu
+  - Khung chung components/ai/AiShell.js cho mọi trang AI: thanh tab công cụ (Xưởng thẻ, Giải thích ngữ cảnh, Viết câu, Ôn riêng từ lỗi, Hội thoại, Lịch sử) có số lượt còn lại, đầu trang thống nhất, đồng hồ hạn mức, chú thích chung.
+  - Trang mới /ai-giai-thich (UI30, trước đây chỉ có ở mockup) gọi BE thật.
+  - /ai-lich-su viết lại: nhãn hạn mức tiếng Việt, lọc đủ 7 loại yêu cầu AI.
+  - Hộp chi tiết yêu cầu AI hiện được kết quả mọi loại.
+  - Ghép từ: đổi từ 2 cột sang lưới thẻ xáo trộn ("ma trận thẻ"), thẻ có nhãn EN/VI, cặp đúng biến mất.
+
+2.5 Kiểm chứng trên máy (30/11/2026)
+  - BE dev khởi động lại, Flyway chạy V54, V55 (V55 tách riêng vì DB dev đã chạy bản V54 trước khi bổ sung ràng buộc bai_luyen.nguon).
+  - Trên FE dev (cổng 3000) với tài khoản Premium thử: tạo hội thoại → AI mở đầu → gửi câu → AI trả lời + nhận xét, hạn mức 60 → 58; các trang /ai-giai-thich, /muc-tieu-thi, /on-tap-ca-nhan, /phat-am-am-vi tải không lỗi console; Ghép từ hiển thị 10 thẻ/3 cột, nối đúng một cặp thì 2 thẻ ẩn.
+
+======================================================================
+3. TRẠNG THÁI THEO GIAI ĐOẠN
+======================================================================
+  GĐ0–GĐ2 (nền tảng, nội dung, học SRS, luyện tập): BE xong; FE còn F2.2 (kiểm mất mạng / 409).
+  GĐ3 (AI, phát âm, thống kê, gói, quản trị): BE code xong toàn bộ; chưa tick vì chờ dịch vụ thật (B3.2, B3.3, B3.4a, B3.4b, B3.12a), Postman (B3.14–B3.18, B3.25, B3.26, B3.28, B3.29), test support (B3.25). FE còn F3.2, F3.10, F3.26, F3.28, F3.29.
+  GĐ4 (kiểm thử chất lượng): BE B4.x đã tick; FE F4.1–F4.4 chưa làm.
+  GĐ5 (triển khai, bàn giao): BE B5.1–B5.3 đã tick, B5.4 diễn tập chưa làm; FE F5.1–F5.4 chưa làm.
+
+======================================================================
+4. VIỆC NÊN LÀM TIẾP (theo thứ tự)
+======================================================================
+  1. Gắn khóa OPENAI_API_KEY và AZURE_SPEECH_KEY, chạy mỗi tính năng AI/phát âm một lần thật rồi tick B3.2, B3.3, B3.4a, B3.4b; xác nhận âm vị Azure cho B3.29. Demo nên đặt app.speech.provider=azure.
+  2. Xác thực connector Postman, chạy /postman-sync cho B3.14…B3.29.
+  3. Viết test TC-28 cho phiếu hỗ trợ (B3.25).
+  4. Cập nhật mockup Ghép từ theo lưới thẻ (người dùng đã xác nhận giao diện 30/11/2026).
+  5. Cập nhật mockup cho các trang mới; kiểm mobile 390 px các trang AI và cá nhân hóa.
+  6. GĐ4–GĐ5 FE: Playwright E2E, responsive/a11y, Lighthouse, build production, hướng dẫn có ảnh, diễn tập demo.
+  7. Sửa lỗi có sẵn: FR04LibrarySearchTest, 2 test mascot, lỗi eslint react-hooks ở luyen-tap-lam-bai và ai-xuong-the.

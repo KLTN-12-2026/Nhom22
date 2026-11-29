@@ -49,7 +49,7 @@ export default function WeeklySummaryPage() {
   });
   const r = query.data;
   const empty = r && !r.soLuotOn && !r.soCauLuyen;
-  useUpsellMoment(!!r && !empty);
+  useUpsellMoment(!!r && !empty, 'Tuần này bạn đã học đều, xem tiếp bước kế tiếp');
   const improved = r?.kyNang?.filter(k => k.tienBo) || [];
   const thin = r?.kyNang?.filter(k => !k.duDuLieu).map(k => label(SKILL, k.kyNang)) || [];
 

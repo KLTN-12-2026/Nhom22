@@ -307,7 +307,7 @@ export default function TodayPage() {
     queryFn: () => apiFetch(`/api/v1/learning/today${qs ? `?${qs}` : ''}`),
     placeholderData: (prev) => prev
   });
-  useUpsellMoment(!!plan?.homNayDaTinhChuoi && (plan?.chuoiNgay || 0) >= 7);
+  useUpsellMoment(!!plan?.homNayDaTinhChuoi && (plan?.chuoiNgay || 0) >= 7, `Chuỗi ${plan?.chuoiNgay || 0} ngày, bạn đã có thói quen học`);
 
   const { data: activity } = useQuery({
     queryKey: ['statistics-overview-week', plan?.ngay],

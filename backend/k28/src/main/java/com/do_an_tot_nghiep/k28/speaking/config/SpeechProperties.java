@@ -13,6 +13,9 @@ public record SpeechProperties(
         int maxKyTu,
         Duration connectTimeout,
         Duration readTimeout,
+        double nguongLoi,
+        boolean ghiLoiMoPhong,
+        Duration giuGhiAm,
         Azure azure,
         Fake fake
 ) {

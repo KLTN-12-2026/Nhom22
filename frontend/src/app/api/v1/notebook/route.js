@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { proxyOrMock } from '@/app/api/v1/_mock/backend';
 import { mockStore, visibleNotebook } from '@/app/api/v1/_mock/store';
 
-const GROUPS = ['NGHIA', 'CHINH_TA', 'NGHE', 'NGU_CANH', 'CAP_NHAM'];
+const GROUPS = ['NGHIA', 'CHINH_TA', 'NGHE', 'NGU_CANH', 'CAP_NHAM', 'PHAT_AM'];
 
 function list(req) {
   const params = req.nextUrl.searchParams;

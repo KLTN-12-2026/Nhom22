@@ -19,7 +19,6 @@ import { useTier, useTierAttribute } from '@/components/tier/useTier';
 import { TierAvatarOrnament, TierHeader } from '@/components/tier/TierHeader';
 import { UpgradeDialog } from '@/components/billing/PlanAccess';
 import { NAV, Rail } from './Rail';
-import { SkinSync } from '@/components/skin/SkinSync';
 
 const HOME = '/hom-nay';
 const pending = href => isPendingRoute(href);
@@ -118,7 +117,6 @@ export function AppShell({ children, user, isAdmin = false }) {
           {children}
         </main>
         {user && <UpgradeDialog />}
-        {user && <SkinSync />}
       </div>
 
       <nav className="bottom-nav" hidden={pathname === '/hoc-phien' || pathname === '/luyen-tap-lam-bai'} aria-label="Điều hướng chính">

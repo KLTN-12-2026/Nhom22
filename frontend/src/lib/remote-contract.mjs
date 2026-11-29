@@ -1,5 +1,5 @@
 export const AI_STATUS = { CHO: 'Đang chờ', DANG_XU_LY: 'Đang xử lý', HOAN_TAT: 'Hoàn tất', LOI: 'Lỗi', KHONG_XAC_DINH: 'Chưa xác định' };
-export const AI_TYPE = { TAO_THE: 'Tạo thẻ', NGU_CANH: 'Giải thích ngữ cảnh', SUA_CAU: 'Viết câu', ANH_THE: 'Tạo ảnh' };
+export const AI_TYPE = { TAO_THE: 'Tạo thẻ', NGU_CANH: 'Giải thích ngữ cảnh', SUA_CAU: 'Viết câu', ANH_THE: 'Tạo ảnh', GIAI_THICH_LOI: 'Giải thích câu sai', ON_TAP_CA_NHAN: 'Bài ôn riêng', HOI_THOAI: 'Hội thoại' };
 export const aiPending = status => ['CHO', 'DANG_XU_LY'].includes(status);
 export const localDate = (value = new Date(), zone = 'Asia/Ho_Chi_Minh') => new Intl.DateTimeFormat('sv-SE', { timeZone: zone }).format(new Date(value));
 export const dateTime = value => value ? new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'short', timeStyle: 'short' }).format(new Date(value)) : '—';

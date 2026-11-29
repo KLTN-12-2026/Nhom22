@@ -130,6 +130,34 @@ public class EntitlementService {
     }
 
     @Transactional(readOnly = true)
+    public boolean hasPersonalization(Long nguoiDungId) {
+        return plan(nguoiDungId).map(GoiDichVu::isCaNhanHoa).orElse(false);
+    }
+
+    @Transactional(readOnly = true)
+    public void requirePersonalization(Long nguoiDungId, String tenTinhNang) {
+        require(nguoiDungId, GoiDichVu::isCaNhanHoa, "CA_NHAN_HOA", tenTinhNang);
+    }
+
+    @Transactional(readOnly = true)
+    public void requireDeepPronunciation(Long nguoiDungId) {
+        require(nguoiDungId, GoiDichVu::isPhatAmChuyenSau, "PHAT_AM_CHUYEN_SAU", "theo dõi phát âm từng âm");
+    }
+
+    @Transactional(readOnly = true)
+    public void requireConversation(Long nguoiDungId) {
+        require(nguoiDungId, GoiDichVu::isHoiThoaiAi, "HOI_THOAI_AI", "luyện hội thoại với AI");
+    }
+
+    private void require(Long nguoiDungId, Predicate<GoiDichVu> co, String quyenLoi, String tenTinhNang) {
+        plan(nguoiDungId).filter(co.negate()).ifPresent(goi -> {
+            Optional<GoiDichVu> nangCap = upgrade(goi, co);
+            throw denied(quyenLoi, nangCap, "Gói " + goi.getTen() + " chưa có " + tenTinhNang
+                    + nangCap.map(g -> ". Gói " + g.getTen() + " có tính năng này").orElse(""), Map.of());
+        });
+    }
+
+    @Transactional(readOnly = true)
     public Optional<DangKyGoi> latest(Long nguoiDungId) {
         return current(nguoiDungId)
                 .or(() -> dangKyGoi.findFirstByNguoiDungIdOrderByIdDesc(nguoiDungId));

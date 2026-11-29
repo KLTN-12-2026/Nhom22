@@ -18,7 +18,7 @@ const CYCLES = [
   ['NAM', 'Hàng năm', 'năm'],
 ];
 
-const ROWS = ['GIOI_HAN_THE', 'BAI_NANG_CAO', 'AI_GIAI_THICH', 'AI_SUA_CAU', 'AI_TAO_THE', 'ANH', 'TTS', 'PHAT_AM', 'LUYEN_TAP', 'THONG_KE_NANG_CAO'];
+const ROWS = ['GIOI_HAN_THE', 'CA_NHAN_HOA', 'HOI_THOAI_AI', 'HOI_THOAI', 'PHAT_AM_CHUYEN_SAU', 'BAI_NANG_CAO', 'AI_GIAI_THICH', 'AI_SUA_CAU', 'AI_TAO_THE', 'ANH', 'TTS', 'PHAT_AM', 'LUYEN_TAP', 'THONG_KE_NANG_CAO'];
 const SOURCE = { DUNG_THU: 'dùng thử', HSSV: 'ưu đãi học sinh, sinh viên', MUA: '' };
 
 const formatPrice = value => `${Number(value || 0).toLocaleString('vi-VN')} đ`;

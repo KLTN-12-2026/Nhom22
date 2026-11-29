@@ -20,7 +20,10 @@ import com.do_an_tot_nghiep.k28.common.quota.QuotaService;
 import com.do_an_tot_nghiep.k28.common.quota.entity.enums.LoaiDichVu;
 import com.do_an_tot_nghiep.k28.common.web.PageResponse;
 import com.do_an_tot_nghiep.k28.ai.dto.AiFailureCount;
+import com.do_an_tot_nghiep.k28.billing.service.EntitlementService;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Optional;
 import java.util.Collection;
 import java.util.stream.Collectors;
 import java.util.EnumMap;
@@ -43,6 +46,8 @@ public class AiTaskService {
     private final AiClient aiClient;
     private final ImageClient imageClient;
     private final AiRequestMapper mapper;
+    private final EntitlementService entitlements;
+    private final SentenceMemory memory;
 
     @Transactional
     public AiRequestAcceptedResponse explain(Long userId, ContextExplanationRequest request) {
@@ -54,9 +59,31 @@ public class AiTaskService {
 
     @Transactional
     public AiRequestAcceptedResponse feedback(Long userId, SentenceFeedbackRequest request) {
-        return enqueue(userId, LoaiYeuCauAi.SUA_CAU, LoaiDichVu.AI_SUA_CAU, AiTaskPrompt.PHIEN_BAN_SUA_CAU,
+        String loiHayGap = entitlements.hasPersonalization(userId) ? memory.summary(userId) : null;
+        return enqueue(userId, LoaiYeuCauAi.SUA_CAU, LoaiDichVu.AI_SUA_CAU,
+                loiHayGap == null ? AiTaskPrompt.PHIEN_BAN_SUA_CAU : AiTaskPrompt.PHIEN_BAN_SUA_CAU_NHO_LOI,
                 aiClient.nhaCungCap(), AiTaskJobHandler.LOAI,
-                request.tu().strip(), null, request.cau().strip(), null);
+                request.tu().strip(), loiHayGap, request.cau().strip(), null);
+    }
+
+    @Transactional
+    public AiRequestAcceptedResponse personalReview(Long userId, String hoSo, String inputRef) {
+        return enqueue(userId, LoaiYeuCauAi.ON_TAP_CA_NHAN, LoaiDichVu.AI_GIAI_THICH,
+                AiTaskPrompt.PHIEN_BAN_ON_TAP_CA_NHAN, aiClient.nhaCungCap(), AiTaskJobHandler.LOAI,
+                inputRef, hoSo, null, null);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<AiRequestSummary> latest(Long userId, LoaiYeuCauAi loai, Instant since) {
+        return requests.findFirstByNguoiDungIdAndLoaiAndCreatedAtGreaterThanEqualOrderByIdDesc(userId, loai, since)
+                .map(y -> new AiRequestSummary(y.getId(), y.getTrangThai()));
+    }
+
+    public record AiRequestSummary(Long id, TrangThaiYeuCauAi trangThai) {
+
+        public boolean thatBai() {
+            return trangThai == TrangThaiYeuCauAi.LOI || trangThai == TrangThaiYeuCauAi.KHONG_XAC_DINH;
+        }
     }
 
     @Transactional

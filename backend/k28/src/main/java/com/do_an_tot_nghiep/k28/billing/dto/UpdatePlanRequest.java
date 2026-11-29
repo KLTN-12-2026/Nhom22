@@ -34,6 +34,12 @@ public record UpdatePlanRequest(
 
         Boolean baiNangCao,
 
+        Boolean caNhanHoa,
+
+        Boolean phatAmChuyenSau,
+
+        Boolean hoiThoaiAi,
+
         @NotNull(message = "Chọn trạng thái bán")
         Boolean hoatDong,
 

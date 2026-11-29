@@ -10,7 +10,8 @@ import { fetchAllPages } from '@/lib/fetch-all-pages';
 import { draftCommit, AI_STATUS } from '@/lib/remote-contract.mjs';
 import { RemoteState } from '@/components/remote/Remote';
 import { Icon } from '@/components/ui';
-import { GuardedAction, QuotaMeter } from '@/components/billing/PlanAccess';
+import { GuardedAction } from '@/components/billing/PlanAccess';
+import { AiShell } from '@/components/ai/AiShell';
 import styles from './page.module.css';
 
 export default function AiCardWorkshopPage() {
@@ -91,28 +92,7 @@ export default function AiCardWorkshopPage() {
   };
 
   return (
-    <div className={`page ${styles.page}`}>
-      <div className={styles.demoBar}>
-        <span>AI tạo thẻ nháp để bạn duyệt</span>
-        <Link href="/ai-lich-su">Lịch sử AI</Link>
-      </div>
-
-      <article className="sheet" aria-labelledby="page-title">
-        <nav className={styles.breadcrumb} aria-label="Đường dẫn">
-          <Link href="/hom-nay">Hôm nay</Link>
-          <span aria-hidden="true">/</span>
-          <span>Xưởng thẻ AI</span>
-        </nav>
-
-        <div className="form-head">
-          <div className="form-code">
-            <span>Học và mở rộng</span>
-            <span>AI</span>
-          </div>
-          <h1 id="page-title">Xưởng thẻ AI</h1>
-          <p>Từ một đoạn văn đến thẻ nháp bạn đã kiểm tra.</p>
-        </div>
-        <QuotaMeter feature="AI_TAO_THE" />
+    <AiShell title="Xưởng thẻ AI" description="Từ một đoạn văn đến thẻ nháp bạn đã kiểm tra." quota="AI_TAO_THE" wide>
 
         <p className={styles.status} role="status" aria-live="polite">{status || request.error || (request.data ? `${AI_STATUS[request.data.trangThai]}${request.data.moPhong ? " · Nhà cung cấp mô phỏng" : ""}` : "")}</p>
 
@@ -197,7 +177,6 @@ export default function AiCardWorkshopPage() {
             )}
           </section>
         </div></RemoteState>
-      </article>
-    </div>
+    </AiShell>
   );
 }

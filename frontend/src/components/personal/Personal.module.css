@@ -1,0 +1,28 @@
+.page { max-width: 1200px; }
+.grid { display: grid; gap: var(--sp-6); grid-template-columns: minmax(0, 1fr); align-items: start; }
+.panel { display: grid; gap: var(--sp-4); min-width: 0; }
+.panel h2 { font-size: var(--fs-h3); }
+.row { display: flex; gap: var(--sp-3); align-items: center; flex-wrap: wrap; }
+.spread { display: flex; gap: var(--sp-3); align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.bars { display: grid; gap: var(--sp-2); }
+.bar { display: grid; grid-template-columns: 9rem minmax(0, 1fr) 3rem; gap: var(--sp-3); align-items: center; font-size: var(--fs-small); }
+.track { height: .5rem; background: var(--field); border-radius: 999px; overflow: hidden; }
+.track span { display: block; height: 100%; background: var(--primary); }
+.list { display: grid; gap: var(--sp-2); padding: 0; margin: 0; list-style: none; }
+.item { display: grid; gap: var(--sp-1); padding: var(--sp-3) var(--sp-4); border: var(--rule) solid var(--primary-line); border-radius: var(--radius-btn); background: var(--field); }
+.word { font-family: var(--font-word); font-size: var(--fs-lead); color: var(--ink); }
+.lock { display: grid; gap: var(--sp-3); padding: var(--sp-5); border: var(--rule) dashed var(--primary-line); border-radius: var(--radius-btn); }
+.stats { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+.stat { display: grid; gap: var(--sp-1); padding: var(--sp-4); border: var(--rule) solid var(--primary-line); border-radius: var(--radius-btn); }
+.stat strong { font-size: var(--fs-h2); color: var(--ink); }
+.chat { display: grid; gap: var(--sp-3); max-height: 32rem; overflow-y: auto; padding: var(--sp-2); }
+.bubble { max-width: 85%; padding: var(--sp-3) var(--sp-4); border-radius: var(--radius-btn); background: var(--field); border: var(--rule) solid var(--primary-line); }
+.bubble[data-vai='NGUOI_HOC'] { justify-self: end; background: var(--primary-tint); }
+.note { margin-top: var(--sp-2); font-size: var(--fs-small); color: var(--ink-2); }
+.chips { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+.chip { padding: 2px var(--sp-2); border-radius: 999px; border: var(--rule) solid var(--primary-line); font-size: var(--fs-small); }
+.chip[data-used] { background: var(--primary-tint); border-color: var(--primary); }
+
+@media (min-width: 1024px) {
+  .grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+}

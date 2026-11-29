@@ -193,6 +193,7 @@ frontend/
 ### [ ] F3.2 Giải thích ngữ cảnh, viết câu & tự điền thẻ — UI30, UI31, UI16 ← B3.3
 - **Đối chiếu 27/11/2026:** UI31 `/ai-viet-cau` đã gọi `sentence-feedback`; còn thiếu UI30 và R-02 (FE chưa gọi `POST /ai/context-explanations`).
 - Không render HTML từ AI; hiển thị câu gốc, bản sửa, lỗi, giải thích tiếng Việt; nút báo cáo đầu ra sai.
+- **30/11/2026:** có trang riêng `/ai-giai-thich` (UI30) gọi BE thật; ngăn giải thích trên mặt thẻ (UI16) chưa nối.
 - Hiện trạng 07/11/2026: nhóm FE đã có giao diện mô phỏng UI31 `/ai-viet-cau` (bản sửa, "Vì sao sửa?", "Báo cáo phản hồi") và ngăn UI30 "Giải thích theo ngữ cảnh" trên mặt thẻ ("Đọc câu ví dụ", "Giải thích câu này", "Báo cáo đầu ra"); chờ B3.3 để thay dữ liệu mô phỏng.
 - **R-02:** trong `CardEditor`, gõ từ → nút "Gợi ý" gọi `context-explanations` → điền IPA, nghĩa, ví dụ, bản dịch vào form (không tự lưu); AI lỗi/429 hiện thông báo, form vẫn lưu tay được.
 - **Gọn** (S8).
@@ -236,10 +237,12 @@ frontend/
 - UI36 = bảng bộ thẻ × kỹ năng, có "Chưa đủ dữ liệu"; UI37 có mục "Từ đã vượt qua" (R-04).
 - **Gọn** (S9). **Cắt:** lưới màu từng từ.
 
-### [ ] F3.10 Dữ liệu & xóa tài khoản — UI44 ← B3.10
+### [x] F3.10 Dữ liệu & xóa tài khoản — UI44 ← B3.10
 - **Đối chiếu 27/11/2026:** FE chưa gọi `POST /me/deletion-requests`; chưa có nút xóa tài khoản trong `/ca-nhan`.
 - Xác nhận hai bước, hiển thị trạng thái xử lý.
 - **Gọn** (S9).
+- **Đã làm 30/11/2026:** trang `/ca-nhan/du-lieu` (tab "Dữ liệu"): tải tệp JSON (`GET /me/data-export`, 429 báo rõ), xóa tài khoản 2 bước theo UI44 (đọc phạm vi + xác nhận đã hiểu → email + mật khẩu, lỗi 400 tô đỏ trường, Admin có cảnh báo quản trị viên cuối, 202 hiện mã/phạm vi/trạng thái/thời điểm). Kiểm trên trình duyệt với BE dev: mật khẩu sai hiện lỗi trường, gửi đúng hiện màn "Đã nhận yêu cầu", job xóa `HOAN_TAT`; 390 px không cuộn ngang. `src/lib/privacy-data.mjs`.
+- **Kèm 30/11/2026:** `/quan-tri/tac-vu` (Tác vụ nền, nhóm Sổ sách): tổng theo trạng thái, lọc trạng thái/loại, bảng có mở chi tiết, xuất CSV, tự làm mới 30 giây; `src/lib/admin-jobs.mjs` + `tests/admin-jobs.test.mjs`. `/so-tay` thêm nhóm "Phát âm" và bằng chứng "Máy nghe được → từ mẫu".
 
 ### [x] F3.11 Quản trị vận hành — UI51 ← B3.11
 - Hạn mức và lượt dùng/lỗi theo dịch vụ.
@@ -327,7 +330,17 @@ frontend/
 - Cập nhật mockup tương ứng trước (`/ui-mockup`), rồi Next.js.
 - **Đã làm 30/11/2026:** `plan-access.mjs` bỏ `AI`, thêm `AI_TAO_THE`/`AI_GIAI_THICH`/`AI_SUA_CAU` và cờ `BAI_NANG_CAO`; `/ai-xuong-the` → `AI_TAO_THE`, `/ai-viet-cau` → `AI_SUA_CAU`, `AiMistakeExplain` → `AI_GIAI_THICH`, Rail, SettingsMenu theo loại mới. `/luyen-tap`: `NGHE_VIET`, `PHAN_BIET_CAP` có nhãn PRO với tài khoản không có cờ, chọn hoặc nộp thì mở hộp nâng cấp (không đổi lựa chọn). Dùng thử: `components/billing/TrialInvite.js` (`useTrial`, `TrialButton`, `TrialPanel`); UI12 `/hom-nay` thêm panel dùng thử (được dùng → nút; chưa đủ → "Học thêm N ngày…"); UI55 thay nút dùng thử cũ bằng cùng logic; `UpgradeDialog` có nút "Dùng thử Premium 7 ngày" khi `duocDungThu`. `UpgradeDialog` liệt kê quyền lợi mới; `useUpsellMoment` mở hộp nâng cấp tối đa 1 lần/ngày (khóa `localStorage` `vocab:upsell:<ngày>`) cho gói FREE khi mở tổng kết tuần có dữ liệu hoặc khi chuỗi ≥ 7 ngày và hôm nay đã tính. UI55: bảng so sánh thêm dạng bài nâng cao, 3 hạn mức AI, luyện tập, thống kê; chu kỳ mặc định năm; HSSV dưới 100% ghi "Phần giảm tự trừ khi bạn thanh toán gói …". UI59 (`/quan-tri/thanh-toan`): ô "Dạng bài nâng cao", `billing-api` gửi `baiNangCao`. `/quan-tri/dich-vu`, bảng điều khiển: nhãn 7 loại dịch vụ.
 - **Kiểm chứng 30/11/2026:** `npm test` 159/161 (2 lỗi mascot có sẵn ở `api-client.test.mjs`); `plan-access` thêm test `BAI_NANG_CAO`, `billing-api` cập nhật payload; `next build` OK; eslint các file đã sửa chỉ còn 2 lỗi có từ trước (`current` không dùng ở `/luyen-tap`, setState trong effect ở UI55). Trình duyệt thật (FE dev 3000, BE 8080 đã chạy V53, tài khoản thử Free mới tạo trên localhost): `/luyen-tap` hiện nhãn PRO ở Nghe viết và Phân biệt cặp, bấm → hộp "Dạng bài nghe–viết và phân biệt cặp từ là quyền lợi của gói Pro", lựa chọn giữ `CHON_NGHIA`; UI55 hiện "Học thêm 3 ngày…" và "giảm 50% gói Pro"; thêm 3 ngày học trong DB dev → `/hom-nay` hiện nút, bấm → `POST /me/subscription/trial` 201, nhãn đổi PREMIUM; khi Premium `/luyen-tap` không còn khóa, "Còn 200/200 bài", `/ai-viet-cau` "Còn 20/20 lượt AI sửa câu"; console không lỗi mới.
+- **Ưu tiên 3 (30/11/2026):** hộp nâng cấp theo thành tích: `useUpsellMoment(when, tieuDe)` mở sau chuỗi ≥ 7 ngày (`/hom-nay`) và sau tổng kết tuần có học (`/tong-ket-tuan`), tối đa 1 lần/ngày; Free được mời quyền lợi `CA_NHAN_HOA`, Pro được mời `HOI_THOAI_AI`, Premium/Admin không thấy; tiêu đề là lời khen ("Chuỗi 7 ngày, bạn đã có thói quen học"), nội dung nói rõ nhận được gì; danh sách quyền lợi ghi số cụ thể ("AI giải thích: 20 lượt AI giải thích/ngày"); dòng giá ghi "Gói năm X đ, khoảng Y đ/tháng (gói tháng Z đ)"; `/thanh-toan-goi` vẫn chọn sẵn chu kỳ năm. Chưa kiểm popup trên trình duyệt.
 - **Chưa làm / chưa kiểm:** mockup chưa cập nhật; trang quản trị ưu đãi chưa có trong FE nên "Số ngày học tối thiểu" chỉ sửa được qua API `PUT /admin/offers/DUNG_THU`; UI59 và `/quan-tri/dich-vu` chưa kiểm trên trình duyệt (chưa đăng nhập Admin); popup sau tổng kết tuần/chuỗi 7 ngày chưa kiểm trên trình duyệt; mobile 390 px.
+
+
+### [ ] F3.29 Trang cá nhân hóa — `/on-tap-ca-nhan`, `/muc-tieu-thi`, `/phat-am-am-vi`, `/hoi-thoai-ai`, `/ai-viet-cau` ← B3.29 (yêu cầu 30/11/2026)
+- **Đã làm 30/11/2026:** 4 trang mới (CSS chung `components/personal/Personal.module.css`); Rail thêm "Ôn riêng từ lỗi" (dưới Luyện tập), "Hội thoại AI" (dưới Xưởng thẻ AI), "Phát âm từng âm" (dưới Phát âm), "Mục tiêu thi" (dưới Thống kê); `plan-access.mjs` thêm `CA_NHAN_HOA`, `PHAT_AM_CHUYEN_SAU`, `HOI_THOAI_AI`, `HOI_THOAI`; bảng so sánh gói và `UpgradeDialog` đưa 3 quyền lợi mới lên đầu; `/ai-viet-cau` hiện `loiLapLai`. Trang bị khóa hiện hộp mời nâng cấp thay vì gọi API.
+- **Kiểm chứng 30/11/2026:** `npm run build` OK (4 route mới); `npm test` 159/161 (2 lỗi mascot có sẵn ở `api-client.test.mjs`).
+- **Làm thêm 30/11/2026 (đồng bộ giao diện AI):** khung chung `components/ai/AiShell.js` (thanh tab Xưởng thẻ · Giải thích ngữ cảnh · Viết câu · Ôn riêng từ lỗi · Hội thoại · Lịch sử, đầu trang `form-head`, đồng hồ hạn mức, chú thích chung) dùng cho `/ai-xuong-the`, `/ai-giai-thich` (mới, UI30, gọi `POST /ai/context-explanations`), `/ai-viet-cau`, `/on-tap-ca-nhan`, `/hoi-thoai-ai`, `/ai-lich-su` (viết lại, nhãn hạn mức tiếng Việt, lọc 7 loại yêu cầu); `AiResult` hiện được kết quả của mọi loại (giải thích câu sai, bài ôn riêng, hội thoại, lỗi hay lặp); `AI_TYPE` thêm `GIAI_THICH_LOI`, `ON_TAP_CA_NHAN`, `HOI_THOAI`; Rail thêm "Giải thích ngữ cảnh".
+- **Ghép từ (`/luyen-tap-lam-bai`, loại `GHEP_TU`):** đổi từ hai cột sang lưới thẻ xáo trộn ("ma trận thẻ" đúng mô tả ở `/luyen-tap`): thẻ có nhãn EN/VI, chạm thẻ tiếng Anh rồi thẻ nghĩa, cặp đúng biến mất, 2 cột trên màn ≤ 479 px.
+- **Kiểm chứng 30/11/2026 (BE dev thật, tài khoản Premium thử `premium.ui@test.local`):** `/hoi-thoai-ai` tạo cuộc mới, gửi tin, nhận trả lời + nhận xét, hạn mức 60 → 58; `/ai-giai-thich`, `/muc-tieu-thi`, `/on-tap-ca-nhan` (trạng thái trống), `/phat-am-am-vi` (trạng thái trống) tải không lỗi console; Ghép từ: 10 thẻ, 3 cột ở 1280 px, nối đúng một cặp thì 2 thẻ ẩn và đồng hồ cộng giờ. `npm run build` OK.
+- **Chưa làm / chưa kiểm:** mockup cho các trang mới; `/on-tap-ca-nhan` và `/phat-am-am-vi` khi đã có dữ liệu (chưa có lỗi/lần chấm trên tài khoản thử); mobile 390 px; Ghép từ dạng lưới thẻ đã được người dùng xác nhận khớp ảnh tham khảo (30/11/2026), còn cập nhật mockup.
 
 ### [ ] F4.1 E2E Playwright cho kịch bản demo TK §20.2
 - **Gọn:** 1 kịch bản theo bước 1–4 và 8.

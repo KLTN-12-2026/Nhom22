@@ -6,9 +6,6 @@ import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
 import { Icon } from '@/components/ui';
 import { NavQuota } from '@/components/billing/PlanAccess';
-import { DEFAULT_SKIN } from '@/lib/skins.mjs';
-import { SkinMotif } from '@/components/skin/SkinMotif';
-import { useSkin } from '@/components/skin/SkinLayer';
 
 export const NAV = [
   { group: 'Học tập', items: [
@@ -16,21 +13,24 @@ export const NAV = [
     { key: 'decks', label: 'Bộ của tôi', icon: 'decks', href: '/bo-the', subs: [{ key: 'publish-requests', label: 'Yêu cầu công khai', icon: 'copy', href: '/yeu-cau-cong-khai' }] },
     { key: 'library', label: 'Thư viện', icon: 'library', href: '/thu-vien' },
     { key: 'dictionary', label: 'Từ điển', icon: 'book', href: '/tu-dien' },
-    { key: 'practice', label: 'Luyện tập', icon: 'practice', href: '/luyen-tap', subs: [{ key: 'practice-history', label: 'Lịch sử luyện tập', icon: 'clock', href: '/luyen-tap-lich-su' }] },
+    { key: 'practice', label: 'Luyện tập', icon: 'practice', href: '/luyen-tap', subs: [{ key: 'practice-history', label: 'Lịch sử luyện tập', icon: 'clock', href: '/luyen-tap-lich-su' }, { key: 'personal-review', label: 'Ôn riêng từ lỗi', icon: 'target', href: '/on-tap-ca-nhan' }] },
     { key: 'notebook', label: 'Sổ tay', icon: 'notebook', href: '/so-tay' }
   ] },
   { group: 'Công cụ AI', items: [
     { key: 'ai-workshop', label: 'Xưởng thẻ AI', icon: 'sparkles', href: '/ai-xuong-the', feature: 'AI_TAO_THE', subs: [
+      { key: 'ai-context', label: 'Giải thích ngữ cảnh', icon: 'book', href: '/ai-giai-thich' },
       { key: 'ai-sentence', label: 'Viết câu', icon: 'edit', href: '/ai-viet-cau' },
+      { key: 'ai-conversation', label: 'Hội thoại AI', icon: 'sparkles', href: '/hoi-thoai-ai' },
       { key: 'ai-history', label: 'Lịch sử AI', icon: 'clock', href: '/ai-lich-su' }
     ] },
-    { key: 'pronunciation', label: 'Phát âm', icon: 'mic', href: '/phat-am', feature: 'PHAT_AM', subs: [{ key: 'pronunciation-history', label: 'Lịch sử phát âm', icon: 'clock', href: '/phat-am-lich-su' }] }
+    { key: 'pronunciation', label: 'Phát âm', icon: 'mic', href: '/phat-am', feature: 'PHAT_AM', subs: [{ key: 'pronunciation-history', label: 'Lịch sử phát âm', icon: 'clock', href: '/phat-am-lich-su' }, { key: 'phonemes', label: 'Phát âm từng âm', icon: 'mic', href: '/phat-am-am-vi' }] }
   ] },
   { group: 'Tiến bộ', items: [
     { key: 'stats', label: 'Thống kê', icon: 'chart', href: '/thong-ke', subs: [
       { key: 'recommendations', label: 'Gợi ý ôn tập', icon: 'target', href: '/goi-y' },
       { key: 'mastery-map', label: 'Bản đồ làm chủ', icon: 'globe', href: '/ban-do-lam-chu' },
-      { key: 'weekly-summary', label: 'Tổng kết tuần', icon: 'calendar', href: '/tong-ket-tuan' }
+      { key: 'weekly-summary', label: 'Tổng kết tuần', icon: 'calendar', href: '/tong-ket-tuan' },
+      { key: 'exam-goal', label: 'Mục tiêu thi', icon: 'target', href: '/muc-tieu-thi' }
     ] },
     { key: 'achievements', label: 'Thành tích', icon: 'shield', href: '/thanh-tich', subs: [{ key: 'leaderboard', label: 'Bảng xếp hạng', icon: 'star', href: '/bang-xep-hang' }] }
   ] }
@@ -73,12 +73,6 @@ function useDueCount(enabled) {
   return data ? (data.soQuaHan || 0) + (data.soDenHan || 0) : 0;
 }
 
-function useSkinName(enabled) {
-  const { data } = useQuery({ queryKey: ['themes'], queryFn: () => apiFetch('/api/v1/me/themes'), enabled, staleTime: 600000 });
-  if (!data?.giaoDienMa || data.giaoDienMa === DEFAULT_SKIN) return null;
-  return data.danhSach?.find(t => t.ma === data.giaoDienMa)?.ten || null;
-}
-
 export function Rail({ groups, user, isActive, foot, menuOpen }) {
   const router = useRouter();
   const scrollRef = useRef(null);
@@ -94,8 +88,6 @@ export function Rail({ groups, user, isActive, foot, menuOpen }) {
   const subsRaw = useSyncExternalStore(subsSubscribe, readSubs, () => '');
   const expanded = parseFolded(subsRaw) || {};
   const due = useDueCount(Boolean(user));
-  const skinName = useSkinName(Boolean(user));
-  const skinSlugNow = useSkin();
   const open = pinned || hovered || focused || menuOpen || Boolean(query);
 
   const all = groups;
@@ -190,9 +182,7 @@ export function Rail({ groups, user, isActive, foot, menuOpen }) {
     <div className="app-rail" data-pinned={pinned || undefined}>
       <nav className="rail" data-open={open || undefined} aria-label="Điều hướng chính" onMouseEnter={onEnter} onMouseLeave={onLeave}
         onFocus={event => { if (event.target.matches(':focus-visible') || event.target === findRef.current) setFocused(true); }} onBlur={onBlur}>
-        <div className="rail-top" data-plain={skinName ? undefined : true}>
-          {skinName && <div className="rail-scene" aria-hidden="true" />}
-          {skinName && <p className="rail-skin"><SkinMotif slug={skinSlugNow} className="rail-skin-mark" />{skinName}</p>}
+        <div className="rail-top" data-plain>
           <label className="rail-find">
             <Icon name="search" />
             <input ref={findRef} type="search" value={query} placeholder="Tìm trong menu" aria-label="Tìm trang trong menu" autoComplete="off"

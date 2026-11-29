@@ -1,7 +1,25 @@
-'use client';
 import { AI_STATUS, AI_TYPE, dateTime } from '@/lib/remote-contract.mjs';
+
+const TEXT_KEYS = ['cauSua', 'nhanXet', 'cachDungTu', 'nghiaVi', 'giaiThich', 'viDuEn', 'dichVi', 'meoNho', 'viDu', 'traLoi', 'loiKhuyen'];
+
 export function AiResult({ data }) {
   if (!data) return null;
   const result = data.ketQua;
-  return <section><h2>{AI_TYPE[data.loai] || 'Kết quả yêu cầu'}</h2><p>{AI_STATUS[data.trangThai]} · {dateTime(data.createdAt)}{data.moPhong ? ' · Nhà cung cấp mô phỏng' : ''}</p>{data.anKiemDuyet && <p className="notice">Nội dung đã được ẩn bởi kiểm duyệt.</p>}{data.maLoi && <p role="alert">{data.maLoi}</p>}{data.banNhap?.map(c=><article key={c.id}><h3>{c.tu}</h3><p>{c.nghiaVi}</p><p lang="en">{c.viDuEn}</p></article>)}{result && <div>{['cauSua','nhanXet','cachDungTu','nghiaVi','giaiThich','viDuEn','dichVi','meoNho'].map(k=>result[k] && <p key={k}>{result[k]}</p>)}{result.loi?.map((e,i)=><p key={i}>{e.doanGoc} → {e.doanSua}: {e.giaiThich}</p>)}</div>}</section>;
+  return (
+    <section className="stack">
+      <h2>{AI_TYPE[data.loai] || 'Kết quả yêu cầu'}</h2>
+      <p className="small muted">{AI_STATUS[data.trangThai]} · {dateTime(data.createdAt)}{data.moPhong ? ' · Nhà cung cấp mô phỏng' : ''}</p>
+      {data.anKiemDuyet && <p className="notice">Nội dung đã được ẩn bởi kiểm duyệt.</p>}
+      {data.maLoi && <p role="alert" className="notice">{data.maLoi}</p>}
+      {data.banNhap?.map(c => <article key={c.id}><h3 lang="en">{c.tu}</h3><p>{c.nghiaVi}</p><p lang="en">{c.viDuEn}</p></article>)}
+      {result && <div className="stack">
+        {TEXT_KEYS.map(k => result[k] && <p key={k}>{result[k]}</p>)}
+        {result.loi?.map((e, i) => <p key={i}>{e.doanGoc} → {e.doanSua}: {e.giaiThich}</p>)}
+        {result.loiLapLai?.length > 0 && <div className="notice"><strong>Lỗi hay lặp lại</strong><ul>{result.loiLapLai.map(t => <li key={t}>{t}</li>)}</ul></div>}
+        {result.trongTam?.map(t => <p key={t.tu}><strong lang="en">{t.tu}</strong>: {t.vanDe} {t.cachOn}</p>)}
+        {result.baiTap?.length > 0 && <ol>{result.baiTap.map((b, i) => <li key={i}>{b.cauHoi} → <strong>{b.dapAn}</strong>. {b.giaiThich}</li>)}</ol>}
+        {result.tuDaDung?.length > 0 && <p className="small">Từ đã dùng đúng: {result.tuDaDung.join(', ')}</p>}
+      </div>}
+    </section>
+  );
 }
