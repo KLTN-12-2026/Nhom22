@@ -15,7 +15,7 @@ import { MucLookupResult } from './MucLookupResult';
 import { useMucPosition } from './useMucPosition';
 import { PixelMuc } from './PixelMuc';
 import { RobotMuc } from './RobotMuc';
-import { SkinCostume } from '@/components/skin/SkinActors';
+import { SkinCostume } from '@/components/skin/SkinCostume';
 
 const MOOD_MS = 2400;
 const GREET_KEY = 'vocab:muc:greeted';

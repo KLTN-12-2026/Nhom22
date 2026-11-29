@@ -7,6 +7,8 @@ import { apiFetch } from '@/lib/api-client';
 import { Icon } from '@/components/ui';
 import { NavQuota } from '@/components/billing/PlanAccess';
 import { DEFAULT_SKIN } from '@/lib/skins.mjs';
+import { SkinMotif } from '@/components/skin/SkinMotif';
+import { useSkin } from '@/components/skin/SkinLayer';
 
 export const NAV = [
   { group: 'Học tập', items: [
@@ -58,7 +60,6 @@ const subsSubscribe = listener => {
 };
 const parseFolded = raw => { try { return raw ? JSON.parse(raw) : null; } catch { return null; } };
 const fold = text => text.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
-const PARTICLES = Array.from({ length: 9 }, (_, i) => ({ '--x': `${8 + i * 29}px`, '--s': `${3 + (i * 7) % 5}px`, '--t': `${5 + (i * 3) % 6}s`, '--d': `-${(i * 1.3).toFixed(1)}s`, '--dx': `${i % 2 ? 12 : -12}px` }));
 
 function Mark({ text, query }) {
   if (!query) return text;
@@ -94,6 +95,7 @@ export function Rail({ groups, user, isActive, foot, menuOpen }) {
   const expanded = parseFolded(subsRaw) || {};
   const due = useDueCount(Boolean(user));
   const skinName = useSkinName(Boolean(user));
+  const skinSlugNow = useSkin();
   const open = pinned || hovered || focused || menuOpen || Boolean(query);
 
   const all = groups;
@@ -189,8 +191,8 @@ export function Rail({ groups, user, isActive, foot, menuOpen }) {
       <nav className="rail" data-open={open || undefined} aria-label="Điều hướng chính" onMouseEnter={onEnter} onMouseLeave={onLeave}
         onFocus={event => { if (event.target.matches(':focus-visible') || event.target === findRef.current) setFocused(true); }} onBlur={onBlur}>
         <div className="rail-top" data-plain={skinName ? undefined : true}>
-          {skinName && <div className="rail-scene" aria-hidden="true">{PARTICLES.map((style, i) => <i key={i} style={style} />)}</div>}
-          {skinName && <p className="rail-skin"><b aria-hidden="true" />{skinName}</p>}
+          {skinName && <div className="rail-scene" aria-hidden="true" />}
+          {skinName && <p className="rail-skin"><SkinMotif slug={skinSlugNow} className="rail-skin-mark" />{skinName}</p>}
           <label className="rail-find">
             <Icon name="search" />
             <input ref={findRef} type="search" value={query} placeholder="Tìm trong menu" aria-label="Tìm trang trong menu" autoComplete="off"
