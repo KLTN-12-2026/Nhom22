@@ -22,6 +22,8 @@ app:
     provider: fake
   speech:
     provider: fake
+    recording-cleanup:
+      enabled: false
   reminders:
     enabled: false
   leaderboard:

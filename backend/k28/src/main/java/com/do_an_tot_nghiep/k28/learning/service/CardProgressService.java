@@ -120,6 +120,24 @@ public class CardProgressService {
         );
     }
 
+    public static final List<TrangThaiTienDo> DA_HOC =
+            List.of(TrangThaiTienDo.DANG_HOC, TrangThaiTienDo.ON_TAP, TrangThaiTienDo.HOC_LAI);
+
+    @Transactional(readOnly = true)
+    public List<Long> learningCardIds(Long userId, int limit) {
+        return progress.learningCardIds(userId, DA_HOC, PageRequest.of(0, limit));
+    }
+
+    @Transactional(readOnly = true)
+    public long learnedCardCount(Long userId) {
+        return progress.countCardsIn(userId, DA_HOC);
+    }
+
+    @Transactional(readOnly = true)
+    public long firstReviewedSince(Long userId, Instant since) {
+        return progress.countFirstReviewedSince(userId, since);
+    }
+
     @Transactional
     public CardProgressResponse suspend(Long userId, Long cardId, boolean tamNgung) {
         requireCard(userId, cardId);

@@ -122,7 +122,8 @@ public class AdminOfferService {
         Map<String, Object> truoc = fields(ct);
         ct.capNhat(request.goiMa(), phanTram, request.soNgay(),
                 ma == MaUuDai.DUNG_THU ? null : request.soSuatToiDa(), tenMien == null || tenMien.isEmpty() ? null : tenMien,
-                request.hoatDong());
+                request.hoatDong(), ma != MaUuDai.DUNG_THU ? 0
+                        : request.soNgayHocToiThieu() == null ? ct.getSoNgayHocToiThieu() : request.soNgayHocToiThieu());
         Map<String, Object> sau = fields(ct);
         truoc.keySet().removeIf(key -> Objects.equals(truoc.get(key), sau.get(key)));
         sau.keySet().retainAll(truoc.keySet());
@@ -177,7 +178,7 @@ public class AdminOfferService {
         String tenGoi = goiDichVu.findByMa(ct.getGoiMa()).map(GoiDichVu::getTen).orElse(ct.getGoiMa());
         long daDung = ct.getMa() == MaUuDai.HSSV ? xacMinh.countByDaNhanUuDaiAtIsNotNull() : 0;
         return new OfferResponse(ct.getMa(), ct.getGoiMa(), tenGoi, ct.getPhanTramGiam(), ct.getSoNgay(),
-                ct.getSoSuatToiDa(), ct.danhSachTenMien(), ct.isHoatDong(), daDung, ct.getVersion());
+                ct.getSoSuatToiDa(), ct.danhSachTenMien(), ct.isHoatDong(), ct.getSoNgayHocToiThieu(), daDung, ct.getVersion());
     }
 
     private static String label(KhuyenMai km) {
@@ -209,6 +210,7 @@ public class AdminOfferService {
         fields.put("soSuatToiDa", ct.getSoSuatToiDa());
         fields.put("tenMien", ct.getTenMien());
         fields.put("hoatDong", ct.isHoatDong());
+        fields.put("soNgayHocToiThieu", ct.getSoNgayHocToiThieu());
         return fields;
     }
 }

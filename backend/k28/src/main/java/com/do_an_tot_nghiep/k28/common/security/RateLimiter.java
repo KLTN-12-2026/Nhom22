@@ -26,6 +26,7 @@ public class RateLimiter {
         public static final Policy CHANGE_PASSWORD = new Policy("change-password", 5, Duration.ofMinutes(15));
         public static final Policy REPORT = new Policy("report", 20, Duration.ofHours(1));
         public static final Policy SUPPORT_TICKET = new Policy("support-ticket", 10, Duration.ofHours(1));
+        public static final Policy DATA_EXPORT = new Policy("data-export", 5, Duration.ofHours(1));
     }
 
     static final RedisScript<Long> HIT = RedisScript.of("""

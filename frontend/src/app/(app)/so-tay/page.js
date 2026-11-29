@@ -17,6 +17,7 @@ const GROUPS = [
   { id: 'NGHE', name: 'Nghe' },
   { id: 'NGU_CANH', name: 'Dùng từ trong câu' },
   { id: 'CAP_NHAM', name: 'Cặp dễ nhầm' },
+  { id: 'PHAT_AM', name: 'Phát âm' },
   { id: 'QUEN_NHIEU', name: 'Quên nhiều' },
   { id: 'DANH_DAU', name: 'Tự đánh dấu' }
 ];
@@ -236,13 +237,14 @@ function NotebookContent() {
                             <li key={idx}>
                               <span className={styles.proofGroup}>{label(ERROR_GROUP, b.nhomLoi)}</span>
                               <span className={styles.proofAnswer}>
-                                <span className="sr-only">Bạn trả lời </span><del>{b.traLoi || '(bỏ trống)'}</del>
+                                <span className="sr-only">{b.nguonSuKien === 'PHAT_AM' ? 'Máy nghe được ' : 'Bạn trả lời '}</span><del>{b.traLoi || (b.nguonSuKien === 'PHAT_AM' ? '(không nhận ra)' : '(bỏ trống)')}</del>
                                 <span className={styles.proofArrow} aria-hidden="true">→</span>
-                                <span className="sr-only">, đáp án </span><strong>{b.dapAn}</strong>
+                                <span className="sr-only">{b.nguonSuKien === 'PHAT_AM' ? ', từ mẫu ' : ', đáp án '}</span><strong>{b.dapAn}</strong>
                               </span>
                               <span className={styles.proofTime}>
                                 {new Date(b.createdAt).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })}
                                 {b.baiLuyenId && <Link href={`/luyen-tap-ket-qua?id=${b.baiLuyenId}`}>Xem bài</Link>}
+                                {b.nguonSuKien === 'PHAT_AM' && <Link href="/phat-am-lich-su">Xem lần chấm</Link>}
                               </span>
                             </li>
                           ))}

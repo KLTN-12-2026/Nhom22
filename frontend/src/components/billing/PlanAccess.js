@@ -6,10 +6,26 @@ import { Icon, Modal } from '@/components/ui';
 import { usePlanAccess } from '@/hooks/usePlanAccess';
 import { FEATURES, cardUsageKey, formatLimit, planValue, quotaKey, upgradeFromError } from '@/lib/plan-access.mjs';
 import { METALS, TIERS, tierFromCode } from '@/lib/tier.mjs';
+import { TrialButton, useTrial } from './TrialInvite';
 import styles from './PlanAccess.module.css';
 
-export function requestUpgrade(feature, reason = 'KHONG_CO_QUYEN') {
-  window.dispatchEvent(new CustomEvent('vocab:upgrade-open', { detail: { feature, reason } }));
+export function requestUpgrade(feature, reason = 'KHONG_CO_QUYEN', moment = null) {
+  window.dispatchEvent(new CustomEvent('vocab:upgrade-open', { detail: { feature, reason, moment } }));
+}
+
+const PITCH = {
+  CA_NHAN_HOA: 'AI soạn bài ôn mỗi tuần từ chính những từ bạn hay sai, nhắc lại lỗi bạn hay lặp khi sửa câu và dự báo bạn có kịp ngày thi.',
+  HOI_THOAI_AI: 'Trò chuyện tiếng Anh với AI bằng đúng các từ bạn đang học, mỗi câu được nhận xét ngay. Kèm theo dõi phát âm từng âm.',
+  PHAT_AM_CHUYEN_SAU: 'Xem điểm từng âm như θ, r, æ qua từng tuần và luyện lại đúng những từ của bạn có âm yếu.'
+};
+
+function perkText(key, plan) {
+  const value = planValue(plan, key);
+  const f = FEATURES[key];
+  if (value <= 0) return `${f.label}: không có`;
+  if (f.quota) return `${f.label}: ${formatLimit(value)} ${f.unit}/ngày`;
+  if (f.limit) return `${f.label}: ${unitText(key, value)}`;
+  return f.label;
 }
 
 function tone(code) {
@@ -33,12 +49,13 @@ function unitText(feature, value) {
   return value > 0 ? 'Có' : 'Không có';
 }
 
-const HIGHLIGHTS = ['GIOI_HAN_THE', 'AI', 'ANH', 'PHAT_AM', 'LUYEN_TAP', 'THONG_KE_NANG_CAO'];
+const HIGHLIGHTS = ['CA_NHAN_HOA', 'HOI_THOAI_AI', 'PHAT_AM_CHUYEN_SAU', 'BAI_NANG_CAO', 'AI_GIAI_THICH', 'AI_SUA_CAU', 'AI_TAO_THE', 'PHAT_AM', 'ANH', 'LUYEN_TAP', 'THONG_KE_NANG_CAO', 'GIOI_HAN_THE'];
 
 export function UpgradeDialog() {
   const client = useQueryClient();
   const { plan, plans } = usePlanAccess();
   const [state, setState] = useState(null);
+  const trial = useTrial(!!state && !!plan && !plan.quanTri);
 
   useEffect(() => {
     const fromServer = event => {
@@ -61,16 +78,16 @@ export function UpgradeDialog() {
   if (state.server) {
     info = upgradeFromError(state.server.status, state.server.data, plans, plan.goiMa);
   } else {
-    const { feature, reason } = state.client;
+    const { feature, reason, moment } = state.client;
     const base = planValue(current, feature);
     const target = [...plans].filter(p => p.giaThang > 0).sort((a, b) => a.giaThang - b.giaThang)
       .find(p => planValue(p, feature) > base) || null;
-    info = { feature, reason, target, message: '' };
+    info = { feature, reason, target, message: moment && target ? PITCH[feature] || '' : '', moment };
   }
   if (!info || !FEATURES[info.feature]) return null;
   const f = FEATURES[info.feature];
   const close = () => setState(null);
-  const title = info.reason === 'HET_LUOT'
+  const title = info.moment && info.target ? info.moment : info.reason === 'HET_LUOT'
     ? `Bạn đã dùng hết ${f.unit || 'lượt'} hôm nay`
     : info.target ? `${f.label} là quyền lợi của gói ${info.target.ten}` : `${f.label} đã ở mức cao nhất`;
   const message = info.message || (info.target
@@ -81,15 +98,17 @@ export function UpgradeDialog() {
 
   return <Modal isOpen onClose={close} title={title} footer={<>
     <button type="button" className="btn btn-quiet" onClick={close}>Để sau</button>
+    {trial.eligible && !trial.message && <TrialButton trial={trial} className="btn btn-secondary" />}
     {info.target && <Link className={`btn btn-primary ${styles.ctaPlan}`} style={tone(info.target.ma)} href={`/thanh-toan-goi?goi=${info.target.ma}`} onClick={close}>
       <Icon name="star" />Nâng cấp lên {info.target.ten}
     </Link>}
   </>}>
     <div className={styles.dialog}>
       <div className={styles.ticket} style={info.target ? tone(info.target.ma) : tone(plan.goiMa)}>
-        <span className={styles.ticketTag}><Icon name={info.reason === 'HET_LUOT' ? 'clock' : 'lock'} />{info.target ? `Gói ${info.target.ten}` : `Gói ${current?.ten || plan.goiMa}`}</span>
+        <span className={styles.ticketTag}><Icon name={info.moment ? 'star' : info.reason === 'HET_LUOT' ? 'clock' : 'lock'} />{info.target ? `Gói ${info.target.ten}` : `Gói ${current?.ten || plan.goiMa}`}</span>
         <p>{message}</p>
       </div>
+      {trial.message && <p className="notice" role="status">{trial.message}</p>}
       {info.target && <div className={styles.compare}>
         <div className={styles.side}>
           <span className={styles.sideHead}>Gói hiện tại · {current?.ten || plan.goiMa}</span>
@@ -104,12 +123,32 @@ export function UpgradeDialog() {
       {info.target && <ul className={styles.perks}>
         {HIGHLIGHTS.filter(key => key !== info.feature).map(key => {
           const has = planValue(info.target, key) > 0;
-          return <li key={key} data-off={!has || undefined}><Icon name={has ? 'check' : 'lock'} />{FEATURES[key].label}: {unitText(key, planValue(info.target, key))}</li>;
+          return <li key={key} data-off={!has || undefined}><Icon name={has ? 'check' : 'lock'} />{perkText(key, info.target)}</li>;
         })}
-        <li><Icon name="tag" />Từ {info.target.giaThang.toLocaleString('vi-VN')} đ/tháng, gói năm rẻ hơn</li>
+        <li><Icon name="tag" />{info.target.giaNam > 0
+          ? `Gói năm ${info.target.giaNam.toLocaleString('vi-VN')} đ, khoảng ${Math.round(info.target.giaNam / 12).toLocaleString('vi-VN')} đ/tháng (gói tháng ${info.target.giaThang.toLocaleString('vi-VN')} đ)`
+          : `Từ ${info.target.giaThang.toLocaleString('vi-VN')} đ/tháng`}</li>
       </ul>}
     </div>
   </Modal>;
+}
+
+export function useUpsellMoment(when, moment) {
+  const { plan, plans } = usePlanAccess();
+  const current = (plans || []).find(p => p.ma === plan?.goiMa);
+  const feature = !current || plan?.quanTri ? null
+    : !current.caNhanHoa ? 'CA_NHAN_HOA'
+      : !current.hoiThoaiAi ? 'HOI_THOAI_AI' : null;
+  useEffect(() => {
+    if (!when || !feature) return undefined;
+    const key = `vocab:upsell:${new Date().toLocaleDateString('sv')}`;
+    if (localStorage.getItem(key)) return undefined;
+    const timer = setTimeout(() => {
+      localStorage.setItem(key, '1');
+      requestUpgrade(feature, 'THANH_TICH', moment || 'Bạn đang học rất đều');
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [when, feature, moment]);
 }
 
 export function QuotaMeter({ feature, className = '' }) {

@@ -1,6 +1,7 @@
 package com.do_an_tot_nghiep.k28.speaking.client;
 
 import com.do_an_tot_nghiep.k28.speaking.config.SpeechProperties;
+import com.do_an_tot_nghiep.k28.speaking.dto.ChiSoAmVi;
 import com.do_an_tot_nghiep.k28.speaking.dto.ChiSoPhatAm;
 import com.do_an_tot_nghiep.k28.speaking.dto.ChiSoTu;
 import com.do_an_tot_nghiep.k28.speaking.entity.enums.LoiPhatAm;
@@ -32,6 +33,8 @@ public class AzureSpeechClient implements SpeechClient {
     private static final MediaType WAV = MediaType.parseMediaType("audio/wav; codecs=\"audio/pcm\"; samplerate=16000");
     private static final Set<String> NO_SPEECH = Set.of("NoMatch", "InitialSilenceTimeout", "BabbleTimeout");
     private static final int MAX_WORDS = 50;
+    private static final int MAX_PHONEMES = 30;
+    private static final int MAX_AM_VI = 10;
 
     private final RestClient rest;
     private final SpeechProperties props;
@@ -86,7 +89,8 @@ public class AzureSpeechClient implements SpeechClient {
         Map<String, Object> config = new LinkedHashMap<>();
         config.put("ReferenceText", vanBanMau);
         config.put("GradingSystem", "HundredMark");
-        config.put("Granularity", "Word");
+        config.put("Granularity", "Phoneme");
+        config.put("PhonemeAlphabet", "IPA");
         config.put("Dimension", "Comprehensive");
         config.put("EnableMiscue", true);
         return Base64.getEncoder().encodeToString(json.writeValueAsString(config).getBytes(StandardCharsets.UTF_8));
@@ -114,7 +118,8 @@ public class AzureSpeechClient implements SpeechClient {
             }
             String tu = text(word.path("Word"));
             if (tu != null) {
-                words.add(new ChiSoTu(tu, score(word, "AccuracyScore"), loi(text(assessment(word, "ErrorType")))));
+                words.add(new ChiSoTu(tu, score(word, "AccuracyScore"), loi(text(assessment(word, "ErrorType"))),
+                        phonemes(word)));
             }
         }
         String display = text(best.path("Display"));
@@ -125,6 +130,18 @@ public class AzureSpeechClient implements SpeechClient {
                 score(best, "CompletenessScore"),
                 display != null ? display : text(root.path("DisplayText")),
                 words);
+    }
+
+    private static List<ChiSoAmVi> phonemes(JsonNode word) {
+        List<ChiSoAmVi> result = new ArrayList<>();
+        for (JsonNode phoneme : word.path("Phonemes")) {
+            String amVi = text(phoneme.path("Phoneme"));
+            Double diem = score(phoneme, "AccuracyScore");
+            if (amVi != null && diem != null && amVi.length() <= MAX_AM_VI && result.size() < MAX_PHONEMES) {
+                result.add(new ChiSoAmVi(amVi, diem));
+            }
+        }
+        return result;
     }
 
     private static JsonNode assessment(JsonNode node, String field) {

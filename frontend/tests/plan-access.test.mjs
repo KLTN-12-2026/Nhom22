@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { access, nextPlanFor, lowestPlanFor, upgradeFromError, usageLevel, formatLimit, planValue } from '../src/lib/plan-access.mjs';
 
 const plans = [
-  { ma: 'FREE', ten: 'Free', giaThang: 0, gioiHanThe: 300, phatAm: true, hanMucAi: 3, hanMucAnh: 0, hanMucPhatAm: 3, hanMucTts: 20 },
-  { ma: 'PRO', ten: 'Pro', giaThang: 79000, gioiHanThe: 5000, phatAm: true, hanMucAi: 20, hanMucAnh: 3, hanMucPhatAm: 30, hanMucTts: 150 },
-  { ma: 'PREMIUM', ten: 'Premium', giaThang: 129000, gioiHanThe: null, phatAm: true, hanMucAi: 60, hanMucAnh: 10, hanMucPhatAm: 100, hanMucTts: 500 }
+  { ma: 'FREE', ten: 'Free', giaThang: 0, gioiHanThe: 300, phatAm: true, hanMucAiGiaiThich: 2, baiNangCao: false, hanMucAnh: 0, hanMucPhatAm: 3, hanMucTts: 20 },
+  { ma: 'PRO', ten: 'Pro', giaThang: 79000, gioiHanThe: 5000, phatAm: true, hanMucAiGiaiThich: 20, baiNangCao: true, hanMucAnh: 3, hanMucPhatAm: 30, hanMucTts: 150 },
+  { ma: 'PREMIUM', ten: 'Premium', giaThang: 129000, gioiHanThe: null, phatAm: true, hanMucAiGiaiThich: 40, baiNangCao: true, hanMucAnh: 10, hanMucPhatAm: 100, hanMucTts: 500 }
 ];
 
 test('free plan locks image AI and points at the cheapest plan that has it', () => {
@@ -16,13 +16,13 @@ test('free plan locks image AI and points at the cheapest plan that has it', () 
 });
 
 test('quota from the server wins and an empty quota is exhausted with a bigger plan offered', () => {
-  const quota = { hanMuc: [{ loai: 'AI', gioiHan: 3, soDung: 3, soGiu: 0, conLai: 0 }] };
-  const ai = access({ plans, planCode: 'FREE', quota, feature: 'AI' });
+  const quota = { hanMuc: [{ loai: 'AI_GIAI_THICH', gioiHan: 2, soDung: 2, soGiu: 0, conLai: 0 }] };
+  const ai = access({ plans, planCode: 'FREE', quota, feature: 'AI_GIAI_THICH' });
   assert.equal(ai.allowed, true);
   assert.equal(ai.exhausted, true);
   assert.equal(ai.remaining, 0);
   assert.equal(ai.upgrade.ma, 'PRO');
-  assert.equal(access({ plans, planCode: 'PREMIUM', quota: { hanMuc: [{ loai: 'AI', gioiHan: 60, conLai: 0 }] }, feature: 'AI' }).upgrade, null);
+  assert.equal(access({ plans, planCode: 'PREMIUM', quota: { hanMuc: [{ loai: 'AI_GIAI_THICH', gioiHan: 40, conLai: 0 }] }, feature: 'AI_GIAI_THICH' }).upgrade, null);
 });
 
 test('admin never sees a lock', () => {
@@ -39,13 +39,13 @@ test('server errors become upgrade prompts', () => {
   assert.equal(cards.feature, 'GIOI_HAN_THE');
   assert.equal(cards.target.ma, 'PREMIUM');
   assert.equal(upgradeFromError(422, { message: 'x' }, plans, 'FREE'), null);
-  assert.equal(upgradeFromError(429, { details: { quyenLoi: 'HAN_MUC', loai: 'AI', gioiHan: 60 } }, plans, 'PREMIUM').target, null);
+  assert.equal(upgradeFromError(429, { details: { quyenLoi: 'HAN_MUC', loai: 'AI_GIAI_THICH', gioiHan: 40 } }, plans, 'PREMIUM').target, null);
 });
 
 test('helpers for limits', () => {
   assert.equal(planValue(plans[2], 'GIOI_HAN_THE'), Infinity);
   assert.equal(nextPlanFor(plans, 'GIOI_HAN_THE', 'FREE').ma, 'PRO');
-  assert.equal(lowestPlanFor(plans, 'AI').ma, 'FREE');
+  assert.equal(lowestPlanFor(plans, 'AI_GIAI_THICH').ma, 'FREE');
   assert.equal(usageLevel(250, 300), 'near');
   assert.equal(usageLevel(300, 300), 'full');
   assert.equal(usageLevel(10, null), 'ok');
@@ -67,4 +67,14 @@ test('free tier limits: practice quota upgrades to Pro and advanced stats is a P
   const limited = upgradeFromError(429, { message: 'x', details: { quyenLoi: 'HAN_MUC', loai: 'LUYEN_TAP', gioiHan: 5 } }, tiers, 'FREE');
   assert.equal(limited.reason, 'HET_LUOT');
   assert.equal(limited.target.ma, 'PRO');
+});
+
+test('advanced practice types need the plan flag', () => {
+  const free = access({ plans, planCode: 'FREE', feature: 'BAI_NANG_CAO' });
+  assert.equal(free.locked, true);
+  assert.equal(free.required.ma, 'PRO');
+  const denied = upgradeFromError(422, { message: 'x', details: { quyenLoi: 'BAI_NANG_CAO', goiCanNangCap: 'PRO' } }, plans, 'FREE');
+  assert.equal(denied.feature, 'BAI_NANG_CAO');
+  assert.equal(denied.target.ma, 'PRO');
+  assert.equal(access({ plans, planCode: 'PRO', feature: 'BAI_NANG_CAO' }).allowed, true);
 });

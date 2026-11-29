@@ -7,6 +7,8 @@ import java.time.LocalDate;
 import com.do_an_tot_nghiep.k28.ai.entity.YeuCauAi;
 import jakarta.persistence.LockModeType;
 import com.do_an_tot_nghiep.k28.ai.entity.enums.LoaiYeuCauAi;
+import com.do_an_tot_nghiep.k28.ai.entity.enums.TrangThaiYeuCauAi;
+import java.time.Instant;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -24,6 +26,12 @@ public interface YeuCauAiRepository extends JpaRepository<YeuCauAi, Long> {
     List<YeuCauAi> findByNguoiDungIdAndIdIn(Long nguoiDungId, Collection<Long> ids);
 
     Page<YeuCauAi> findByNguoiDungIdAndLoai(Long nguoiDungId, LoaiYeuCauAi loai, Pageable pageable);
+
+    List<YeuCauAi> findTop30ByNguoiDungIdAndLoaiAndTrangThaiOrderByIdDesc(
+            Long nguoiDungId, LoaiYeuCauAi loai, TrangThaiYeuCauAi trangThai);
+
+    Optional<YeuCauAi> findFirstByNguoiDungIdAndLoaiAndCreatedAtGreaterThanEqualOrderByIdDesc(
+            Long nguoiDungId, LoaiYeuCauAi loai, Instant since);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select y from YeuCauAi y where y.id = :id")

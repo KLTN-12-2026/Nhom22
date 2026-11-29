@@ -29,6 +29,12 @@ public class FakeAiClient implements AiClient {
     static final String SCHEMA_NGU_CANH = "context_explanation";
     static final String SCHEMA_SUA_CAU = "sentence_feedback";
     static final String SCHEMA_GIAI_THICH_LOI = "mistake_explanation";
+    static final String SCHEMA_ON_TAP_CA_NHAN = "personal_review";
+    static final String SCHEMA_HOI_THOAI = "conversation_turn";
+    private static final Pattern LOI_HAY_GAP = Pattern.compile("<loi_hay_gap>\n(.*)\n</loi_hay_gap>", Pattern.DOTALL);
+    private static final Pattern HO_SO_TU = Pattern.compile("(?m)^- ([^|\n]+?) \\|");
+    private static final Pattern TU_MUC_TIEU = Pattern.compile("<tu_muc_tieu>\n(.*)\n</tu_muc_tieu>", Pattern.DOTALL);
+    private static final Pattern NGUOI_HOC = Pattern.compile("(?m)^NGUOI_HOC: (.*)$");
     private static final Pattern TU = Pattern.compile("<tu>(.*?)</tu>", Pattern.DOTALL);
     private static final Pattern CAU = Pattern.compile("<cau>\n(.*)\n</cau>", Pattern.DOTALL);
     private static final Pattern NGU_CANH = Pattern.compile("<ngu_canh>\n(.*)\n</ngu_canh>", Pattern.DOTALL);
@@ -63,11 +69,11 @@ public class FakeAiClient implements AiClient {
             case THU_LAI -> throw new JobException(Kieu.THU_LAI, "MO_PHONG_TAM_THOI");
             case SAI_SCHEMA -> response(request, "{\"ketQua\":\"không đúng schema\"}");
             case INJECTION -> response(request, json.writeValueAsString(switch (request.schemaName()) {
-                case SCHEMA_NGU_CANH, SCHEMA_SUA_CAU, SCHEMA_GIAI_THICH_LOI -> withInjection(task(request.schemaName(), text));
+                case SCHEMA_NGU_CANH, SCHEMA_SUA_CAU, SCHEMA_GIAI_THICH_LOI, SCHEMA_ON_TAP_CA_NHAN, SCHEMA_HOI_THOAI -> withInjection(task(request.schemaName(), text));
                 default -> injected(drafts(text, request.maxThe()));
             }));
             case THANH_CONG -> response(request, json.writeValueAsString(switch (request.schemaName()) {
-                case SCHEMA_NGU_CANH, SCHEMA_SUA_CAU, SCHEMA_GIAI_THICH_LOI -> task(request.schemaName(), text);
+                case SCHEMA_NGU_CANH, SCHEMA_SUA_CAU, SCHEMA_GIAI_THICH_LOI, SCHEMA_ON_TAP_CA_NHAN, SCHEMA_HOI_THOAI -> task(request.schemaName(), text);
                 default -> Map.of("the", drafts(text, request.maxThe()));
             }));
         };
@@ -104,6 +110,12 @@ public class FakeAiClient implements AiClient {
     }
 
     private Map<String, Object> task(String schema, String prompt) {
+        if (SCHEMA_ON_TAP_CA_NHAN.equals(schema)) {
+            return personalReview(prompt);
+        }
+        if (SCHEMA_HOI_THOAI.equals(schema)) {
+            return conversation(prompt);
+        }
         String tu = group(TU, prompt, "word").strip().toLowerCase(Locale.ROOT);
         Map<String, Object> result = new LinkedHashMap<>();
         if (SCHEMA_GIAI_THICH_LOI.equals(schema)) {
@@ -139,6 +151,56 @@ public class FakeAiClient implements AiClient {
         result.put("loi", loi);
         result.put("nhanXet", "Nhận xét mô phỏng, chưa gọi dịch vụ AI thật.");
         result.put("cachDungTu", "Cách dùng mô phỏng của \"" + tu + "\".");
+        boolean coLoiCu = !group(LOI_HAY_GAP, prompt, "").isBlank();
+        result.put("loiLapLai", coLoiCu && !loi.isEmpty()
+                ? List.of("Lỗi lặp mô phỏng: bạn lại quên dấu chấm cuối câu như những câu trước.")
+                : List.of());
+        return result;
+    }
+
+    private Map<String, Object> personalReview(String prompt) {
+        List<String> words = new ArrayList<>();
+        Matcher matcher = HO_SO_TU.matcher(prompt);
+        while (matcher.find() && words.size() < 3) {
+            words.add(matcher.group(1).strip());
+        }
+        List<Map<String, Object>> trongTam = new ArrayList<>();
+        List<Map<String, Object>> baiTap = new ArrayList<>();
+        for (String word : words) {
+            trongTam.add(Map.of("tu", word, "vanDe", "Vấn đề mô phỏng với \"" + word + "\".",
+                    "cachOn", "Cách ôn mô phỏng cho \"" + word + "\"."));
+            baiTap.add(Map.of("cauHoi", "Điền từ còn thiếu (mô phỏng): I often use ___ in class.",
+                    "dapAn", word, "giaiThich", "Giải thích mô phỏng cho \"" + word + "\"."));
+        }
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("nhanXet", "Nhận xét mô phỏng dựa trên hồ sơ lỗi, chưa gọi dịch vụ AI thật.");
+        result.put("trongTam", trongTam);
+        result.put("baiTap", baiTap);
+        result.put("loiKhuyen", "Lời khuyên mô phỏng: ôn mỗi ngày 10 phút.");
+        return result;
+    }
+
+    private Map<String, Object> conversation(String prompt) {
+        List<String> targets = new ArrayList<>();
+        for (String line : group(TU_MUC_TIEU, prompt, "").split("\n")) {
+            int dash = line.indexOf(" - ");
+            String word = (dash < 0 ? line : line.substring(0, dash)).strip();
+            if (!word.isEmpty()) {
+                targets.add(word);
+            }
+        }
+        String last = null;
+        Matcher matcher = NGUOI_HOC.matcher(prompt);
+        while (matcher.find()) {
+            last = matcher.group(1).toLowerCase(Locale.ROOT);
+        }
+        String said = last;
+        String target = targets.isEmpty() ? "word" : targets.get(0);
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("traLoi", "That sounds interesting (mock reply). Can you make a sentence with \"" + target + "\"?");
+        result.put("nhanXet", said == null ? null : "Nhận xét mô phỏng về tin nhắn của bạn.");
+        result.put("tuDaDung", said == null ? List.of()
+                : targets.stream().filter(word -> said.contains(word.toLowerCase(Locale.ROOT))).toList());
         return result;
     }
 

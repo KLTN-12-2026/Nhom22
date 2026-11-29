@@ -2,9 +2,12 @@ package com.do_an_tot_nghiep.k28.speaking.controller;
 
 import com.do_an_tot_nghiep.k28.common.security.CurrentUser;
 import com.do_an_tot_nghiep.k28.common.web.PageResponse;
+import com.do_an_tot_nghiep.k28.speaking.dto.PhonemeDrillResponse;
+import com.do_an_tot_nghiep.k28.speaking.dto.PhonemeProgressResponse;
 import com.do_an_tot_nghiep.k28.speaking.dto.PronunciationHistoryItem;
 import com.do_an_tot_nghiep.k28.speaking.dto.PronunciationHistoryQuery;
 import com.do_an_tot_nghiep.k28.speaking.dto.PronunciationResponse;
+import com.do_an_tot_nghiep.k28.speaking.service.PhonemeService;
 import com.do_an_tot_nghiep.k28.speaking.service.PronunciationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +31,7 @@ import org.springframework.web.multipart.MultipartFile;
 public class PronunciationController {
 
     private final PronunciationService pronunciationService;
+    private final PhonemeService phonemeService;
     private final CurrentUser currentUser;
 
     @PostMapping(value = "/assessments", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -40,6 +44,16 @@ public class PronunciationController {
     @GetMapping("/assessments/{id}")
     public PronunciationResponse get(@PathVariable("id") Long id) {
         return pronunciationService.get(currentUser.id(), id);
+    }
+
+    @GetMapping("/phonemes")
+    public PhonemeProgressResponse phonemes(@RequestParam(name = "soNgay", defaultValue = "30") int soNgay) {
+        return phonemeService.progress(currentUser.id(), soNgay);
+    }
+
+    @GetMapping("/phonemes/drill")
+    public PhonemeDrillResponse drill(@RequestParam("amVi") String amVi) {
+        return phonemeService.drill(currentUser.id(), amVi);
     }
 
     @GetMapping("/history")

@@ -151,6 +151,10 @@ public class AdminBillingService {
         Map<String, Object> truoc = planFields(goi);
         goi.capNhat(request.ten(), request.giaThang(), request.giaNam(), request.gioiHanThe(), request.phatAm(),
                 request.thongKeNangCao() == null ? goi.isThongKeNangCao() : request.thongKeNangCao(),
+                request.baiNangCao() == null ? goi.isBaiNangCao() : request.baiNangCao(),
+                request.caNhanHoa() == null ? goi.isCaNhanHoa() : request.caNhanHoa(),
+                request.phatAmChuyenSau() == null ? goi.isPhatAmChuyenSau() : request.phatAmChuyenSau(),
+                request.hoiThoaiAi() == null ? goi.isHoiThoaiAi() : request.hoiThoaiAi(),
                 request.hoatDong());
         Map<String, Object> sau = planFields(goi);
         truoc.keySet().removeIf(key -> Objects.equals(truoc.get(key), sau.get(key)));
@@ -229,7 +233,8 @@ public class AdminBillingService {
 
     private AdminPlanResponse toPlan(GoiDichVu goi, Instant now) {
         return new AdminPlanResponse(goi.getMa(), goi.getTen(), goi.getGiaThang(), goi.getGiaNam(), goi.getGioiHanThe(),
-                goi.isPhatAm(), goi.isThongKeNangCao(), goi.isHoatDong(),
+                goi.isPhatAm(), goi.isThongKeNangCao(), goi.isBaiNangCao(), goi.isCaNhanHoa(), goi.isPhatAmChuyenSau(),
+                goi.isHoiThoaiAi(), goi.isHoatDong(),
                 dangKyGoi.countByGoiMaAndTrangThaiAndHetHanAtAfter(goi.getMa(), TrangThaiDangKy.HIEU_LUC, now),
                 goi.getVersion());
     }
@@ -242,6 +247,10 @@ public class AdminBillingService {
         fields.put("gioiHanThe", goi.getGioiHanThe());
         fields.put("phatAm", goi.isPhatAm());
         fields.put("thongKeNangCao", goi.isThongKeNangCao());
+        fields.put("baiNangCao", goi.isBaiNangCao());
+        fields.put("caNhanHoa", goi.isCaNhanHoa());
+        fields.put("phatAmChuyenSau", goi.isPhatAmChuyenSau());
+        fields.put("hoiThoaiAi", goi.isHoiThoaiAi());
         fields.put("hoatDong", goi.isHoatDong());
         return fields;
     }

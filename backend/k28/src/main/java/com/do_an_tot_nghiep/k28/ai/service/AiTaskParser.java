@@ -1,11 +1,15 @@
 package com.do_an_tot_nghiep.k28.ai.service;
 
 import com.do_an_tot_nghiep.k28.ai.dto.ContextExplanationResult;
+import com.do_an_tot_nghiep.k28.ai.dto.ConversationTurnResult;
 import com.do_an_tot_nghiep.k28.ai.dto.MistakeExplanationResult;
+import com.do_an_tot_nghiep.k28.ai.dto.PersonalReviewResult;
 import com.do_an_tot_nghiep.k28.ai.dto.SentenceFeedbackResult;
 import com.do_an_tot_nghiep.k28.common.job.JobException;
 import com.do_an_tot_nghiep.k28.common.job.JobException.Kieu;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -69,7 +73,69 @@ public class AiTaskParser {
             }
         }
         return new SentenceFeedbackResult(required(root, "cauGoc", 500), required(root, "cauSua", 500),
-                dung.asBoolean(), loi, required(root, "nhanXet", MAX_TEXT), required(root, "cachDungTu", MAX_TEXT));
+                dung.asBoolean(), loi, required(root, "nhanXet", MAX_TEXT), required(root, "cachDungTu", MAX_TEXT),
+                strings(root.get("loiLapLai"), 3, 300));
+    }
+
+    public PersonalReviewResult onTapCaNhan(String content) {
+        JsonNode root = root(content);
+        List<PersonalReviewResult.TrongTam> trongTam = new ArrayList<>();
+        for (JsonNode item : array(root, "trongTam")) {
+            String tu = optional(item, "tu", 100);
+            String vanDe = optional(item, "vanDe", 500);
+            String cachOn = optional(item, "cachOn", 500);
+            if (trongTam.size() < 5 && tu != null && vanDe != null && cachOn != null) {
+                trongTam.add(new PersonalReviewResult.TrongTam(tu, vanDe, cachOn));
+            }
+        }
+        List<PersonalReviewResult.BaiTap> baiTap = new ArrayList<>();
+        for (JsonNode item : array(root, "baiTap")) {
+            String cauHoi = optional(item, "cauHoi", 500);
+            String dapAn = optional(item, "dapAn", 200);
+            String giaiThich = optional(item, "giaiThich", 500);
+            if (baiTap.size() < 5 && cauHoi != null && dapAn != null && giaiThich != null) {
+                baiTap.add(new PersonalReviewResult.BaiTap(cauHoi, dapAn, giaiThich));
+            }
+        }
+        return new PersonalReviewResult(required(root, "nhanXet", MAX_TEXT), trongTam, baiTap,
+                required(root, "loiKhuyen", MAX_TEXT));
+    }
+
+    public ConversationTurnResult hoiThoai(String content, Collection<String> tuMucTieu) {
+        JsonNode root = root(content);
+        Set<String> allowed = new HashSet<>();
+        tuMucTieu.forEach(tu -> allowed.add(tu.toLowerCase(Locale.ROOT)));
+        List<String> tuDaDung = strings(root.get("tuDaDung"), 20, 100).stream()
+                .filter(tu -> allowed.contains(tu.toLowerCase(Locale.ROOT)))
+                .distinct()
+                .toList();
+        return new ConversationTurnResult(required(root, "traLoi", MAX_TEXT), optional(root, "nhanXet", MAX_TEXT),
+                tuDaDung);
+    }
+
+    private static Iterable<JsonNode> array(JsonNode root, String field) {
+        JsonNode items = root.get(field);
+        if (items == null || !items.isArray()) {
+            throw schema();
+        }
+        return items;
+    }
+
+    private static List<String> strings(JsonNode items, int maxItems, int maxText) {
+        List<String> result = new ArrayList<>();
+        if (items == null || !items.isArray()) {
+            return result;
+        }
+        for (JsonNode item : items) {
+            if (result.size() == maxItems || !item.isString()) {
+                continue;
+            }
+            String text = item.asString().strip();
+            if (!text.isEmpty() && text.codePointCount(0, text.length()) <= maxText) {
+                result.add(text);
+            }
+        }
+        return result;
     }
 
     private JsonNode root(String content) {

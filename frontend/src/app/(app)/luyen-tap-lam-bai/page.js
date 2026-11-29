@@ -816,8 +816,6 @@ function MatchingGameView({ session, id }) {
   }
 
   const lowTime = timeLeft <= 10;
-  const enCards = roundCards.filter((c) => c.type === 'en');
-  const viCards = roundCards.filter((c) => c.type === 'vi');
 
   const renderCard = (card) => {
     const isSelected = selectedCards.some((c) => c.uid === card.uid);
@@ -833,11 +831,13 @@ function MatchingGameView({ session, id }) {
       <button
         key={card.uid}
         type="button"
-        className={`${styles.option}${state}`}
+        className={`${styles.option} ${styles.tile}${state}`}
+        data-side={card.type}
         aria-pressed={isSelected}
         disabled={isMatched || isPaused}
         onClick={() => handleCardClick(card)}
       >
+        <span className={styles.tileSide} aria-hidden="true">{card.type === 'en' ? 'EN' : 'VI'}</span>
         <span className={card.type === 'en' ? styles.pairWord : styles.pairMeaning} lang={card.type === 'en' ? 'en' : undefined}>{card.text}</span>
         {(isMatched || isCorrect) && <Icon name="check" className={styles.optMark} />}
         {isWrong && <Icon name="x" className={styles.optMark} />}
@@ -862,7 +862,7 @@ function MatchingGameView({ session, id }) {
       </div>
 
       <main className={`session-main ${styles.main}`} id="main">
-        <p className={styles.intro}>Chọn một từ tiếng Anh rồi chọn nghĩa đúng của nó. Mỗi cặp đúng được cộng 3 giây.</p>
+        <p className={styles.intro}>Chạm một thẻ tiếng Anh rồi chạm thẻ nghĩa đúng của nó trong lưới. Cặp đúng biến mất và được cộng 3 giây.</p>
 
         <section className={`sheet ${styles.question}`} aria-labelledby="match-q-title">
           <div className={styles.qHead}>
@@ -883,15 +883,8 @@ function MatchingGameView({ session, id }) {
               <Button variant="primary" onClick={() => setIsPaused(false)}>Tiếp tục</Button>
             </div>
           ) : (
-            <div className={styles.pairBoard}>
-              <div className={styles.pairCol} role="group" aria-label="Từ tiếng Anh">
-                <p className={styles.pairHead}>Từ tiếng Anh</p>
-                {enCards.map(renderCard)}
-              </div>
-              <div className={styles.pairCol} role="group" aria-label="Nghĩa tiếng Việt">
-                <p className={styles.pairHead}>Nghĩa tiếng Việt</p>
-                {viCards.map(renderCard)}
-              </div>
+            <div className={styles.matchGrid} role="group" aria-label="Ma trận thẻ: nối từ tiếng Anh với nghĩa">
+              {roundCards.map(renderCard)}
             </div>
           )}
 

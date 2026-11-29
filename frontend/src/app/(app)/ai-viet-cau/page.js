@@ -1,11 +1,11 @@
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
 import { useAiRequest } from '@/hooks/useAiRequest';
 import { AI_STATUS } from '@/lib/remote-contract.mjs';
 import { Icon } from '@/components/ui';
-import { GuardedAction, QuotaMeter } from '@/components/billing/PlanAccess';
+import { GuardedAction } from '@/components/billing/PlanAccess';
+import { AiShell } from '@/components/ai/AiShell';
 import styles from './page.module.css';
 
 export default function AiSentencePage() {
@@ -14,7 +14,7 @@ export default function AiSentencePage() {
   const request = useAiRequest();
   const isChecking = request.busy;
   const result = request.data?.trangThai === 'HOAN_TAT' ? request.data.ketQua : null;
-  const feedback = result ? { corrected: result.cauSua, explanation: result.nhanXet, note: result.cachDungTu } : null;
+  const feedback = result ? { corrected: result.cauSua, explanation: result.nhanXet, note: result.cachDungTu, repeated: result.loiLapLai || [] } : null;
   const handleSubmit = event => { event.preventDefault(); request.start('/api/v1/ai/sentence-feedback', { tu: word.trim(), cau: sentence.trim() }); };
   const speak = () => {
     if (typeof window !== 'undefined' && window.speechSynthesis) {
@@ -24,28 +24,7 @@ export default function AiSentencePage() {
   };
 
   return (
-    <div className={`page ${styles.page}`}>
-      <div className={styles.demoBar}>
-        <span>Phản hồi từ dịch vụ AI</span>
-        <Link href="/ai-lich-su">Lịch sử AI</Link>
-      </div>
-
-      <article className="sheet" aria-labelledby="page-title">
-        <nav className={styles.breadcrumb} aria-label="Đường dẫn">
-          <Link href="/hom-nay">Hôm nay</Link>
-          <span aria-hidden="true">/</span>
-          <span>Viết câu dùng thử</span>
-        </nav>
-
-        <div className="form-head">
-          <div className="form-code">
-            <span>Học và mở rộng</span>
-            <span>AI</span>
-          </div>
-          <h1 id="page-title">Viết câu dùng thử</h1>
-          <p>Dùng từ mới trong một câu của chính bạn.</p>
-        </div>
-        <QuotaMeter feature="AI" />
+    <AiShell title="Viết câu dùng thử" description="Dùng từ mới trong một câu của chính bạn. Gói Pro trở lên: AI nhớ lỗi bạn hay lặp." quota="AI_SUA_CAU" wide>
 
         {request.error && <p role="alert" className="notice">{request.error}{request.id && <button type="button" className="btn btn-quiet" onClick={() => request.refetch()}>Kiểm tra lại</button>}</p>}
         {request.data && <p role="status">{AI_STATUS[request.data.trangThai]}{request.data.moPhong ? ' · Nhà cung cấp mô phỏng' : ''}</p>}
@@ -77,7 +56,7 @@ export default function AiSentencePage() {
               />
             </div>
 
-            <GuardedAction feature="AI" className="btn btn-primary" type="submit" disabled={isChecking}>
+            <GuardedAction feature="AI_SUA_CAU" className="btn btn-primary" type="submit" disabled={isChecking}>
               {isChecking ? 'Đang nhận phản hồi…' : 'Nhận phản hồi'}
             </GuardedAction>
             <p className="muted small">Giải thích bằng tiếng Việt. Phản hồi AI là gợi ý để tham khảo, không phải điểm kiểm tra cố định.</p>
@@ -107,6 +86,12 @@ export default function AiSentencePage() {
                   <p>{feedback.explanation}</p>
                   <p className="small muted">{feedback.note}</p>
                 </div>
+                {feedback.repeated.length > 0 && (
+                  <div className="notice">
+                    <strong>Lỗi bạn hay lặp lại</strong>
+                    <ul>{feedback.repeated.map(item => <li key={item}>{item}</li>)}</ul>
+                  </div>
+                )}
                 <div className="notice notice-info">
                   <Icon name="info" />
                   <span>Hãy tự viết lại câu một lần nữa để ghi nhớ cách dùng từ.</span>
@@ -115,7 +100,6 @@ export default function AiSentencePage() {
             )}
           </section>
         </div>
-      </article>
-    </div>
+    </AiShell>
   );
 }

@@ -3,6 +3,7 @@ package com.do_an_tot_nghiep.k28.ai.service;
 import com.do_an_tot_nghiep.k28.ai.client.AiClient;
 import com.do_an_tot_nghiep.k28.ai.client.AiRequest;
 import com.do_an_tot_nghiep.k28.ai.client.AiResponse;
+import com.do_an_tot_nghiep.k28.ai.dto.ConversationTurnResult;
 import com.do_an_tot_nghiep.k28.ai.entity.YeuCauAi;
 import com.do_an_tot_nghiep.k28.ai.entity.enums.LoaiYeuCauAi;
 import com.do_an_tot_nghiep.k28.ai.repository.YeuCauAiRepository;
@@ -30,6 +31,7 @@ public class AiTaskJobHandler implements JobHandler {
     private final AiTaskPrompt prompt;
     private final AiTaskParser parser;
     private final AiRequestFinisher finisher;
+    private final ConversationService conversations;
     private final TransactionTemplate tx;
     private final JsonMapper json;
     private final Clock clock;
@@ -52,11 +54,16 @@ public class AiTaskJobHandler implements JobHandler {
             request.batDauXuLy();
             return request.getLoai();
         });
+        ConversationService.PromptInput hoiThoai = loai == LoaiYeuCauAi.HOI_THOAI
+                ? tx.execute(status -> conversations.promptInput(payload.hoiThoaiId()))
+                : null;
         AiRequest request = switch (loai) {
             case NGU_CANH -> prompt.nguCanh(payload.tu(), payload.nguCanh());
-            case SUA_CAU -> prompt.suaCau(payload.tu(), payload.cau());
+            case SUA_CAU -> prompt.suaCau(payload.tu(), payload.cau(), payload.nguCanh());
             case GIAI_THICH_LOI -> prompt.giaiThichLoi(payload.tu(), payload.nghia(), payload.loaiCau(),
                     payload.nguCanh(), payload.dapAn(), payload.cau());
+            case ON_TAP_CA_NHAN -> prompt.onTapCaNhan(payload.nguCanh());
+            case HOI_THOAI -> prompt.hoiThoai(hoiThoai.chuDe(), hoiThoai.tuMucTieu(), hoiThoai.lichSu());
             default -> throw new JobException(Kieu.LOI, "LOAI_KHONG_HO_TRO");
         };
         Instant start = clock.instant();
@@ -74,10 +81,17 @@ public class AiTaskJobHandler implements JobHandler {
         Object ketQua = switch (loai) {
             case NGU_CANH -> parser.nguCanh(response.noiDung());
             case GIAI_THICH_LOI -> parser.giaiThichLoi(response.noiDung());
+            case ON_TAP_CA_NHAN -> parser.onTapCaNhan(response.noiDung());
+            case HOI_THOAI -> parser.hoiThoai(response.noiDung(), hoiThoai.tu());
             default -> parser.suaCau(response.noiDung());
         };
         String ketQuaJson = json.writeValueAsString(ketQua);
-        tx.executeWithoutResult(status -> requests.findForUpdate(yeuCauId).ifPresent(y -> y.luuKetQua(ketQuaJson)));
+        tx.executeWithoutResult(status -> requests.findForUpdate(yeuCauId).ifPresent(y -> {
+            y.luuKetQua(ketQuaJson);
+            if (ketQua instanceof ConversationTurnResult turn) {
+                conversations.appendAi(payload.hoiThoaiId(), yeuCauId, turn);
+            }
+        }));
     }
 
     @Override

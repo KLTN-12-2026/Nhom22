@@ -36,18 +36,55 @@
     }
   };
   apply(preference);
-  const skinKey = 'vocab:skin';
-  function applySkin(value) {
-    const slug = value && /^[a-z0-9-]{1,40}$/.test(value) && value !== 'mac-dinh' ? value : '';
-    if (slug) document.documentElement.dataset.skin = slug; else delete document.documentElement.dataset.skin;
-    window.dispatchEvent(new Event('vocab-skin-change'));
-  }
-  window.VocabSkin = {
-    get() { return document.documentElement.dataset.skin || 'mac-dinh'; },
-    set(value) { try { if (value && value !== 'mac-dinh') localStorage.setItem(skinKey, value); else localStorage.removeItem(skinKey); } catch {} applySkin(value); },
+  const lookKey = 'vocab:look';
+  const LOOK = {
+    paper: ['giay', 'bang'],
+    accent: ['', 'cham', 'reu', 'dat', 'man', 'bien', 'than'],
+    wordFont: ['serif', 'sans', 'readable'],
+    uiFont: ['archivo', 'readable', 'system'],
+    size: ['s', 'm', 'l', 'xl'],
+    spacing: ['compact', 'normal', 'airy'],
+    motion: ['full', 'reduce'],
+    ipa: ['show', 'hide'],
   };
-  try { applySkin(localStorage.getItem(skinKey)); } catch {}
-  window.addEventListener('storage', event => { if (event.key === skinKey) applySkin(event.newValue); });
+  const LOOK_ATTR = { paper: 'paper', accent: 'accent', wordFont: 'wordFont', uiFont: 'uiFont', size: 'textSize', spacing: 'spacing', motion: 'motion', ipa: 'ipa' };
+  function readLook() {
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(lookKey) || '{}') || {}; } catch {}
+    try {
+      if (localStorage.getItem('vocab:skin') === 'bang-xanh' && !saved.paper) saved.paper = 'bang';
+      localStorage.removeItem('vocab:skin');
+    } catch {}
+    const look = {};
+    Object.keys(LOOK).forEach(key => { look[key] = LOOK[key].includes(saved[key]) ? saved[key] : LOOK[key][0]; });
+    return look;
+  }
+  let look = readLook();
+  function applyLook() {
+    const root = document.documentElement;
+    Object.keys(LOOK).forEach(key => {
+      const value = look[key];
+      if (value && value !== LOOK[key][0]) root.dataset[LOOK_ATTR[key]] = value; else delete root.dataset[LOOK_ATTR[key]];
+    });
+    window.dispatchEvent(new Event('vocab-look-change'));
+  }
+  window.VocabLook = {
+    options: LOOK,
+    get() { return { ...look }; },
+    set(patch) {
+      look = { ...look, ...patch };
+      Object.keys(LOOK).forEach(key => { if (!LOOK[key].includes(look[key])) look[key] = LOOK[key][0]; });
+      try { localStorage.setItem(lookKey, JSON.stringify(look)); } catch {}
+      applyLook();
+    },
+    reset() {
+      try { localStorage.removeItem(lookKey); } catch {}
+      look = readLook();
+      applyLook();
+    },
+  };
+  applyLook();
+  window.addEventListener('storage', event => { if (event.key === lookKey) { look = readLook(); applyLook(); } });
   document.addEventListener('visibilitychange', () => { document.documentElement.toggleAttribute('data-hidden', document.hidden); });
   document.addEventListener('click', event => {
     const option=event.target.closest('[data-theme-value]');

@@ -45,11 +45,14 @@ public class QuotaService {
             Instant nuaDem = ngay.plusDays(1).atStartOfDay(props.zone()).toInstant();
             throw new ApiException(ErrorCode.RATE_LIMITED,
                     "Bạn đã dùng hết lượt " + switch (loai) {
-                        case AI -> "AI";
+                        case AI_TAO_THE -> "tạo thẻ bằng AI";
+                        case AI_GIAI_THICH -> "AI giải thích";
+                        case AI_SUA_CAU -> "AI sửa câu";
                         case ANH -> "tạo ảnh AI";
                         case TTS -> "giọng đọc mẫu";
                         case PHAT_AM -> "đánh giá phát âm";
                         case LUYEN_TAP -> "tạo bài luyện tập";
+                        case HOI_THOAI -> "luyện hội thoại với AI";
                     } + " hôm nay, vui lòng thử lại vào ngày mai",
                     Math.max(1, Duration.between(now, nuaDem).getSeconds()),
                     Map.of("quyenLoi", "HAN_MUC", "loai", loai.name(), "gioiHan", gioiHan));

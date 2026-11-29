@@ -1,0 +1,80 @@
+html[data-paper="bang"] { --pp-h: 165; --pp-c: .07; }
+html[data-accent="cham"] { --ac-h: 265; --ac-c: .15; }
+html[data-accent="reu"] { --ac-h: 150; --ac-c: .09; }
+html[data-accent="dat"] { --ac-h: 42; --ac-c: .12; }
+html[data-accent="man"] { --ac-h: 350; --ac-c: .12; }
+html[data-accent="bien"] { --ac-h: 232; --ac-c: .11; }
+html[data-accent="than"] { --ac-h: 260; --ac-c: .02; }
+
+html[data-paper="bang"] {
+  --pp-pc: calc(var(--pp-c) * .2);
+  --desk: oklch(95.6% var(--pp-pc) var(--pp-h));
+  --sheet: oklch(99% calc(var(--pp-pc) * .35) var(--pp-h));
+  --sunk: oklch(97.2% calc(var(--pp-pc) * .7) var(--pp-h));
+  --field: oklch(99.5% calc(var(--pp-pc) * .25) var(--pp-h));
+  --line: oklch(88.5% var(--pp-pc) var(--pp-h));
+  --line-2: oklch(83.5% calc(var(--pp-pc) * 1.2) var(--pp-h));
+  --ink: oklch(25% calc(var(--pp-pc) * 1.4) var(--pp-h));
+  --ink-2: oklch(42% calc(var(--pp-pc) * 1.2) var(--pp-h));
+  --ink-3: oklch(52% var(--pp-pc) var(--pp-h));
+  --primary: oklch(48% var(--pp-c) var(--pp-h));
+  --on-primary: oklch(99% .005 var(--pp-h));
+  --pp-tex: color-mix(in oklch, var(--ink) 6%, transparent);
+  background-color: var(--desk);
+  background-image: linear-gradient(var(--pp-tex) 1px, transparent 1px), linear-gradient(90deg, var(--pp-tex) 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-attachment: fixed;
+}
+html[data-theme="dark"][data-paper="bang"] {
+  --desk: oklch(24% .035 var(--pp-h));
+  --sheet: oklch(28% .03 var(--pp-h));
+  --sunk: oklch(26% .03 var(--pp-h));
+  --field: oklch(25.5% .03 var(--pp-h));
+  --line: oklch(37% .03 var(--pp-h));
+  --line-2: oklch(43% .03 var(--pp-h));
+  --ink: oklch(95% .008 var(--pp-h));
+  --ink-2: oklch(82% .015 var(--pp-h));
+  --ink-3: oklch(70% .02 var(--pp-h));
+  --primary: oklch(84% .06 var(--pp-h));
+  --on-primary: oklch(22% .04 var(--pp-h));
+  --pp-tex: color-mix(in oklch, var(--ink) 5%, transparent);
+}
+html[data-paper="bang"] body { background: transparent; }
+
+html[data-accent] { --primary: oklch(50% var(--ac-c) var(--ac-h)); --on-primary: oklch(99% .005 var(--ac-h)); }
+html[data-theme="dark"][data-accent] { --primary: oklch(79% calc(var(--ac-c) * .72) var(--ac-h)); --on-primary: oklch(21% .03 var(--ac-h)); }
+
+html:is([data-paper], [data-accent]) {
+  --primary-fill: var(--primary);
+  --primary-fill-hover: var(--primary-hover);
+  --primary-hover: color-mix(in srgb, var(--primary) 84%, #000);
+  --primary-strong: color-mix(in srgb, var(--primary) 72%, var(--ink));
+  --primary-tint: color-mix(in srgb, var(--primary) 9%, var(--sheet));
+  --primary-tint-2: color-mix(in srgb, var(--primary) 16%, var(--sheet));
+  --primary-line: color-mix(in srgb, var(--primary) 26%, var(--line));
+  --on-primary-soft: color-mix(in srgb, var(--on-primary) 72%, var(--primary));
+}
+html[data-theme="dark"]:is([data-paper], [data-accent]) {
+  --primary-fill: color-mix(in srgb, var(--primary) 50%, #101218);
+  --primary-fill-hover: color-mix(in srgb, var(--primary) 42%, #101218);
+  --brand-surface: color-mix(in srgb, var(--primary) 24%, var(--sheet));
+  --primary-hover: color-mix(in srgb, var(--primary) 85%, #fff);
+  --primary-strong: color-mix(in srgb, var(--primary) 60%, #fff);
+}
+
+html[data-word-font="sans"] { --font-word: "Archivo", "Segoe UI", system-ui, sans-serif; }
+html[data-word-font="readable"] { --font-word: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif; }
+html[data-ui-font="readable"] { --font-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif; --font-form: var(--font-body); }
+html[data-ui-font="system"] { --font-body: system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; --font-form: var(--font-body); }
+
+html[data-text-size="s"] { font-size: 93.75%; }
+html[data-text-size="l"] { font-size: 112.5%; }
+html[data-text-size="xl"] { font-size: 125%; }
+
+html[data-spacing="compact"] { --lh-body: 1.45; }
+html[data-spacing="airy"] { --lh-body: 1.85; }
+html[data-spacing="airy"] :is(.example, .entry-example, .meaning, .flash-meaning) { letter-spacing: .01em; }
+
+html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-motion="reduce"] *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+
+html[data-ipa="hide"] :is(.ipa, .entry-ipa, .aside-ipa) { display: none !important; }

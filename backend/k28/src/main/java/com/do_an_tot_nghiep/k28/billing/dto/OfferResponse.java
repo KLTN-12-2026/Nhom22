@@ -12,6 +12,7 @@ public record OfferResponse(
         Integer soSuatToiDa,
         List<String> tenMien,
         boolean hoatDong,
+        int soNgayHocToiThieu,
         long soSuatDaDung,
         Long version
 ) {

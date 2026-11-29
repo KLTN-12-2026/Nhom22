@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Pattern;
 public record NotebookQuery(
 
         @Pattern(
-                regexp = "NGHIA|CHINH_TA|NGHE|NGU_CANH|CAP_NHAM|QUEN_NHIEU|DANH_DAU",
+                regexp = "NGHIA|CHINH_TA|NGHE|NGU_CANH|CAP_NHAM|PHAT_AM|QUEN_NHIEU|DANH_DAU",
                 message = "Nhóm lỗi không hợp lệ")
         String nhomLoi,
 

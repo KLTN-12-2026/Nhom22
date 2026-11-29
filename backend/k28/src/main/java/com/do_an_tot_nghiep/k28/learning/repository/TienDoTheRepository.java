@@ -313,4 +313,41 @@ public interface TienDoTheRepository extends JpaRepository<TienDoThe, Long> {
     );
 
     List<TienDoThe> findByNguoiDungIdAndChieuHocAndTheIdIn(Long nguoiDungId, ChieuHoc chieuHoc, Collection<Long> theIds);
+
+    @Query("""
+            select t.theId
+            from TienDoThe t
+            join TheTuVung c on c.id = t.theId
+            where t.nguoiDungId = :userId
+              and c.xoaAt is null
+              and t.trangThai in :states
+            group by t.theId
+            order by min(t.hanOnAt) asc, t.theId asc
+            """)
+    List<Long> learningCardIds(
+            @Param("userId") Long userId,
+            @Param("states") Collection<TrangThaiTienDo> states,
+            Pageable pageable
+    );
+
+    @Query("""
+            select count(distinct t.theId)
+            from TienDoThe t
+            join TheTuVung c on c.id = t.theId
+            where t.nguoiDungId = :userId
+              and c.xoaAt is null
+              and t.trangThai in :states
+            """)
+    long countCardsIn(@Param("userId") Long userId, @Param("states") Collection<TrangThaiTienDo> states);
+
+    @Query(value = """
+            select count(*)
+            from (select t.the_id
+                  from lich_su_on l
+                  join tien_do_the t on t.id = l.tien_do_id
+                  where l.nguoi_dung_id = :userId
+                  group by t.the_id
+                  having min(l.created_at) >= :since) moi
+            """, nativeQuery = true)
+    long countFirstReviewedSince(@Param("userId") Long userId, @Param("since") Instant since);
 }

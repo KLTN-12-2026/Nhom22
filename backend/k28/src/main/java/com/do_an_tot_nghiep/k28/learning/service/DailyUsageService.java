@@ -26,6 +26,11 @@ public class DailyUsageService {
     }
 
     @Transactional(readOnly = true)
+    public long qualifyingDays(Long userId) {
+        return usage.countByNguoiDungIdAndSoLuotHopLeGreaterThanEqual(userId, StreakService.LUOT_TOI_THIEU_CHUOI);
+    }
+
+    @Transactional(readOnly = true)
     public int validReviews(Long userId, LocalDate ngay) {
         return usage.findByNguoiDungIdAndNgayDiaPhuong(userId, ngay)
                 .map(SuDungHocNgay::getSoLuotHopLe)

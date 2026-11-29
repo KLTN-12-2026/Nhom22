@@ -11,8 +11,7 @@ import '@/styles/paper.css';
 import '@/styles/tier.css';
 import '@/styles/shell.css';
 import '@/styles/marketing.css';
-import '@/styles/skins-palette.css';
-import '@/styles/skins.css';
+import '@/styles/appearance.css';
 import { Providers } from './providers';
 import { MucCompanion } from '@/components/mascot/MucCompanion';
 import { OnboardingTour } from '@/components/onboarding/OnboardingTour';
@@ -37,7 +36,7 @@ export default function RootLayout({ children }) {
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&display=swap"
         />
       </head>
       <body>

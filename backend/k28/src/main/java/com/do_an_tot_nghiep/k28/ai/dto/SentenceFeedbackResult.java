@@ -8,8 +8,13 @@ public record SentenceFeedbackResult(
         boolean dungTuMucTieu,
         List<LoiCau> loi,
         String nhanXet,
-        String cachDungTu
+        String cachDungTu,
+        List<String> loiLapLai
 ) {
+
+    public SentenceFeedbackResult {
+        loiLapLai = loiLapLai == null ? List.of() : List.copyOf(loiLapLai);
+    }
 
     public record LoiCau(String loai, String doanGoc, String doanSua, String giaiThich) {
     }

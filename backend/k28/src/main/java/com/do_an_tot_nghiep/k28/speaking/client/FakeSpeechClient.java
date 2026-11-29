@@ -1,11 +1,15 @@
 package com.do_an_tot_nghiep.k28.speaking.client;
 
 import com.do_an_tot_nghiep.k28.speaking.config.SpeechProperties;
+import com.do_an_tot_nghiep.k28.speaking.dto.ChiSoAmVi;
 import com.do_an_tot_nghiep.k28.speaking.dto.ChiSoPhatAm;
 import com.do_an_tot_nghiep.k28.speaking.dto.ChiSoTu;
 import com.do_an_tot_nghiep.k28.speaking.entity.enums.LoiPhatAm;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -19,6 +23,10 @@ public class FakeSpeechClient implements SpeechClient {
         THANH_CONG, THIEU_CHI_SO, KHONG_NHAN_DIEN, LOI, TIMEOUT
     }
 
+    private static final Map<String, String> DOI_HAI = Map.of("th", "θ", "sh", "ʃ", "ch", "tʃ", "ng", "ŋ",
+            "ee", "iː", "oo", "uː", "ph", "f", "ea", "iː");
+    private static final Map<Character, String> DOI_MOT = Map.of('a', "æ", 'e', "e", 'i', "ɪ", 'o', "ɒ", 'u', "ʌ",
+            'y', "i", 'j', "dʒ", 'c', "k", 'q', "k", 'x', "ks");
     private static final Pattern MARKER = Pattern.compile("#mo-phong:([A-Z_]+)");
 
     private final SpeechProperties props;
@@ -43,10 +51,30 @@ public class FakeSpeechClient implements SpeechClient {
             case TIMEOUT -> throw new SpeechException("TIMEOUT");
             case KHONG_NHAN_DIEN -> new SpeechResult(ChiSoPhatAm.empty(), true);
             case THIEU_CHI_SO -> new SpeechResult(new ChiSoPhatAm(null, diem, null, 100.0, tu,
-                    List.of(new ChiSoTu(tu, diem, LoiPhatAm.KHONG))), true);
+                    List.of(new ChiSoTu(tu, diem, LoiPhatAm.KHONG, phonemes(tu, wav)))), true);
             case THANH_CONG -> new SpeechResult(new ChiSoPhatAm(diem, diem, Math.min(100, diem + 4), 100.0, tu,
-                    List.of(new ChiSoTu(tu, diem, diem < 70 ? LoiPhatAm.SAI : LoiPhatAm.KHONG))), true);
+                    List.of(new ChiSoTu(tu, diem, diem < 70 ? LoiPhatAm.SAI : LoiPhatAm.KHONG, phonemes(tu, wav)))), true);
         };
+    }
+
+    static List<ChiSoAmVi> phonemes(String tu, byte[] wav) {
+        String text = tu.toLowerCase(Locale.ROOT).replaceAll("[^a-z]", "");
+        List<ChiSoAmVi> result = new ArrayList<>();
+        int seed = Arrays.hashCode(wav);
+        int i = 0;
+        while (i < text.length() && result.size() < 30) {
+            String hai = i + 1 < text.length() ? text.substring(i, i + 2) : "";
+            String amVi = DOI_HAI.get(hai);
+            if (amVi != null) {
+                i += 2;
+            } else {
+                amVi = DOI_MOT.getOrDefault(text.charAt(i), String.valueOf(text.charAt(i)));
+                i++;
+            }
+            double diem = 45 + Math.floorMod(seed + amVi.hashCode() * 31 + result.size() * 7, 55);
+            result.add(new ChiSoAmVi(amVi, diem));
+        }
+        return result;
     }
 
     private CheDo cheDo(String vanBanMau) {

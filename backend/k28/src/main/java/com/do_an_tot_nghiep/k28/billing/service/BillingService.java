@@ -3,6 +3,8 @@ package com.do_an_tot_nghiep.k28.billing.service;
 import com.do_an_tot_nghiep.k28.common.realtime.LoaiSuKien;
 import com.do_an_tot_nghiep.k28.common.realtime.RealtimeService;
 import com.do_an_tot_nghiep.k28.account.service.AccountService;
+import com.do_an_tot_nghiep.k28.learning.service.DailyUsageService;
+import com.do_an_tot_nghiep.k28.learning.service.StreakService;
 import com.do_an_tot_nghiep.k28.billing.config.BillingProperties;
 import com.do_an_tot_nghiep.k28.billing.dto.CancelSubscriptionRequest;
 import com.do_an_tot_nghiep.k28.billing.dto.CheckoutRequest;
@@ -71,15 +73,18 @@ public class BillingService {
     private final RealtimeService realtime;
     private final PricingService pricing;
     private final ChuongTrinhUuDaiRepository uuDai;
+    private final DailyUsageService dailyUsage;
 
     @Transactional(readOnly = true)
     public List<PlanResponse> plans() {
         return goiDichVu.findByHoatDongTrueOrderByGiaThangAsc().stream()
                 .map(goi -> {
                     Map<LoaiDichVu, Integer> hanMuc = quota.hanMucNgay(goi.getMa());
-                    return mapper.toResponse(goi, hanMuc.get(LoaiDichVu.AI), hanMuc.get(LoaiDichVu.ANH),
+                    return mapper.toResponse(goi, hanMuc.get(LoaiDichVu.AI_TAO_THE),
+                            hanMuc.get(LoaiDichVu.AI_GIAI_THICH), hanMuc.get(LoaiDichVu.AI_SUA_CAU),
+                            hanMuc.get(LoaiDichVu.ANH),
                             hanMuc.get(LoaiDichVu.PHAT_AM), hanMuc.get(LoaiDichVu.TTS),
-                            hanMuc.get(LoaiDichVu.LUYEN_TAP));
+                            hanMuc.get(LoaiDichVu.LUYEN_TAP), hanMuc.get(LoaiDichVu.HOI_THOAI));
                 })
                 .toList();
     }
@@ -89,8 +94,21 @@ public class BillingService {
         Instant now = clock.instant();
         return entitlements.latest(nguoiDungId)
                 .map(dangKy -> subscriptionResponse(dangKy, now))
-                .orElseGet(() -> new SubscriptionResponse(null, null, "CHUA_CO_GOI", null, null, null,
-                        null, null, null, null));
+                .orElseGet(() -> {
+                    Integer conThieu = trialDaysMissing(nguoiDungId);
+                    return new SubscriptionResponse(null, null, "CHUA_CO_GOI", null, null, null,
+                            null, null, null, null, conThieu != null && conThieu == 0, conThieu);
+                });
+    }
+
+    private Integer trialDaysMissing(Long nguoiDungId) {
+        if (entitlements.admin(nguoiDungId)) {
+            return null;
+        }
+        return uuDai.findByMa(MaUuDai.DUNG_THU)
+                .filter(ChuongTrinhUuDai::isHoatDong)
+                .map(ct -> (int) Math.max(0, ct.getSoNgayHocToiThieu() - dailyUsage.qualifyingDays(nguoiDungId)))
+                .orElse(null);
     }
 
     @Transactional(readOnly = true)
@@ -187,6 +205,13 @@ public class BillingService {
             throw new ApiException(ErrorCode.BUSINESS_RULE,
                     "Dùng thử chỉ dành cho tài khoản chưa từng có gói, mỗi tài khoản được dùng thử một lần");
         }
+        long conThieu = dungThu.getSoNgayHocToiThieu() - dailyUsage.qualifyingDays(nguoiDungId);
+        if (conThieu > 0) {
+            throw new ApiException(ErrorCode.BUSINESS_RULE, "Học thêm " + conThieu
+                    + " ngày (mỗi ngày ít nhất " + StreakService.LUOT_TOI_THIEU_CHUOI
+                    + " lượt ôn) để mở dùng thử", Map.of("quyenLoi", "CHUA_DU_DIEU_KIEN_DUNG_THU",
+                    "soNgayConThieu", conThieu));
+        }
         Instant now = clock.instant().truncatedTo(ChronoUnit.MILLIS);
         DangKyGoi dangKy = entitlements.grant(nguoiDungId, dungThu.getGoiMa(), NguonDangKy.DUNG_THU,
                 dungThu.getSoNgay(), now);
@@ -244,7 +269,7 @@ public class BillingService {
         Long soNgay = hieuLuc ? soNgayConLai(dangKy, accounts.zoneOf(dangKy.getNguoiDungId()), now) : null;
         return new SubscriptionResponse(dangKy.getGoiMa(), tenGoi(dangKy.getGoiMa()), trangThai,
                 dangKy.getBatDauAt(), dangKy.getHetHanAt(), soNgay, dangKy.getId().toString(),
-                dangKy.getVersion(), dangKy.getHuyAt(), dangKy.getNguon());
+                dangKy.getVersion(), dangKy.getHuyAt(), dangKy.getNguon(), false, null);
     }
 
     private static Long soNgayConLai(DangKyGoi dangKy, ZoneId zone, Instant now) {

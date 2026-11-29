@@ -1,0 +1,69 @@
+NHỮNG VIỆC CHƯA LÀM — BACKEND (BE) VÀ FRONTEND (FE)
+Cập nhật: 30/11/2026. Nguồn: các bước chưa tick trong roadmap/TienDoDuKien_backend.md và roadmap/TienDoDuKien_fronend.md, kết quả chạy test và kiểm thử trên trình duyệt ngày 30/11/2026.
+Quy ước: [CHẶN] = cần thứ bên ngoài (khóa dịch vụ, tài khoản, quyết định của bạn); [LỖI CÓ SẴN] = lỗi đã có trước đợt sửa này.
+
+======================================================================
+A. BACKEND
+======================================================================
+
+A1. Cần gọi dịch vụ thật ít nhất một lần (code đã xong, chạy bằng bản giả)
+  - B3.2  Tạo thẻ bằng AI: chưa gọi OpenAI thật lần nào. [CHẶN: cần OPENAI_API_KEY]
+  - B3.3  Giải thích ngữ cảnh / sửa câu / giải thích câu sai: chưa gọi OpenAI thật; tạo ảnh AI chưa gọi Imagen thật. [CHẶN: OPENAI_API_KEY, GOOGLE_AI_API_KEY]
+  - B3.4a Giọng đọc TTS: chưa gọi OpenAI TTS thật. [CHẶN: OPENAI_API_KEY]
+  - B3.4b Chấm phát âm: chưa gọi Azure Speech thật. Mặc định app.speech.provider=fake nên kết quả demo hiện là "mô phỏng". [CHẶN: AZURE_SPEECH_KEY, AZURE_SPEECH_REGION]
+  - B3.29 Điểm từng âm vị: code gửi Granularity=Phoneme + PhonemeAlphabet=IPA cho Azure nhưng mới chỉ kiểm bằng client giả; cần 1 lần Azure thật để xác nhận Azure trả mảng Phonemes đúng như parser đang đọc. [CHẶN: khóa Azure]
+  - B3.29 Prompt mới (review-v1, sentence-v2, conversation-v1) chưa chạy với OpenAI thật, chưa biết chất lượng câu trả lời thật. [CHẶN: OPENAI_API_KEY]
+  - B3.12a Thanh toán: chưa thanh toán VNPay sandbox thật. [CHẶN: VNPAY_TMN_CODE, VNPAY_HASH_SECRET, URL IPN công khai]
+
+A2. Postman (collection "VocabLearning API") chưa đồng bộ
+  - B3.14, B3.15, B3.16, B3.17, B3.18, B3.25, B3.26, B3.28, B3.29. [CHẶN: connector Postman chưa xác thực; chạy /postman-sync <bước> sau khi đăng nhập]
+  - Riêng B3.29 cần thêm: GET /practice/personal-review, POST /practice/personal-review/plan, POST /practice/sessions nguon=HO_SO_LOI, GET/PUT/DELETE /me/exam-goal, GET /pronunciation/phonemes, GET /pronunciation/phonemes/drill, POST/GET /ai/conversations, GET /ai/conversations/{id}, POST /ai/conversations/{id}/messages.
+
+A3. Test còn thiếu / lỗi
+  - B3.25 Phiếu hỗ trợ: chưa có test tự động nào cho package support (TC-28).
+  - [LỖI CÓ SẴN] FR04LibrarySearchTest.fr04_searchRejectsBlankQueryAndUnknownAuthor: tìm tác giả không có bộ trả 200 thay vì 404 (module thư viện). Toàn bộ test 30/11/2026: 640 test, 639 đạt, chỉ lỗi này.
+  - Chưa thử migration V53, V54, V55 trên DB có dữ liệu thật (test chạy trên DB mới; DB dev đã chạy V54, V55 thành công).
+
+A4. Phần chưa có API — ĐÃ LÀM 30/11/2026
+  - Quản trị tác vụ nền: đã làm GET /admin/jobs, /admin/jobs/summary, /admin/jobs/{id} (chỉ đọc) + trang FE /quan-tri/tac-vu.
+  - Xuất dữ liệu cá nhân: đã làm GET /me/data-export (gồm 4 bảng B3.29) + trang FE /ca-nhan/du-lieu (kèm xóa tài khoản UI44, F3.10).
+  - Lỗi phát âm đã ghi vào loi_hoc_tap nhóm PHAT_AM (chỉ khi chấm thật, điểm < 60); bản ghi âm tự xóa sau 30 ngày.
+  - Còn lại: Postman chưa có 4 endpoint mới; mockup dot3/quan-tri-tac-vu.html và ca-nhan-du-lieu.html chưa thêm phần mới.
+
+A5. Giai đoạn 5
+  - B5.4 Diễn tập demo (TK §20.2) chưa làm.
+  - Ghi chú còn mở trong B5.2a (bước đã tick): còn phải chốt giữ hay bỏ 30 bộ mẫu nhập bằng CSV trên DB dev (tổng 38 bộ mẫu, IPA giọng Anh lệch với seed). [CHẶN: quyết định của bạn]
+
+======================================================================
+B. FRONTEND
+======================================================================
+
+B1. Bước roadmap chưa tick
+  - F2.2 Phiên học flashcard: chưa kiểm khi mất mạng (hàng đợi chưa đồng bộ) và nhánh 409 tải lại phiên.
+  - F3.2 Giải thích ngữ cảnh / viết câu / tự điền thẻ: đã có trang riêng /ai-giai-thich (30/11); CHƯA nối ngăn "Giải thích câu này" trên mặt thẻ khi học (UI16) và chưa có nút tự điền thẻ từ kết quả giải thích.
+  - F3.10 Dữ liệu & xóa tài khoản (UI44): chưa tick, chưa kiểm lại trên trình duyệt.
+  - F3.26 Giới hạn gói Free: chưa kiểm mobile 390 px, chưa kiểm trang quản trị UI59 trên trình duyệt; mockup chưa cập nhật.
+  - F3.28 Điều chỉnh gói: chưa có trang quản trị ưu đãi (số ngày học tối thiểu của dùng thử chỉ sửa được qua API PUT /admin/offers/DUNG_THU); UI59 và /quan-tri/dich-vu chưa kiểm bằng tài khoản Admin; popup mời nâng cấp sau chuỗi 7 ngày / tổng kết tuần chưa kiểm trên trình duyệt; mobile 390 px; mockup.
+  - F3.29 Trang cá nhân hóa: chưa có mockup; /on-tap-ca-nhan và /phat-am-am-vi mới chỉ thấy trạng thái trống (tài khoản thử chưa có lỗi luyện tập / lần chấm phát âm); chưa kiểm mobile 390 px.
+  - F4.1 E2E Playwright cho kịch bản demo.
+  - F4.2 Responsive 360 px, bàn phím, focus, tương phản, giảm chuyển động (TC-18).
+  - F4.3 Mạng chậm / API lỗi, không mất kết quả đã lưu (TC-18).
+  - F4.4 Lighthouse, kích thước bundle, không lộ khóa trong bundle.
+  - F5.1 Build production sau Nginx cùng domain với API.
+  - F5.2 Kiểm tra mọi màn hình với dữ liệu demo.
+  - F5.3 Hướng dẫn sử dụng có ảnh chụp trong huong-dan/.
+  - F5.4 Diễn tập demo 8–10 phút.
+
+B2. Giao diện cần bạn xác nhận
+  - Ghép từ (GHEP_TU): lưới thẻ xáo trộn đã được người dùng xác nhận khớp ảnh tham khảo (30/11/2026); còn cập nhật mockup mockups/dot2/luyen-tap-lam-bai.html (đang dùng select).
+  - Mockup (mockups/) chưa cập nhật cho: /ai-giai-thich bản mới, /hoi-thoai-ai, /on-tap-ca-nhan, /muc-tieu-thi, /phat-am-am-vi, khung AiShell, lưới Ghép từ.
+
+B3. Lỗi có sẵn (không do đợt này)
+  - [LỖI CÓ SẴN] npm test: 159/161, 2 lỗi mascot ở tests/api-client.test.mjs (sự kiện mascot 'success'/'error').
+  - [LỖI CÓ SẴN] eslint báo lỗi react-hooks ở src/app/(app)/luyen-tap-lam-bai/page.js (setState trong effect, dùng biến trước khi khai báo ở HiniGameView và MatchingGameView) và src/app/(app)/ai-xuong-the/page.js. Build vẫn chạy.
+
+======================================================================
+C. GHI CHÚ MÔI TRƯỜNG
+======================================================================
+  - Tài khoản thử tạo trên DB dev ngày 30/11/2026: premium.ui@test.local (gói PREMIUM 30 ngày, bộ "Tu cong so" 8 thẻ đang học). Mật khẩu thử chỉ lưu ở máy cục bộ; xóa tài khoản này trước khi demo nếu không cần.
+  - FE dev của bạn chạy ở cổng 3000 (PID 12708); BE dev mình khởi động ở cổng 8080 qua cấu hình "backend" trong .claude/launch.json.

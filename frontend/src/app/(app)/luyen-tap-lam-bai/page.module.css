@@ -92,3 +92,13 @@ button.option:disabled:hover { border-color: var(--line); }
 .pairNote { min-height: 1.5em; margin: 0; font-size: var(--fs-small); color: var(--ink-2); }
 .paused { align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--sp-3); }
 @media (max-width: 420px) { .pairBoard { gap: var(--sp-2); } .pairWord { font-size: 1rem; } }
+
+.matchGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: var(--sp-3); }
+.tile { flex-direction: column; align-items: flex-start; justify-content: center; min-height: 92px; padding: var(--sp-3) var(--sp-4); text-align: left; border-radius: var(--radius-btn); }
+.tile[data-side='en'] { border-top: 3px solid var(--primary-line); }
+.tile[data-side='vi'] { border-top: 3px solid var(--line); }
+.tile .optMark { position: absolute; top: var(--sp-2); right: var(--sp-2); margin: 0; }
+.tileSide { font-size: var(--fs-caption); font-weight: 650; letter-spacing: .06em; color: var(--ink-3); }
+.option.tile.matched { visibility: hidden; }
+@media (max-width: 479px) { .matchGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tile { min-height: 76px; } }
+@media (prefers-reduced-motion: no-preference) { .tile { transition: border-color var(--dur-2, 160ms), background var(--dur-2, 160ms), opacity 200ms; } }

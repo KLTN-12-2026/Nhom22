@@ -65,6 +65,8 @@ Mỗi tài liệu giải thích từng bước và nhánh lỗi. Tình trạng s
 - [B3.19 — Cập nhật thời gian thực bằng SSE](B3.19-realtime-sse.md) (mã Mermaid, chưa sinh SVG; gồm cả giai đoạn 2, B3.20)
 - [B3.21 — Gói Free, dùng thử, khuyến mãi, ưu đãi HSSV, nâng cấp giữa kỳ](B3.21-goi-free-uu-dai.md) (mã Mermaid, chưa sinh SVG)
 - [B3.26 — Giới hạn gói Free: AI giải thích câu sai, hạn mức luyện tập, thống kê nâng cao](B3.26-gioi-han-goi-free.md) (mã Mermaid, chưa sinh SVG)
+- [B3.28 — Điều chỉnh gói để tăng chuyển đổi: tách hạn mức AI, dạng bài nâng cao, dùng thử theo số ngày học, HSSV 50%](B3.28-dieu-chinh-goi.md) (mã Mermaid, chưa sinh SVG)
+- [B3.29 — AI cá nhân hóa, mục tiêu thi, phát âm từng âm, hội thoại AI](B3.29-ca-nhan-hoa.md) (mã Mermaid, chưa sinh SVG)
 - [B3.5 — Gợi ý có lý do](B3.5-goi-y-co-ly-do.md) (mã Mermaid, chưa sinh SVG)
 - [B3.6 — Điểm thưởng, chuỗi ngày, huy hiệu, thử thách](B3.6-diem-chuoi-huy-hieu.md) (mã Mermaid, chưa sinh SVG)
 - [B3.7 — Thông báo và nhắc học](B3.7-thong-bao-nhac-hoc.md) (mã Mermaid, chưa sinh SVG)

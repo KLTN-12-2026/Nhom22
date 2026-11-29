@@ -26,7 +26,7 @@ public record CreatePracticeRequest(
         @DecimalMax(value = "9223372036854775807", message = "ID bộ thẻ không hợp lệ")
         String boTheId,
 
-        @Pattern(regexp = "BO_THE|SO_TAY|VUA_HOC", message = "Nguồn phải là BO_THE, SO_TAY hoặc VUA_HOC")
+        @Pattern(regexp = "BO_THE|SO_TAY|VUA_HOC|HO_SO_LOI", message = "Nguồn phải là BO_THE, SO_TAY, VUA_HOC hoặc HO_SO_LOI")
         String nguon,
 
         @Size(max = 20, message = "Chọn tối đa 20 thẻ")

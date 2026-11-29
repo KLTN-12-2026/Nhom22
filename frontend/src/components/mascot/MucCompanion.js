@@ -15,7 +15,6 @@ import { MucLookupResult } from './MucLookupResult';
 import { useMucPosition } from './useMucPosition';
 import { PixelMuc } from './PixelMuc';
 import { RobotMuc } from './RobotMuc';
-import { SkinCostume } from '@/components/skin/SkinCostume';
 
 const MOOD_MS = 2400;
 const GREET_KEY = 'vocab:muc:greeted';
@@ -343,7 +342,6 @@ function Muc({ pathname }) {
         <span className="muc-svg muc-svg-smooth" dangerouslySetInnerHTML={{ __html: svg }} />
         <PixelMuc tier={user ? tier : null} />
         <RobotMuc />
-        <SkinCostume />
         {user && (tier === 'premium' || tier === 'admin') && <span className="muc-hat" aria-hidden="true"><MetalIcon name="crown" metal="gold" size={30} /></span>}
         {user && tier === 'pro' && <span className="muc-hat muc-hat-pro" aria-hidden="true"><MetalIcon name="bolt" metal="steel" size={24} /></span>}
         {unread > 0 && !open && <span className="muc-dot" aria-hidden="true">{unread > 9 ? '9+' : unread}</span>}

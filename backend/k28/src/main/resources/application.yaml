@@ -114,6 +114,13 @@ app:
     max-ky-tu: 100
     connect-timeout: 5s
     read-timeout: 20s
+    nguong-loi: ${SPEECH_MISTAKE_THRESHOLD:60}
+    ghi-loi-mo-phong: ${SPEECH_MISTAKE_FROM_FAKE:false}
+    giu-ghi-am: ${SPEECH_RECORDING_RETENTION:30d}
+    recording-cleanup:
+      enabled: ${SPEECH_RECORDING_CLEANUP_ENABLED:true}
+      initial-delay-ms: ${SPEECH_RECORDING_CLEANUP_INITIAL_DELAY_MS:120000}
+      interval-ms: ${SPEECH_RECORDING_CLEANUP_INTERVAL_MS:3600000}
     azure:
       region: ${AZURE_SPEECH_REGION:southeastasia}
       api-key: ${AZURE_SPEECH_KEY:}

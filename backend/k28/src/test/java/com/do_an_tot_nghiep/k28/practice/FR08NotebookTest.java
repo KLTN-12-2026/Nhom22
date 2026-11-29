@@ -210,7 +210,7 @@ class FR08NotebookTest extends AbstractIntegrationTest {
                 .andExpect(status().isNotFound());
         mockMvc.perform(delete("/api/v1/notebook/999999999").cookie(owner.session()).with(xsrf()))
                 .andExpect(status().isNotFound());
-        mockMvc.perform(get("/api/v1/notebook?nhomLoi=PHAT_AM").cookie(owner.session()))
+        mockMvc.perform(get("/api/v1/notebook?nhomLoi=KHONG_CO").cookie(owner.session()))
                 .andExpect(status().isBadRequest());
         mockMvc.perform(get("/api/v1/notebook?size=101").cookie(owner.session()))
                 .andExpect(status().isBadRequest());

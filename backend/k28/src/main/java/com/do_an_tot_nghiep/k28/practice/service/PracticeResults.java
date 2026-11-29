@@ -56,6 +56,7 @@ class PracticeResults {
         return switch (nguon) {
             case SO_TAY -> PracticeService.SO_TAY_TEN;
             case VUA_HOC -> PracticeService.VUA_HOC_TEN;
+            case HO_SO_LOI -> PracticeService.HO_SO_LOI_TEN;
             case BO_THE -> PracticeService.TAT_CA_BO;
         };
     }

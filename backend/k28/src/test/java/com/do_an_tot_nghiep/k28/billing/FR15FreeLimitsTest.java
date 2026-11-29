@@ -61,17 +61,17 @@ class FR15FreeLimitsTest extends AbstractIntegrationTest {
         send(free, post("/api/v1/practice/sessions"), Map.of("loaiBai", "NHAP_TU_THEO_NGHIA", "soCau", 7))
                 .andExpect(status().isBadRequest());
         List<String> ids = new ArrayList<>();
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 15; i++) {
             ids.add(body(practice(free).andExpect(status().isCreated())).get("id").asString());
         }
         practice(free)
                 .andExpect(status().isTooManyRequests())
                 .andExpect(jsonPath("$.code").value("RATE_LIMITED"))
                 .andExpect(jsonPath("$.details.loai").value("LUYEN_TAP"))
-                .andExpect(jsonPath("$.details.gioiHan").value(5));
+                .andExpect(jsonPath("$.details.gioiHan").value(15));
         JsonNode quota = body(send(free, get("/api/v1/me/service-quota")).andExpect(status().isOk()));
         JsonNode luyenTap = item(quota.get("hanMuc"), "LUYEN_TAP");
-        assertThat(luyenTap.get("gioiHan").asInt()).isEqualTo(5);
+        assertThat(luyenTap.get("gioiHan").asInt()).isEqualTo(15);
         assertThat(luyenTap.get("conLai").asInt()).isZero();
 
         String lanLamId = body(submitWrong(free, ids.get(0), null).andExpect(status().isCreated()))
@@ -86,6 +86,48 @@ class FR15FreeLimitsTest extends AbstractIntegrationTest {
         for (int i = 0; i < 6; i++) {
             practice(pro).andExpect(status().isCreated());
         }
+    }
+
+    @Test
+    void tc31_freeAiQuotasAreSeparateAndAdvancedPracticeIsLocked() throws Exception {
+        Actor free = actor(false, null);
+        cards(free);
+        JsonNode quota = body(send(free, get("/api/v1/me/service-quota")).andExpect(status().isOk())).get("hanMuc");
+        assertThat(item(quota, "AI_TAO_THE").get("gioiHan").asInt()).isEqualTo(1);
+        assertThat(item(quota, "AI_GIAI_THICH").get("gioiHan").asInt()).isEqualTo(2);
+        assertThat(item(quota, "AI_SUA_CAU").get("gioiHan").asInt()).isEqualTo(1);
+        assertThat(item(quota, "ANH").get("gioiHan").asInt()).isZero();
+
+        send(free, post("/api/v1/ai/context-explanations"), Map.of("tu", "receipt")).andExpect(status().isAccepted());
+        send(free, post("/api/v1/ai/context-explanations"), Map.of("tu", "invoice")).andExpect(status().isAccepted());
+        send(free, post("/api/v1/ai/context-explanations"), Map.of("tu", "budget"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.details.loai").value("AI_GIAI_THICH"));
+        send(free, post("/api/v1/ai/sentence-feedback"), Map.of("tu", "budget", "cau", "We need a budget."))
+                .andExpect(status().isAccepted());
+
+        for (String loaiBai : List.of("NGHE_VIET", "PHAN_BIET_CAP")) {
+            send(free, post("/api/v1/practice/sessions"), Map.of("loaiBai", loaiBai, "soCau", 5))
+                    .andExpect(status().isUnprocessableContent())
+                    .andExpect(jsonPath("$.details.quyenLoi").value("BAI_NANG_CAO"))
+                    .andExpect(jsonPath("$.details.goiCanNangCap").value("PRO"));
+        }
+        assertThat(item(body(send(free, get("/api/v1/me/service-quota"))).get("hanMuc"), "LUYEN_TAP")
+                .get("soDung").asInt()).isZero();
+        practice(free).andExpect(status().isCreated());
+
+        Actor pro = actor(false, "PRO");
+        cards(pro);
+        send(pro, post("/api/v1/practice/sessions"), Map.of("loaiBai", "PHAN_BIET_CAP", "soCau", 5))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.details.quyenLoi").doesNotExist());
+
+        JsonNode plans = body(send(free, get("/api/v1/billing/plans")).andExpect(status().isOk()));
+        assertThat(item(plans, "FREE", "ma").get("baiNangCao").asBoolean()).isFalse();
+        assertThat(item(plans, "FREE", "ma").get("hanMucLuyenTap").asInt()).isEqualTo(15);
+        assertThat(item(plans, "PRO", "ma").get("baiNangCao").asBoolean()).isTrue();
+        assertThat(item(plans, "PRO", "ma").get("hanMucAnh").asInt()).isZero();
+        assertThat(item(plans, "PREMIUM", "ma").get("hanMucAiGiaiThich").asInt()).isEqualTo(40);
     }
 
     @Test
@@ -130,11 +172,10 @@ class FR15FreeLimitsTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.ketQua.ketQua[1].giaiThichAi.trangThai").value("HOAN_TAT"));
 
         explain(free, id, questions.get(2)).andExpect(status().isAccepted());
-        explain(free, id, questions.get(3)).andExpect(status().isAccepted());
-        explain(free, id, questions.get(4))
+        explain(free, id, questions.get(3))
                 .andExpect(status().isTooManyRequests())
-                .andExpect(jsonPath("$.details.loai").value("AI"));
-        assertThat(aiUsed(free)).isEqualTo(3);
+                .andExpect(jsonPath("$.details.loai").value("AI_GIAI_THICH"));
+        assertThat(aiUsed(free)).isEqualTo(2);
     }
 
     @Test
@@ -166,7 +207,7 @@ class FR15FreeLimitsTest extends AbstractIntegrationTest {
 
         send(free, get("/api/v1/billing/plans"))
                 .andExpect(jsonPath("$[?(@.ma == 'FREE')].thongKeNangCao").value(false))
-                .andExpect(jsonPath("$[?(@.ma == 'FREE')].hanMucLuyenTap").value(5))
+                .andExpect(jsonPath("$[?(@.ma == 'FREE')].hanMucLuyenTap").value(15))
                 .andExpect(jsonPath("$[?(@.ma == 'PRO')].thongKeNangCao").value(true));
 
         JsonNode plan = item(body(send(admin, get("/api/v1/admin/plans")).andExpect(status().isOk())), "FREE", "ma");
@@ -200,7 +241,7 @@ class FR15FreeLimitsTest extends AbstractIntegrationTest {
 
     private int aiUsed(Actor actor) {
         Integer used = jdbc.queryForObject("""
-                SELECT COALESCE(SUM(so_dung + so_giu), 0) FROM su_dung_dich_vu WHERE nguoi_dung_id = ? AND loai = 'AI'
+                SELECT COALESCE(SUM(so_dung + so_giu), 0) FROM su_dung_dich_vu WHERE nguoi_dung_id = ? AND loai = 'AI_GIAI_THICH'
                 """, Integer.class, actor.id());
         return used == null ? 0 : used;
     }

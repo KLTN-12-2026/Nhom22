@@ -71,6 +71,9 @@ public class AccountDataEraser {
         run(u, "DELETE FROM yeu_cau_nhap_csv WHERE nguoi_dung_id = :u");
         run(u, "DELETE FROM yeu_cau_luu_the_ai WHERE nguoi_dung_id = :u");
         run(u, "DELETE n FROM ban_nhap_the_ai n JOIN yeu_cau_ai y ON y.id = n.yeu_cau_id WHERE y.nguoi_dung_id = :u");
+        run(u, "DELETE FROM hoi_thoai_ai WHERE nguoi_dung_id = :u");
+        run(u, "DELETE FROM muc_tieu_thi WHERE nguoi_dung_id = :u");
+        run(u, "DELETE FROM diem_am_vi WHERE nguoi_dung_id = :u");
         ketQua.put("yeuCauAi", run(u, "DELETE FROM yeu_cau_ai WHERE nguoi_dung_id = :u"));
         ketQua.put("ketQuaPhatAm", run(u, "DELETE FROM ket_qua_phat_am WHERE nguoi_dung_id = :u"));
         run(u, "DELETE FROM token_tai_khoan WHERE nguoi_dung_id = :u");

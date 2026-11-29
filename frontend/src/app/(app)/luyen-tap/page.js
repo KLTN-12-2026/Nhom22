@@ -7,7 +7,7 @@ import { apiFetch } from '@/lib/api-client';
 import { fetchAllPages } from '@/lib/fetch-all-pages';
 import { PracticeSample } from '@/components/practice/PracticeGuide';
 import { Icon } from '@/components/ui';
-import { GuardedAction, QuotaMeter } from '@/components/billing/PlanAccess';
+import { GuardedAction, PlanTag, QuotaMeter, requestUpgrade } from '@/components/billing/PlanAccess';
 import { usePlanAccess } from '@/hooks/usePlanAccess';
 import { quotaKey } from '@/lib/plan-access.mjs';
 import { useMucTip } from '@/components/mascot/useMucTip';
@@ -28,6 +28,7 @@ const TYPES = [
   { id: 'PHAN_BIET_CAP', name: 'Phân biệt cặp dễ nhầm', desc: 'Chọn đúng từ giữa hai từ bạn hay nhầm', skill: 'Phân biệt cặp dễ nhầm' },
   { id: 'TONG_HOP', name: 'Tổng hợp', desc: 'Trộn nhiều dạng, báo kết quả theo từng kỹ năng', skill: 'Nhiều kỹ năng' }
 ];
+const ADVANCED_TYPES = new Set(['NGHE_VIET', 'PHAN_BIET_CAP']);
 
 function PracticeForm() {
   const router = useRouter();
@@ -84,7 +85,14 @@ function PracticeForm() {
   useMucTip(weakest && weakType && weakest.mucLamChu < 80 ? `Kỹ năng “${SKILL[weakest.kyNang]}” đang yếu nhất (${weakest.mucLamChu}%). Thử dạng “${weakType.name}” nhé.` : null);
 
   const queryClient = useQueryClient();
-  const practiceQuota = usePlanAccess().of('LUYEN_TAP');
+  const planAccess = usePlanAccess();
+  const practiceQuota = planAccess.of('LUYEN_TAP');
+  const advanced = planAccess.of('BAI_NANG_CAO');
+  const typeLocked = id => ADVANCED_TYPES.has(id) && !!advanced?.locked;
+  const chooseType = id => {
+    if (typeLocked(id)) { requestUpgrade('BAI_NANG_CAO'); return; }
+    setLoaiBai(id);
+  };
   const practiceExhausted = loaiBai !== 'FLASHCARD' && !!practiceQuota?.exhausted;
   const sessionMutation = useMutation({
     mutationFn: (body) => apiFetch('/api/v1/practice/sessions', { method: 'POST', body: JSON.stringify(body) }),
@@ -127,6 +135,10 @@ function PracticeForm() {
       });
       return;
     }
+    if (typeLocked(loaiBai)) {
+      requestUpgrade('BAI_NANG_CAO');
+      return;
+    }
     if (recentBlocked) {
       setErrorMsg('Chưa có từ nào khớp mức chấm đã chọn. Chọn thêm mức hoặc đổi nguồn.');
       return;
@@ -153,10 +165,10 @@ function PracticeForm() {
             <div className={styles.typeGrid} id="types">
               {TYPES.map(t => (
                 <label key={t.id} className={`choice choice-card ${styles.typeCard}`}>
-                  <input type="radio" name="loaiBai" value={t.id} checked={loaiBai === t.id} onChange={() => setLoaiBai(t.id)} />
+                  <input type="radio" name="loaiBai" value={t.id} checked={loaiBai === t.id} onChange={() => chooseType(t.id)} aria-describedby={typeLocked(t.id) ? `lock-${t.id}` : undefined} />
                   <span className="bubble" aria-hidden="true"></span>
                   <span className="choice-body">
-                    <span className="choice-title">{t.name}</span>
+                    <span className="choice-title">{t.name}{typeLocked(t.id) && <span id={`lock-${t.id}`}><PlanTag code={advanced.required?.ma} /></span>}</span>
                     <span className="choice-desc">{t.desc}</span>
                     <span className={styles.typeSkill}>{t.skill}</span>
                     <PracticeSample type={t.id} mini />

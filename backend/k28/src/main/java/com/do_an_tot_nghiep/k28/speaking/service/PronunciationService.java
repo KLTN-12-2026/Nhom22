@@ -12,11 +12,16 @@ import com.do_an_tot_nghiep.k28.content.dto.FileResponse;
 import com.do_an_tot_nghiep.k28.content.service.CardService;
 import com.do_an_tot_nghiep.k28.content.service.CardText;
 import com.do_an_tot_nghiep.k28.content.service.FileService;
+import com.do_an_tot_nghiep.k28.practice.service.PronunciationMistakeService;
 import com.do_an_tot_nghiep.k28.speaking.client.SpeechClient;
 import com.do_an_tot_nghiep.k28.speaking.client.SpeechException;
 import com.do_an_tot_nghiep.k28.speaking.client.SpeechResult;
 import com.do_an_tot_nghiep.k28.speaking.config.SpeechProperties;
+import com.do_an_tot_nghiep.k28.speaking.dto.ChiSoAmVi;
 import com.do_an_tot_nghiep.k28.speaking.dto.ChiSoPhatAm;
+import com.do_an_tot_nghiep.k28.speaking.dto.ChiSoTu;
+import com.do_an_tot_nghiep.k28.speaking.entity.DiemAmVi;
+import com.do_an_tot_nghiep.k28.speaking.repository.DiemAmViRepository;
 import com.do_an_tot_nghiep.k28.speaking.dto.PronunciationHistoryItem;
 import com.do_an_tot_nghiep.k28.speaking.dto.PronunciationHistoryQuery;
 import com.do_an_tot_nghiep.k28.speaking.dto.PronunciationResponse;
@@ -25,6 +30,9 @@ import com.do_an_tot_nghiep.k28.speaking.entity.KetQuaPhatAm;
 import com.do_an_tot_nghiep.k28.speaking.entity.enums.TrangThaiPhatAm;
 import com.do_an_tot_nghiep.k28.speaking.repository.KetQuaPhatAmRepository;
 import java.io.IOException;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -51,6 +59,8 @@ public class PronunciationService {
     private final QuotaService quota;
     private final EntitlementService entitlements;
     private final KetQuaPhatAmRepository results;
+    private final DiemAmViRepository phonemes;
+    private final PronunciationMistakeService mistakes;
     private final SpeechClient client;
     private final SpeechProperties props;
     private final JsonMapper json;
@@ -108,6 +118,8 @@ public class PronunciationService {
                         .thoiLuongGhiMs(thoiLuongMs)
                         .thoiGianXuLyMs(xuLyMs)
                         .build());
+                savePhonemes(userId, cardId, row.getId(), chiSo);
+                recordMistake(userId, cardId, row, chiSo);
                 quota.xacNhan(userId, giuCho);
                 return row;
             });
@@ -119,6 +131,38 @@ public class PronunciationService {
         log.info("Pronunciation assessed: provider {} status {} audio ms {} ms {}",
                 saved.getNhaCungCap(), saved.getTrangThai(), thoiLuongMs, xuLyMs);
         return toResponse(saved);
+    }
+
+    private void savePhonemes(Long userId, Long cardId, Long ketQuaId, ChiSoPhatAm chiSo) {
+        List<DiemAmVi> rows = new ArrayList<>();
+        for (ChiSoTu tu : chiSo.tu()) {
+            if (tu.tu() == null || tu.tu().length() > 100) {
+                continue;
+            }
+            for (ChiSoAmVi amVi : tu.amVi()) {
+                if (amVi.amVi() != null && amVi.doChinhXac() != null && amVi.amVi().length() <= 10) {
+                    rows.add(DiemAmVi.of(userId, ketQuaId, cardId, tu.tu(), amVi.amVi(), amVi.doChinhXac()));
+                }
+            }
+        }
+        phonemes.saveAll(rows);
+    }
+
+    private void recordMistake(Long userId, Long cardId, KetQuaPhatAm row, ChiSoPhatAm chiSo) {
+        if (row.isMoPhong() && !props.ghiLoiMoPhong()) {
+            return;
+        }
+        Double diem = chiSo.tongDiem() != null ? chiSo.tongDiem() : chiSo.doChinhXac();
+        if (diem == null || diem >= props.nguongLoi()) {
+            return;
+        }
+        List<String> tuYeu = chiSo.tu().stream()
+                .filter(tu -> tu.tu() != null && tu.doChinhXac() != null && tu.doChinhXac() < props.nguongLoi())
+                .map(ChiSoTu::tu)
+                .limit(10)
+                .toList();
+        mistakes.record(userId, cardId, row.getId(), row.getVanBanMau(), chiSo.vanBanNhanDien(),
+                diem, props.nguongLoi(), tuYeu);
     }
 
     public PronunciationResponse get(Long userId, Long id) {
@@ -135,6 +179,27 @@ public class PronunciationService {
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Không tìm thấy bản ghi âm"))
                 .xoaGhiAm());
         files.delete(userId, fileId);
+    }
+
+    public int expireRecordings(Instant now, int limit) {
+        Instant cutoff = now.minus(props.giuGhiAm());
+        int deleted = 0;
+        for (KetQuaPhatAm row : results.findByTepGhiAmIdIsNotNullAndCreatedAtBeforeOrderByIdAsc(cutoff,
+                PageRequest.of(0, limit))) {
+            Long fileId = row.getTepGhiAmId();
+            try {
+                files.delete(row.getNguoiDungId(), fileId);
+            } catch (ApiException e) {
+                if (e.getErrorCode() != ErrorCode.NOT_FOUND) {
+                    log.warn("Expired recording will be retried: result {}", row.getId());
+                    continue;
+                }
+            }
+            tx().executeWithoutResult(status -> results.findByNguoiDungIdAndTepGhiAmId(row.getNguoiDungId(), fileId)
+                    .ifPresent(KetQuaPhatAm::xoaGhiAm));
+            deleted++;
+        }
+        return deleted;
     }
 
     private PronunciationResponse toResponse(KetQuaPhatAm row) {

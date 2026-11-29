@@ -89,13 +89,13 @@ class FR09QuotaTest extends AbstractIntegrationTest {
     @BeforeEach
     void setLimits() {
         jdbc.update("DELETE FROM tac_vu_nen");
-        setLimit("AI", 5);
+        setLimit("AI_TAO_THE", 5);
         setLimit("ANH", 2);
     }
 
     @AfterEach
     void restoreLimits() {
-        setLimit("AI", 20);
+        setLimit("AI_TAO_THE", 20);
         setLimit("ANH", 10);
     }
 
@@ -133,7 +133,7 @@ class FR09QuotaTest extends AbstractIntegrationTest {
                 .mapToObj(i -> pool.submit(() -> {
                     start.await();
                     try {
-                        reserve(userId, LoaiDichVu.AI);
+                        reserve(userId, LoaiDichVu.AI_TAO_THE);
                         return true;
                     } catch (ApiException e) {
                         assertThat(e.getErrorCode()).isEqualTo(ErrorCode.RATE_LIMITED);
@@ -151,30 +151,30 @@ class FR09QuotaTest extends AbstractIntegrationTest {
         pool.shutdown();
 
         assertThat(granted).isEqualTo(5);
-        assertThat(total(userId, "AI", "so_giu")).isEqualTo(5);
-        assertThat(total(userId, "AI", "so_dung")).isZero();
+        assertThat(total(userId, "AI_TAO_THE", "so_giu")).isEqualTo(5);
+        assertThat(total(userId, "AI_TAO_THE", "so_dung")).isZero();
     }
 
     @Test
     void tc12_exhaustedQuotaReturns429WithRetryAfterAndNewDayStartsFresh() {
-        setLimit("AI", 1);
+        setLimit("AI_TAO_THE", 1);
         Long userId = newUser();
         QuotaService beforeMidnight = serviceAt("2026-11-10T16:59:59Z");
         QuotaService afterMidnight = serviceAt("2026-11-10T17:00:00Z");
 
-        GiuCho first = tx.execute(status -> beforeMidnight.giuCho(userId, LoaiDichVu.AI));
+        GiuCho first = tx.execute(status -> beforeMidnight.giuCho(userId, LoaiDichVu.AI_TAO_THE));
         assertThat(first.ngay()).isEqualTo(LocalDate.of(2026, 11, 10));
 
-        assertThatThrownBy(() -> tx.execute(status -> beforeMidnight.giuCho(userId, LoaiDichVu.AI)))
+        assertThatThrownBy(() -> tx.execute(status -> beforeMidnight.giuCho(userId, LoaiDichVu.AI_TAO_THE)))
                 .isInstanceOfSatisfying(ApiException.class, e -> {
                     assertThat(e.getErrorCode()).isEqualTo(ErrorCode.RATE_LIMITED);
                     assertThat(e.getErrorCode().getStatus().value()).isEqualTo(429);
                     assertThat(e.getRetryAfterSeconds()).isEqualTo(1L);
                 });
 
-        GiuCho next = tx.execute(status -> afterMidnight.giuCho(userId, LoaiDichVu.AI));
+        GiuCho next = tx.execute(status -> afterMidnight.giuCho(userId, LoaiDichVu.AI_TAO_THE));
         assertThat(next.ngay()).isEqualTo(LocalDate.of(2026, 11, 11));
-        assertThat(total(userId, "AI", "so_giu")).isEqualTo(2);
+        assertThat(total(userId, "AI_TAO_THE", "so_giu")).isEqualTo(2);
     }
 
     @Test
@@ -186,27 +186,27 @@ class FR09QuotaTest extends AbstractIntegrationTest {
         assertThatThrownBy(() -> reserve(userId, LoaiDichVu.ANH))
                 .isInstanceOfSatisfying(ApiException.class,
                         e -> assertThat(e.getErrorCode()).isEqualTo(ErrorCode.RATE_LIMITED));
-        reserve(userId, LoaiDichVu.AI);
+        reserve(userId, LoaiDichVu.AI_TAO_THE);
 
         assertThat(total(userId, "ANH", "so_giu")).isEqualTo(2);
-        assertThat(total(userId, "AI", "so_giu")).isEqualTo(1);
+        assertThat(total(userId, "AI_TAO_THE", "so_giu")).isEqualTo(1);
     }
 
     @Test
     void tc12_refundFreesASlotAndConfirmCountsAsUsed() {
         Long userId = newUser();
-        List<GiuCho> held = IntStream.range(0, 5).mapToObj(i -> reserve(userId, LoaiDichVu.AI)).toList();
-        assertThatThrownBy(() -> reserve(userId, LoaiDichVu.AI)).isInstanceOf(ApiException.class);
+        List<GiuCho> held = IntStream.range(0, 5).mapToObj(i -> reserve(userId, LoaiDichVu.AI_TAO_THE)).toList();
+        assertThatThrownBy(() -> reserve(userId, LoaiDichVu.AI_TAO_THE)).isInstanceOf(ApiException.class);
 
         tx.executeWithoutResult(status -> quota.hoanTra(userId, held.get(0)));
-        assertThat(total(userId, "AI", "so_giu")).isEqualTo(4);
-        reserve(userId, LoaiDichVu.AI);
-        assertThatThrownBy(() -> reserve(userId, LoaiDichVu.AI)).isInstanceOf(ApiException.class);
+        assertThat(total(userId, "AI_TAO_THE", "so_giu")).isEqualTo(4);
+        reserve(userId, LoaiDichVu.AI_TAO_THE);
+        assertThatThrownBy(() -> reserve(userId, LoaiDichVu.AI_TAO_THE)).isInstanceOf(ApiException.class);
 
         tx.executeWithoutResult(status -> quota.xacNhan(userId, held.get(1)));
-        assertThat(total(userId, "AI", "so_giu")).isEqualTo(4);
-        assertThat(total(userId, "AI", "so_dung")).isEqualTo(1);
-        assertThatThrownBy(() -> reserve(userId, LoaiDichVu.AI)).isInstanceOf(ApiException.class);
+        assertThat(total(userId, "AI_TAO_THE", "so_giu")).isEqualTo(4);
+        assertThat(total(userId, "AI_TAO_THE", "so_dung")).isEqualTo(1);
+        assertThatThrownBy(() -> reserve(userId, LoaiDichVu.AI_TAO_THE)).isInstanceOf(ApiException.class);
     }
 
     @Test
@@ -215,7 +215,7 @@ class FR09QuotaTest extends AbstractIntegrationTest {
         QuotaHandler handler = new QuotaHandler();
         Long definite = reserveAndEnqueue(userId, handler, Kieu.LOI);
         Long unknown = reserveAndEnqueue(userId, handler, Kieu.KHONG_XAC_DINH);
-        assertThat(total(userId, "AI", "so_giu")).isEqualTo(2);
+        assertThat(total(userId, "AI_TAO_THE", "so_giu")).isEqualTo(2);
 
         JobProperties props = new JobProperties(true, 5, 3, Duration.ofMinutes(10),
                 Duration.ofSeconds(5), Duration.ofMinutes(5));
@@ -224,13 +224,13 @@ class FR09QuotaTest extends AbstractIntegrationTest {
 
         assertThat(jobs.findById(definite).orElseThrow().getTrangThai()).isEqualTo(TrangThaiTacVu.LOI);
         assertThat(jobs.findById(unknown).orElseThrow().getTrangThai()).isEqualTo(TrangThaiTacVu.KHONG_XAC_DINH);
-        assertThat(total(userId, "AI", "so_giu")).isZero();
-        assertThat(total(userId, "AI", "so_dung")).isEqualTo(1);
+        assertThat(total(userId, "AI_TAO_THE", "so_giu")).isZero();
+        assertThat(total(userId, "AI_TAO_THE", "so_dung")).isEqualTo(1);
     }
 
     private Long reserveAndEnqueue(Long userId, QuotaHandler handler, Kieu kieu) {
         return tx.execute(status -> {
-            GiuCho held = quota.giuCho(userId, LoaiDichVu.AI);
+            GiuCho held = quota.giuCho(userId, LoaiDichVu.AI_TAO_THE);
             Long jobId = jobService.enqueue(QuotaHandler.LOAI, Map.of("userId", userId));
             handler.register(jobId, userId, held, kieu);
             return jobId;

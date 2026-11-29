@@ -8,10 +8,17 @@ public record PlanResponse(
         Integer gioiHanThe,
         boolean phatAm,
         boolean thongKeNangCao,
-        Integer hanMucAi,
+        boolean baiNangCao,
+        boolean caNhanHoa,
+        boolean phatAmChuyenSau,
+        boolean hoiThoaiAi,
+        Integer hanMucAiTaoThe,
+        Integer hanMucAiGiaiThich,
+        Integer hanMucAiSuaCau,
         Integer hanMucAnh,
         Integer hanMucPhatAm,
         Integer hanMucTts,
-        Integer hanMucLuyenTap
+        Integer hanMucLuyenTap,
+        Integer hanMucHoiThoai
 ) {
 }

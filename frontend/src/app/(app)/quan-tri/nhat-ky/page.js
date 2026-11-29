@@ -134,7 +134,10 @@ function AuditContent() {
         title="Nhật ký thao tác"
         meta={data ? data.totalElements.toLocaleString('vi-VN') : null}
         description="Ai làm gì, trên đối tượng nào, vì sao, giá trị trước và sau. Nhật ký chỉ đọc. Bấm mũi tên ở đầu dòng để xem thay đổi chi tiết."
-        actions={<button type="button" className="adm-btn" onClick={() => refetch()} disabled={isFetching}><Icon name="refresh" />{isFetching ? 'Đang tải…' : 'Làm mới'}</button>}
+        actions={<>
+          <Link className="adm-btn" href="/quan-tri/tac-vu"><Icon name="refresh" />Tác vụ nền</Link>
+          <button type="button" className="adm-btn" onClick={() => refetch()} disabled={isFetching}><Icon name="refresh" />{isFetching ? 'Đang tải…' : 'Làm mới'}</button>
+        </>}
       />
       {badRange && <p className="adm-notice adm-notice-bad" role="alert"><Icon name="alert" />Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.</p>}
       <section className="adm-card">
