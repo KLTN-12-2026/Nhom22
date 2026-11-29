@@ -33,10 +33,9 @@
   .app-rail:not([data-pinned]) .rail[data-open] { box-shadow: var(--shadow-pop); }
 
   .rail-top { position: relative; flex: none; padding: 12px 10px 10px 14px; isolation: isolate; }
-  .rail-scene { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: linear-gradient(180deg, color-mix(in srgb, var(--sk-a, var(--primary-tint)) 70%, var(--desk)), color-mix(in srgb, var(--sk-b, var(--primary-tint)) 35%, var(--desk)) 70%, var(--desk)); -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); mask-image: linear-gradient(180deg, #000 55%, transparent); }
-  .rail-scene i { position: absolute; top: -8px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: var(--sk-p, var(--primary)); opacity: .8; animation: rail-drift var(--t) linear var(--d) infinite; }
-  .rail-skin { display: flex; align-items: center; gap: 6px; height: 20px; margin: 0 40px 8px 2px; overflow: hidden; color: var(--sk-ink, var(--ink-2)); font-size: 11.5px; font-weight: 700; white-space: nowrap; opacity: 0; transition: opacity var(--dur-1); }
-  .rail-skin b { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--sk-d, var(--primary)); }
+  .rail-scene { position: absolute; inset: 0; z-index: -1; overflow: hidden; background-image: var(--sk-tex, none); background-size: var(--sk-tex-size, auto); -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent); mask-image: linear-gradient(180deg, #000 30%, transparent); }
+  .rail-skin { display: flex; align-items: center; gap: 6px; height: 20px; margin: 0 40px 8px 2px; overflow: hidden; color: var(--ink-2); font-size: 11.5px; font-weight: 700; white-space: nowrap; opacity: 0; transition: opacity var(--dur-1); }
+  .rail-skin-mark { flex: none; width: 15px; height: 15px; fill: none; stroke: var(--primary); stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; }
   .rail[data-open] .rail-skin { opacity: 1; }
 
   .rail-find { position: relative; display: flex; align-items: center; height: 40px; border: var(--rule) solid var(--line); border-radius: 10px; background: var(--sheet); color: var(--ink-3); overflow: hidden; cursor: text; transition: border-color var(--dur-1), box-shadow var(--dur-1), background var(--dur-1), margin var(--dur-2) var(--ease); }
@@ -159,7 +158,6 @@
 .settings-hint { margin-left: auto; color: var(--ink-3); font-size: 12px; }
 .settings-out, .settings-out .icon { color: var(--danger); }
 @keyframes settings-in { from { opacity: 0; transform: translateX(-6px); } }
-@keyframes rail-drift { to { transform: translate(var(--dx), 110px); opacity: 0; } }
 @keyframes rail-fill { from { transform: scale(.45); } }
 
 .app-menu .nav-link .icon { color: var(--nav-ic); }
@@ -176,5 +174,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .app-header .btn-icon, .app-header .user-chip, .app-rail, .rail, .rail-label, .rail-extra, .rail-group-title, .rail-toggle, .rail-toggle .icon, .rail-who, .rail-card, .rail-bubble, .rail-skin, .rail-find, .settings-switch::after { transition: none; }
-  .settings-menu, .rail-scene i, .rail-bubble.is-pop::before { animation: none; }
+  .settings-menu, .rail-bubble.is-pop::before { animation: none; }
 }
