@@ -62,7 +62,7 @@ function SummaryContent() {
     if (summary.soLuot > 0) fx.celebrate(sheetRef.current, { stamp: 'Hoàn thành' });
     const hard = summary.tuCanLuyen?.[0];
     if (summary.soLuot > 0) {
-      if (hard) mucSay(`“${hard.tu}” còn làm bạn vấp. {ten} sẽ nhắc lại từ này sớm nhé.`, 'wave', 7000);
+      if (hard) mucSay(`“${hard.tu}” còn làm bạn vấp. Luyện riêng mấy từ khó 2 phút cho chắc nhé?`, 'wave', 12000, { topic: 'after-session', priority: 'high', actions: [{ label: 'Luyện từ khó', href: '/luyen-tap?nguon=SO_TAY' }, { label: 'Để sau', dismiss: true }] });
       else mucCelebrate(`Xong ${summary.soLuot} lượt mà không vấp thẻ nào! 🎉`, 6000);
     }
     mucActivity('session');

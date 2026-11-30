@@ -663,7 +663,7 @@ Gọi thật đã kiểm tra thiếu trường, >5, trùng, ID không tồn tạ
 |---|---|---|---|
 | L | F1.5 | UI43 | `/ca-nhan/thong-bao` |
 
-**GET → 200** (thật, mặc định): `{"nhanTrongUngDung":true,"nhanEmail":true,"nhacHoc":false,"gioNhac":null,"version":0}`
+**GET → 200** (thật, mặc định): `{"nhanTrongUngDung":true,"nhanEmail":true,"nhacHoc":false,"gioNhac":null,"mocNhac":[-60,-30,-10,0,10,60],"version":0}` (`mocNhac` thêm 30/11/2026, V58)
 
 **PUT — gửi:**
 
@@ -673,15 +673,17 @@ Gọi thật đã kiểm tra thiếu trường, >5, trùng, ID không tồn tạ
 | `nhanEmail` | boolean | ✔ | |
 | `nhacHoc` | boolean | ✔ | |
 | `gioNhac` | string `"HH:mm"` | khi `nhacHoc = true` | giờ địa phương theo `muiGio`; được `null` khi tắt nhắc học |
+| `mocNhac` | number[] | không (thiếu = giữ nguyên) | phút lệch so với `gioNhac`, chỉ trong `-60,-30,-10,0,10,60`; bật nhắc học thì ≥ 1 mốc; trùng bị gộp, trả về theo thứ tự tăng dần (30/11/2026) |
 | `version` | number | ✔ | = `version` của lần GET gần nhất |
 
-**PUT → 200** (thật): `{"nhanTrongUngDung":true,"nhanEmail":false,"nhacHoc":true,"gioNhac":"20:30","version":1}`
+**PUT → 200** (thật): `{"nhanTrongUngDung":true,"nhanEmail":false,"nhacHoc":true,"gioNhac":"20:30","mocNhac":[-30,0,10],"version":1}`
 
 **Lỗi** (thật)
 
 | HTTP | `code` | Khi nào | FE xử lý |
 |---|---|---|---|
 | 400 | `VALIDATION_FAILED` + `fieldErrors` `gioNhac` "Chọn giờ nhắc học" | Bật nhắc học mà không có giờ | Lỗi dưới ô giờ (FE nên mặc định `20:00` khi bật) |
+| 400 | `VALIDATION_FAILED` + `fieldErrors` `mocNhac` | Mốc ngoài danh sách, hoặc bật nhắc học với `[]` | Lỗi dưới nhóm "Mốc nhắc" |
 | 409 | `VERSION_CONFLICT` | `version` cũ | Như 5.12 |
 | 401 | `UNAUTHENTICATED` | | `/dang-nhap?next=` |
 

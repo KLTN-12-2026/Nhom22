@@ -156,7 +156,7 @@ app:
     diem-moi-cau-dung: 1
   reminders:
     enabled: ${REMINDERS_ENABLED:true}
-    interval-ms: ${REMINDERS_INTERVAL_MS:900000}
+    interval-ms: ${REMINDERS_INTERVAL_MS:60000}
     initial-delay-ms: ${REMINDERS_INITIAL_DELAY_MS:60000}
   dictionary:
     import-on-startup: ${DICTIONARY_IMPORT:true}

@@ -85,9 +85,16 @@ public class SettingsService {
         if (request.nhacHoc() && request.gioNhac() == null) {
             throw new ApiException(ErrorCode.VALIDATION_FAILED, "gioNhac", "Chọn giờ nhắc học");
         }
+        List<Integer> mocNhac = request.mocNhac();
+        if (mocNhac != null && (mocNhac.stream().anyMatch(Objects::isNull) || !CaiDatThongBao.MOC_NHAC.containsAll(mocNhac))) {
+            throw new ApiException(ErrorCode.VALIDATION_FAILED, "mocNhac", "Mốc nhắc không hợp lệ");
+        }
+        if (request.nhacHoc() && mocNhac != null && mocNhac.isEmpty()) {
+            throw new ApiException(ErrorCode.VALIDATION_FAILED, "mocNhac", "Chọn ít nhất một mốc nhắc");
+        }
         CaiDatThongBao caiDat = notificationOf(userId);
         checkVersion(caiDat.getVersion(), request.version());
-        caiDat.update(request.nhanTrongUngDung(), request.nhanEmail(), request.nhacHoc(), request.gioNhac());
+        caiDat.update(request.nhanTrongUngDung(), request.nhanEmail(), request.nhacHoc(), request.gioNhac(), mocNhac);
         return settingsMapper.toResponse(notificationSettings.saveAndFlush(caiDat));
     }
 

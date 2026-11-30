@@ -12,7 +12,7 @@
 .section { display: grid; gap: var(--sp-3); margin-top: var(--sp-6); align-content: start; }
 .section h2 { margin: 0; font-family: var(--font-form); font-stretch: var(--stretch-form); font-size: 1.125rem; font-weight: 700; }
 .section > p { margin: 0; }
-.lead { font-size: var(--fs-lead); line-height: 1.6; color: var(--ink); padding-left: var(--sp-3); border-left: 3px solid var(--secondary); }
+.lead { font-size: var(--fs-lead); line-height: 1.6; color: var(--ink); }
 
 .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .skillCell { min-width: 10rem; }
@@ -30,7 +30,7 @@
 .word { font-family: var(--font-word); font-size: var(--fs-lead); font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
 
 .passed { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
-.passed li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-2); align-items: start; padding: var(--sp-2) var(--sp-3); background: var(--secondary-bg); border-left: 3px solid var(--secondary); font-size: var(--fs-small); }
+.passed li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-2); align-items: start; padding: var(--sp-2) var(--sp-3); background: var(--secondary-bg); font-size: var(--fs-small); }
 .passed li svg { width: 16px; height: 16px; color: var(--secondary-text); margin-top: 2px; }
 
 .next { margin-top: var(--sp-6); display: grid; gap: var(--sp-3); }

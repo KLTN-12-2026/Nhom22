@@ -31,6 +31,8 @@ public class FakeAiClient implements AiClient {
     static final String SCHEMA_GIAI_THICH_LOI = "mistake_explanation";
     static final String SCHEMA_ON_TAP_CA_NHAN = "personal_review";
     static final String SCHEMA_HOI_THOAI = "conversation_turn";
+    static final String SCHEMA_HOI_MUC = "muc_answer";
+    private static final Pattern CAU_HOI = Pattern.compile("<cau_hoi>\n(.*)\n</cau_hoi>", Pattern.DOTALL);
     private static final Pattern LOI_HAY_GAP = Pattern.compile("<loi_hay_gap>\n(.*)\n</loi_hay_gap>", Pattern.DOTALL);
     private static final Pattern HO_SO_TU = Pattern.compile("(?m)^- ([^|\n]+?) \\|");
     private static final Pattern TU_MUC_TIEU = Pattern.compile("<tu_muc_tieu>\n(.*)\n</tu_muc_tieu>", Pattern.DOTALL);
@@ -69,11 +71,11 @@ public class FakeAiClient implements AiClient {
             case THU_LAI -> throw new JobException(Kieu.THU_LAI, "MO_PHONG_TAM_THOI");
             case SAI_SCHEMA -> response(request, "{\"ketQua\":\"không đúng schema\"}");
             case INJECTION -> response(request, json.writeValueAsString(switch (request.schemaName()) {
-                case SCHEMA_NGU_CANH, SCHEMA_SUA_CAU, SCHEMA_GIAI_THICH_LOI, SCHEMA_ON_TAP_CA_NHAN, SCHEMA_HOI_THOAI -> withInjection(task(request.schemaName(), text));
+                case SCHEMA_NGU_CANH, SCHEMA_SUA_CAU, SCHEMA_GIAI_THICH_LOI, SCHEMA_ON_TAP_CA_NHAN, SCHEMA_HOI_THOAI, SCHEMA_HOI_MUC -> withInjection(task(request.schemaName(), text));
                 default -> injected(drafts(text, request.maxThe()));
             }));
             case THANH_CONG -> response(request, json.writeValueAsString(switch (request.schemaName()) {
-                case SCHEMA_NGU_CANH, SCHEMA_SUA_CAU, SCHEMA_GIAI_THICH_LOI, SCHEMA_ON_TAP_CA_NHAN, SCHEMA_HOI_THOAI -> task(request.schemaName(), text);
+                case SCHEMA_NGU_CANH, SCHEMA_SUA_CAU, SCHEMA_GIAI_THICH_LOI, SCHEMA_ON_TAP_CA_NHAN, SCHEMA_HOI_THOAI, SCHEMA_HOI_MUC -> task(request.schemaName(), text);
                 default -> Map.of("the", drafts(text, request.maxThe()));
             }));
         };
@@ -115,6 +117,17 @@ public class FakeAiClient implements AiClient {
         }
         if (SCHEMA_HOI_THOAI.equals(schema)) {
             return conversation(prompt);
+        }
+        if (SCHEMA_HOI_MUC.equals(schema)) {
+            String cauHoi = group(CAU_HOI, prompt, "").strip();
+            String word = group(TU, prompt, "").strip().toLowerCase(Locale.ROOT);
+            Map<String, Object> result = new LinkedHashMap<>();
+            result.put("traLoi", "Câu trả lời mô phỏng cho \"" + cauHoi + "\", chưa gọi dịch vụ AI thật.");
+            result.put("viDu", word.isEmpty() ? List.of()
+                    : List.of(Map.of("viDuEn", "This is a simple example with " + word + ".",
+                            "dichVi", "Đây là ví dụ đơn giản có từ " + word + ".")));
+            result.put("tuLienQuan", word.isEmpty() ? List.of() : List.of(word));
+            return result;
         }
         String tu = group(TU, prompt, "word").strip().toLowerCase(Locale.ROOT);
         Map<String, Object> result = new LinkedHashMap<>();

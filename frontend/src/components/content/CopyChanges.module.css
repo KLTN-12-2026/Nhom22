@@ -38,7 +38,7 @@
 .filters button:focus-visible { outline: none; box-shadow: var(--focus); }
 
 .cards { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }
-.card { display: grid; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); border: var(--rule) solid var(--line); border-left: 4px solid var(--line-2); border-radius: var(--radius-control); background: var(--sheet); }
+.card { display: grid; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); border: var(--rule) solid var(--line); border-radius: var(--radius-control); background: var(--sheet); }
 .card[data-tone="add"] { border-left-color: var(--secondary); }
 .card[data-tone="edit"] { border-left-color: var(--edit); }
 .card[data-tone="del"] { border-left-color: var(--danger); }

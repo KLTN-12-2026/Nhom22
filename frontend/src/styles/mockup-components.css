@@ -179,7 +179,7 @@
 .stamp-warning { border-color: var(--warning); color: var(--warning-text); background: var(--field); }
 .stamp-success { border-color: var(--secondary); background: var(--secondary-bg); color: var(--secondary-text); }
 .stamp-danger { border-color: var(--danger); background: var(--danger-bg); color: var(--danger); }
-.deck-row.is-mine { background: var(--accent-bg); box-shadow: inset 4px 0 0 var(--accent); }
+.deck-row.is-mine { background: var(--accent-bg); }
 .stamp-quiet { border-style: dashed; color: var(--ink-2); border-color: var(--primary-line); }
 
 .level { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-small); color: var(--ink-2); }
@@ -304,12 +304,10 @@ a.answer-title:hover { color: var(--primary); text-decoration: underline; text-d
   --tone: var(--primary); --tone-bg: var(--primary-tint); --tone-text: var(--primary);
   position: relative;
   display: flex; gap: var(--sp-3); align-items: flex-start;
-  padding: var(--sp-3) var(--sp-4) var(--sp-3) calc(var(--sp-4) + 10px);
+  padding: var(--sp-3) var(--sp-4);
   border: 1px solid var(--line-2);
   border-radius: var(--radius-control);
-  background:
-    repeating-linear-gradient(to bottom, var(--tone) 0 3px, transparent 3px 9px) 3px 10px / 3px calc(100% - 20px) no-repeat,
-    linear-gradient(to right, var(--tone-bg) 0 10px, color-mix(in srgb, var(--tone) 35%, transparent) 10px 11px, var(--sheet) 11px);
+  background: var(--sheet);
   box-shadow: 0 1px 0 var(--line);
   color: var(--ink);
 }
@@ -372,7 +370,7 @@ a.answer-title:hover { color: var(--primary); text-decoration: underline; text-d
   display: flex; align-items: center; gap: var(--sp-3);
   padding: var(--sp-3) var(--sp-2) calc(var(--sp-3) + 2px) var(--sp-4);
   background: var(--sheet); color: var(--ink);
-  border: 1px solid var(--line-2); border-left: 4px solid var(--tone); border-radius: var(--radius-control);
+  border: 1px solid var(--line-2); border-radius: var(--radius-control);
   box-shadow: var(--shadow-pop); pointer-events: auto;
   animation: toast-in var(--dur-3) var(--ease-out);
 }

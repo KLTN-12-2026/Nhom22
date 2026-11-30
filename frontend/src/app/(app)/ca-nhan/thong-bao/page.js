@@ -1,15 +1,29 @@
 'use client';
 import { describeZone } from '@/lib/time-zones.mjs';
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
+import { REMINDER_STEPS, chosenSteps, emailSteps, toggleStep, browserNotifyPermission, requestBrowserNotify, showBrowserNotify, stepTime } from '@/lib/browser-notify.mjs';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
 import styles from './page.module.css';
 import { ErrorState, Icon } from '@/components/ui';
 
+const noSubscribe = () => () => {};
+
 export default function NotificationsPage() {
   const queryClient = useQueryClient();
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+  const [asked, setAsked] = useState(null);
+  const current = useSyncExternalStore(noSubscribe, browserNotifyPermission, () => 'default');
+  const permission = asked ?? current;
+
+  const askPermission = async () => {
+    const result = await requestBrowserNotify();
+    setAsked(result);
+    if (result === 'granted') {
+      showBrowserNotify({ title: 'Đã bật thông báo trình duyệt', body: 'Bạn sẽ thấy lời nhắc học ngay cả khi đang ở tab khác.', tag: 'vl-test' });
+    }
+  };
 
   const { data: me } = useQuery({
     queryKey: ['me'],
@@ -27,6 +41,7 @@ export default function NotificationsPage() {
     nhanEmail: false,
     nhacHoc: false,
     gioNhac: '',
+    mocNhac: null,
     version: null
   };
 
@@ -49,7 +64,12 @@ export default function NotificationsPage() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!updateMutation.isPending) updateMutation.mutate({...formState, gioNhac: formState.nhacHoc ? formState.gioNhac || null : null});
+    if (formState.nhacHoc && chosenSteps(formState.mocNhac).length === 0) {
+      setErrorMsg('Chọn ít nhất một mốc nhắc học.');
+      setSuccessMsg('');
+      return;
+    }
+    if (!updateMutation.isPending) updateMutation.mutate({...formState, gioNhac: formState.nhacHoc ? formState.gioNhac || null : null, mocNhac: chosenSteps(formState.mocNhac)});
   };
 
   if (isLoading) return <div className="skeleton"><div className="sk sk-row" /></div>;
@@ -79,7 +99,7 @@ export default function NotificationsPage() {
             <span className="bubble box" aria-hidden="true"><Icon name="check" size={16} /></span>
             <span className="choice-body">
               <span className="choice-title">Trong ứng dụng</span>
-              <span className="choice-desc">Hiện ở biểu tượng chuông khi bạn đăng nhập.</span>
+              <span className="choice-desc">Hiện ở chuông, bật thông báo nổi khi đang mở trang và thông báo của trình duyệt khi bạn ở tab khác.</span>
             </span>
           </label>
           <label className="choice choice-card">
@@ -92,7 +112,7 @@ export default function NotificationsPage() {
             <span className="bubble box" aria-hidden="true"><Icon name="check" size={16} /></span>
             <span className="choice-body">
               <span className="choice-title">Email</span>
-              <span className="choice-desc">Tổng kết tuần và nhắc học. Mỗi email có liên kết ngừng nhận.</span>
+              <span className="choice-desc">Nhắc học qua email ở mốc trước 30 phút và trễ 10 phút nếu bạn chọn; bỏ cả hai thì gửi ở mốc sớm nhất. Mỗi email có liên kết ngừng nhận.</span>
             </span>
           </label>
         </fieldset>
@@ -110,7 +130,7 @@ export default function NotificationsPage() {
             <span className="bubble box" aria-hidden="true"><Icon name="check" size={16} /></span>
             <span className="choice-body">
               <span className="choice-title">Nhắc tôi học</span>
-              <span className="choice-desc">Không nhắc nếu hôm đó bạn đã học xong.</span>
+              <span className="choice-desc">Chọn các mốc nhắc quanh giờ học bên dưới. Chuông chỉ giữ lời nhắc mới nhất. Dừng nhắc khi hôm đó bạn đã học xong.</span>
             </span>
           </label>
           <div className={`field ${styles.timeField}`} id="time-field" data-disabled={!formState.nhacHoc ? true : undefined}>
@@ -128,6 +148,47 @@ export default function NotificationsPage() {
             <p className="field-hint" id="tz-hint">Theo múi giờ {describeZone(me?.muiGio || "Asia/Ho_Chi_Minh")}</p>
             <p className="field-error"></p>
           </div>
+          {formState.nhacHoc && formState.gioNhac && (
+            <fieldset className={styles.stepSet}>
+              <legend>Mốc nhắc</legend>
+              <ol className={styles.steps}>
+                {REMINDER_STEPS.map(step => {
+                  const at = stepTime(formState.gioNhac, step.phut);
+                  const on = chosenSteps(formState.mocNhac).includes(step.phut);
+                  const mail = on && formState.nhanEmail && emailSteps(formState.mocNhac).includes(step.phut);
+                  return (
+                    <li key={step.phut} data-late={step.phut > 0 ? true : undefined} data-off={at && on ? undefined : true}>
+                      <label>
+                        <input
+                          type="checkbox"
+                          name="mocNhac"
+                          value={step.phut}
+                          checked={on}
+                          onChange={() => setFormState({...formState, mocNhac: toggleStep(formState.mocNhac, step.phut)})}
+                        />
+                        <span>{step.nhan}{mail && <small>Kèm email</small>}</span>
+                        <time>{at || 'Qua ngày, bỏ qua'}</time>
+                      </label>
+                    </li>
+                  );
+                })}
+              </ol>
+              {chosenSteps(formState.mocNhac).length === 0 && <p className="field-error" role="alert">Chọn ít nhất một mốc nhắc học.</p>}
+            </fieldset>
+          )}
+        </fieldset>
+
+        <fieldset className="fieldset">
+          <legend>Thông báo trên trình duyệt</legend>
+          <p className="field-hint">
+            {permission === 'granted' && 'Đã bật. Lời nhắc hiện ở góc màn hình kể cả khi bạn đang ở tab khác (trang cần đang mở).'}
+            {permission === 'denied' && 'Trình duyệt đang chặn thông báo. Mở biểu tượng ổ khóa cạnh thanh địa chỉ để cho phép lại.'}
+            {permission === 'default' && 'Bật để nhận lời nhắc nổi ở góc màn hình khi bạn đang làm việc khác.'}
+            {permission === 'unsupported' && 'Trình duyệt này không hỗ trợ thông báo.'}
+          </p>
+          {permission === 'default' && (
+            <button type="button" className="btn btn-secondary" onClick={askPermission}><Icon name="bell" />Bật thông báo trình duyệt</button>
+          )}
         </fieldset>
 
         <div className="settings-foot">

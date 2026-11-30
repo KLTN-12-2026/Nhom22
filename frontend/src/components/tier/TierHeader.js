@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { fx } from '@/lib/fx';
 import { TIERS, metalSound, upgradeKey } from '@/lib/tier.mjs';
 import { MetalIcon } from './MetalIcon';
+import { TierBadgeIcon } from './TierPlate';
 import { TierCelebration } from './TierCelebration';
 
 export function TierHeader({ tier, plan, user }) {
@@ -37,7 +38,7 @@ export function TierHeader({ tier, plan, user }) {
       <MetalIcon name="crown" metal="gold" size={18} /><span className="tier-cta-text">Lên Premium</span>
     </Link>}
     <button type="button" className="tier-badge" data-plate={tier} title={title} aria-label={title} onClick={ringBadge(tier)} onAnimationEnd={event => { if (event.animationName === 'tier-ring') event.currentTarget.classList.remove('is-ringing'); }}>
-      <MetalIcon name={info.icon} metal={info.badgeMetal} size={16} />
+      <TierBadgeIcon name={info.icon} />
       <span className="tier-badge-text">{info.label}</span>
     </button>
     {celebrate && <TierCelebration tier={celebrate} plan={plan} name={user?.tenHienThi} since={plan?.batDauAt} onClose={close} />}

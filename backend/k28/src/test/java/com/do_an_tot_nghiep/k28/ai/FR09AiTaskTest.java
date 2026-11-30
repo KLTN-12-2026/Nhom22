@@ -85,6 +85,42 @@ class FR09AiTaskTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void tc36_mucQuestionAnswersFreeFormQuestion() throws Exception {
+        String id = accepted("/api/v1/ai/muc-questions",
+                Map.of("cauHoi", " Affect khác effect thế nào? ", "tu", "Affect", "nguCanh", "Noise can affect sleep."));
+
+        runJobs();
+
+        JsonNode done = request(id);
+        assertThat(done.get("loai").asString()).isEqualTo("HOI_MUC");
+        assertThat(done.get("trangThai").asString()).isEqualTo("HOAN_TAT");
+        assertThat(done.get("phienBanPrompt").asString()).isEqualTo("muc-v1");
+        JsonNode ketQua = done.get("ketQua");
+        assertThat(ketQua.get("traLoi").asString()).contains("Affect khác effect thế nào?");
+        assertThat(ketQua.get("viDu").get(0).get("viDuEn").asString()).contains("affect");
+        assertThat(ketQua.get("viDu").get(0).get("dichVi").asString()).isNotBlank();
+        assertThat(ketQua.get("tuLienQuan").get(0).asString()).isEqualTo("affect");
+        assertThat(usage("AI_GIAI_THICH", "so_dung")).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT input_ref FROM yeu_cau_ai WHERE id = ?", String.class, Long.valueOf(id)))
+                .isEqualTo("Affect");
+    }
+
+    @Test
+    void tc36_mucQuestionWithoutWordAndValidation() throws Exception {
+        String id = accepted("/api/v1/ai/muc-questions", Map.of("cauHoi", "Làm sao nhớ từ lâu hơn?"));
+        runJobs();
+        JsonNode ketQua = request(id).get("ketQua");
+        assertThat(ketQua.get("viDu")).isEmpty();
+        assertThat(ketQua.get("tuLienQuan")).isEmpty();
+
+        send("/api/v1/ai/muc-questions", Map.of("cauHoi", "   ")).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("cauHoi"));
+        send("/api/v1/ai/muc-questions", Map.of("cauHoi", "x".repeat(501))).andExpect(status().isBadRequest());
+        mockMvc.perform(post("/api/v1/ai/muc-questions").with(xsrf()).contentType(MediaType.APPLICATION_JSON)
+                .content(toJson(Map.of("cauHoi", "Hi")))).andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void tc12_sentenceFeedbackSeparatesSuggestions() throws Exception {
         String id = accepted("/api/v1/ai/sentence-feedback", Map.of("tu", "adapt", "cau", "children adapt quickly"));
         runJobs();

@@ -3,6 +3,7 @@ import { useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { startLaunch, launchTo, cancelLaunch } from '@/lib/launch';
 import { apiFetch } from '@/lib/api-client';
 import { fetchAllPages } from '@/lib/fetch-all-pages';
 import { PracticeSample } from '@/components/practice/PracticeGuide';
@@ -21,7 +22,7 @@ const TYPES = [
   { id: 'FLASHCARD', name: 'Luyện Flashcard (SRS)', desc: 'Lật thẻ ghi nhớ 2 mặt, tự đánh giá theo 4 mức ngắt quãng (SRS)', skill: 'Ghi nhớ cốt lõi' },
   { id: 'CHON_NGHIA', name: 'Chọn nghĩa', desc: 'Thấy từ tiếng Anh, chọn nghĩa đúng trong 4 phương án', skill: 'Nhận nghĩa' },
   { id: 'CHON_TU', name: 'Chọn từ', desc: 'Thấy nghĩa tiếng Việt, chọn từ đúng', skill: 'Nhận nghĩa' },
-  { id: 'GHEP_TU', name: 'Ghép từ', desc: 'Chạm nối từ tiếng Anh với nghĩa tương ứng (Ma trận thẻ)', skill: 'Nhận nghĩa' },
+  { id: 'GHEP_TU', name: 'Ghép từ', desc: 'Chọn nghĩa tiếng Việt cho từng từ tiếng Anh', skill: 'Nhận nghĩa' },
   { id: 'DIEN_CHO_TRONG', name: 'Điền chỗ trống', desc: 'Điền từ còn thiếu vào câu ví dụ (A/B/C/D - 20s/câu)', skill: 'Dùng từ trong câu' },
   { id: 'NHAP_TU_THEO_NGHIA', name: 'Nhập từ theo nghĩa', desc: 'Gõ từ tiếng Anh theo nghĩa cho sẵn', skill: 'Viết đúng chính tả' },
   { id: 'NGHE_VIET', name: 'Nghe viết', desc: 'Nghe phát âm chuẩn từ trình duyệt rồi gõ lại từ', skill: 'Nghe và viết' },
@@ -96,11 +97,13 @@ function PracticeForm() {
   const practiceExhausted = loaiBai !== 'FLASHCARD' && !!practiceQuota?.exhausted;
   const sessionMutation = useMutation({
     mutationFn: (body) => apiFetch('/api/v1/practice/sessions', { method: 'POST', body: JSON.stringify(body) }),
+    onMutate: (body) => startLaunch({ kind: 'practice', title: 'Vào luyện tập', detail: `${TYPES.find(t => t.id === body.loaiBai)?.name || 'Bài luyện'} · ${body.soCau} câu` }),
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: quotaKey });
-      router.push(`/luyen-tap-lam-bai?id=${res.id}`);
+      launchTo(() => router.push(`/luyen-tap-lam-bai?id=${res.id}`));
     },
     onError: (err) => {
+      cancelLaunch();
       if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
       setErrorMsg(err.message || 'Lỗi khi tạo phiên luyện tập');
     }
@@ -108,10 +111,12 @@ function PracticeForm() {
 
   const flashcardMutation = useMutation({
     mutationFn: (body) => apiFetch('/api/v1/learning/sessions', { method: 'POST', body: JSON.stringify(body) }),
+    onMutate: (body) => startLaunch({ kind: 'learn', title: 'Vào học Flashcard', detail: `Lật thẻ SRS · ${body.quyThoiGian} phút` }),
     onSuccess: (res) => {
-      router.push(`/hoc-phien?id=${res.id}`);
+      launchTo(() => router.push(`/hoc-phien?id=${res.id}`));
     },
     onError: (err) => {
+      cancelLaunch();
       if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
       setErrorMsg(err.message || 'Lỗi khi bắt đầu phiên học Flashcard');
     }

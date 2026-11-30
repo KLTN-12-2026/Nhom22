@@ -8,7 +8,7 @@
 .sense { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: var(--sp-2); align-items: start; width: 100%; padding: 8px 10px; border: var(--rule) solid var(--line); background: var(--sheet); color: var(--ink); text-align: left; font: inherit; cursor: pointer; transition: border-color var(--dur-2, 160ms), background var(--dur-2, 160ms); }
 .sense:hover { border-color: var(--primary); }
 .sense:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.on { border-color: var(--primary); background: var(--primary-tint); box-shadow: inset 3px 0 0 var(--primary); }
+.on { border-color: var(--primary); background: var(--primary-tint); }
 .mark { display: grid; place-items: center; width: 20px; height: 20px; margin-top: 2px; border: var(--rule) solid var(--line); border-radius: 50%; color: var(--on-primary); }
 .mark :global(.icon) { width: 13px; height: 13px; }
 .on .mark { background: var(--primary-fill); border-color: var(--primary-fill); }

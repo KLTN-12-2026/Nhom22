@@ -3,6 +3,7 @@ package com.do_an_tot_nghiep.k28.ai.service;
 import com.do_an_tot_nghiep.k28.ai.dto.ContextExplanationResult;
 import com.do_an_tot_nghiep.k28.ai.dto.ConversationTurnResult;
 import com.do_an_tot_nghiep.k28.ai.dto.MistakeExplanationResult;
+import com.do_an_tot_nghiep.k28.ai.dto.MucAnswerResult;
 import com.do_an_tot_nghiep.k28.ai.dto.PersonalReviewResult;
 import com.do_an_tot_nghiep.k28.ai.dto.SentenceFeedbackResult;
 import com.do_an_tot_nghiep.k28.common.job.JobException;
@@ -44,6 +45,28 @@ public class AiTaskParser {
                 required(root, "dichVi", 500),
                 optional(root, "meoNho", 500),
                 optional(root, "doanLienQuan", MAX_TEXT));
+    }
+
+    public MucAnswerResult hoiMuc(String content) {
+        JsonNode root = root(content);
+        JsonNode items = root.get("viDu");
+        if (items == null || !items.isArray()) {
+            throw schema();
+        }
+        List<MucAnswerResult.ViDu> viDu = new ArrayList<>();
+        for (JsonNode item : items) {
+            if (viDu.size() == AiTaskPrompt.MAX_VI_DU || !item.isObject()) {
+                continue;
+            }
+            String en = optional(item, "viDuEn", 500);
+            String vi = optional(item, "dichVi", 500);
+            if (en != null && vi != null) {
+                viDu.add(new MucAnswerResult.ViDu(en, vi));
+            }
+        }
+        List<String> tuLienQuan = strings(root.get("tuLienQuan"), AiTaskPrompt.MAX_TU_LIEN_QUAN, 100).stream()
+                .map(tu -> tu.toLowerCase(Locale.ROOT)).distinct().toList();
+        return new MucAnswerResult(required(root, "traLoi", MAX_TEXT), viDu, tuLienQuan);
     }
 
     public MistakeExplanationResult giaiThichLoi(String content) {

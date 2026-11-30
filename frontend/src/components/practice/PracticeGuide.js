@@ -33,12 +33,12 @@ export const GUIDE = {
   GHEP_TU: {
     sample: { pairs: [['deadline', 'hạn chót'], ['budget', 'ngân sách'], ['invoice', 'hoá đơn']] },
     steps: [
-      'Chạm từ tiếng Anh và nghĩa tiếng Việt tương ứng trên bảng ma trận để nối cặp.',
-      'Nối đúng cặp sẽ được +25 điểm và nghe phát âm tiếng Anh chuẩn từ trình duyệt.',
-      'Nối hết tất cả các cặp trước khi hết giờ để nhận thêm điểm thưởng.'
+      'Mỗi câu có 3–5 từ tiếng Anh, bên cạnh mỗi từ là ô chọn nghĩa.',
+      'Mở ô và chọn nghĩa tiếng Việt tương ứng cho từng từ.',
+      'Mọi câu nằm trên một trang. Đổi đáp án thoải mái, làm xong bấm Nộp bài ở cuối.'
     ],
-    scoring: 'Chấm từng cặp. Nối đúng mỗi cặp được +25 điểm.',
-    tip: 'Chọn các từ bạn chắc chắn trước để thu hẹp số lượng thẻ cần nối.'
+    scoring: 'Chấm từng cặp. Điểm câu bằng tỉ lệ cặp nối đúng; câu đúng khi nối đúng hết.',
+    tip: 'Chọn các từ bạn chắc chắn trước để thu hẹp số nghĩa còn lại.'
   },
   DIEN_CHO_TRONG: {
     sample: {

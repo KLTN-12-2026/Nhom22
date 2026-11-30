@@ -35,7 +35,7 @@
 .summary :global(.icon), .warn :global(.icon) { flex: none; width: 18px; height: 18px; margin-top: 1px; }
 .summary :global(.icon) { color: var(--primary); }
 
-.message { margin: 0; padding: var(--sp-3); border-left: 3px solid var(--accent); background: var(--accent-bg); border-radius: 0 var(--radius-control) var(--radius-control) 0; font-size: var(--fs-small); overflow-wrap: anywhere; white-space: pre-line; }
+.message { margin: 0; padding: var(--sp-3); background: var(--accent-bg); border-radius: var(--radius-control); font-size: var(--fs-small); overflow-wrap: anywhere; white-space: pre-line; }
 .message span { display: block; margin-bottom: 2px; font-size: var(--fs-caption); font-weight: 700; color: var(--accent-text); }
 
 .decision { display: grid; gap: var(--sp-2); margin-top: auto; }

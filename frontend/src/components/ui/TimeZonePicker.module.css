@@ -18,7 +18,7 @@
 .option { display: grid; grid-template-columns: 2.25rem minmax(0, 1fr) auto auto; align-items: center; gap: var(--sp-2); padding: 6px var(--sp-2); cursor: pointer; border-bottom: var(--rule) dashed var(--line); }
 .option:last-child { border-bottom: 0; }
 .option.active { background: var(--primary-tint); }
-.option[aria-selected="true"] { box-shadow: inset 3px 0 0 var(--primary); }
+.option[aria-selected="true"] { background: var(--primary-tint); }
 .option > svg { width: 16px; height: 16px; color: var(--primary); }
 .flag { display: grid; place-items: center; height: 22px; border: var(--rule) solid var(--primary-line); font-family: var(--font-form); font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: var(--primary-strong); background: var(--primary-tint); }
 .optMain { display: grid; min-width: 0; line-height: 1.25; }

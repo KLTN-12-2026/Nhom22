@@ -13,7 +13,7 @@
 .tally { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 0 4px 0 10px; border: var(--rule) solid var(--line-2); border-radius: 999px; font-size: var(--fs-caption); color: var(--ink-2); }
 .tally b { display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--sunk); color: var(--ink); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
 
-.nbNote { position: relative; padding: var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-4); background: var(--accent-bg); border-radius: 2px var(--radius-control) var(--radius-control) 2px; box-shadow: inset 3px 0 0 var(--accent); }
+.nbNote { position: relative; padding: var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-4); background: var(--accent-bg); border-radius: 2px var(--radius-control) var(--radius-control) 2px; }
 .nbNote p { margin: 2px 0 0; font-size: var(--fs-small); color: var(--ink); white-space: pre-line; overflow-wrap: anywhere; }
 .nbNoteLabel { display: block; font-size: var(--fs-caption); font-weight: 700; color: var(--accent-text); }
 .nbEdit { display: grid; gap: var(--sp-2); padding: var(--sp-3); background: var(--accent-bg); border-radius: var(--radius-control); }

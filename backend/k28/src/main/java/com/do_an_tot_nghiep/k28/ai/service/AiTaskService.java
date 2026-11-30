@@ -8,6 +8,7 @@ import com.do_an_tot_nghiep.k28.ai.dto.AiRequestAcceptedResponse;
 import com.do_an_tot_nghiep.k28.ai.dto.CardImageRequest;
 import com.do_an_tot_nghiep.k28.ai.dto.ContextExplanationRequest;
 import com.do_an_tot_nghiep.k28.ai.dto.MistakeExplanationInput;
+import com.do_an_tot_nghiep.k28.ai.dto.MucQuestionRequest;
 import com.do_an_tot_nghiep.k28.ai.dto.SentenceFeedbackRequest;
 import com.do_an_tot_nghiep.k28.ai.entity.YeuCauAi;
 import com.do_an_tot_nghiep.k28.ai.entity.enums.LoaiYeuCauAi;
@@ -55,6 +56,23 @@ public class AiTaskService {
         return enqueue(userId, LoaiYeuCauAi.NGU_CANH, LoaiDichVu.AI_GIAI_THICH, AiTaskPrompt.PHIEN_BAN_NGU_CANH,
                 aiClient.nhaCungCap(), AiTaskJobHandler.LOAI,
                 request.tu().strip(), nguCanh, null, null);
+    }
+
+    @Transactional
+    public AiRequestAcceptedResponse askMuc(Long userId, MucQuestionRequest request) {
+        String cauHoi = request.cauHoi().strip();
+        String tu = blankToNull(request.tu());
+        String nguCanh = blankToNull(request.nguCanh());
+        String inputRef = tu != null ? tu : cauHoi.substring(0, Math.min(100, cauHoi.length()));
+        GiuCho giuCho = quota.giuCho(userId, LoaiDichVu.AI_GIAI_THICH);
+        YeuCauAi yeuCau = requests.saveAndFlush(YeuCauAi.moi(userId, LoaiYeuCauAi.HOI_MUC, inputRef,
+                AiTaskPrompt.PHIEN_BAN_HOI_MUC, aiClient.nhaCungCap(), giuCho));
+        jobs.enqueue(AiTaskJobHandler.LOAI, new AiTaskPayload(yeuCau.getId(), tu, nguCanh, cauHoi, null, null, null));
+        return new AiRequestAcceptedResponse(yeuCau.getId().toString(), yeuCau.getTrangThai());
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.strip();
     }
 
     @Transactional

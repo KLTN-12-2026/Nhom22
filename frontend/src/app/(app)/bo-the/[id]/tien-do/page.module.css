@@ -23,7 +23,7 @@
 .main { display: grid; gap: 6px; min-width: 0; }
 .mean { margin: 0; font-weight: 600; color: var(--ink); }
 
-.dirs { display: grid; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); margin-top: 2px; border-left: 3px solid var(--primary-line); background: var(--primary-tint); }
+.dirs { display: grid; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); margin-top: 2px; background: var(--primary-tint); }
 .dir { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1, 4px) var(--sp-3); font-size: var(--fs-small); color: var(--ink-2); }
 .dirName { min-width: 6.5rem; font-family: var(--font-form); font-stretch: var(--stretch-form); font-weight: 650; color: var(--primary); }
 .forgot { color: var(--warning-text); font-weight: 600; }

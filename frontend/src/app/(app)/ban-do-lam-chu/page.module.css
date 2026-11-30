@@ -3,7 +3,7 @@
 .filter :global(.field) { flex: 1 1 14rem; max-width: 24rem; }
 .rows { margin: 0 0 var(--sp-4); padding: 0; list-style: none; border-top: var(--rule-strong) solid var(--ink); }
 .row { position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr) minmax(140px, 220px) auto; align-items: center; gap: var(--sp-3); min-height: 60px; padding: var(--sp-2) var(--sp-1); border-bottom: var(--rule) solid var(--line); }
-.row[data-weak]::before { content: ""; position: absolute; left: calc(var(--sp-4) * -1); top: 14px; bottom: 14px; border-left: 3px solid var(--accent); }
+.row[data-weak]::before { content: ""; position: absolute; left: calc(var(--sp-4) * -1); top: 14px; bottom: 14px; }
 .no { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--ink-3); color: var(--ink-2); font: 700 var(--fs-small)/1 var(--font-form); }
 .name { display: grid; min-width: 0; }
 .name b { font-weight: 650; overflow-wrap: anywhere; }

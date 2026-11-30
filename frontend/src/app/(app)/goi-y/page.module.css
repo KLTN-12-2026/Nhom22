@@ -9,7 +9,7 @@
 .card, .notebookCard { display: grid; gap: var(--sp-3); padding: var(--sp-4); border: var(--rule) solid var(--primary-line); border-radius: var(--radius-btn); background: var(--field); }
 .card h3 { font-size: var(--fs-h2); }
 .actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
-.evidence { display: flex; align-items: flex-start; gap: var(--sp-2); padding: var(--sp-3); border-left: var(--rule-strong) solid var(--primary); background: var(--primary-tint); color: var(--ink-2); font-size: var(--fs-small); }
+.evidence { display: flex; align-items: flex-start; gap: var(--sp-2); padding: var(--sp-3); background: var(--primary-tint); color: var(--ink-2); font-size: var(--fs-small); }
 .evidence .icon { flex: 0 0 auto; color: var(--primary); }
 .notebookCard { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
 .notebookCard h3 { margin: var(--sp-2) 0; }

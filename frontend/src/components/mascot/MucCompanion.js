@@ -8,15 +8,19 @@ import { MetalIcon } from '@/components/tier/MetalIcon';
 import { apiFetch } from '@/lib/api-client';
 import { useMe } from '@/hooks/useMe';
 import { cardFromSense } from '@/lib/dictionary.mjs';
-import { COLLAPSED_KEY, HIDDEN_ROUTES, MUC_EVENT, NO_LOOKUP_ROUTES, hardWords, lookupCandidate, mucCelebrate, readMucName, readMucSettings, routeIn, routeTip, todayLine, todoCount } from '@/lib/mascot.mjs';
+import { COLLAPSED_KEY, HIDDEN_ROUTES, MUC_EVENT, NO_LOOKUP_ROUTES, hardWords, lookupCandidate, mucAsk, skinVoice, mucCelebrate, mucContext, mucSuggest, readMucName, readMucSettings, routeIn, routeTip, todayLine, todoCount } from '@/lib/mascot.mjs';
 import { WordCombobox } from '@/components/dictionary/WordCombobox';
 import { AddToDeckDialog } from '@/components/dictionary/AddToDeckDialog';
 import { MucLookupResult } from './MucLookupResult';
 import { useMucPosition } from './useMucPosition';
-import { PixelMuc } from './PixelMuc';
-import { RobotMuc } from './RobotMuc';
+import { MucFigure, useMucSkin, useMucSvg } from './MucFigure';
+import { MucAsk } from './MucAsk';
+import { fx } from '@/lib/fx';
+import { comboLine, idleLine, markSpoken, noteAccept, noteDismiss, preferredHour, recordStudy, shouldSpeak, stumbleLine } from '@/lib/muc-brain.mjs';
+import { useMucInsights } from './useMucInsights';
 
 const MOOD_MS = 2400;
+const IDLE_MS = 45000;
 const GREET_KEY = 'vocab:muc:greeted';
 const TIPS_KEY = 'vocab:muc:tips';
 
@@ -38,12 +42,15 @@ function Muc({ pathname }) {
   const client = useQueryClient();
   const me = useMe();
   const user = me.data && !me.isError ? me.data : null;
-  const [svg, setSvg] = useState('');
+  const svg = useMucSvg();
+  const skin = useMucSkin();
+  useEffect(() => { skinRef.current = skin; }, [skin]);
   const [name, setName] = useState(readMucName);
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(() => readMucSettings().collapsed);
   const [selectLookup, setSelectLookup] = useState(() => readMucSettings().selectLookup);
   const [transient, setTransient] = useState(null);
+  const [bubble, setBubble] = useState(null);
   const [notes, setNotes] = useState([]);
   const [unread, setUnread] = useState(0);
   const [live, setLive] = useState('');
@@ -65,6 +72,11 @@ function Muc({ pathname }) {
   const combo = useRef({ right: 0, wrong: 0 });
   const prevPlan = useRef(null);
   const nameRef = useRef(name);
+  const openRef = useRef(false);
+  const collapsedRef = useRef(collapsed);
+  const stumbles = useRef({});
+  const pokes = useRef([]);
+  const skinRef = useRef('muc');
 
   const { tier } = useTier(!!user);
   const today = useQuery({ queryKey: ['learning-today'], queryFn: () => apiFetch('/api/v1/learning/today'), enabled: !!user, staleTime: 60000 });
@@ -72,19 +84,37 @@ function Muc({ pathname }) {
   const challenges = useQuery({ queryKey: ['challenges'], queryFn: () => apiFetch('/api/v1/challenges'), enabled: !!user && open, staleTime: 60000 });
   const badges = useQuery({ queryKey: ['badges'], queryFn: () => apiFetch('/api/v1/badges'), enabled: !!user, staleTime: 60000 });
   const plan = today.data;
+  useMucInsights({ user, plan });
 
   const fill = useCallback(text => (text || '').replaceAll('{ten}', nameRef.current), []);
 
-  const say = useCallback((text, mood = 'wave') => {
+  const showBubble = useCallback((text, mood = 'wave', actions = [], ttl = 6000, topic = 'chat') => {
+    clearTimeout(timers.current.bubble);
+    setBubble({ text, mood, actions, topic, id: Date.now() });
+    timers.current.bubble = setTimeout(() => setBubble(null), Math.max(ttl, actions.length ? 12000 : 6000));
+  }, []);
+
+  const say = useCallback((text, mood = 'wave', ttl = 6000, opts = {}) => {
     clearTimeout(timers.current.mood);
     setTransient(mood);
     timers.current.mood = setTimeout(() => setTransient(null), MOOD_MS);
     if (!text) return;
-    const line = fill(text);
+    const voice = skinVoice(skinRef.current);
+    const base = fill(text);
+    const line = mood === 'success' && voice.cheer
+      ? `${voice.cheer}${voice.cheer.endsWith(', ') ? base.charAt(0).toLowerCase() + base.slice(1) : base}`
+      : base;
+    const msg = { topic: opts.topic || 'chat', text: base, priority: opts.priority || 'normal', once: !!opts.once };
     setNotes(list => [line, ...list.filter(item => item !== line)].slice(0, 5));
-    setUnread(count => count + 1);
     setLive(line);
-  }, [fill]);
+    if (!openRef.current && !collapsedRef.current && shouldSpeak(msg)) {
+      markSpoken(msg);
+      showBubble(line, mood, opts.actions || [], ttl, msg.topic);
+      fx.play(voice.sound);
+    } else if (msg.priority !== 'low') {
+      setUnread(count => count + 1);
+    }
+  }, [fill, showBubble]);
 
   const mood = useCallback(value => {
     clearTimeout(timers.current.mood);
@@ -93,34 +123,45 @@ function Muc({ pathname }) {
   }, []);
 
   useEffect(() => { nameRef.current = name; }, [name]);
+  useEffect(() => { openRef.current = open; }, [open]);
+  useEffect(() => { collapsedRef.current = collapsed; }, [collapsed]);
 
   useEffect(() => {
-    let alive = true;
-    fetch('/mascot.svg').then(res => (res.ok ? res.text() : '')).then(text => { if (alive) setSvg(text); }).catch(() => {});
     const all = timers.current;
-    return () => { alive = false; Object.values(all).forEach(clearTimeout); };
+    return () => { Object.values(all).forEach(clearTimeout); };
   }, []);
 
   useEffect(() => {
     const onMuc = event => {
       const detail = event.detail || {};
-      if (detail.type === 'say') say(detail.text, detail.mood, detail.ttl);
+      if (detail.type === 'say') say(detail.text, detail.mood, detail.ttl, detail);
       else if (detail.type === 'mood') mood(detail.mood);
       else if (detail.type === 'tip' && detail.text) {
         const key = `${location.pathname}|${detail.text}`;
         if (sessionList(TIPS_KEY).includes(key)) return;
         sessionAdd(TIPS_KEY, key);
-        say(detail.text, 'wave', 7000);
+        say(detail.text, 'wave', 7000, { topic: 'tip', priority: 'low' });
       } else if (detail.type === 'review') {
+        recordStudy();
         if (detail.correct) {
           combo.current.right += 1;
-          mood('success');
+          combo.current.wrong = 0;
+          const line = comboLine(combo.current.right);
+          if (line) say(line, 'success', 6000, { topic: 'combo' });
+          else mood('success');
         } else {
           combo.current.right = 0;
           combo.current.wrong += 1;
-          mood('error');
+          const count = detail.tu ? (stumbles.current[detail.tu] || 0) + 1 : 0;
+          if (detail.tu) stumbles.current[detail.tu] = count;
+          if (count === 2) {
+            say(stumbleLine(detail.tu), 'thinking', 12000, { topic: 'stumble', actions: [{ label: 'Xin mẹo nhớ', ask: { tu: detail.tu, focus: 'tip' } }, { label: 'Ừ, mình thử', accept: true, reply: 'Hay lắm! Câu của chính bạn sẽ là móc nhớ cho từ này.' }, { label: 'Để sau', dismiss: true }] });
+          } else if (combo.current.wrong === 3) {
+            say('Vấp 3 thẻ liền rồi. Chậm lại một nhịp, đọc kỹ câu ví dụ trước khi chấm nhé.', 'thinking', 8000, { topic: 'slow' });
+          } else mood('error');
         }
       } else if (detail.type === 'activity') {
+        recordStudy();
         client.invalidateQueries({ queryKey: ['learning-today'] });
         client.invalidateQueries({ queryKey: ['badges'] });
         client.invalidateQueries({ queryKey: ['notebook'] });
@@ -143,6 +184,7 @@ function Muc({ pathname }) {
 
   useEffect(() => {
     combo.current = { right: 0, wrong: 0 };
+    stumbles.current = {};
     const tip = routeTip(pathname);
     if (tip) window.dispatchEvent(new CustomEvent(MUC_EVENT, { detail: { type: 'tip', text: tip } }));
   }, [pathname]);
@@ -160,8 +202,34 @@ function Muc({ pathname }) {
     if (sessionList(GREET_KEY).includes(stamp)) return;
     sessionAdd(GREET_KEY, stamp);
     const line = todayLine(plan, nameRef.current);
-    if (line) window.dispatchEvent(new CustomEvent(MUC_EVENT, { detail: { type: 'say', text: line, mood: 'wave', ttl: 7000 } }));
+    const resume = plan.phienDangDo?.soChuaTraLoi > 0;
+    const work = resume || (plan.soQuaHan || 0) + (plan.soDenHan || 0) > 0 || plan.soMoiConLai > 0;
+    const actions = work ? [{ label: resume ? 'Học tiếp' : 'Học ngay', href: resume ? `/hoc-phien?id=${plan.phienDangDo.id}` : '/hom-nay' }, { label: 'Để sau', dismiss: true }] : [];
+    if (line) mucSuggest({ text: line, ttl: 9000, topic: 'greet', actions });
   }, [plan, user?.id]);
+
+  useEffect(() => {
+    if (!plan || !user || plan.homNayDaTinhChuoi) return;
+    const hour = new Date().getHours();
+    const habit = preferredHour();
+    const due = (plan.soQuaHan || 0) + (plan.soDenHan || 0);
+    if (plan.chuoiNgay > 0 && hour >= Math.max(habit ?? 19, 17)) {
+      mucSuggest({ text: `Còn ${24 - hour} tiếng nữa là hết ngày. Học 5 phút để giữ chuỗi ${plan.chuoiNgay} ngày nhé?`, ttl: 14000, topic: 'streak-evening', priority: 'high', once: true, actions: [{ label: 'Học 5 phút', href: '/hom-nay' }, { label: 'Để sau', dismiss: true }] });
+    } else if (habit != null && hour === habit && (due > 0 || plan.soMoiConLai > 0)) {
+      mucSuggest({ text: `Đến giờ bạn hay học rồi (${habit}h). ${due > 0 ? `Có ${due} thẻ đến hạn` : `Còn ${plan.soMoiConLai} từ mới`} đang chờ, vào luôn không?`, ttl: 14000, topic: 'habit-hour', once: true, actions: [{ label: 'Học ngay', href: '/hom-nay' }, { label: 'Để sau', dismiss: true }] });
+    }
+  }, [plan, user]);
+
+  useEffect(() => {
+    const line = idleLine(pathname);
+    if (!line) return undefined;
+    let timer;
+    const arm = () => { clearTimeout(timer); timer = setTimeout(() => say(line, 'thinking', 10000, { topic: 'idle', actions: [{ label: 'Cảm ơn', accept: true, reply: 'Cố lên, {ten} ở ngay đây!' }, { label: 'Đừng nhắc', dismiss: true }] }), IDLE_MS); };
+    const events = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
+    events.forEach(type => window.addEventListener(type, arm, { passive: true }));
+    arm();
+    return () => { clearTimeout(timer); events.forEach(type => window.removeEventListener(type, arm)); };
+  }, [pathname, say]);
 
   useEffect(() => {
     if (!user || !badges.data) return;
@@ -216,6 +284,8 @@ function Muc({ pathname }) {
   }, [pop]);
 
   const { resetPosition, restore } = useMucPosition({ hostRef, toggleRef, panelRef, bubbleRef, ready: !!svg, onDragStart: () => setOpen(false) });
+  const restoreRef = useRef(restore);
+  useEffect(() => { restoreRef.current = restore; }, [restore]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -231,6 +301,22 @@ function Muc({ pathname }) {
     delete event.currentTarget.dataset.dragged;
     if (dragged && event.detail !== 0) return;
     if (collapsed) { setCollapsed(false); try { localStorage.setItem(COLLAPSED_KEY, 'false'); } catch {} }
+    const now = Date.now();
+    pokes.current = [...pokes.current.filter(at => now - at < 3500), now];
+    const count = pokes.current.length;
+    const voice = skinVoice(skin);
+    if (count === 3 || count === 5 || count >= 7) {
+      const level = count >= 7 ? 2 : count === 5 ? 1 : 0;
+      if (count >= 7) pokes.current = [];
+      setOpen(false);
+      showBubble(fill(voice.poke[level]), level === 2 ? 'pout' : 'thinking', [], level === 2 ? 5000 : 3500, 'poke');
+      fx.play(level === 2 ? 'mucPout' : 'mucGiggle');
+      clearTimeout(timers.current.mood);
+      setTransient(level === 2 ? 'pout' : 'thinking');
+      timers.current.mood = setTimeout(() => setTransient(null), level === 2 ? 5000 : MOOD_MS);
+      return;
+    }
+    fx.play(voice.sound);
     setOpen(value => { if (!value) setUnread(0); return !value; });
     requestAnimationFrame(restore);
     mood('wave');
@@ -255,9 +341,30 @@ function Muc({ pathname }) {
     const left = Math.max(12, Math.min(window.innerWidth - width - 12, chip.left - width / 2));
     const below = window.innerHeight - chip.rect.bottom;
     setPop({ term: chip.term, left, width, ...(below > 280 ? { top: chip.rect.bottom + 8 } : { bottom: window.innerHeight - chip.rect.top + 8 }) });
+    mucContext({ tu: chip.term, nguon: 'tra' });
     setChip(null);
     mood('wave');
   };
+
+  const act = action => {
+    const current = bubble;
+    clearTimeout(timers.current.bubble);
+    setBubble(null);
+    if (!current) return;
+    if (action.dismiss) {
+      if (noteDismiss(current.topic)) showBubble(fill('Ok, {ten} sẽ bớt nhắc chuyện này một tuần.'), 'wave', [], 4500, 'ack');
+      return;
+    }
+    noteAccept(current.topic);
+    if (action.open) { setOpen(true); setUnread(0); requestAnimationFrame(restore); return; }
+    if (action.ask) { mucAsk(action.ask.tu, action.ask.focus, action.ask.cau); return; }
+    if (action.reply) showBubble(fill(action.reply), 'success', [], 5000, 'ack');
+  };
+
+  const wantPanel = useCallback(() => { setOpen(true); setUnread(0); requestAnimationFrame(() => restoreRef.current?.()); }, []);
+
+  const holdBubble = () => clearTimeout(timers.current.bubble);
+  const releaseBubble = () => { clearTimeout(timers.current.bubble); timers.current.bubble = setTimeout(() => setBubble(null), 4000); };
 
   const baseMood = speaking ? 'speaking' : pending ? 'thinking' : 'idle';
   const state = transient || baseMood;
@@ -275,6 +382,8 @@ function Muc({ pathname }) {
           <h2>{user ? `${name} · việc hôm nay` : `${name} · bạn học`}</h2>
           <button className="btn btn-quiet btn-icon" type="button" aria-label={`Đóng bảng ${name}`} onClick={() => { setOpen(false); toggleRef.current?.focus(); }}>×</button>
         </div>
+
+        {user && <MucAsk name={name} open={open} onWant={wantPanel} />}
 
         {notes.length > 0 && <section className="muc-notes" aria-label="Lời nhắc">
           <ol>{notes.map(note => <li key={note}>{note}</li>)}</ol>
@@ -322,7 +431,7 @@ function Muc({ pathname }) {
 
         <section className="muc-sec" aria-label="Tra từ nhanh">
           <span className="muc-label">Tra từ nhanh</span>
-          <WordCombobox id="muc-lookup" value={lookupDraft} onChange={setLookupDraft} onPick={option => { setLookupDraft(option.tu); setLookupTerm(option.tu); }} placeholder="Gõ từ tiếng Anh hoặc tiếng Việt…" />
+          <WordCombobox id="muc-lookup" value={lookupDraft} onChange={setLookupDraft} onPick={option => { setLookupDraft(option.tu); setLookupTerm(option.tu); mucContext({ tu: option.tu, nghiaVi: option.nghiaVi, nguon: 'tra' }); }} placeholder="Gõ từ tiếng Anh hoặc tiếng Việt…" />
           {lookupTerm && <MucLookupResult term={lookupTerm} onSave={user ? saveCard : undefined} />}
           {!lookupTerm && <p className="small muted">Mẹo: bôi đen từ tiếng Anh trên trang, {name} tra giúp ngay.</p>}
         </section>
@@ -338,10 +447,17 @@ function Muc({ pathname }) {
         </div>
       </div>
       <div ref={bubbleRef} className="sr-only" role="status" aria-live="polite">{live}</div>
-      <button ref={toggleRef} className="muc-toggle" type="button" aria-label={`Mở bảng của ${name}${unread ? `, ${unread} lời nhắc mới` : ''}${todo ? `, còn ${todo} việc` : ''}`} aria-expanded={open} aria-controls="muc-panel" title="Bấm để mở · kéo để di chuyển" onClick={toggle}>
-        <span className="muc-svg muc-svg-smooth" dangerouslySetInnerHTML={{ __html: svg }} />
-        <PixelMuc tier={user ? tier : null} />
-        <RobotMuc />
+      {bubble && !open && !collapsed && <div key={bubble.id} className="muc-say" data-mood={bubble.mood} onMouseEnter={holdBubble} onMouseLeave={releaseBubble} onFocus={holdBubble}>
+        <p>{bubble.text}</p>
+        {bubble.actions.length > 0 && <div className="muc-say-actions">
+          {bubble.actions.map((action, index) => action.href
+            ? <Link key={action.label} className={`btn btn-sm ${index === 0 ? 'btn-primary' : 'btn-quiet'}`} href={action.href} onClick={() => act(action)}>{action.label}</Link>
+            : <button key={action.label} type="button" className={`btn btn-sm ${index === 0 ? 'btn-primary' : 'btn-quiet'}`} onClick={() => act(action)}>{action.label}</button>)}
+        </div>}
+        <button type="button" className="muc-say-close" aria-label="Đóng lời nhắn" onClick={() => act({ dismiss: true })}>×</button>
+      </div>}
+      <button ref={toggleRef} className="muc-toggle" data-muc-skin={skin} type="button" aria-label={`Mở bảng của ${name}${unread ? `, ${unread} lời nhắc mới` : ''}${todo ? `, còn ${todo} việc` : ''}`} aria-expanded={open} aria-controls="muc-panel" title="Bấm để mở · kéo để di chuyển" onClick={toggle}>
+        <MucFigure skin={skin} svg={svg} tier={user ? tier : null} />
         {user && (tier === 'premium' || tier === 'admin') && <span className="muc-hat" aria-hidden="true"><MetalIcon name="crown" metal="gold" size={30} /></span>}
         {user && tier === 'pro' && <span className="muc-hat muc-hat-pro" aria-hidden="true"><MetalIcon name="bolt" metal="steel" size={24} /></span>}
         {unread > 0 && !open && <span className="muc-dot" aria-hidden="true">{unread > 9 ? '9+' : unread}</span>}
@@ -353,7 +469,7 @@ function Muc({ pathname }) {
     </button>}
 
     {pop && <div className="muc-pop" role="dialog" aria-label={`Nghĩa của ${pop.term}`} style={{ left: pop.left, width: pop.width, top: pop.top, bottom: pop.bottom }}>
-      <div className="muc-pop-head"><span>🦑 {name} tra giúp</span><button type="button" className="btn btn-quiet btn-icon btn-sm" aria-label="Đóng" onClick={() => setPop(null)}>×</button></div>
+      <div className="muc-pop-head"><span>🦑 {name} tra giúp</span>{user && <button type="button" className="btn btn-quiet btn-sm" onClick={() => { mucAsk(pop.term, 'explain'); setPop(null); }}>Hỏi {name}</button>}<button type="button" className="btn btn-quiet btn-icon btn-sm" aria-label="Đóng" onClick={() => setPop(null)}>×</button></div>
       <MucLookupResult term={pop.term} onSave={user ? saveCard : undefined} />
       {!user && <p className="small muted"><Link href="/dang-nhap">Đăng nhập</Link> để lưu từ thành thẻ.</p>}
     </div>}

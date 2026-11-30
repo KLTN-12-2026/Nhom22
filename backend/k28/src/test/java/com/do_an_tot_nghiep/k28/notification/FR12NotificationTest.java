@@ -9,6 +9,7 @@ import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -24,6 +25,7 @@ import jakarta.servlet.http.Cookie;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalTime;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -60,10 +62,10 @@ class FR12NotificationTest extends AbstractIntegrationTest {
     @Test
     void tc15_rerunningReminderJobCreatesOneNotificationAndOneEmail() throws Exception {
         Learner learner = learner(HCM);
-        settings(learner, true, true, true, "08:00");
+        settings(learner, true, true, true, "08:50");
         reminderService.run(MORNING_HCM);
-        reminderService.run(MORNING_HCM.plusSeconds(900));
-        reminderService.run(MORNING_HCM.plusSeconds(3600));
+        reminderService.run(MORNING_HCM.plusSeconds(120));
+        reminderService.run(MORNING_HCM.plusSeconds(300));
 
         assertThat(count(learner)).isEqualTo(1);
         verify(mail, times(1)).send(eq(learner.email()), anyString(), anyString());
@@ -83,22 +85,110 @@ class FR12NotificationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void tc15_lateReminderTimeStillFiresBeforeMidnight() throws Exception {
+    void tc15_sendsEachMilestoneOnceAroundReminderTime() throws Exception {
+        Learner learner = learner(HCM);
+        settings(learner, true, true, true, "20:00");
+        String[][] steps = {
+                {"2030-01-15T11:59:00Z", "0"},
+                {"2030-01-15T12:00:00Z", "1"},
+                {"2030-01-15T12:05:00Z", "1"},
+                {"2030-01-15T12:30:00Z", "2"},
+                {"2030-01-15T12:50:00Z", "3"},
+                {"2030-01-15T13:00:00Z", "4"},
+                {"2030-01-15T13:10:00Z", "5"},
+                {"2030-01-15T14:00:00Z", "6"},
+                {"2030-01-15T14:30:00Z", "6"}
+        };
+        for (String[] step : steps) {
+            reminderService.run(Instant.parse(step[0]));
+            assertThat(count(learner)).as(step[0]).isEqualTo(Integer.parseInt(step[1]));
+        }
+        assertThat(jdbc.queryForList("SELECT tieu_de FROM thong_bao WHERE nguoi_dung_id = ? ORDER BY moc_nhac",
+                String.class, learner.id())).containsExactly(
+                "Còn 1 tiếng đến giờ học", "Còn 30 phút đến giờ học", "Còn 10 phút đến giờ học",
+                "Đến giờ học rồi", "Bạn đã trễ giờ học 10 phút", "Bạn đã trễ giờ học 1 tiếng");
+        assertThat(jdbc.queryForList("SELECT moc_nhac FROM thong_bao WHERE nguoi_dung_id = ? AND gui_email = true "
+                + "ORDER BY moc_nhac", Integer.class, learner.id())).containsExactly(-30, 10);
+        verify(mail, times(2)).send(eq(learner.email()), anyString(), anyString());
+        assertThat(jdbc.queryForList("SELECT moc_nhac FROM thong_bao WHERE nguoi_dung_id = ? AND da_doc_at IS NULL",
+                Integer.class, learner.id())).containsExactly(60);
+        mockMvc.perform(get("/api/v1/notifications").cookie(learner.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.soChuaDoc").value(1))
+                .andExpect(jsonPath("$.thongBao.totalElements").value(6));
+    }
+
+    @Test
+    void tc15_sendsOnlyChosenMilestones() throws Exception {
+        Learner learner = learner(HCM);
+        settings(learner, true, true, true, "20:00", List.of(60, 0));
+        for (String at : new String[]{"2030-01-15T12:00:00Z", "2030-01-15T12:30:00Z", "2030-01-15T12:50:00Z",
+                "2030-01-15T13:00:00Z", "2030-01-15T13:10:00Z", "2030-01-15T13:30:00Z", "2030-01-15T14:00:00Z"}) {
+            reminderService.run(Instant.parse(at));
+        }
+        assertThat(jdbc.queryForList("SELECT moc_nhac FROM thong_bao WHERE nguoi_dung_id = ? ORDER BY moc_nhac",
+                Integer.class, learner.id())).containsExactly(0, 60);
+        assertThat(jdbc.queryForList("SELECT moc_nhac FROM thong_bao WHERE nguoi_dung_id = ? AND gui_email = true",
+                Integer.class, learner.id())).containsExactly(0);
+        verify(mail, times(1)).send(eq(learner.email()), anyString(), anyString());
+        mockMvc.perform(get("/api/v1/me/notification-settings").cookie(learner.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.mocNhac.length()").value(2))
+                .andExpect(jsonPath("$.mocNhac[0]").value(0))
+                .andExpect(jsonPath("$.mocNhac[1]").value(60));
+    }
+
+    @Test
+    void tc15_validatesChosenMilestones() throws Exception {
+        Learner learner = learner(HCM);
+        mockMvc.perform(get("/api/v1/me/notification-settings").cookie(learner.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.mocNhac.length()").value(6));
+        long version = settingsService.notification(learner.id()).version();
+        putSettings(learner, Map.of("nhanTrongUngDung", true, "nhanEmail", false, "nhacHoc", true,
+                "gioNhac", "20:00", "mocNhac", List.of(5), "version", version))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[?(@.field == 'mocNhac')]").exists());
+        putSettings(learner, Map.of("nhanTrongUngDung", true, "nhanEmail", false, "nhacHoc", true,
+                "gioNhac", "20:00", "mocNhac", List.of(), "version", version))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[?(@.field == 'mocNhac')]").exists());
+        putSettings(learner, Map.of("nhanTrongUngDung", true, "nhanEmail", false, "nhacHoc", true,
+                "gioNhac", "20:00", "mocNhac", List.of(10, -30, -30), "version", version))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.mocNhac.length()").value(2))
+                .andExpect(jsonPath("$.mocNhac[0]").value(-30))
+                .andExpect(jsonPath("$.mocNhac[1]").value(10));
+    }
+
+    private ResultActions putSettings(Learner learner, Object body) throws Exception {
+        return mockMvc.perform(put("/api/v1/me/notification-settings").cookie(learner.session()).with(xsrf())
+                .contentType(MediaType.APPLICATION_JSON).content(toJson(body)));
+    }
+
+    @Test
+    void tc15_skipsStaleMilestonesAndNextDayMilestones() throws Exception {
+        Learner missed = learner(HCM);
+        settings(missed, true, true, false, "20:00");
         Learner late = learner(HCM);
-        settings(late, true, true, true, "23:55");
+        settings(late, true, true, false, "23:55");
 
-        reminderService.run(Instant.parse("2030-01-15T16:20:00Z"));
-        assertThat(count(late)).isZero();
+        reminderService.run(Instant.parse("2030-01-15T13:40:00Z"));
+        assertThat(count(missed)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT moc_nhac FROM thong_bao WHERE nguoi_dung_id = ?", Integer.class,
+                missed.id())).isEqualTo(10);
 
-        reminderService.run(Instant.parse("2030-01-15T16:35:00Z"));
         reminderService.run(Instant.parse("2030-01-15T16:58:00Z"));
-        assertThat(count(late)).isEqualTo(1);
+        reminderService.run(Instant.parse("2030-01-15T17:10:00Z"));
+        reminderService.run(Instant.parse("2030-01-15T17:56:00Z"));
+        assertThat(jdbc.queryForList("SELECT moc_nhac FROM thong_bao WHERE nguoi_dung_id = ?", Integer.class,
+                late.id())).containsExactly(0);
     }
 
     @Test
     void tc15_skipsBeforeReminderTimeAfterGoalOrWhenDisabled() throws Exception {
         Learner early = learner(HCM);
-        settings(early, true, true, true, "10:00");
+        settings(early, true, true, true, "10:30");
         Learner studied = learner(HCM);
         settings(studied, true, true, true, "08:00");
         jdbc.update("INSERT INTO su_dung_hoc_ngay (nguoi_dung_id, ngay_dia_phuong, so_luot_hop_le) VALUES (?, '2030-01-15', 5)",
@@ -120,7 +210,9 @@ class FR12NotificationTest extends AbstractIntegrationTest {
     @Test
     void tc15_respectsChannelsAndLocalTimezone() throws Exception {
         Learner emailOnly = learner(HCM);
-        settings(emailOnly, true, false, true, "08:00");
+        settings(emailOnly, true, false, true, "08:50");
+        Learner lateEmail = learner(HCM);
+        settings(lateEmail, true, true, true, "08:00");
         Learner inAppOnly = learner(HCM);
         settings(inAppOnly, true, true, false, "08:00");
         Learner newYork = learner("America/New_York");
@@ -130,6 +222,8 @@ class FR12NotificationTest extends AbstractIntegrationTest {
 
         verify(mail, times(1)).send(eq(emailOnly.email()), anyString(), anyString());
         verify(mail, never()).send(eq(inAppOnly.email()), anyString(), anyString());
+        verify(mail, never()).send(eq(lateEmail.email()), anyString(), anyString());
+        assertThat(count(lateEmail)).isEqualTo(1);
         assertThat(count(emailOnly)).isEqualTo(1);
         mockMvc.perform(get("/api/v1/notifications").cookie(emailOnly.session()))
                 .andExpect(status().isOk())
@@ -174,9 +268,14 @@ class FR12NotificationTest extends AbstractIntegrationTest {
     }
 
     private void settings(Learner learner, boolean nhacHoc, boolean trongUngDung, boolean email, String gio) {
+        settings(learner, nhacHoc, trongUngDung, email, gio, null);
+    }
+
+    private void settings(Learner learner, boolean nhacHoc, boolean trongUngDung, boolean email, String gio,
+            List<Integer> mocNhac) {
         long version = settingsService.notification(learner.id()).version();
         settingsService.updateNotification(learner.id(), new NotificationSettingsRequest(
-                trongUngDung, email, nhacHoc, LocalTime.parse(gio), version));
+                trongUngDung, email, nhacHoc, LocalTime.parse(gio), mocNhac, version));
     }
 
     private int count(Learner learner) {

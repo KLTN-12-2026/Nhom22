@@ -14,6 +14,7 @@ import '@/styles/marketing.css';
 import '@/styles/appearance.css';
 import { Providers } from './providers';
 import { MucCompanion } from '@/components/mascot/MucCompanion';
+import { MucLaunch } from '@/components/mascot/MucLaunch';
 import { OnboardingTour } from '@/components/onboarding/OnboardingTour';
 import { RouteProgress } from '@/components/layout/RouteProgress';
 
@@ -44,6 +45,7 @@ export default function RootLayout({ children }) {
           <RouteProgress />
           {children}
           <MucCompanion />
+          <MucLaunch />
           <OnboardingTour />
         </Providers>
         <Script src="/fx.js" strategy="afterInteractive" />

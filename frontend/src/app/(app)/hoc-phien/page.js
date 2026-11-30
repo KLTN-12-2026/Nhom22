@@ -9,7 +9,7 @@ import { useQuery, useMutation } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
 import { Button, Icon } from '@/components/ui';
 import { fx, RATE_SOUND, nextReviewText } from '@/lib/fx';
-import { mucReview } from '@/lib/mascot.mjs';
+import { mucContext, mucReview } from '@/lib/mascot.mjs';
 import { useRealtimeEvent } from '@/hooks/useEventStream';
 
 const ALWAYS_DUE = ['MOI', 'ON_TAP'];
@@ -113,6 +113,11 @@ function FlashcardSessionContent() {
     if (shouldFinish && finishMutation.isIdle) startFinish();
   });
 
+  const contextCard = currentItem?.the;
+  useEffect(() => {
+    if (contextCard?.tu) mucContext({ tu: contextCard.tu, nghiaVi: contextCard.nghiaVi, cau: contextCard.viDuEn, nguon: 'the' });
+  }, [contextCard?.tu, contextCard?.nghiaVi, contextCard?.viDuEn]);
+
   if (!id) return <div className="flash-note" role="alert">Thiếu mã phiên học. <Link href="/luyen-tap">Chọn bài học / luyện tập</Link></div>;
   if (isLoading) return <div style={{ padding: 'var(--space-8)', textAlign: 'center' }}>Đang tải phiên học...</div>;
   if (error || !session) {
@@ -142,7 +147,7 @@ function FlashcardSessionContent() {
         expectedVersion: item.tienDo?.version ?? 0,
         thoiGianTraLoiMs
       });
-      mucReview(rate !== 'QUEN');
+      mucReview(rate !== 'QUEN', { tu: item.the?.tu, theId: item.theId });
       const rateIndex = ratings.findIndex(([value]) => value === rate);
       fx.play(RATE_SOUND[rate]);
       fx.floatText(rateButtons.current[rateIndex], res.laiTrongPhien ? 'Gặp lại trong phiên này' : nextReviewText(res.tienDo?.hanOnAt), RATE_SOUND[rate]);

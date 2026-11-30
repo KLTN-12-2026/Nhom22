@@ -79,6 +79,14 @@
 .miniLegend i.goal { height: 0; border-top: 1.5px dashed var(--accent-text); background: none; vertical-align: 3px; }
 .mini .btn-quiet { justify-self: start; margin-left: -12px; }
 @media (prefers-reduced-motion: reduce) { .miniBar i { transition: none; } }
+  .countdown { display: flex; align-items: center; gap: 12px; margin: 0 0 var(--sp-4, 16px); padding: 10px 14px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--radius-control); }
+  .countdown[data-state="soon"], .countdown[data-state="now"] { background: var(--accent-bg); }
+  .countdown[data-state="late"] { border-left-color: var(--warning); background: var(--warning-bg); }
+  .countdown[data-state="done"] { border-left-color: var(--secondary); }
+  .countdown .cd-clock { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 18px; min-width: 52px; }
+  .countdown .cd-text { display: flex; flex-direction: column; gap: 2px; flex: 1; font-size: 14px; }
+  .countdown .cd-text span { color: var(--graphite); }
+  .countdown a { font-size: 13px; white-space: nowrap; }
 </style>
 <script src="../shared/theme.js?v=c94fd5ea622d"></script>
 <link rel="stylesheet" href="../shared/flow.css?v=f364056298e1">
@@ -114,6 +122,8 @@
             <h1 id="page-title" tabindex="-1">Hôm nay học gì?</h1>
             <p id="lead"></p>
           </div>
+
+          <div class="countdown" id="countdown" role="status" aria-live="polite" hidden><span class="cd-clock" id="cd-clock"></span><span class="cd-text"><strong id="cd-title"></strong><span id="cd-detail"></span></span><a href="../dot1/ca-nhan-thong-bao.html">Đổi giờ</a></div>
 
           <p class="notice notice-success" id="welcome" hidden style="margin-bottom:var(--sp-5)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Đã lưu thiết lập học. Chọn thời gian bên dưới rồi bắt đầu phiên học đầu tiên.</span></p>
 
@@ -409,7 +419,29 @@
       '<li><span class="name">' + VL.esc(b.ten) + '</span><span class="meta"><span>' + b.soCanOn + " thẻ cần ôn</span><span>" + b.soMoi + ' từ chưa học</span></span><span class="row" style="gap:var(--sp-2)"><a class="btn btn-secondary btn-sm" href="hoc.html?boTheId=' + b.boTheId + '">Học bộ này</a><a class="btn btn-quiet btn-sm" href="bo-the-tien-do.html?id=' + b.boTheId + '">Tiến độ</a></span></li>').join("");
   }
 
-  VL.load(region, { fetch: fetchAll, isEmpty: (r) => r.plan.tongSoThe === 0, render: (r) => { render(r.plan); renderWeek(r.plan, r.act); } });
+  const cdBox = document.getElementById("countdown");
+  let cdPlan = null, cdSettings = null, cdTimer = null;
+  const cdSpan = (n) => { const h = Math.floor(n / 60), m = n % 60; return !h ? m + " phút" : m ? h + " tiếng " + m + " phút" : h + " tiếng"; };
+  const cdDraw = () => {
+    clearTimeout(cdTimer);
+    const g = cdSettings && cdSettings.nhacHoc && cdSettings.gioNhac;
+    cdBox.hidden = !g || !cdPlan;
+    if (cdBox.hidden) return;
+    const at = String(cdSettings.gioNhac).slice(0, 5);
+    const [h, m] = at.split(":").map(Number);
+    const now = new Date();
+    const diff = h * 60 + m - (now.getHours() * 60 + now.getMinutes());
+    const luot = cdPlan.daHocHomNay.soLuot;
+    const done = cdPlan.homNayDaTinhChuoi || luot >= 5;
+    const state = done ? "done" : diff > 10 ? "before" : diff > 0 ? "soon" : diff === 0 ? "now" : "late";
+    cdBox.dataset.state = state;
+    document.getElementById("cd-clock").textContent = at;
+    document.getElementById("cd-title").textContent = done ? "Hôm nay đã giữ chuỗi" : diff > 0 ? "Còn " + cdSpan(diff) + " đến giờ học" : diff === 0 ? "Đến giờ học rồi" : "Đã trễ " + cdSpan(-diff);
+    document.getElementById("cd-detail").textContent = done ? "Không còn lời nhắc nào cho giờ học " + at + "." : "Giờ học hôm nay: " + at + ". Đã ôn " + Math.min(luot, 5) + "/5 lượt để giữ chuỗi.";
+    cdTimer = setTimeout(cdDraw, 60000 - now.getSeconds() * 1000 - now.getMilliseconds() + 50);
+  };
+  VL.api("GET", "/me/notification-settings").then((s) => { cdSettings = { nhacHoc: s.nhacHoc ?? s.studyReminder, gioNhac: s.gioNhac ?? s.reminderTime }; cdDraw(); }).catch(() => {});
+  VL.load(region, { fetch: fetchAll, isEmpty: (r) => r.plan.tongSoThe === 0, render: (r) => { render(r.plan); renderWeek(r.plan, r.act); cdPlan = r.plan; cdDraw(); } });
 
   document.getElementById("resume-go").addEventListener("click", async (e) => {
     const btn = e.currentTarget;
