@@ -19,7 +19,8 @@ export const SETTINGS_LINKS = [
   [
     { key: 'plans', label: 'Gói dịch vụ', icon: 'card', href: '/thanh-toan-goi' },
     { key: 'payment-history', label: 'Lịch sử thanh toán', icon: 'clock', href: '/thanh-toan-lich-su' },
-    { key: 'support-tickets', label: 'Phiếu hỗ trợ', icon: 'mail', href: '/phieu-ho-tro' }
+    { key: 'support-tickets', label: 'Phiếu hỗ trợ', icon: 'mail', href: '/phieu-ho-tro' },
+    { key: 'about', label: 'Tác giả & góp ý', icon: 'heart', href: '/gioi-thieu' }
   ]
 ];
 

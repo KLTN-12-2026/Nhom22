@@ -48,6 +48,8 @@ public class ThongBao extends BaseEntity {
 
     private boolean guiEmail;
 
+    private short mocNhac;
+
     private Instant daDocAt;
 
     public void markRead(boolean daDoc, Instant now) {

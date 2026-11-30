@@ -120,6 +120,20 @@
     streak() { [659.25, 880, 1318.5].forEach((f, i) => bell(f, i * 0.07, 0.12, 0.5)); },
     metal() { clink(1480, 0, 0.12); clink(2210, 0.055, 0.06); },
     metalGold() { clink(1046.5, 0, 0.13); clink(1568, 0.05, 0.08); clink(2637, 0.11, 0.04); },
+    launch() {
+      noise(0, 0.5, { freq: 500, to: 4200, q: 0.8, gain: 0.3, attack: 0.12 });
+      noise(0.32, 0.28, { freq: 3800, to: 900, q: 1.1, gain: 0.16, attack: 0.02 });
+      tone(880, 0.14, 0.09, { to: 1480, type: 'triangle', gain: 0.09 });
+      tone(1175, 0.25, 0.13, { to: 1980, type: 'triangle', gain: 0.1 });
+      tone(1568, 0.4, 0.16, { to: 1046.5, type: 'sine', gain: 0.06 });
+      bell(783.99, 0.66, 0.1, 0.4);
+      bell(1174.66, 0.74, 0.09, 0.5);
+    },
+    launchShort() {
+      noise(0, 0.3, { freq: 700, to: 3600, q: 0.8, gain: 0.24, attack: 0.06 });
+      tone(1046.5, 0.08, 0.08, { to: 1760, type: 'triangle', gain: 0.08 });
+      bell(1174.66, 0.36, 0.08, 0.35);
+    },
     metalFlip() {
       noise(0, 0.2, { freq: 3200, to: 900, q: 0.8, gain: 0.18 });
       clink(1760, 0.14, 0.09);

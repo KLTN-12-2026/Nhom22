@@ -6,12 +6,16 @@ function emit(detail) {
   if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(MUC_EVENT, { detail }));
 }
 
-export function mucSay(text, mood = 'wave', ttl = 5200) {
-  emit({ type: 'say', text, mood, ttl });
+export function mucSay(text, mood = 'wave', ttl = 5200, opts = {}) {
+  emit({ type: 'say', text, mood, ttl, ...opts });
 }
 
-export function mucCelebrate(text, ttl = 5200) {
-  emit({ type: 'say', text, mood: 'success', ttl });
+export function mucCelebrate(text, ttl = 5200, opts = {}) {
+  emit({ type: 'say', text, mood: 'success', ttl, priority: 'high', ...opts });
+}
+
+export function mucSuggest({ text, mood = 'wave', ttl = 12000, topic, priority = 'normal', actions = [], once = false }) {
+  emit({ type: 'say', text, mood, ttl, topic, priority, actions, once });
 }
 
 export function mucMood(mood) {
@@ -22,8 +26,8 @@ export function mucTip(text) {
   emit({ type: 'tip', text: text || null });
 }
 
-export function mucReview(correct) {
-  emit({ type: 'review', correct: !!correct });
+export function mucReview(correct, info = {}) {
+  emit({ type: 'review', correct: !!correct, tu: info.tu || null, theId: info.theId || null });
 }
 
 export function mucActivity(kind) {
@@ -61,6 +65,75 @@ export function saveMucSettings(patch) {
   if ('selectLookup' in patch) localStorage.setItem(SELECT_KEY, String(!!patch.selectLookup));
   if ('collapsed' in patch) localStorage.setItem(COLLAPSED_KEY, String(!!patch.collapsed));
   emit({ type: 'settings' });
+}
+
+export const SKIN_KEY = 'vocab:mascot:skin';
+export const SKIN_AUTO_KEY = 'vocab:mascot:skin-auto';
+
+export const MUC_SKINS = [
+  { id: 'muc', label: 'Mực gốc', note: 'Bút chì và trang giấy', group: 'Hằng ngày' },
+  { id: 'gau-truc', label: 'Gấu trúc', note: 'Mũ tai gấu tròn xoe', group: 'Hằng ngày' },
+  { id: 'tham-tu', label: 'Thám tử', note: 'Kính lúp săn từ khó', group: 'Hằng ngày' },
+  { id: 'rap-chieu', label: 'Đạo diễn', note: 'Cầm máy quay', group: 'Hằng ngày' },
+  { id: 'khung-long', label: 'Nhà thám hiểm', note: 'Mũ rừng và ống nhòm', group: 'Phiêu lưu' },
+  { id: 'dai-duong', label: 'Thợ lặn', note: 'Kính lặn biển sâu', group: 'Phiêu lưu' },
+  { id: 'phi-hanh-gia', label: 'Phi hành gia', note: 'Bộ đồ vũ trụ', group: 'Phiêu lưu' },
+  { id: 'pixel', label: 'Pixel 8-bit', note: 'Mực kiểu game cổ điển', group: 'Phong cách' },
+  { id: 'robot', label: 'Robot', note: 'Mực phiên bản máy', group: 'Phong cách' },
+  { id: 'nha-giao', label: 'Áo dài', note: 'Dịp 20/11', group: 'Dịp lễ' },
+  { id: 'tet', label: 'Áo dài Tết', note: 'Đỏ thắm ngày Tết', group: 'Dịp lễ' },
+  { id: 'phu-nu', label: 'Hoa hồng', note: 'Dịp 8/3 và 20/10', group: 'Dịp lễ' },
+  { id: 'thieu-nhi', label: 'Bóng bay', note: 'Dịp 1/6', group: 'Dịp lễ' },
+  { id: 'noel', label: 'Noel', note: 'Mũ ông già Noel', group: 'Dịp lễ' }
+];
+
+const SKIN_IDS = new Set(MUC_SKINS.map(skin => skin.id));
+
+const SEASONS = [
+  { skin: 'noel', from: [12, 15], to: [12, 31] },
+  { skin: 'tet', from: [1, 20], to: [2, 20] },
+  { skin: 'phu-nu', from: [3, 5], to: [3, 9] },
+  { skin: 'thieu-nhi', from: [5, 29], to: [6, 3] },
+  { skin: 'phu-nu', from: [10, 17], to: [10, 21] },
+  { skin: 'nha-giao', from: [11, 15], to: [11, 21] }
+];
+
+export function seasonalSkin(date = new Date()) {
+  const key = (date.getMonth() + 1) * 100 + date.getDate();
+  const hit = SEASONS.find(season => key >= season.from[0] * 100 + season.from[1] && key <= season.to[0] * 100 + season.to[1]);
+  return hit ? hit.skin : null;
+}
+
+export function seasonInfo(date = new Date()) {
+  const key = (date.getMonth() + 1) * 100 + date.getDate();
+  const start = season => season.from[0] * 100 + season.from[1];
+  const fmt = ([m, d]) => `${d}/${m}`;
+  const now = SEASONS.find(season => key >= start(season) && key <= season.to[0] * 100 + season.to[1]);
+  if (now) return { active: true, skin: now.skin, range: `${fmt(now.from)}–${fmt(now.to)}` };
+  const upcoming = [...SEASONS].sort((x, y) => start(x) - start(y)).find(season => start(season) > key) || [...SEASONS].sort((x, y) => start(x) - start(y))[0];
+  return { active: false, skin: upcoming.skin, range: `${fmt(upcoming.from)}–${fmt(upcoming.to)}` };
+}
+
+export function readMucSkin(date = new Date()) {
+  let chosen = 'muc';
+  let auto = true;
+  try {
+    const stored = localStorage.getItem(SKIN_KEY);
+    if (SKIN_IDS.has(stored)) chosen = stored;
+    auto = localStorage.getItem(SKIN_AUTO_KEY) !== 'false';
+  } catch {}
+  const season = auto ? seasonalSkin(date) : null;
+  return { skin: season || chosen, chosen, auto, season };
+}
+
+export function saveMucSkin(patch) {
+  if ('skin' in patch && SKIN_IDS.has(patch.skin)) localStorage.setItem(SKIN_KEY, patch.skin);
+  if ('auto' in patch) localStorage.setItem(SKIN_AUTO_KEY, String(!!patch.auto));
+  emit({ type: 'settings' });
+}
+
+export function skinLabel(id) {
+  return MUC_SKINS.find(skin => skin.id === id)?.label || 'Mực gốc';
 }
 
 export function todayLine(plan, name = DEFAULT_NAME) {

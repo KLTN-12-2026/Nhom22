@@ -207,6 +207,7 @@ export default function SupportTickets() {
           <h1 id="support-page-title">Phiếu hỗ trợ</h1><p className="muted">Quản lý và theo dõi các yêu cầu hỗ trợ</p>
         </div>
         <div className={styles.headingActions}>
+          {process.env.NEXT_PUBLIC_FEEDBACK_FORM_URL && <a className="btn btn-secondary" href={process.env.NEXT_PUBLIC_FEEDBACK_FORM_URL} target="_blank" rel="noopener noreferrer"><Icon name="message" />Góp ý &amp; phản ánh</a>}
           <button type="button" className="btn btn-secondary" disabled={ticketsQuery.isFetching} onClick={() => ticketsQuery.refetch()}><Icon name="refresh" />{ticketsQuery.isFetching ? 'Đang tải…' : 'Làm mới'}</button>
           <button ref={createButton} type="button" className="btn btn-primary" disabled={user?.id == null} onClick={() => { createTicket.reset(); setCreating(true); }}><Icon name="plus" />Tạo phiếu hỗ trợ</button>
         </div>

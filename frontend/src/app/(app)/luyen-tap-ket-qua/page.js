@@ -80,8 +80,8 @@ function PracticeResultContent() {
     else fx.stamp(sheetRef.current, 'Đã nộp', { tone: 'primary' });
     const score = `${result.soCauDung}/${result.tongSoCau}`;
     if (ratio >= 0.8) mucCelebrate(`Đúng ${score} câu, xuất sắc! 🎉`);
-    else if (ratio >= 0.5) mucSay(`Đúng ${score} câu. Làm lại câu sai để nhớ chắc hơn nhé.`);
-    else mucSay('Câu sai đã vào sổ tay rồi. Mình luyện lại từng từ nhé, {ten} ở đây.', 'error');
+    else if (ratio >= 0.5) mucSay(`Đúng ${score} câu. Luyện lại câu sai để nhớ chắc hơn nhé?`, 'wave', 12000, { topic: 'after-practice', priority: 'high', actions: [{ label: 'Luyện câu sai', href: '/luyen-tap?nguon=SO_TAY' }, { label: 'Để sau', dismiss: true }] });
+    else mucSay('Câu sai đã vào sổ tay rồi. Mình luyện lại từng từ nhé, {ten} ở đây.', 'error', 12000, { topic: 'after-practice', priority: 'high', actions: [{ label: 'Luyện sổ tay', href: '/luyen-tap?nguon=SO_TAY' }, { label: 'Để sau', dismiss: true }] });
     mucActivity('practice');
   }, [result]);
 

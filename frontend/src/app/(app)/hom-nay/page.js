@@ -13,6 +13,7 @@ import { ReviewSchedule } from '@/components/dashboard/ReviewSchedule';
 import { OnboardingChecklist } from '@/components/onboarding/OnboardingChecklist';
 import { TrialPanel } from '@/components/billing/TrialInvite';
 import { useUpsellMoment } from '@/components/billing/PlanAccess';
+import { startLaunch, launchTo, cancelLaunch } from '@/lib/launch';
 import styles from './page.module.css';
 
 const MINUTE_OPTIONS = [5, 10, 20];
@@ -26,6 +27,15 @@ const fmtTime = (iso) => {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? '' : d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
 };
+
+function launchInfo(plan, body) {
+  const minutes = `${body.quyThoiGian} phút`;
+  const due = (plan?.soQuaHan || 0) + (plan?.soDenHan || 0);
+  if (body.cheDo === 'CUU_LICH') return { kind: 'review', title: 'Vào ôn cứu lịch', detail: `${due} thẻ dồn · ${minutes}` };
+  if (due > 0) return { kind: 'review', title: 'Vào ôn tập', detail: `${due} thẻ đến hạn · ${minutes}` };
+  if (plan?.soMoiConLai > 0) return { kind: 'learn', title: 'Vào học từ mới', detail: `${plan.soMoiConLai} từ mới · ${minutes}` };
+  return { kind: 'learn', title: 'Vào học', detail: minutes };
+}
 
 function MiniBars({ rows, goal, unit, label, forecast }) {
   const max = Math.max(1, goal || 0, ...rows.map((r) => r.v));
@@ -104,6 +114,13 @@ function WeekBlock({ plan, activity }) {
 }
 
 function ResumeBlock({ session, onFinish, finishing, finishError }) {
+  const router = useRouter();
+  const resume = (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    if (!startLaunch({ kind: 'resume', title: 'Học tiếp phiên dở', detail: `${session.boTheTen || 'Tất cả bộ'} · còn ${session.soChuaTraLoi} thẻ` })) return;
+    e.preventDefault();
+    launchTo(() => router.push(`/hoc-phien?id=${session.id}`));
+  };
   const [now] = useState(() => Date.now());
   if (!session) return null;
   const open = session.soChuaTraLoi > 0;
@@ -126,7 +143,7 @@ function ResumeBlock({ session, onFinish, finishing, finishError }) {
       {finishError && <p className="notice notice-danger" role="alert">{finishError}</p>}
       <div className="row">
         {open ? (
-          <Link className="btn btn-accent" data-tour="resume-session" href={`/hoc-phien?id=${session.id}`}>Tiếp tục phiên</Link>
+          <Link className="btn btn-accent" data-tour="resume-session" href={`/hoc-phien?id=${session.id}`} onClick={resume}>Tiếp tục phiên</Link>
         ) : (
           <Button type="button" variant="primary" onClick={() => onFinish(session.id)} disabled={finishing}>
             {finishing ? 'Đang kết thúc…' : 'Kết thúc và xem tổng kết'}
@@ -318,7 +335,9 @@ export default function TodayPage() {
 
   const sessionMutation = useMutation({
     mutationFn: (body) => apiFetch('/api/v1/learning/sessions', { method: 'POST', body: JSON.stringify(body) }),
-    onSuccess: (res) => router.push(`/hoc-phien?id=${res.id}`)
+    onMutate: (body) => startLaunch(launchInfo(plan, body)),
+    onSuccess: (res) => launchTo(() => router.push(`/hoc-phien?id=${res.id}`)),
+    onError: () => cancelLaunch()
   });
 
   const finishMutation = useMutation({

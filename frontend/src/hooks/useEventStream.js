@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/components/ui';
 import { apiFetch } from '@/lib/api-client';
 import { fx } from '@/lib/fx';
+import { showBrowserNotify } from '@/lib/browser-notify.mjs';
 import { REALTIME_EVENT, REALTIME_KEYS, STREAM_URL, incidentMessage, keysFor, parseEvent } from '@/lib/realtime.mjs';
 
 const JOB_TOAST_GAP_MS = 60_000;
@@ -25,6 +26,14 @@ export function useEventStream(userId) {
       const link = latest?.lienKet;
       const safe = typeof link === 'string' && /^\/(?!\/)/.test(link) && !/[\\\u0000- ]/.test(link);
       const body = latest?.noiDung || 'Mở chuông thông báo để xem chi tiết.';
+      if (document.hidden) {
+        showBrowserNotify({
+          title: latest?.tieuDe || 'Bạn có thông báo mới',
+          body,
+          tag: latest?.id ? `vl-${latest.id}` : undefined,
+          onClick: safe ? () => router.push(link) : undefined,
+        });
+      }
       toast(body.length > 140 ? `${body.slice(0, 140)}…` : body, {
         variant: 'notify',
         title: latest?.tieuDe || 'Bạn có thông báo mới',

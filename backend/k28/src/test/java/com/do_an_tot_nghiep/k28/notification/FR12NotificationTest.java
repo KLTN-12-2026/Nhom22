@@ -83,22 +83,54 @@ class FR12NotificationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void tc15_lateReminderTimeStillFiresBeforeMidnight() throws Exception {
+    void tc15_sendsEachMilestoneOnceAroundReminderTime() throws Exception {
+        Learner learner = learner(HCM);
+        settings(learner, true, true, true, "20:00");
+        String[][] steps = {
+                {"2030-01-15T11:59:00Z", "0"},
+                {"2030-01-15T12:00:00Z", "1"},
+                {"2030-01-15T12:05:00Z", "1"},
+                {"2030-01-15T12:30:00Z", "2"},
+                {"2030-01-15T12:50:00Z", "3"},
+                {"2030-01-15T13:00:00Z", "4"},
+                {"2030-01-15T13:10:00Z", "5"},
+                {"2030-01-15T14:00:00Z", "6"},
+                {"2030-01-15T14:30:00Z", "6"}
+        };
+        for (String[] step : steps) {
+            reminderService.run(Instant.parse(step[0]));
+            assertThat(count(learner)).as(step[0]).isEqualTo(Integer.parseInt(step[1]));
+        }
+        assertThat(jdbc.queryForList("SELECT tieu_de FROM thong_bao WHERE nguoi_dung_id = ? ORDER BY moc_nhac",
+                String.class, learner.id())).containsExactly(
+                "Còn 1 tiếng đến giờ học", "Còn 30 phút đến giờ học", "Còn 10 phút đến giờ học",
+                "Đến giờ học rồi", "Bạn đã trễ giờ học 10 phút", "Bạn đã trễ giờ học 1 tiếng");
+        verify(mail, times(6)).send(eq(learner.email()), anyString(), anyString());
+    }
+
+    @Test
+    void tc15_skipsStaleMilestonesAndNextDayMilestones() throws Exception {
+        Learner missed = learner(HCM);
+        settings(missed, true, true, false, "20:00");
         Learner late = learner(HCM);
-        settings(late, true, true, true, "23:55");
+        settings(late, true, true, false, "23:55");
 
-        reminderService.run(Instant.parse("2030-01-15T16:20:00Z"));
-        assertThat(count(late)).isZero();
+        reminderService.run(Instant.parse("2030-01-15T13:40:00Z"));
+        assertThat(count(missed)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT moc_nhac FROM thong_bao WHERE nguoi_dung_id = ?", Integer.class,
+                missed.id())).isEqualTo(10);
 
-        reminderService.run(Instant.parse("2030-01-15T16:35:00Z"));
         reminderService.run(Instant.parse("2030-01-15T16:58:00Z"));
-        assertThat(count(late)).isEqualTo(1);
+        reminderService.run(Instant.parse("2030-01-15T17:10:00Z"));
+        reminderService.run(Instant.parse("2030-01-15T17:56:00Z"));
+        assertThat(jdbc.queryForList("SELECT moc_nhac FROM thong_bao WHERE nguoi_dung_id = ?", Integer.class,
+                late.id())).containsExactly(0);
     }
 
     @Test
     void tc15_skipsBeforeReminderTimeAfterGoalOrWhenDisabled() throws Exception {
         Learner early = learner(HCM);
-        settings(early, true, true, true, "10:00");
+        settings(early, true, true, true, "10:30");
         Learner studied = learner(HCM);
         settings(studied, true, true, true, "08:00");
         jdbc.update("INSERT INTO su_dung_hoc_ngay (nguoi_dung_id, ngay_dia_phuong, so_luot_hop_le) VALUES (?, '2030-01-15', 5)",

@@ -142,7 +142,7 @@ function FlashcardSessionContent() {
         expectedVersion: item.tienDo?.version ?? 0,
         thoiGianTraLoiMs
       });
-      mucReview(rate !== 'QUEN');
+      mucReview(rate !== 'QUEN', { tu: item.the?.tu, theId: item.theId });
       const rateIndex = ratings.findIndex(([value]) => value === rate);
       fx.play(RATE_SOUND[rate]);
       fx.floatText(rateButtons.current[rateIndex], res.laiTrongPhien ? 'Gặp lại trong phiên này' : nextReviewText(res.tienDo?.hanOnAt), RATE_SOUND[rate]);
