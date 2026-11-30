@@ -1,0 +1,7 @@
+.panel { display: grid; justify-items: center; margin: var(--sp-3) auto 0; width: 100%; max-width: 60ch; }
+.body { width: 100%; display: grid; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); border: var(--rule) solid var(--primary-line); border-radius: var(--radius-btn); background: var(--primary-tint); text-align: left; }
+.body p { margin: 0; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.kicker { font-size: var(--fs-small); font-weight: 600; color: var(--primary); }
+.quote { margin: 0; padding-left: var(--sp-3); border-left: var(--rule) solid var(--primary-line); color: var(--ink-2); }
+.foot { display: flex; justify-content: flex-end; }

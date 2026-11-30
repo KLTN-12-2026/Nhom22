@@ -12,7 +12,7 @@ import { AiShell } from '@/components/ai/AiShell';
 import { Pagination, Modal } from '@/components/ui';
 import styles from './page.module.css';
 
-const OPEN = { TAO_THE: id => `/ai-xuong-the?requestId=${encodeURIComponent(id)}` };
+const OPEN = { TAO_THE: id => `/ai-xuong-the?requestId=${encodeURIComponent(id)}`, NGU_CANH: id => `/ai-giai-thich?requestId=${encodeURIComponent(id)}` };
 
 export default function AiHistoryPage() {
   const [type, setType] = useState('');
@@ -59,7 +59,7 @@ export default function AiHistoryPage() {
                       <td>{dateTime(r.createdAt)}</td>
                       <td>
                         <button type="button" className="btn btn-secondary btn-sm" onClick={() => setId(r.id)}>Chi tiết</button>
-                        {OPEN[r.loai] && <Link className="btn btn-quiet btn-sm" href={OPEN[r.loai](r.id)}>Mở bản nháp</Link>}
+                        {OPEN[r.loai] && <Link className="btn btn-quiet btn-sm" href={OPEN[r.loai](r.id)}>{r.loai === 'TAO_THE' ? 'Mở bản nháp' : 'Mở kết quả'}</Link>}
                       </td>
                     </tr>
                   ))}

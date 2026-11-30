@@ -190,7 +190,8 @@ frontend/
 - Mã demo của nhóm FE chưa có trên `main`; khi đưa vào phải bỏ gọi backend Node (`newduan/backend`) và gọi API Spring.
 - **Giữ** (S7; X-03, X-04 xong ở S8).
 
-### [ ] F3.2 Giải thích ngữ cảnh, viết câu & tự điền thẻ — UI30, UI31, UI16 ← B3.3
+### [x] F3.2 Giải thích ngữ cảnh, viết câu & tự điền thẻ — UI30, UI31, UI16 ← B3.3
+- **Tick 30/11/2026:** UI16 mặt sau thẻ trong `/hoc-phien` có ngăn "Giải thích câu này" (`ExplainSentence`, gọi `context-explanations` với câu ví dụ, lỗi AI không chặn chấm thẻ, nút "Báo cáo đầu ra" gửi `YEU_CAU_AI`); `/ai-giai-thich` có "Tạo thẻ từ kết quả" (chọn bộ, sửa rồi lưu) và mở lại kết quả cũ qua `?requestId=` (link "Mở kết quả" ở `/ai-lich-su`); R-02: `CardEditor` có nút "Gợi ý bằng AI" điền IPA, nghĩa, ví dụ, bản dịch, không tự lưu. Kiểm trình duyệt: hộp tạo thẻ điền đúng từ yêu cầu #16, ngăn trên thẻ hiện trạng thái khóa khi hết lượt; chưa gọi AI mới (tài khoản thử hết 2/2 lượt hôm nay), mobile 390 px để F4.2.
 - **Đối chiếu 27/11/2026:** UI31 `/ai-viet-cau` đã gọi `sentence-feedback`; còn thiếu UI30 và R-02 (FE chưa gọi `POST /ai/context-explanations`).
 - Không render HTML từ AI; hiển thị câu gốc, bản sửa, lỗi, giải thích tiếng Việt; nút báo cáo đầu ra sai.
 - **30/11/2026:** có trang riêng `/ai-giai-thich` (UI30) gọi BE thật; ngăn giải thích trên mặt thẻ (UI16) chưa nối.

@@ -40,7 +40,6 @@ B. FRONTEND
 
 B1. Bước roadmap chưa tick
   - F2.2 Phiên học flashcard: chưa kiểm khi mất mạng (hàng đợi chưa đồng bộ) và nhánh 409 tải lại phiên.
-  - F3.2 Giải thích ngữ cảnh / viết câu / tự điền thẻ: đã có trang riêng /ai-giai-thich (30/11); CHƯA nối ngăn "Giải thích câu này" trên mặt thẻ khi học (UI16) và chưa có nút tự điền thẻ từ kết quả giải thích.
   - F3.10 Dữ liệu & xóa tài khoản (UI44): chưa tick, chưa kiểm lại trên trình duyệt.
   - F3.26 Giới hạn gói Free: chưa kiểm mobile 390 px, chưa kiểm trang quản trị UI59 trên trình duyệt; mockup chưa cập nhật.
   - F3.28 Điều chỉnh gói: chưa có trang quản trị ưu đãi (số ngày học tối thiểu của dùng thử chỉ sửa được qua API PUT /admin/offers/DUNG_THU); UI59 và /quan-tri/dich-vu chưa kiểm bằng tài khoản Admin; popup mời nâng cấp sau chuỗi 7 ngày / tổng kết tuần chưa kiểm trên trình duyệt; mobile 390 px; mockup.

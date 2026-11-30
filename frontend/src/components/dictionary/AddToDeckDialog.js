@@ -10,7 +10,7 @@ import styles from './AddToDeckDialog.module.css';
 
 const BASE = { doKho: 2, nhanIds: [] };
 
-export function AddToDeckDialog({ card, onClose }) {
+export function AddToDeckDialog({ card, onClose, title = 'Tạo thẻ từ từ điển' }) {
   const client = useQueryClient();
   const [deckId, setDeckId] = useState('');
   const [values, setValues] = useState(card);
@@ -38,7 +38,7 @@ export function AddToDeckDialog({ card, onClose }) {
   };
   const change = (key, value) => setValues(current => ({ ...current, [key]: value }));
   const deckName = decks.data?.find(deck => deck.id === done?.deckId)?.ten;
-  return <Modal isOpen={!!card} onClose={onClose} loading={save.isPending} title={done ? 'Đã tạo thẻ' : 'Tạo thẻ từ từ điển'} footer={done
+  return <Modal isOpen={!!card} onClose={onClose} loading={save.isPending} title={done ? 'Đã tạo thẻ' : title} footer={done
     ? <><button type="button" className="btn btn-quiet" onClick={onClose}>Đóng</button><Link className="btn btn-primary" href={`/bo-the/${done.deckId}`}>Mở bộ thẻ</Link></>
     : <><button type="button" className="btn btn-quiet" onClick={onClose} disabled={save.isPending}>Hủy</button><button type="submit" form="dict-add-form" className="btn btn-primary" disabled={save.isPending || !selected} aria-busy={save.isPending}>{save.isPending ? 'Đang lưu…' : 'Lưu thẻ'}</button></>}>
     {card && (done

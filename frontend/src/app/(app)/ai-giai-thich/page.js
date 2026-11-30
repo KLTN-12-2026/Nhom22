@@ -1,21 +1,28 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAiRequest } from '@/hooks/useAiRequest';
 import { AI_STATUS } from '@/lib/remote-contract.mjs';
 import { Icon } from '@/components/ui';
 import { GuardedAction } from '@/components/billing/PlanAccess';
 import { AiShell } from '@/components/ai/AiShell';
+import { EXPLAIN_PATH, explanationCard, explanationResult } from '@/components/ai/ExplainSentence';
+import { AddToDeckDialog } from '@/components/dictionary/AddToDeckDialog';
+import { ReportDialog } from '@/components/content/ReportDialog';
 import styles from '@/components/personal/Personal.module.css';
 
 export default function AiContextPage() {
   const [word, setWord] = useState('');
   const [context, setContext] = useState('');
+  const [card, setCard] = useState(null);
+  const [reporting, setReporting] = useState(false);
   const request = useAiRequest();
-  const r = request.data?.trangThai === 'HOAN_TAT' ? request.data.ketQua : null;
+  const r = explanationResult(request.data);
+  const { resume } = request;
+  useEffect(() => { const id = new URLSearchParams(window.location.search).get('requestId'); if (id && /^[1-9][0-9]*$/.test(id)) resume(id); }, [resume]);
   const submit = event => {
     event.preventDefault();
-    request.start('/api/v1/ai/context-explanations', { tu: word.trim(), nguCanh: context.trim() || null });
+    request.start(EXPLAIN_PATH, { tu: word.trim(), nguCanh: context.trim() || null });
   };
   const speak = text => {
     if (typeof window !== 'undefined' && window.speechSynthesis) {
@@ -62,10 +69,16 @@ export default function AiContextPage() {
                 <button type="button" className="btn btn-media btn-sm" onClick={() => speak(r.viDuEn)}><Icon name="volume" /> Đọc ví dụ</button>
               </div>
               {r.meoNho && <p className="notice notice-info">{r.meoNho}</p>}
+              <div className="row">
+                <button type="button" className="btn btn-primary btn-sm" onClick={() => setCard(explanationCard(r))}><Icon name="plus" />Tạo thẻ từ kết quả</button>
+                <button type="button" className="btn btn-quiet btn-sm" onClick={() => setReporting(true)}><Icon name="flag" />Báo cáo đầu ra</button>
+              </div>
             </>
           )}
         </section>
       </div>
+      {card && <AddToDeckDialog key={request.id} card={card} title="Tạo thẻ từ giải thích AI" onClose={() => setCard(null)} />}
+      {reporting && request.id && <ReportDialog loaiDoiTuong="YEU_CAU_AI" doiTuongId={String(request.id)} name={`Giải thích “${r?.tu || word}”`} onClose={() => setReporting(false)} />}
     </AiShell>
   );
 }

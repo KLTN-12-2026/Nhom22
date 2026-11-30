@@ -14,6 +14,10 @@ import { WordCombobox } from '@/components/dictionary/WordCombobox';
 import { SensePicker } from '@/components/dictionary/SensePicker';
 import { useDictionaryPick } from '@/components/dictionary/useDictionaryPick';
 import { mergeDictionary } from '@/components/dictionary/QuickAddCardDialog';
+import { useAiRequest } from '@/hooks/useAiRequest';
+import { AI_STATUS } from '@/lib/remote-contract.mjs';
+import { GuardedAction } from '@/components/billing/PlanAccess';
+import { EXPLAIN_PATH, explanationCard, explanationResult } from '@/components/ai/ExplainSentence';
 import styles from './CardEditor.module.css';
 
 const IPA = ['ə', 'ɪ', 'iː', 'æ', 'ʌ', 'ɑː', 'ɒ', 'ɔː', 'ʊ', 'uː', 'ɜː', 'eɪ', 'aɪ', 'ɔɪ', 'aʊ', 'oʊ', 'θ', 'ð', 'ʃ', 'ʒ', 'tʃ', 'dʒ', 'ŋ', 'ˈ', 'ˌ', 'ː'];
@@ -26,6 +30,17 @@ export function CardEditor({ deckId, initial, onSaved, onCancel, modal = false, 
   const [busy, setBusy] = useState(0);
   const [saved, setSaved] = useState(null);
   const ipa = useRef(null);
+  const ai = useAiRequest();
+  const aiFilled = useRef(null);
+  const aiResult = explanationResult(ai.data);
+  useEffect(() => {
+    if (!aiResult || aiFilled.current === ai.id) return;
+    aiFilled.current = ai.id;
+    const { tu, nguon, ...filled } = explanationCard(aiResult);
+    setValues(current => ({ ...current, ...Object.fromEntries(Object.entries(filled).filter(([, value]) => value)) }));
+    setFieldErrors({});
+  }, [aiResult, ai.id]);
+  const suggest = () => { if (values.tu.trim()) ai.start(EXPLAIN_PATH, { tu: values.tu.trim(), nguCanh: values.viDuEn.trim() || null }); };
   const tags = useQuery({ queryKey: ['public-tags'], queryFn: () => fetchAllPages('/api/v1/public/tags') });
   const existing = useQuery({ queryKey: ['deck-cards', deckId, 'editor'], queryFn: () => fetchAllPages(`/api/v1/decks/${deckId}/cards`) });
   const save = useMutation({
@@ -67,7 +82,7 @@ export function CardEditor({ deckId, initial, onSaved, onCancel, modal = false, 
     <form className={`${styles.form} ${modal ? '' : 'sheet'}`} onSubmit={submit}>
       {heading}
       <fieldset disabled={pending} className={styles.fields}>
-        <div className={styles.two}><div className="field"><label className="field-label" htmlFor="card-tu">Từ hoặc cụm từ tiếng Anh</label><WordCombobox id="card-tu" value={values.tu} onChange={value => change('tu', value)} onPick={dict.pick} invalid={!!errorFor('tu')} describedBy={errorFor('tu') ? 'tu-error' : 'tu-help'} /><p id="tu-help" className="field-hint">Gõ tiếng Anh hoặc tiếng Việt rồi chọn gợi ý để tự điền.</p>{errorFor('tu') && <p id="tu-error" className="field-error" role="alert">{errorFor('tu')}</p>}</div><div className="field"><label className="field-label" htmlFor="card-tuLoai">Từ loại</label><select id="card-tuLoai" className="select" value={values.tuLoai} onChange={event => change('tuLoai', event.target.value)}><option value="">Không ghi</option>{['n.', 'v.', 'adj.', 'adv.', 'phr. v.', 'phr.', 'prep.', 'conj.'].map(pos => <option key={pos} value={pos}>{pos}</option>)}{values.tuLoai && !['n.', 'v.', 'adj.', 'adv.', 'phr. v.', 'phr.', 'prep.', 'conj.'].includes(values.tuLoai) && <option>{values.tuLoai}</option>}</select></div></div>
+        <div className={styles.two}><div className="field"><label className="field-label" htmlFor="card-tu">Từ hoặc cụm từ tiếng Anh</label><WordCombobox id="card-tu" value={values.tu} onChange={value => change('tu', value)} onPick={dict.pick} invalid={!!errorFor('tu')} describedBy={errorFor('tu') ? 'tu-error' : 'tu-help'} /><p id="tu-help" className="field-hint">Gõ tiếng Anh hoặc tiếng Việt rồi chọn gợi ý để tự điền.</p>{errorFor('tu') && <p id="tu-error" className="field-error" role="alert">{errorFor('tu')}</p>}<div className={styles.aiRow}><GuardedAction feature="AI_GIAI_THICH" className="btn btn-secondary btn-sm" onClick={suggest} disabled={!values.tu.trim() || ai.busy} aria-busy={ai.busy}><Icon name="sparkles" />{ai.busy ? 'Đang gợi ý…' : 'Gợi ý bằng AI'}</GuardedAction><span className="small muted" role="status">{ai.error ? '' : aiResult ? 'Đã điền IPA, nghĩa, ví dụ và bản dịch. Kiểm tra lại trước khi lưu.' : ai.data ? AI_STATUS[ai.data.trangThai] : 'Điền IPA, nghĩa, ví dụ; không tự lưu.'}</span></div>{ai.error && <p className="notice notice-warning" role="alert">{ai.error} Bạn vẫn nhập tay và lưu được.</p>}</div><div className="field"><label className="field-label" htmlFor="card-tuLoai">Từ loại</label><select id="card-tuLoai" className="select" value={values.tuLoai} onChange={event => change('tuLoai', event.target.value)}><option value="">Không ghi</option>{['n.', 'v.', 'adj.', 'adv.', 'phr. v.', 'phr.', 'prep.', 'conj.'].map(pos => <option key={pos} value={pos}>{pos}</option>)}{values.tuLoai && !['n.', 'v.', 'adj.', 'adv.', 'phr. v.', 'phr.', 'prep.', 'conj.'].includes(values.tuLoai) && <option>{values.tuLoai}</option>}</select></div></div>
         {dict.picked && <SensePicker picked={dict.picked} onChoose={dict.choose} onClose={dict.clear} />}
         {duplicate && values.tu.trim() && <p className="notice notice-warning" role="status">Bộ này đã có “{duplicate.tu}”. Bạn vẫn lưu được nếu đây là nghĩa khác.</p>}
         <div className="field"><label className="field-label" htmlFor="card-phienAm">Phiên âm IPA</label><input ref={ipa} id="card-phienAm" className="input en" maxLength={100} value={values.phienAm} onChange={event => change('phienAm', event.target.value)} /><div className={styles.ipaKeys} aria-label="Chèn ký hiệu IPA">{IPA.map(char => <button type="button" key={char} aria-label={`Chèn ${char}`} onClick={() => insertIpa(char)}>{char}</button>)}</div>{errorFor('phienAm') && <p className="field-error">{errorFor('phienAm')}</p>}</div>

@@ -11,6 +11,7 @@ import { Button, Icon } from '@/components/ui';
 import { fx, RATE_SOUND, nextReviewText } from '@/lib/fx';
 import { mucContext, mucReview } from '@/lib/mascot.mjs';
 import { useRealtimeEvent } from '@/hooks/useEventStream';
+import { ExplainSentence } from '@/components/ai/ExplainSentence';
 
 const ALWAYS_DUE = ['MOI', 'ON_TAP'];
 const currentTime = () => Date.now();
@@ -255,6 +256,7 @@ function FlashcardSessionContent() {
                     )}                  </div>
                 </div>
               </div>
+              {flipped && the.viDuEn && <ExplainSentence key={`explain-${currentKey}`} tu={the.tu} cau={the.viDuEn} />}
               <div className="actions">
                 {!flipped ? (
                   <Button ref={flipButton} data-tour="flip" variant="primary" className="flip" onClick={handleFlip}>
