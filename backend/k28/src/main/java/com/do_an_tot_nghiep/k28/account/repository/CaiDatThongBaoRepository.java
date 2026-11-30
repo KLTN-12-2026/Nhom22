@@ -14,7 +14,7 @@ public interface CaiDatThongBaoRepository extends JpaRepository<CaiDatThongBao, 
 
     @Query("""
             select new com.do_an_tot_nghiep.k28.account.dto.ReminderTarget(
-                u.id, u.email, u.tenHienThi, u.muiGio, c.gioNhac, c.nhanTrongUngDung, c.nhanEmail)
+                u.id, u.email, u.tenHienThi, u.muiGio, c.gioNhac, c.mocNhac, c.nhanTrongUngDung, c.nhanEmail)
             from CaiDatThongBao c join NguoiDung u on u.id = c.nguoiDungId
             where u.trangThai = :trangThai
               and c.nhacHoc = true

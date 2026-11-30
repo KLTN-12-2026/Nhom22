@@ -1,7 +1,7 @@
 'use client';
 import { describeZone } from '@/lib/time-zones.mjs';
 import { useState, useSyncExternalStore } from 'react';
-import { REMINDER_STEPS, browserNotifyPermission, requestBrowserNotify, showBrowserNotify, stepTime } from '@/lib/browser-notify.mjs';
+import { REMINDER_STEPS, chosenSteps, emailSteps, toggleStep, browserNotifyPermission, requestBrowserNotify, showBrowserNotify, stepTime } from '@/lib/browser-notify.mjs';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
 import styles from './page.module.css';
@@ -41,6 +41,7 @@ export default function NotificationsPage() {
     nhanEmail: false,
     nhacHoc: false,
     gioNhac: '',
+    mocNhac: null,
     version: null
   };
 
@@ -63,7 +64,12 @@ export default function NotificationsPage() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!updateMutation.isPending) updateMutation.mutate({...formState, gioNhac: formState.nhacHoc ? formState.gioNhac || null : null});
+    if (formState.nhacHoc && chosenSteps(formState.mocNhac).length === 0) {
+      setErrorMsg('Chọn ít nhất một mốc nhắc học.');
+      setSuccessMsg('');
+      return;
+    }
+    if (!updateMutation.isPending) updateMutation.mutate({...formState, gioNhac: formState.nhacHoc ? formState.gioNhac || null : null, mocNhac: chosenSteps(formState.mocNhac)});
   };
 
   if (isLoading) return <div className="skeleton"><div className="sk sk-row" /></div>;
@@ -106,7 +112,7 @@ export default function NotificationsPage() {
             <span className="bubble box" aria-hidden="true"><Icon name="check" size={16} /></span>
             <span className="choice-body">
               <span className="choice-title">Email</span>
-              <span className="choice-desc">Nhắc học qua email chỉ ở 2 mốc: trước 30 phút và trễ 10 phút. Mỗi email có liên kết ngừng nhận.</span>
+              <span className="choice-desc">Nhắc học qua email ở mốc trước 30 phút và trễ 10 phút nếu bạn chọn; bỏ cả hai thì gửi ở mốc sớm nhất. Mỗi email có liên kết ngừng nhận.</span>
             </span>
           </label>
         </fieldset>
@@ -124,7 +130,7 @@ export default function NotificationsPage() {
             <span className="bubble box" aria-hidden="true"><Icon name="check" size={16} /></span>
             <span className="choice-body">
               <span className="choice-title">Nhắc tôi học</span>
-              <span className="choice-desc">Nhắc trước 1 tiếng, 30 phút, 10 phút, đúng giờ, trễ 10 phút và trễ 1 tiếng. Chuông chỉ giữ lời nhắc mới nhất. Dừng nhắc khi hôm đó bạn đã học xong.</span>
+              <span className="choice-desc">Chọn các mốc nhắc quanh giờ học bên dưới. Chuông chỉ giữ lời nhắc mới nhất. Dừng nhắc khi hôm đó bạn đã học xong.</span>
             </span>
           </label>
           <div className={`field ${styles.timeField}`} id="time-field" data-disabled={!formState.nhacHoc ? true : undefined}>
@@ -143,17 +149,32 @@ export default function NotificationsPage() {
             <p className="field-error"></p>
           </div>
           {formState.nhacHoc && formState.gioNhac && (
-            <ol className={styles.steps} aria-label="Các mốc nhắc học hôm nay">
-              {REMINDER_STEPS.map(step => {
-                const at = stepTime(formState.gioNhac, step.phut);
-                return (
-                  <li key={step.phut} data-late={step.phut > 0 ? true : undefined} data-off={at ? undefined : true}>
-                    <span>{step.nhan}{step.email && formState.nhanEmail && <small>Kèm email</small>}</span>
-                    <time>{at || 'Qua ngày, bỏ qua'}</time>
-                  </li>
-                );
-              })}
-            </ol>
+            <fieldset className={styles.stepSet}>
+              <legend>Mốc nhắc</legend>
+              <ol className={styles.steps}>
+                {REMINDER_STEPS.map(step => {
+                  const at = stepTime(formState.gioNhac, step.phut);
+                  const on = chosenSteps(formState.mocNhac).includes(step.phut);
+                  const mail = on && formState.nhanEmail && emailSteps(formState.mocNhac).includes(step.phut);
+                  return (
+                    <li key={step.phut} data-late={step.phut > 0 ? true : undefined} data-off={at && on ? undefined : true}>
+                      <label>
+                        <input
+                          type="checkbox"
+                          name="mocNhac"
+                          value={step.phut}
+                          checked={on}
+                          onChange={() => setFormState({...formState, mocNhac: toggleStep(formState.mocNhac, step.phut)})}
+                        />
+                        <span>{step.nhan}{mail && <small>Kèm email</small>}</span>
+                        <time>{at || 'Qua ngày, bỏ qua'}</time>
+                      </label>
+                    </li>
+                  );
+                })}
+              </ol>
+              {chosenSteps(formState.mocNhac).length === 0 && <p className="field-error" role="alert">Chọn ít nhất một mốc nhắc học.</p>}
+            </fieldset>
           )}
         </fieldset>
 

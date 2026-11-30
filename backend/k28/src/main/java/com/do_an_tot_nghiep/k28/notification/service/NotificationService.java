@@ -24,8 +24,10 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
@@ -40,7 +42,6 @@ public class NotificationService {
 
     static final String REMINDER_LINK = "/hom-nay";
     static final String SETTINGS_LINK = "/ca-nhan/thong-bao";
-    static final List<Integer> MOC_NHAC = List.of(-60, -30, -10, 0, 10, 60);
     static final Set<Integer> MOC_EMAIL = Set.of(-30, 10);
     static final Duration HAN_MOC = Duration.ofMinutes(60);
     private static final DateTimeFormatter GIO = DateTimeFormatter.ofPattern("HH:mm");
@@ -112,7 +113,7 @@ public class NotificationService {
         LocalDate ngay = local.toLocalDate();
         ZonedDateTime gioHoc = ZonedDateTime.of(ngay, target.gioNhac(), zone);
         Integer moc = null;
-        for (int phut : MOC_NHAC) {
+        for (int phut : target.mocNhac()) {
             ZonedDateTime den = gioHoc.plusMinutes(phut);
             if (den.toLocalDate().equals(ngay) && !den.isAfter(local)
                     && Duration.between(den, local).compareTo(HAN_MOC) <= 0) {
@@ -131,7 +132,7 @@ public class NotificationService {
         String noiDung = "Giờ học hôm nay: " + gio + ". Bạn đã ôn " + soLuot + "/"
                 + StreakService.LUOT_TOI_THIEU_CHUOI + " lượt. "
                 + (moc < 0 ? "Chuẩn bị ôn vài thẻ để giữ chuỗi ngày học." : "Ôn thêm vài thẻ để giữ chuỗi ngày học.");
-        boolean guiEmail = target.nhanEmail() && MOC_EMAIL.contains(moc);
+        boolean guiEmail = target.nhanEmail() && emailMoc(target.mocNhac()).contains(moc);
         boolean created = create(target.id(), LoaiThongBao.NHAC_HOC, ngay, moc, tieuDe, noiDung, REMINDER_LINK,
                 target.nhanTrongUngDung(), guiEmail);
         if (created && target.nhanTrongUngDung()) {
@@ -141,6 +142,11 @@ public class NotificationService {
             mail.send(target.email(), tieuDe, reminderHtml(target.tenHienThi(), noiDung));
         }
         return created;
+    }
+
+    static Set<Integer> emailMoc(List<Integer> mocNhac) {
+        Set<Integer> chosen = mocNhac.stream().filter(MOC_EMAIL::contains).collect(Collectors.toSet());
+        return chosen.isEmpty() && !mocNhac.isEmpty() ? Set.of(Collections.min(mocNhac)) : chosen;
     }
 
     static String tieuDe(int moc) {

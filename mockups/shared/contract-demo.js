@@ -2,7 +2,7 @@
   const demo = window.VLDemo;
   const original = demo.handle;
   const learning = {mucTieu:'goal',trinhDo:'level',chuDeIds:'topicIds',phutMoiNgay:'minutesPerDay',tuMoiMoiNgay:'newCardsPerDay',daHoanTatKhoiDau:'onboardingDone'};
-  const notification = {nhanTrongUngDung:'inApp',nhanEmail:'email',nhacHoc:'studyReminder',gioNhac:'reminderTime'};
+  const notification = {nhanTrongUngDung:'inApp',nhanEmail:'email',nhacHoc:'studyReminder',gioNhac:'reminderTime',mocNhac:'milestones'};
   const deckFields = {ten:'name',moTa:'description',chuDeId:'topicId',trinhDo:'level',mucTieu:'goal',quyenTruyCap:'visibility',chuSoHuuId:'ownerId',boNguonId:'sourceDeckId',yeuThich:'favorite',soThe:'cardCount',trangThaiKiemDuyet:'trangThaiKiemDuyet'};
   function mapped(value, fields, reverse) {
     const out={id:value.id,version:value.version ?? 0,createdAt:value.createdAt,updatedAt:value.updatedAt};
@@ -87,7 +87,10 @@
         if(fields===notification) {
           const user=original('GET','/me',null,headers).body;
           if((input.studyReminder && !input.reminderTime) || (input.reminderTime && !/^\d{2}:\d{2}$/.test(input.reminderTime)))fail(400,'VALIDATION_FAILED','Giờ nhắc không hợp lệ','gioNhac');
-          const value={inApp:!!input.inApp,email:!!input.email,studyReminder:!!input.studyReminder,reminderTime:input.reminderTime || null,version:(current.version ?? 0)+1};
+          const steps=[-60,-30,-10,0,10,60];
+          if(input.milestones!==undefined && (!Array.isArray(input.milestones) || input.milestones.some(p=>!steps.includes(p)) || (input.studyReminder && !input.milestones.length)))fail(400,'VALIDATION_FAILED','Chọn ít nhất một mốc nhắc hợp lệ','mocNhac');
+          const milestones=input.milestones===undefined ? (current.mocNhac || steps) : steps.filter(p=>input.milestones.includes(p));
+          const value={inApp:!!input.inApp,email:!!input.email,studyReminder:!!input.studyReminder,reminderTime:input.reminderTime || null,milestones,version:(current.version ?? 0)+1};
           db.notify[user.id]=value;
           original('GET','/me/notification-settings',null,headers);
           return {status:200,body:mapped(value,fields,false)};

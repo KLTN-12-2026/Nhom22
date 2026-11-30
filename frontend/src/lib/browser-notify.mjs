@@ -7,6 +7,23 @@ export const REMINDER_STEPS = [
   { phut: 60, nhan: 'Trễ 1 tiếng' },
 ];
 
+export const ALL_STEPS = REMINDER_STEPS.map((s) => s.phut);
+
+export function chosenSteps(mocNhac) {
+  return Array.isArray(mocNhac) ? ALL_STEPS.filter((p) => mocNhac.includes(p)) : ALL_STEPS;
+}
+
+export function toggleStep(mocNhac, phut) {
+  const chosen = chosenSteps(mocNhac);
+  return chosen.includes(phut) ? chosen.filter((p) => p !== phut) : ALL_STEPS.filter((p) => p === phut || chosen.includes(p));
+}
+
+export function emailSteps(mocNhac) {
+  const chosen = chosenSteps(mocNhac);
+  const mail = chosen.filter((p) => REMINDER_STEPS.find((s) => s.phut === p)?.email);
+  return mail.length || !chosen.length ? mail : [chosen[0]];
+}
+
 export function stepTime(gioNhac, phut) {
   const [h, m] = String(gioNhac || '').split(':').map(Number);
   if (!Number.isFinite(h) || !Number.isFinite(m)) return '';

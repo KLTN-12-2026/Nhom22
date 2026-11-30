@@ -198,7 +198,8 @@ Ví dụ (rút gọn, hợp đồng theo mã nguồn, giá trị minh họa):
 
 Quy tắc FE cần biết:
 - Nhắc học (cập nhật 30/11/2026): máy chủ xét mỗi phút theo `gioNhac` + `muiGio` trong cài đặt UI43 (`PUT /me/notification-settings`); mỗi ngày 6 mốc: trước 60/30/10 phút, đúng giờ, trễ 10 và trễ 60 phút, mỗi mốc tối đa 1 thông báo; mốc lệch sang ngày khác bị bỏ; không gửi nếu hôm nay đã đủ 5 lượt ôn hợp lệ.
-- Email nhắc học chỉ ở mốc trước 30 phút và trễ 10 phút. Khi mốc mới tới, các `NHAC_HOC` cũ cùng ngày được máy chủ tự đặt `daDocAt` → `soChuaDoc` chỉ tính lời nhắc mới nhất. Sự kiện realtime `THONG_BAO_MOI` bắn mỗi mốc; FE hiện toast và, khi tab ẩn và đã cho phép, thông báo trình duyệt.
+- Người dùng chọn mốc qua `mocNhac` (Sprint 1 mục 5.13, thêm 30/11/2026); máy chủ chỉ gửi các mốc đã chọn.
+- Email nhắc học ở mốc trước 30 phút và trễ 10 phút nếu có trong `mocNhac`; bỏ cả hai thì email ở mốc sớm nhất đã chọn. Khi mốc mới tới, các `NHAC_HOC` cũ cùng ngày được máy chủ tự đặt `daDocAt` → `soChuaDoc` chỉ tính lời nhắc mới nhất. Sự kiện realtime `THONG_BAO_MOI` bắn mỗi mốc; FE hiện toast và, khi tab ẩn và đã cho phép, thông báo trình duyệt.
 - Tắt "trong ứng dụng" thì thông báo không hiện ở API (email vẫn gửi nếu bật email). Email có link `/ca-nhan/thong-bao` để tắt.
 - Chuông: đọc `soChuaDoc` (gọi `GET ?size=1` là đủ); invalidate sau `PATCH`.
 
