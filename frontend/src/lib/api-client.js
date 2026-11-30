@@ -24,6 +24,26 @@ async function csrf() {
   return csrfPromise;
 }
 function mascotFeedback(state) { if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('vocab:mascot', { detail: { state } })); }
+export const REQUEST_TIMEOUT_MS = 45000;
+export const UPLOAD_TIMEOUT_MS = 120000;
+async function fetchWithTimeout(path, options) {
+  const { timeoutMs, signal, ...rest } = options;
+  const limit = timeoutMs ?? (rest.body instanceof FormData ? UPLOAD_TIMEOUT_MS : REQUEST_TIMEOUT_MS);
+  const controller = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => { timedOut = true; controller.abort(); }, limit);
+  const forward = () => controller.abort();
+  if (signal) { if (signal.aborted) controller.abort(); else signal.addEventListener('abort', forward, { once: true }); }
+  try {
+    return await fetch(path, { ...rest, signal: controller.signal });
+  } catch (error) {
+    if (timedOut) throw new ApiError(0, { code: 'TIMEOUT', message: 'Máy chủ phản hồi quá lâu. Kiểm tra mạng rồi thử lại; dữ liệu bạn đã nhập vẫn được giữ.' });
+    throw error;
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort', forward);
+  }
+}
 export async function apiFetch(path, options = {}) {
   const method = (options.method || 'GET').toUpperCase();
   const writing = !['GET', 'HEAD', 'OPTIONS'].includes(method);
@@ -38,7 +58,7 @@ export async function apiFetch(path, options = {}) {
           const token = await csrf();
           headers.set(token.headerName, token.token);
         }
-        res = await fetch(path, { ...options, method, credentials: 'include', headers });
+        res = await fetchWithTimeout(path, { ...options, method, credentials: 'include', headers });
       } catch (error) { if (error instanceof ApiError) throw error; throw new ApiError(0); }
       if (res.ok) break;
       const data = await res.json().catch(() => ({}));

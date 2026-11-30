@@ -27,6 +27,20 @@ function submitKeyFor(id) {
   }
 }
 
+const answersKey = id => `practice-answers:${id}`;
+
+function readAnswers(id) {
+  if (typeof window === 'undefined' || !id) return {};
+  try { return JSON.parse(window.sessionStorage.getItem(answersKey(id)) || '{}') || {}; } catch { return {}; }
+}
+
+function saveAnswers(id, value) {
+  try {
+    if (value && Object.keys(value).length) window.sessionStorage.setItem(answersKey(id), JSON.stringify(value));
+    else window.sessionStorage.removeItem(answersKey(id));
+  } catch {}
+}
+
 function playAudio(url, rate) {
   const audio = new Audio(url);
   audio.playbackRate = rate;
@@ -190,7 +204,7 @@ function HiniGameView({ session, id }) {
     onSuccess: () => {},
     onError: (err) => {
       if (err.status === 409) return;
-      setSubmitError(err.message || 'Chưa nộp được bài lên hệ thống.');
+      setSubmitError(`${err.message || 'Chưa nộp được bài lên hệ thống.'} Kết quả vẫn được giữ trên máy, bấm “Nộp lại bài”.`);
     }
   });
 
@@ -425,14 +439,18 @@ function HiniGameView({ session, id }) {
             </dl>
             {isRetryMode && <p className={styles.intro}>Kết quả luyện lại không thay đổi bài đã nộp.</p>}
             {submitError && <p className="notice notice-danger" role="alert">{submitError}</p>}
+            {!isRetryMode && submitMutation.isPending && <p className="notice" role="status">Đang nộp bài…</p>}
             <div className={styles.endActions}>
+              {!isRetryMode && submitMutation.isError && (
+                <Button variant="primary" size="lg" onClick={handleSubmitSession} disabled={submitMutation.isPending}>Nộp lại bài</Button>
+              )}
               {hasWrong && (
                 <Button variant="primary" size="lg" onClick={handleStartRetry}>Luyện lại {wrongQuestions.length} câu sai</Button>
               )}
               {!isRetryMode && (
-                <Button variant={hasWrong ? 'secondary' : 'primary'} size={hasWrong ? undefined : 'lg'} onClick={() => router.push(`/luyen-tap-ket-qua?id=${id}`)}>Xem kết quả chi tiết</Button>
+                <Button variant={hasWrong ? 'secondary' : 'primary'} size={hasWrong ? undefined : 'lg'} disabled={!submitMutation.isSuccess && !submitMutation.isIdle} onClick={() => router.push(`/luyen-tap-ket-qua?id=${id}`)}>Xem kết quả chi tiết</Button>
               )}
-              <Button variant="secondary" onClick={handleRestartAll}>Làm lại từ đầu</Button>
+              <Button variant="secondary" onClick={handleRestartAll} disabled={!isRetryMode && !submitMutation.isSuccess && !submitMutation.isIdle}>Làm lại từ đầu</Button>
               <Link href="/luyen-tap" className="btn btn-quiet">Về trang Luyện tập</Link>
             </div>
           </section>
@@ -662,13 +680,17 @@ function PracticeSessionContent() {
     enabled: !!id
   });
 
-  const [answers, setAnswers] = useState({});
+  const [answers, setAnswers] = useState(() => readAnswers(id));
   const [timer, setTimer] = useState(0);
   const [submitError, setSubmitError] = useState('');
   const [confirm, setConfirm] = useState(null);
   const [full, setFull] = useState(false);
   const leaving = useRef(false);
   useFocusMode(setFull);
+
+  useEffect(() => {
+    if (id && !leaving.current) saveAnswers(id, answers);
+  }, [id, answers]);
 
   useEffect(() => {
     startRef.current = now();
@@ -686,6 +708,7 @@ function PracticeSessionContent() {
     mutationFn: (body) => apiFetch(`/api/v1/practice/sessions/${id}/submissions`, { method: 'POST', body: JSON.stringify(body) }),
     onSuccess: () => {
       leaving.current = true;
+      saveAnswers(id, null);
       router.push(`/luyen-tap-ket-qua?id=${id}`);
     },
     onError: (err) => {
@@ -693,7 +716,7 @@ function PracticeSessionContent() {
         router.replace(`/luyen-tap-ket-qua?id=${id}`);
         return;
       }
-      setSubmitError(err.message || 'Chưa nộp được bài. Hãy thử lại, câu trả lời vẫn được giữ.');
+      setSubmitError(`${err.message || 'Chưa nộp được bài.'} Câu trả lời vẫn được giữ trên máy, bấm “Nộp bài” để thử lại.`);
     }
   });
 

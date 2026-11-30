@@ -2,7 +2,7 @@
 import { SpeakButton } from '@/components/content/SpeakButton';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { SoundToggle } from '@/components/ui/SoundToggle';
-import { useState, useEffect, useRef, Suspense } from 'react';
+import { useState, useEffect, useEffectEvent, useRef, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery, useMutation } from '@tanstack/react-query';
@@ -21,6 +21,19 @@ function generateClientEventId() {
     return crypto.randomUUID();
   }
   return 'ev_' + currentTime() + '_' + Math.random().toString(36).substring(2, 9);
+}
+
+const pendingKey = sessionId => `vl-pending-review-${sessionId}`;
+
+function readPending(sessionId) {
+  try { return JSON.parse(window.localStorage.getItem(pendingKey(sessionId)) || 'null'); } catch { return null; }
+}
+
+function writePending(sessionId, value) {
+  try {
+    if (value) window.localStorage.setItem(pendingKey(sessionId), JSON.stringify(value));
+    else window.localStorage.removeItem(pendingKey(sessionId));
+  } catch {}
 }
 
 function isDue(item, now) {
@@ -46,6 +59,8 @@ function FlashcardSessionContent() {
   const [queueDraft, setQueue] = useState(null);
   const [notice, setNotice] = useState('');
   const [now, setNow] = useState(currentTime);
+  const [pendingReview, setPendingReview] = useState(() => (typeof window === 'undefined' || !id ? null : readPending(id)));
+  const retrying = useRef(false);
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['session', id],
@@ -119,6 +134,118 @@ function FlashcardSessionContent() {
     if (contextCard?.tu) mucContext({ tu: contextCard.tu, nghiaVi: contextCard.nghiaVi, cau: contextCard.viDuEn, nguon: 'the' });
   }, [contextCard?.tu, contextCard?.nghiaVi, contextCard?.viDuEn]);
 
+  const ratings = [['QUEN', 'Quên'], ['KHO', 'Khó'], ['NHO', 'Nhớ'], ['DE', 'Dễ']];
+
+  const applyResult = (item, rate, res) => {
+    mucReview(rate !== 'QUEN', { tu: item.the?.tu, theId: item.theId });
+    const rateIndex = ratings.findIndex(([value]) => value === rate);
+    fx.play(RATE_SOUND[rate]);
+    if (rateButtons.current[rateIndex]) fx.floatText(rateButtons.current[rateIndex], res.laiTrongPhien ? 'Gặp lại trong phiên này' : nextReviewText(res.tienDo?.hanOnAt), RATE_SOUND[rate]);
+    const base = queueDraft ?? data?.hangDoi ?? [];
+    const next = base.map(q => (q.theId === item.theId && q.thuTu === item.thuTu ? { ...q, trangThai: 'DA_TRA_LOI', tienDo: res.tienDo ?? q.tienDo } : q));
+    if (res.laiTrongPhien) {
+      next.push({
+        theId: item.theId,
+        thuTu: Math.max(0, ...base.map(q => q.thuTu || 0)) + 1,
+        trangThai: 'CHUA_TRA_LOI',
+        tienDo: res.tienDo ?? item.tienDo,
+        the: item.the
+      });
+    }
+    setQueue(next);
+    setFlippedKey(null);
+    setNow(currentTime());
+    if (session?.hetGioAt && Date.parse(session.hetGioAt) <= currentTime()) startFinish();
+  };
+
+  const submitReview = async (item, rate, body) => {
+    setNotice('');
+    try {
+      const res = await reviewMutation.mutateAsync(body);
+      writePending(id, null);
+      setPendingReview(null);
+      applyResult(item, rate, res);
+    } catch (err) {
+      if (err.status === 0) {
+        const pending = { body, rate, item: { theId: item.theId, thuTu: item.thuTu } };
+        writePending(id, pending);
+        setPendingReview(current => (current?.body.clientEventId === body.clientEventId ? current : pending));
+        setNotice('');
+        return;
+      }
+      writePending(id, null);
+      setPendingReview(null);
+      const queueNow = queueDraft ?? data?.hangDoi ?? [];
+      if (err.code === 'VERSION_CONFLICT') {
+        setQueue(null);
+        await refetch();
+        setFlippedKey(null);
+        setNotice('Thẻ này vừa được chấm ở phiên khác nên lịch ôn đã đổi. Đã tải lại phiên theo trạng thái mới; nếu thẻ còn đến hạn, bạn chấm lại theo trí nhớ của mình.');
+      } else if (err.code === 'CONFLICT') {
+        router.replace(`/hoc-tong-ket?id=${id}`);
+      } else if (err.status === 404) {
+        router.replace('/luyen-tap');
+      } else if ((err.data?.message || '').includes('suất từ mới')) {
+        const isNew = q => q.trangThai === 'CHUA_TRA_LOI' && (!q.tienDo || q.tienDo.trangThai === 'MOI');
+        const skipped = queueNow.filter(isNew).length;
+        setQueue(queueNow.map(q => (isNew(q) ? { ...q, trangThai: 'BO_QUA' } : q)));
+        setFlippedKey(null);
+        setNotice(`Hôm nay bạn đã học đủ số từ mới theo thiết lập. ${skipped} từ mới còn lại được để dành cho ngày mai, phiên tiếp tục với các thẻ ôn.`);
+      } else if (err.status === 422 && (err.data?.message || '').includes('đã được trả lời')) {
+        setQueue(null);
+        await refetch();
+        setFlippedKey(null);
+        setNotice('Thẻ này đã được chấm ở tab hoặc thiết bị khác. Đã tải lại phiên, kết quả đó được giữ nguyên.');
+      } else if (err.status === 422) {
+        setQueue(queueNow.map(q => (q.theId === item.theId && q.thuTu === item.thuTu ? { ...q, trangThai: 'BO_QUA' } : q)));
+        setNotice(err.data?.message || 'Thẻ này không còn trong phiên, chuyển sang thẻ tiếp theo.');
+      } else {
+        setNotice(err.message || 'Lỗi khi lưu kết quả ôn');
+      }
+    }
+  };
+
+  const handleRate = async (rate) => {
+    if (!currentItem || !flipped || reviewMutation.isPending || pendingReview) return;
+    const item = currentItem;
+    const thoiGianTraLoiMs = Math.min(120000, Math.max(100, currentTime() - cardStartTimeRef.current));
+    await submitReview(item, rate, {
+      clientEventId: generateClientEventId(),
+      theId: item.theId,
+      chieuHoc: session.chieuHoc,
+      danhGia: rate,
+      expectedVersion: item.tienDo?.version ?? 0,
+      thoiGianTraLoiMs
+    });
+  };
+
+  const retryPending = async () => {
+    const pending = pendingReview;
+    if (!pending || retrying.current || reviewMutation.isPending) return;
+    const queueNow = queueDraft ?? data?.hangDoi ?? [];
+    const item = queueNow.find(q => q.theId === pending.item.theId && q.thuTu === pending.item.thuTu)
+      ?? queueNow.find(q => q.theId === pending.item.theId && q.trangThai === 'CHUA_TRA_LOI');
+    if (!item || item.trangThai !== 'CHUA_TRA_LOI') {
+      writePending(id, null);
+      setPendingReview(null);
+      return;
+    }
+    retrying.current = true;
+    try { await submitReview(item, pending.rate, pending.body); }
+    finally { retrying.current = false; }
+  };
+
+  const sessionReady = active && !!data;
+  const onRetry = useEffectEvent(() => retryPending());
+
+  useEffect(() => {
+    if (!pendingReview || !sessionReady) return undefined;
+    const run = () => onRetry();
+    const timer = setInterval(run, 10000);
+    window.addEventListener('online', run);
+    return () => { clearInterval(timer); window.removeEventListener('online', run); };
+  }, [pendingReview, sessionReady]);
+
   if (!id) return <div className="flash-note" role="alert">Thiếu mã phiên học. <Link href="/luyen-tap">Chọn bài học / luyện tập</Link></div>;
   if (isLoading) return <div style={{ padding: 'var(--space-8)', textAlign: 'center' }}>Đang tải phiên học...</div>;
   if (error || !session) {
@@ -134,69 +261,16 @@ function FlashcardSessionContent() {
     setFlippedKey(currentKey);
   };
 
-  const handleRate = async (rate) => {
-    if (!currentItem || !flipped || reviewMutation.isPending) return;
-    const item = currentItem;
-    setNotice('');
-    try {
-      const thoiGianTraLoiMs = Math.min(120000, Math.max(100, currentTime() - cardStartTimeRef.current));
-      const res = await reviewMutation.mutateAsync({
-        clientEventId: generateClientEventId(),
-        theId: item.theId,
-        chieuHoc: session.chieuHoc,
-        danhGia: rate,
-        expectedVersion: item.tienDo?.version ?? 0,
-        thoiGianTraLoiMs
-      });
-      mucReview(rate !== 'QUEN', { tu: item.the?.tu, theId: item.theId });
-      const rateIndex = ratings.findIndex(([value]) => value === rate);
-      fx.play(RATE_SOUND[rate]);
-      fx.floatText(rateButtons.current[rateIndex], res.laiTrongPhien ? 'Gặp lại trong phiên này' : nextReviewText(res.tienDo?.hanOnAt), RATE_SOUND[rate]);
-      const next = queue.map(q => (q === item ? { ...q, trangThai: 'DA_TRA_LOI', tienDo: res.tienDo ?? q.tienDo } : q));
-      if (res.laiTrongPhien) {
-        next.push({
-          theId: item.theId,
-          thuTu: Math.max(0, ...queue.map(q => q.thuTu || 0)) + 1,
-          trangThai: 'CHUA_TRA_LOI',
-          tienDo: res.tienDo ?? item.tienDo,
-          the: item.the
-        });
-      }
-      setQueue(next);
-      setFlippedKey(null);
-      setNow(currentTime());
-      if (session.hetGioAt && Date.parse(session.hetGioAt) <= currentTime()) startFinish();
-    } catch (err) {
-      if (err.code === 'VERSION_CONFLICT') {
-        setQueue(null);
-        await refetch();
-        setNotice('Thẻ này vừa được chấm ở nơi khác nên trạng thái đã đổi. Đã tải lại, bạn chấm lại theo trí nhớ của mình.');
-      } else if (err.code === 'CONFLICT') {
-        router.replace(`/hoc-tong-ket?id=${id}`);
-      } else if (err.status === 404) {
-        router.replace('/luyen-tap');
-      } else if ((err.data?.message || '').includes('suất từ mới')) {
-        const isNew = q => q.trangThai === 'CHUA_TRA_LOI' && (!q.tienDo || q.tienDo.trangThai === 'MOI');
-        const skipped = queue.filter(isNew).length;
-        setQueue(queue.map(q => (isNew(q) ? { ...q, trangThai: 'BO_QUA' } : q)));
-        setFlippedKey(null);
-        setNotice(`Hôm nay bạn đã học đủ số từ mới theo thiết lập. ${skipped} từ mới còn lại được để dành cho ngày mai, phiên tiếp tục với các thẻ ôn.`);
-      } else if (err.status === 422) {
-        setQueue(queue.map(q => (q === item ? { ...q, trangThai: 'BO_QUA' } : q)));
-        setNotice(err.data?.message || 'Thẻ này không còn trong phiên, chuyển sang thẻ tiếp theo.');
-      } else {
-        setNotice(err.message || 'Lỗi khi lưu kết quả ôn');
-      }
-    }
-  };
-
   const handleExit = () => {
+    if (pendingReview) {
+      setNotice('Còn một kết quả chấm chưa gửi được. Hãy kết nối mạng và gửi lại trước khi kết thúc phiên để không mất kết quả.');
+      return;
+    }
     if (window.confirm('Kết thúc phiên học? Các thẻ đã chấm vẫn được lưu. Thẻ chưa chấm sẽ quay lại ở phiên sau.')) startFinish();
   };
 
   const the = currentItem?.the;
   const englishFront = session.chieuHoc === 'EN_VI';
-  const ratings = [['QUEN', 'Quên'], ['KHO', 'Khó'], ['NHO', 'Nhớ'], ['DE', 'Dễ']];
   const waitSeconds = nextDueAt ? Math.max(0, Math.round((nextDueAt - now) / 1000)) : 0;
   const finishing = finishMutation.isPending || finishMutation.isSuccess || (shouldFinish && !finishMutation.isError);
 
@@ -208,7 +282,7 @@ function FlashcardSessionContent() {
           <p className="bar-title">{session.boTheTen || 'Tất cả bộ thẻ'}</p>
           <p className="bar-sub">{englishFront ? 'Anh → Việt' : 'Việt → Anh'}<span>{doneCount} / {realItems.length} thẻ</span></p>
         </div>
-        <span className="stamp" role="status">{reviewMutation.isPending ? 'Đang lưu…' : finishing ? 'Đang kết thúc…' : 'Đã lưu'}</span>
+        <span className="stamp" role="status">{reviewMutation.isPending ? 'Đang lưu…' : pendingReview ? 'Chưa đồng bộ' : finishing ? 'Đang kết thúc…' : 'Đã lưu'}</span>
         <SoundToggle />
         <ThemeToggle className="theme-session" />
       </header>
@@ -218,6 +292,12 @@ function FlashcardSessionContent() {
       <main className="session-main" id="main">
         <div className="sheet flash">
           {otherSession && <p className="notice notice-warning study-error" role="status">Bạn vừa mở một phiên học khác ở tab hoặc thiết bị khác. Phiên này vẫn lưu từng thẻ đã chấm, nhưng nên học tiếp ở một nơi để tránh chấm trùng.</p>}
+          {pendingReview && (
+            <div className="notice notice-warning study-error" role="status">
+              <p>Mất kết nối. Kết quả “{ratings.find(([value]) => value === pendingReview.rate)?.[1] || pendingReview.rate}” của thẻ này đang được giữ trên máy và sẽ tự gửi lại khi có mạng.</p>
+              <Button variant="secondary" className="btn-sm" onClick={retryPending} disabled={reviewMutation.isPending}>{reviewMutation.isPending ? 'Đang gửi lại…' : 'Gửi lại ngay'}</Button>
+            </div>
+          )}
           {notice && <p className={`notice ${notice.startsWith('Hôm nay bạn đã học đủ') ? '' : 'notice-danger'} study-error`} role="alert">{notice}</p>}
           {finishMutation.isError && (
             <p className="notice notice-danger study-error" role="alert">{finishMutation.error.message || 'Chưa kết thúc được phiên. Hãy thử lại.'}</p>
@@ -273,7 +353,7 @@ function FlashcardSessionContent() {
                           key={rate}
                           ref={element => { rateButtons.current[index] = element; }}
                           onClick={() => handleRate(rate)}
-                          disabled={reviewMutation.isPending}
+                          disabled={reviewMutation.isPending || !!pendingReview}
                         >
                           <span className="rate-top"><span className="kbd">{index + 1}</span>{label}</span>
                         </button>
