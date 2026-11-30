@@ -6,7 +6,7 @@
 .form, .output { display: grid; gap: var(--sp-4); min-width: 0; }
 .output { min-height: 18rem; }
 .feedbackHeader { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
-.corrected { display: grid; gap: var(--sp-3); padding: var(--sp-5); background: var(--primary-tint); border-left: var(--rule-strong) solid var(--primary); }
+.corrected { display: grid; gap: var(--sp-3); padding: var(--sp-5); background: var(--primary-tint); }
 .quote { font-family: var(--font-word); font-size: var(--fs-lead); color: var(--ink); }
 .explanation { display: grid; gap: var(--sp-3); padding: var(--sp-4); border: var(--rule) solid var(--primary-line); border-radius: var(--radius-btn); background: var(--field); }
 .explanation h2 { font-size: var(--fs-h3); }

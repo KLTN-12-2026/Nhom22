@@ -25,7 +25,7 @@
 .meta dd { margin: 0; display: grid; justify-items: end; font-size: var(--fs-small); font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; text-align: right; }
 .meta dd small { font-size: var(--fs-caption); font-weight: 500; color: var(--warning-text); }
 
-.reason { margin: 0; padding: var(--sp-2) var(--sp-3); border-left: 3px solid var(--danger); background: var(--danger-bg); border-radius: 0 var(--radius-control) var(--radius-control) 0; font-size: var(--fs-small); color: var(--ink); overflow-wrap: anywhere; }
+.reason { margin: 0; padding: var(--sp-2) var(--sp-3); background: var(--danger-bg); border-radius: var(--radius-control); font-size: var(--fs-small); color: var(--ink); overflow-wrap: anywhere; }
 .reason span { display: block; margin-bottom: 2px; font-size: var(--fs-caption); font-weight: 600; color: var(--danger); }
 
 .done { margin: 0; display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-small); font-weight: 600; color: var(--secondary-text); }

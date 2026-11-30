@@ -7,7 +7,7 @@
 .head :global(.entry-word) { margin-right: -4px; }
 .mean { margin: 0; color: var(--ink); font-weight: 600; }
 
-.example { display: grid; gap: 2px; padding: 4px 0 4px var(--sp-3); border-left: 3px solid var(--primary-line); }
+.example { display: grid; gap: 2px; padding: 4px 0; }
 .example p { margin: 0; }
 .exampleEn { display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--sp-1, 4px); font-family: var(--font-word); font-style: italic; color: var(--ink-2); }
 .exampleVi { font-size: var(--fs-small); color: var(--ink-3); }

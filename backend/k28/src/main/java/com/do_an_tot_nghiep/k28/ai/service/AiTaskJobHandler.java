@@ -63,6 +63,7 @@ public class AiTaskJobHandler implements JobHandler {
             case GIAI_THICH_LOI -> prompt.giaiThichLoi(payload.tu(), payload.nghia(), payload.loaiCau(),
                     payload.nguCanh(), payload.dapAn(), payload.cau());
             case ON_TAP_CA_NHAN -> prompt.onTapCaNhan(payload.nguCanh());
+            case HOI_MUC -> prompt.hoiMuc(payload.cau(), payload.tu(), payload.nguCanh());
             case HOI_THOAI -> prompt.hoiThoai(hoiThoai.chuDe(), hoiThoai.tuMucTieu(), hoiThoai.lichSu());
             default -> throw new JobException(Kieu.LOI, "LOAI_KHONG_HO_TRO");
         };
@@ -82,6 +83,7 @@ public class AiTaskJobHandler implements JobHandler {
             case NGU_CANH -> parser.nguCanh(response.noiDung());
             case GIAI_THICH_LOI -> parser.giaiThichLoi(response.noiDung());
             case ON_TAP_CA_NHAN -> parser.onTapCaNhan(response.noiDung());
+            case HOI_MUC -> parser.hoiMuc(response.noiDung());
             case HOI_THOAI -> parser.hoiThoai(response.noiDung(), hoiThoai.tu());
             default -> parser.suaCau(response.noiDung());
         };

@@ -156,7 +156,7 @@ function PracticeResultContent() {
           )}
 
           {g.tu && (
-            <div style={{ borderLeft: '4px solid var(--color-primary-tint)', paddingLeft: 'var(--space-3)', background: 'var(--color-bg)', padding: 'var(--space-3)' }}>
+            <div style={{ background: 'var(--color-bg)', padding: 'var(--space-3)' }}>
               <div style={{ fontWeight: 'bold', fontFamily: 'var(--font-word)' }}>{g.tu} {g.phienAm && <span style={{ color: 'var(--color-ink-2)', fontSize: '0.9em', fontWeight: 'normal' }}>{g.phienAm}</span>}</div>
               <div style={{ fontSize: 'var(--font-size-sm)' }}>{g.nghiaVi}</div>
               {g.viDuEn && <div style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-ink-2)', marginTop: '4px' }} lang="en">{g.viDuEn}</div>}

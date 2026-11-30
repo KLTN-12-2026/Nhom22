@@ -6,7 +6,7 @@
 .avatar { flex: none; display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; background: var(--primary-fill); color: var(--on-primary); font-family: var(--font-form); font-weight: 800; font-size: 2rem; box-shadow: 0 0 0 4px var(--sheet), 0 0 0 6px var(--primary-line); }
 .authorName { font-size: var(--fs-home-title); font-stretch: 85%; font-weight: 820; letter-spacing: -0.02em; line-height: 1.08; }
 .authorRole { color: var(--ink-3); margin-top: var(--sp-1); font-weight: 600; }
-.story { margin: 0; padding-left: var(--sp-4); border-left: 3px solid var(--primary); }
+.story { margin: 0; }
 .story p { font-size: var(--fs-lead); color: var(--ink-2); line-height: 1.6; max-width: 56ch; }
 
 .facts { position: relative; border: var(--rule) solid var(--primary); background: var(--field); align-self: start; }
@@ -20,7 +20,7 @@
 .stack li { padding: 2px 10px; border: var(--rule) solid var(--primary-line); border-radius: 99px; background: var(--sheet); font-family: var(--font-form); font-weight: 650; font-size: var(--fs-caption); color: var(--ink-2); }
 
 .routes { list-style: none; margin: var(--sp-6) 0 0; padding: 0; display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
-.route { --tone: var(--primary); --tone-bg: var(--primary-tint); display: grid; grid-template-rows: auto auto 1fr auto; gap: var(--sp-2); padding: var(--sp-5); background: var(--sheet); border: var(--rule) solid var(--line); border-top: 3px solid var(--tone); border-radius: var(--radius-card); box-shadow: var(--shadow-soft); transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out); }
+.route { --tone: var(--primary); --tone-bg: var(--primary-tint); display: grid; grid-template-rows: auto auto 1fr auto; gap: var(--sp-2); padding: var(--sp-5); background: var(--sheet); border: var(--rule) solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow-soft); transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out); }
 .route[data-tone="edit"] { --tone: var(--edit); --tone-bg: var(--edit-bg); }
 .route:hover { transform: translateY(-2px); box-shadow: var(--shadow-pop); }
 .route h3 { font-size: 1.1875rem; margin-top: var(--sp-2); }

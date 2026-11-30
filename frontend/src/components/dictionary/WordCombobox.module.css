@@ -9,8 +9,8 @@
 .list { margin: 0; padding: 4px 0; list-style: none; max-height: min(340px, 50vh); overflow-y: auto; }
 .groupLabel { margin: 0; padding: 8px 14px 4px; font-family: var(--font-form); font-size: var(--fs-caption); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); }
 .groupList { margin: 0; padding: 0; list-style: none; }
-.option { display: grid; gap: 1px; padding: 7px 14px; cursor: pointer; border-left: 3px solid transparent; }
-.active { background: var(--primary-tint); border-left-color: var(--primary); }
+.option { display: grid; gap: 1px; padding: 7px 14px; cursor: pointer; }
+.active { background: var(--primary-tint); }
 .line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--sp-2); }
 .word { font-family: var(--font-word); font-weight: 700; color: var(--ink); }
 .sub { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--fs-small); color: var(--ink-2); }

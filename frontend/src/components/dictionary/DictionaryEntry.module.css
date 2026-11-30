@@ -19,7 +19,7 @@
 .term:hover { border-color: var(--primary); }
 
 .examples { margin: var(--sp-2) 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
-.examples li { display: grid; gap: 2px; padding-left: var(--sp-3); border-left: 3px solid var(--primary-line); }
+.examples li { display: grid; gap: 2px; }
 .exampleText { font-family: var(--font-word); font-style: italic; color: var(--ink); }
 .exampleTrans { font-size: var(--fs-small); color: var(--ink-2); }
 

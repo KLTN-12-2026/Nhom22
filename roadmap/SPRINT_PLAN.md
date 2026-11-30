@@ -166,6 +166,7 @@ Cập nhật13/10/2026: [bàn giao chung](../ban-giao-cho%20fe/SPRINT_1_BAO_CAO_
 | B3.26 Giới hạn gói Free: AI giải thích câu sai, hạn mức luyện tập, thống kê nâng cao (27/11) | `POST /practice/sessions/{id}/questions/{questionId}/ai-explanation`; hạn mức `LUYEN_TAP` ở `POST /practice/sessions`; cờ `thongKeNangCao` ở `GET /statistics/overview`, `/statistics/skills` | F3.26 | UI23 `/luyen-tap`, UI25 `/luyen-tap-ket-qua`, UI35 `/thong-ke`, UI59 |
 | B3.28 Điều chỉnh gói để tăng chuyển đổi: tách hạn mức AI, dạng bài nâng cao, dùng thử theo thói quen, HSSV 50% (30/11) | `AI_TAO_THE`/`AI_GIAI_THICH`/`AI_SUA_CAU` ở `GET /me/service-quota`; 422 `BAI_NANG_CAO` ở `POST /practice/sessions`; 422 `CHUA_DU_DIEU_KIEN_DUNG_THU` ở `POST /me/subscription/trial`; `GET /me/subscription` thêm `duocDungThu` | F3.28 | UI12 `/hom-nay`, UI23 `/luyen-tap`, UI25, UI55, UI59 |
 | B3.29 Lý do trả tiền ngoài số lượt: ôn riêng từ hồ sơ lỗi, sửa câu nhớ lỗi, mục tiêu thi, phát âm từng âm, hội thoại AI (30/11) | `GET /practice/personal-review`, `POST /practice/personal-review/plan`, `nguon HO_SO_LOI`; `GET/PUT/DELETE /me/exam-goal`; `GET /pronunciation/phonemes`, `/phonemes/drill`; `/ai/conversations`; 422 `CA_NHAN_HOA`/`PHAT_AM_CHUYEN_SAU`/`HOI_THOAI_AI` | F3.29 | `/on-tap-ca-nhan`, `/muc-tieu-thi`, `/phat-am-am-vi`, `/hoi-thoai-ai`, `/ai-viet-cau` |
+| B3.30 Hỏi Mực tự do (30/11) | `POST /ai/muc-questions` → `GET /ai/requests/{id}` (`ketQua {traLoi, viDu, tuLienQuan}`), hạn mức `AI_GIAI_THICH` |  |  |
 | B3.12c Quản lý thanh toán & doanh thu (góp ý GVHD 10/11) | `GET /admin/payments`, `GET /admin/payments/{maDon}`, `GET /admin/subscriptions`, `GET/PUT /admin/plans`, `GET /admin/revenue`, demo `PATCH /admin/subscriptions/{id}/expiry`, `POST /admin/subscriptions/expiry-check` | F3.13 | UI58 `/quan-tri/doanh-thu`, UI59 `/quan-tri/thanh-toan` |
 
 **Xong khi:** TC-14, TC-16, TC-17, TC-21…TC-24 qua; micro bị từ chối có thông báo đúng. **Demo Đợt 3 (28–29/11):** chạy đủ 10 bước TK §20.2 + bước 9b (bắt buộc mua gói qua VNPay sandbox) + 9c (sửa hạn, nhắc hết hạn, khóa, doanh thu) trên dữ liệu minh họa.
@@ -201,7 +202,7 @@ Cập nhật13/10/2026: [bàn giao chung](../ban-giao-cho%20fe/SPRINT_1_BAO_CAO_
 | FR-06 | SRS/phiên học | P0 | B2.1–B2.6, B2.12 | F2.1–F2.4 | S5, S6 | TC-05…10 |
 | FR-07 | Bài cố định | P0 | B2.7, B2.8 | F2.5 | S6 | TC-11 |
 | FR-08 | Từ khó/gợi ý | P1 | B2.9, B3.5 | F2.6, F3.4 | S6, S8 | — |
-| FR-09 | AI | P1 | B3.1–B3.3 | F3.1–F3.3 | S7, S8 | TC-12, 13 |
+| FR-09 | AI | P1 | B3.1–B3.3, B3.30 | F3.1–F3.3 | S7, S8 | TC-12, 13, 36 |
 | FR-10 | Phát âm | P1 | B3.4a, B3.4b | F3.5 | S7, S9 | TC-14 |
 | FR-11 | Thống kê | P0/P1 | B2.10, B2.12, B3.9 | F2.7, F2.1, F3.9 | S6, S9 | TC-09 |
 | FR-12 | Thưởng/nhắc | P1 | B3.6, B3.7 | F3.6, F3.7 | S8 | TC-15 |

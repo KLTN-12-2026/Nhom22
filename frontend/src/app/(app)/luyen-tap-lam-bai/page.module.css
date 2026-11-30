@@ -11,8 +11,7 @@
 .form { display: grid; gap: var(--sp-4); }
 .intro { margin: 0; font-size: var(--fs-small); color: var(--ink-2); }
 
-.question { display: grid; gap: var(--sp-3); scroll-margin-top: 64px; border-left: 4px solid var(--line); transition: border-color var(--dur-2, 160ms); }
-.question.answered { border-left-color: var(--secondary); }
+.question { display: grid; gap: var(--sp-3); scroll-margin-top: 64px; }
 .qHead { display: flex; align-items: center; gap: var(--sp-2); }
 .qNo { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--primary-tint); border: var(--rule) solid var(--primary-line); color: var(--primary-strong); font-family: var(--font-form); font-weight: 800; }
 .qType { font-family: var(--font-form); font-stretch: var(--stretch-form); font-size: var(--fs-caption); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--primary); }
@@ -31,7 +30,7 @@
 .option:hover { border-color: var(--primary); }
 .option input { position: absolute; opacity: 0; pointer-events: none; }
 .option:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
-.option.picked { border-color: var(--primary); background: var(--primary-tint); box-shadow: inset 4px 0 0 var(--primary); }
+.option.picked { border-color: var(--primary); background: var(--primary-tint); }
 .key { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border: var(--rule) solid var(--line); border-radius: 50%; font-family: var(--font-form); font-size: var(--fs-caption); font-weight: 800; color: var(--ink-3); }
 .option.picked .key { background: var(--primary-fill); border-color: var(--primary-fill); color: var(--on-primary); }
 
@@ -55,9 +54,9 @@ button.option:focus-visible { outline: 2px solid var(--primary); outline-offset:
 button.option:disabled { cursor: default; }
 button.option:disabled:not(.right):not(.wrong) { opacity: 0.72; }
 button.option:disabled:hover { border-color: var(--line); }
-.option.right, .option.right:hover { border-color: var(--success); background: var(--success-bg); box-shadow: inset 4px 0 0 var(--success); opacity: 1; }
+.option.right, .option.right:hover { border-color: var(--success); background: var(--success-bg); opacity: 1; }
 .option.right .key { background: var(--success); border-color: var(--success); color: var(--on-primary); }
-.option.wrong, .option.wrong:hover { border-color: var(--danger); background: var(--danger-bg); box-shadow: inset 4px 0 0 var(--danger); opacity: 1; }
+.option.wrong, .option.wrong:hover { border-color: var(--danger); background: var(--danger-bg); opacity: 1; }
 .option.wrong .key { background: var(--danger-fill); border-color: var(--danger-fill); color: var(--on-primary); }
 .optMark { width: 18px; height: 18px; margin-left: auto; flex: none; }
 .option.right .optMark { color: var(--success-text); }

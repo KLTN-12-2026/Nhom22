@@ -31,7 +31,7 @@
 .linkInput:focus-visible { outline: none; box-shadow: var(--focus); }
 .linkBtn { flex: none; min-height: var(--tap); }
 
-.subject { padding: var(--sp-3) var(--sp-4); border-left: 4px solid var(--danger); background: var(--danger-bg); border-radius: 0 var(--radius-control) var(--radius-control) 0; }
+.subject { padding: var(--sp-3) var(--sp-4); background: var(--danger-bg); border-radius: var(--radius-control); }
 .subjectName { margin: var(--sp-1) 0 0; font-family: var(--font-word); font-size: var(--fs-h3); line-height: var(--lh-tight); color: var(--ink); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
 .reasons { margin: var(--sp-5) 0 0; padding: 0; border: 0; min-width: 0; }

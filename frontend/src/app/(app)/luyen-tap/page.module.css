@@ -12,7 +12,7 @@
 .typeCard :global(.choice-body) > div { margin-top: 6px; width: 100%; }
 .typeGrid + section { margin-top: var(--sp-4); }
 .sourceTitle { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); }
-.sourceDetail { display: grid; gap: var(--sp-3); margin-top: var(--sp-3); padding-left: var(--sp-3); border-left: var(--rule-strong) solid var(--primary-line); }
+.sourceDetail { display: grid; gap: var(--sp-3); margin-top: var(--sp-3); }
 .sourceEmpty { margin-top: var(--sp-3); }
 .ratingGrid { display: grid; gap: var(--sp-2); grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 640px) { .ratingGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

@@ -30,6 +30,14 @@ export function mucReview(correct, info = {}) {
   emit({ type: 'review', correct: !!correct, tu: info.tu || null, theId: info.theId || null });
 }
 
+export function mucContext(context) {
+  emit({ type: 'context', context: context || null });
+}
+
+export function mucAsk(tu, focus = 'explain', cau = null) {
+  emit({ type: 'ask', tu, focus, cau });
+}
+
 export function mucActivity(kind) {
   emit({ type: 'activity', kind });
 }
@@ -130,6 +138,27 @@ export function saveMucSkin(patch) {
   if ('skin' in patch && SKIN_IDS.has(patch.skin)) localStorage.setItem(SKIN_KEY, patch.skin);
   if ('auto' in patch) localStorage.setItem(SKIN_AUTO_KEY, String(!!patch.auto));
   emit({ type: 'settings' });
+}
+
+const VOICES = {
+  muc: { sound: 'mucChirp', cheer: '', win: 'Tuyệt!', poke: ['Ơ, nhột!', 'Hihi, đừng chọc nữa mà!', 'Hứ, {ten} dỗi rồi 😤'], launch: null },
+  'gau-truc': { sound: 'mucSoft', cheer: 'Ụm ụm… ', win: 'Gấu trúc vỗ tay!', poke: ['Gấu trúc đang nhai tre mà…', 'Ụm, đừng lay nữa!', 'Hứ, gấu trúc ngủ đông luôn 😤'], launch: 'Gấu trúc lăn vào bài nào!' },
+  'tham-tu': { sound: 'mucChirp', cheer: 'Hừm… ', win: 'Vụ án đã được phá!', poke: ['Bạn đang xóa dấu vết à?', 'Đừng chọc thám tử khi đang phá án!', 'Hứ, bạn là nghi phạm số 1 😤'], launch: 'Bắt đầu điều tra vùng từ mới!' },
+  'rap-chieu': { sound: 'mucGiggle', cheer: 'Action! ', win: 'Cắt! Cảnh này hoàn hảo!', poke: ['Đang quay mà!', 'Cắt cắt! Đừng chọc diễn viên!', 'Hứ, đạo diễn đình công 😤'], launch: 'Máy quay chạy… Action!' },
+  'khung-long': { sound: 'mucChirp', cheer: 'Ồ, phát hiện mới! ', win: 'Kho báu từ vựng là đây!', poke: ['Suỵt, có khủng long gần đây!', 'Đừng làm rơi bản đồ!', 'Hứ, mình đi thám hiểm một mình 😤'], launch: 'Lên đường thám hiểm!' },
+  'dai-duong': { sound: 'mucDive', cheer: 'Blub blub… ', win: 'Tìm được ngọc trai rồi!', poke: ['Blub? Ai gõ kính lặn thế?', 'Đừng làm lộ bong bóng khí!', 'Hứ, lặn sâu không lên nữa 😤'], launch: 'Lặn sâu vào bài học!' },
+  'phi-hanh-gia': { sound: 'mucBell', cheer: 'Houston, ', win: 'Hạ cánh an toàn!', poke: ['Không trọng lực, chọc là trôi đó!', 'Trạm kiểm soát ơi, có người chọc!', 'Hứ, mình bay ra ngoài vũ trụ 😤'], launch: '3… 2… 1… Phóng!' },
+  pixel: { sound: 'mucPixel', cheer: '', win: 'LEVEL UP!', poke: ['+1 HP… à không, -1 HP!', 'Combo chọc x3!', 'GAME OVER… mình dỗi 😤'], launch: 'PRESS START!' },
+  robot: { sound: 'mucRobot', cheer: 'Bíp bíp. ', win: 'Bíp! Nhiệm vụ hoàn tất.', poke: ['Bíp? Phát hiện va chạm.', 'Cảnh báo: chọc quá nhiều lần.', 'Hệ thống chuyển sang chế độ dỗi 😤'], launch: 'Khởi động chế độ học tập!' },
+  'nha-giao': { sound: 'mucBell', cheer: '', win: 'Thầy cô khen bạn đó!', poke: ['Áo dài nhăn mất!', 'Đứng nghiêm nào bạn ơi!', 'Hứ, phạt bạn chép 10 từ 😤'], launch: 'Vào lớp thôi!' },
+  tet: { sound: 'mucBell', cheer: 'Năm mới, ', win: 'Lì xì một tràng pháo tay!', poke: ['Chưa tới giờ lì xì mà!', 'Đầu năm đừng chọc nha!', 'Hứ, không lì xì nữa 😤'], launch: 'Khai bút đầu năm nào!' },
+  'phu-nu': { sound: 'mucSoft', cheer: '', win: 'Tặng bạn thêm một bông hồng!', poke: ['Cẩn thận gai hoa hồng!', 'Hoa rụng cánh mất!', 'Hứ, không tặng hoa nữa 😤'], launch: 'Học thật xinh nào!' },
+  'thieu-nhi': { sound: 'mucGiggle', cheer: 'Yay! ', win: 'Bóng bay bay lên rồi!', poke: ['Hihi nhột quá!', 'Đừng làm nổ bóng bay!', 'Hứ, nghỉ chơi với bạn 😤'], launch: 'Đi chơi với từ mới nào!' },
+  noel: { sound: 'mucBell', cheer: 'Ho ho ho, ', win: 'Quà Giáng sinh cho bạn đây!', poke: ['Ho ho? Ai kéo râu thế?', 'Coi chừng vào danh sách hư!', 'Hứ, năm nay không có quà 😤'], launch: 'Xe tuần lộc xuất phát!' }
+};
+
+export function skinVoice(id) {
+  return VOICES[id] || VOICES.muc;
 }
 
 export function skinLabel(id) {

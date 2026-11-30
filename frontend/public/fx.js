@@ -129,6 +129,26 @@
       bell(783.99, 0.66, 0.1, 0.4);
       bell(1174.66, 0.74, 0.09, 0.5);
     },
+    mucChirp() {
+      tone(988, 0, 0.08, { to: 1480, type: 'triangle', gain: 0.08 });
+      tone(1318.5, 0.09, 0.1, { to: 1760, type: 'triangle', gain: 0.07 });
+    },
+    mucRobot() {
+      tone(880, 0, 0.06, { type: 'square', gain: 0.05, lowpass: 2400 });
+      tone(1320, 0.08, 0.06, { type: 'square', gain: 0.05, lowpass: 2400 });
+      tone(660, 0.16, 0.09, { type: 'square', gain: 0.045, lowpass: 2000 });
+    },
+    mucPixel() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.05, 0.05, { type: 'square', gain: 0.04, attack: 0.002 }));
+    },
+    mucBell() { bell(1318.5, 0, 0.1, 0.5); bell(1567.98, 0.08, 0.08, 0.6); bell(2093, 0.16, 0.05, 0.5); },
+    mucSoft() { tone(392, 0, 0.14, { to: 523.25, type: 'sine', gain: 0.12 }); tone(659.25, 0.1, 0.12, { type: 'sine', gain: 0.06 }); },
+    mucDive() { noise(0, 0.25, { freq: 400, to: 1400, q: 3, gain: 0.12 }); tone(660, 0.12, 0.1, { to: 990, type: 'sine', gain: 0.06 }); },
+    mucPout() {
+      tone(392, 0, 0.12, { to: 330, type: 'triangle', gain: 0.1 });
+      tone(330, 0.13, 0.2, { to: 247, type: 'triangle', gain: 0.1 });
+    },
+    mucGiggle() { [1046.5, 1174.66, 1046.5, 1318.5].forEach((f, i) => tone(f, i * 0.07, 0.06, { type: 'triangle', gain: 0.06 })); },
     launchShort() {
       noise(0, 0.3, { freq: 700, to: 3600, q: 0.8, gain: 0.24, attack: 0.06 });
       tone(1046.5, 0.08, 0.08, { to: 1760, type: 'triangle', gain: 0.08 });

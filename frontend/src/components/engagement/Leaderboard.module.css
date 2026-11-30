@@ -69,7 +69,6 @@
 .table tr[data-top="1"] .nameText { font-family: var(--font-word); font-size: 1.15rem; }
 .you { flex: none; padding: 1px 6px; border-radius: 4px; background: var(--accent-bg); color: var(--accent-text); font-size: 11.5px; font-weight: 800; }
 .table tr[data-me] td { background: color-mix(in srgb, var(--accent) 12%, var(--sheet)); }
-.table tr[data-me] td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 
 .week { display: flex; gap: 5px; }
 .week i { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1.4px solid var(--ink-3); color: var(--ink-3); font: 700 9.5px/1 var(--font-form); font-style: normal; }

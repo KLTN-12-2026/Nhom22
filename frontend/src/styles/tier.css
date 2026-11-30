@@ -82,7 +82,7 @@ button.tier-badge:focus-visible { outline: none; box-shadow: var(--focus); }
 .tier-upsell .btn { justify-content: center; }
 .tier-upsell-x { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: var(--ink-3); font-size: 18px; line-height: 1; cursor: pointer; }
 .tier-upsell-x:hover { background: var(--sunk); color: var(--ink); }
-.tier-member { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: var(--radius-control); background: var(--sheet); border: var(--rule) solid var(--line); box-shadow: inset 3px 0 0 var(--plate-edge); font-size: 13px; color: var(--ink-2); text-decoration: none; }
+.tier-member { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: var(--radius-control); background: var(--sheet); border: var(--rule) solid var(--line); font-size: 13px; color: var(--ink-2); text-decoration: none; }
 .tier-member:hover { text-decoration: none; border-color: var(--tier); }
 .tier-member b { display: block; color: var(--tier); font-size: var(--fs-small); }
 

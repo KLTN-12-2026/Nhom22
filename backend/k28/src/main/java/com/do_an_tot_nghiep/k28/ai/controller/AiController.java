@@ -5,6 +5,7 @@ import com.do_an_tot_nghiep.k28.ai.dto.AiHistoryQuery;
 import com.do_an_tot_nghiep.k28.ai.dto.AiRequestAcceptedResponse;
 import com.do_an_tot_nghiep.k28.ai.dto.CardImageRequest;
 import com.do_an_tot_nghiep.k28.ai.dto.ContextExplanationRequest;
+import com.do_an_tot_nghiep.k28.ai.dto.MucQuestionRequest;
 import com.do_an_tot_nghiep.k28.ai.dto.SentenceFeedbackRequest;
 import com.do_an_tot_nghiep.k28.ai.service.AiTaskService;
 import com.do_an_tot_nghiep.k28.common.web.PageResponse;
@@ -49,6 +50,11 @@ public class AiController {
     @PostMapping("/context-explanations")
     public ResponseEntity<AiRequestAcceptedResponse> explain(@Valid @RequestBody ContextExplanationRequest request) {
         return accepted(tasks.explain(currentUser.id(), request));
+    }
+
+    @PostMapping("/muc-questions")
+    public ResponseEntity<AiRequestAcceptedResponse> askMuc(@Valid @RequestBody MucQuestionRequest request) {
+        return accepted(tasks.askMuc(currentUser.id(), request));
     }
 
     @PostMapping("/sentence-feedback")

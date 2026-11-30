@@ -718,6 +718,13 @@ ENTRYPOINT ["java", "-jar", "/app/app.jar"]
 - **Kiểm chứng 30/11/2026:** compile OK; `FR15PersonalizationTest` 5/5 (TC-32…35); `FR13ServiceOpsTest` sửa số loại hạn mức 7 → 8, số dòng 21 → 24; toàn bộ `mvnw test` 640 test, 639 đạt, 1 lỗi có sẵn `FR04LibrarySearchTest.fr04_searchRejectsBlankQueryAndUnknownAuthor`. DB dev: Flyway chạy V54, V55; app dev khởi động được; thử thật qua FE: tạo hội thoại, gửi tin, AI (giả) trả lời + nhận xét, trừ 2 lượt `HOI_THOAI`.
 - **Còn lại để tick:** Postman (`/postman-sync B3.29`); thử Azure thật với `Granularity=Phoneme`; mockup cho 4 trang FE mới.
 
+### [ ] B3.30 Hỏi Mực tự do — FR-09, TC-36 (yêu cầu 30/11/2026)
+- API: `POST /ai/muc-questions {cauHoi, tu?, nguCanh?}` → 202 + `requestId`; kết quả `{traLoi, viDu: [{viDuEn, dichVi}], tuLienQuan}` đọc qua `GET /ai/requests/{id}`. Dùng hạn mức `AI_GIAI_THICH`; migration `V57__hoi_muc.sql` (loại `HOI_MUC`). Luồng: [B3.30](../docs/luong-backend/B3.30-hoi-muc.md).
+- **Đã làm 30/11/2026:** `MucQuestionRequest`, `MucAnswerResult`, `AiTaskService.askMuc`, prompt `muc-v1` (chỉ trả lời về tiếng Anh, thẻ `<cau_hoi>` vào danh sách chống chèn lệnh), `AiTaskParser.hoiMuc`, nhánh `HOI_MUC` ở `AiTaskJobHandler`, `FakeAiClient` schema `muc_answer`, `AiController`.
+- **Kiểm chứng 30/11/2026:** compile OK; `FR09AiTaskTest` 8/8 (thêm `tc36_…` ×2); `FakeAiClientTest` 8/8; `FR13ServiceOpsTest` 2/2, `FR15PersonalizationTest` 5/5 khi chạy riêng (chạy chung lần đầu lỗi khởi động context Testcontainers, chạy lại đạt).
+- **HTTP thật trên dev 30/11/2026:** khởi động lại backend (Flyway áp `V57`), hỏi "affect khác effect thế nào?" từ khung Hỏi Mực của FE: `POST /ai/muc-questions` 202 → `HOAN_TAT` có `traLoi` (AI giả), lượt AI giải thích của tài khoản Free giảm 1 → 0.
+- **Còn lại để tick:** toàn bộ `mvnw test`; 1 lượt gọi OpenAI thật; Postman (`/postman-sync B3.30`); mockup khung Hỏi Mực. FE đã nối (`frontend/src/components/mascot/MucAsk.js`).
+
 ### [x] B4.1 Phủ kiểm thử nghiệm thu TC-01…TC-24
 - Mỗi TC ở TK §19 có ít nhất một test tự động (trừ TC-18 thủ công, TC-19/20 có biên bản). Bảng truy vết `FR ↔ API ↔ TC` trong `docs/`.
 - **Đã làm 16/11/2026:** [docs/TRUY_VET_FR_API_TC.md](../docs/TRUY_VET_FR_API_TC.md): FR-01…15 ↔ API ↔ TC; TC-01…17, 21…24 đều có test `tcNN_…` (đếm theo lớp); TC-18 thủ công (B5.4), TC-19/20 biên bản ở `docs/kiem-thu/`.

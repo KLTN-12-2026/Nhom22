@@ -6,7 +6,7 @@
 .workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); align-items: start; }
 .form, .output { display: grid; gap: var(--sp-4); min-width: 0; }
 .output { scroll-margin-top: calc(var(--header-h) + var(--sp-4)); }
-.notice { display: flex; gap: var(--sp-3); align-items: flex-start; padding: var(--sp-4); background: var(--primary-tint); border-left: var(--rule-strong) solid var(--primary); color: var(--ink-2); }
+.notice { display: flex; gap: var(--sp-3); align-items: flex-start; padding: var(--sp-4); background: var(--primary-tint); color: var(--ink-2); }
 .notice .icon { flex: 0 0 auto; color: var(--primary); }
 .drafts { display: grid; gap: var(--sp-4); max-height: 70dvh; overflow: auto; padding: 2px; }
 .card { display: grid; gap: var(--sp-3); padding: var(--sp-4); background: var(--field); border: var(--rule) solid var(--primary-line); border-radius: var(--radius-btn); }

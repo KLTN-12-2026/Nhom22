@@ -2,8 +2,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { LAUNCH_EVENT, endLaunch, skipLaunch } from '@/lib/launch';
-import { readMucName } from '@/lib/mascot.mjs';
+import { readMucName, skinVoice } from '@/lib/mascot.mjs';
 import { MucFigure, useMucSkin, useMucSvg } from './MucFigure';
+import { MucQuiz } from './MucQuiz';
 
 const CHEERS = {
   learn: 'Lên đường học thôi!',
@@ -84,10 +85,11 @@ export function MucLaunch() {
           <p className="muc-launch-title">{run.title}</p>
           {run.detail && <p className="muc-launch-detail">{run.detail}</p>}
           <p className="muc-launch-cheer">
-            {phase === 'wait' ? 'Đang chuẩn bị…' : `${run.name}: ${CHEERS[run.kind] || CHEERS.learn}`}
+            {phase === 'wait' ? 'Đang chuẩn bị…' : `${run.name}: ${skinVoice(skin).launch || CHEERS[run.kind] || CHEERS.learn}`}
           </p>
         </div>
       </div>
+      {phase === 'wait' && <MucQuiz name={run.name} className="is-launch" />}
       <span className="muc-launch-dash" data-muc-skin={skin} aria-hidden="true"><MucFigure skin={skin} svg={svg} /></span>
       <span className="muc-launch-rest" data-muc-skin={skin} aria-hidden="true"><MucFigure skin={skin} svg={svg} /></span>
     </div>
