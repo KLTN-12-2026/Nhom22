@@ -60,10 +60,10 @@ class FR12NotificationTest extends AbstractIntegrationTest {
     @Test
     void tc15_rerunningReminderJobCreatesOneNotificationAndOneEmail() throws Exception {
         Learner learner = learner(HCM);
-        settings(learner, true, true, true, "08:00");
+        settings(learner, true, true, true, "08:50");
         reminderService.run(MORNING_HCM);
-        reminderService.run(MORNING_HCM.plusSeconds(900));
-        reminderService.run(MORNING_HCM.plusSeconds(3600));
+        reminderService.run(MORNING_HCM.plusSeconds(120));
+        reminderService.run(MORNING_HCM.plusSeconds(300));
 
         assertThat(count(learner)).isEqualTo(1);
         verify(mail, times(1)).send(eq(learner.email()), anyString(), anyString());
@@ -105,7 +105,15 @@ class FR12NotificationTest extends AbstractIntegrationTest {
                 String.class, learner.id())).containsExactly(
                 "Còn 1 tiếng đến giờ học", "Còn 30 phút đến giờ học", "Còn 10 phút đến giờ học",
                 "Đến giờ học rồi", "Bạn đã trễ giờ học 10 phút", "Bạn đã trễ giờ học 1 tiếng");
-        verify(mail, times(6)).send(eq(learner.email()), anyString(), anyString());
+        assertThat(jdbc.queryForList("SELECT moc_nhac FROM thong_bao WHERE nguoi_dung_id = ? AND gui_email = true "
+                + "ORDER BY moc_nhac", Integer.class, learner.id())).containsExactly(-30, 10);
+        verify(mail, times(2)).send(eq(learner.email()), anyString(), anyString());
+        assertThat(jdbc.queryForList("SELECT moc_nhac FROM thong_bao WHERE nguoi_dung_id = ? AND da_doc_at IS NULL",
+                Integer.class, learner.id())).containsExactly(60);
+        mockMvc.perform(get("/api/v1/notifications").cookie(learner.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.soChuaDoc").value(1))
+                .andExpect(jsonPath("$.thongBao.totalElements").value(6));
     }
 
     @Test
@@ -152,7 +160,9 @@ class FR12NotificationTest extends AbstractIntegrationTest {
     @Test
     void tc15_respectsChannelsAndLocalTimezone() throws Exception {
         Learner emailOnly = learner(HCM);
-        settings(emailOnly, true, false, true, "08:00");
+        settings(emailOnly, true, false, true, "08:50");
+        Learner lateEmail = learner(HCM);
+        settings(lateEmail, true, true, true, "08:00");
         Learner inAppOnly = learner(HCM);
         settings(inAppOnly, true, true, false, "08:00");
         Learner newYork = learner("America/New_York");
@@ -162,6 +172,8 @@ class FR12NotificationTest extends AbstractIntegrationTest {
 
         verify(mail, times(1)).send(eq(emailOnly.email()), anyString(), anyString());
         verify(mail, never()).send(eq(inAppOnly.email()), anyString(), anyString());
+        verify(mail, never()).send(eq(lateEmail.email()), anyString(), anyString());
+        assertThat(count(lateEmail)).isEqualTo(1);
         assertThat(count(emailOnly)).isEqualTo(1);
         mockMvc.perform(get("/api/v1/notifications").cookie(emailOnly.session()))
                 .andExpect(status().isOk())

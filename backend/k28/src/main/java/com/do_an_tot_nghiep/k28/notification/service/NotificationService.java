@@ -25,6 +25,7 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
@@ -40,6 +41,7 @@ public class NotificationService {
     static final String REMINDER_LINK = "/hom-nay";
     static final String SETTINGS_LINK = "/ca-nhan/thong-bao";
     static final List<Integer> MOC_NHAC = List.of(-60, -30, -10, 0, 10, 60);
+    static final Set<Integer> MOC_EMAIL = Set.of(-30, 10);
     static final Duration HAN_MOC = Duration.ofMinutes(60);
     private static final DateTimeFormatter GIO = DateTimeFormatter.ofPattern("HH:mm");
 
@@ -129,9 +131,13 @@ public class NotificationService {
         String noiDung = "Giờ học hôm nay: " + gio + ". Bạn đã ôn " + soLuot + "/"
                 + StreakService.LUOT_TOI_THIEU_CHUOI + " lượt. "
                 + (moc < 0 ? "Chuẩn bị ôn vài thẻ để giữ chuỗi ngày học." : "Ôn thêm vài thẻ để giữ chuỗi ngày học.");
+        boolean guiEmail = target.nhanEmail() && MOC_EMAIL.contains(moc);
         boolean created = create(target.id(), LoaiThongBao.NHAC_HOC, ngay, moc, tieuDe, noiDung, REMINDER_LINK,
-                target.nhanTrongUngDung(), target.nhanEmail());
-        if (created && target.nhanEmail()) {
+                target.nhanTrongUngDung(), guiEmail);
+        if (created && target.nhanTrongUngDung()) {
+            notifications.markOlderRemindersRead(target.id(), LoaiThongBao.NHAC_HOC.name(), ngay, moc, now);
+        }
+        if (created && guiEmail) {
             mail.send(target.email(), tieuDe, reminderHtml(target.tenHienThi(), noiDung));
         }
         return created;

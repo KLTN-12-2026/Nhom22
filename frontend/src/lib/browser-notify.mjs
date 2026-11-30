@@ -1,9 +1,9 @@
 export const REMINDER_STEPS = [
   { phut: -60, nhan: 'Trước 1 tiếng' },
-  { phut: -30, nhan: 'Trước 30 phút' },
+  { phut: -30, nhan: 'Trước 30 phút', email: true },
   { phut: -10, nhan: 'Trước 10 phút' },
   { phut: 0, nhan: 'Đúng giờ' },
-  { phut: 10, nhan: 'Trễ 10 phút' },
+  { phut: 10, nhan: 'Trễ 10 phút', email: true },
   { phut: 60, nhan: 'Trễ 1 tiếng' },
 ];
 

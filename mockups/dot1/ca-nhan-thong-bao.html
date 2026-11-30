@@ -16,6 +16,12 @@
 <style>
   .time-field { max-width: 220px; }
   .time-field[data-disabled] { opacity: 0.5; }
+  .steps { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .steps li { display: flex; justify-content: space-between; gap: 8px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; }
+  .steps li span small { display: block; font-size: 12px; color: var(--accent); }
+  .steps li time { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .steps li[data-late] time { color: var(--warning); }
+  .steps li[data-off] { opacity: .5; }
 </style>
 <script src="../shared/theme.js?v=c94fd5ea622d"></script>
 <link rel="stylesheet" href="../shared/flow.css?v=f364056298e1">
@@ -51,17 +57,23 @@
             <fieldset class="fieldset">
               <legend>Kênh nhận thông báo</legend>
               <label class="choice choice-card"><input type="checkbox" name="nhanTrongUngDung"><span class="bubble box" aria-hidden="true"><svg class="box-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="choice-body"><span class="choice-title">Trong ứng dụng</span><span class="choice-desc">Hiện ở biểu tượng chuông khi bạn đăng nhập.</span></span></label>
-              <label class="choice choice-card"><input type="checkbox" name="nhanEmail"><span class="bubble box" aria-hidden="true"><svg class="box-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="choice-body"><span class="choice-title">Email</span><span class="choice-desc">Tổng kết tuần và nhắc học. Mỗi email có liên kết ngừng nhận.</span></span></label>
+              <label class="choice choice-card"><input type="checkbox" name="nhanEmail"><span class="bubble box" aria-hidden="true"><svg class="box-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="choice-body"><span class="choice-title">Email</span><span class="choice-desc">Nhắc học qua email chỉ ở 2 mốc: trước 30 phút và trễ 10 phút. Mỗi email có liên kết ngừng nhận.</span></span></label>
             </fieldset>
             <fieldset class="fieldset">
               <legend>Nhắc học mỗi ngày</legend>
-              <label class="choice choice-card"><input type="checkbox" name="nhacHoc" id="nhacHoc"><span class="bubble box" aria-hidden="true"><svg class="box-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="choice-body"><span class="choice-title">Nhắc tôi học</span><span class="choice-desc">Không nhắc nếu hôm đó bạn đã học xong.</span></span></label>
+              <label class="choice choice-card"><input type="checkbox" name="nhacHoc" id="nhacHoc"><span class="bubble box" aria-hidden="true"><svg class="box-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="choice-body"><span class="choice-title">Nhắc tôi học</span><span class="choice-desc">Nhắc trước 1 tiếng, 30 phút, 10 phút, đúng giờ, trễ 10 phút và trễ 1 tiếng. Chuông chỉ giữ lời nhắc mới nhất. Dừng nhắc khi hôm đó bạn đã học xong.</span></span></label>
               <div class="field time-field" id="time-field">
                 <label class="field-label" for="gioNhac">Giờ nhắc</label>
                 <input class="input" id="gioNhac" name="gioNhac" type="time">
                 <p class="field-hint" id="tz-hint"></p>
                 <p class="field-error"></p>
               </div>
+              <ol class="steps" id="steps" aria-label="Các mốc nhắc học hôm nay"></ol>
+            </fieldset>
+            <fieldset class="fieldset">
+              <legend>Thông báo trên trình duyệt</legend>
+              <p class="field-hint" id="bn-hint"></p>
+              <button type="button" class="btn btn-secondary" id="bn-ask" hidden>Bật thông báo trình duyệt</button>
             </fieldset>
             <div class="settings-foot">
               <button type="submit" class="btn btn-primary btn-lg" id="save">Lưu cài đặt</button>
@@ -72,7 +84,7 @@
         <aside class="side-col" data-when="ready">
           <section class="panel" aria-labelledby="n-title">
             <h2 class="panel-title" id="n-title">Khi nào có nhắc học?</h2>
-            <p class="small muted">Nhắc học gửi theo múi giờ trong Hồ sơ. Mỗi ngày tối đa một lần cho mỗi kênh.</p>
+            <p class="small muted">Nhắc học gửi theo múi giờ trong Hồ sơ, 6 mốc quanh giờ nhắc, mỗi mốc một lần. Email chỉ ở mốc trước 30 phút và trễ 10 phút. Mốc mới tới thì lời nhắc cũ trong ngày tự đánh dấu đã đọc.</p>
           </section>
         </aside>
       </div>
@@ -92,8 +104,23 @@
   let version;
   const save = document.getElementById("save");
   const tf = document.getElementById("time-field");
-  const sync = () => { const on = form.nhacHoc.checked; form.gioNhac.disabled = !on; tf.toggleAttribute("data-disabled", !on); };
+  const STEPS = [[-60, "Trước 1 tiếng"], [-30, "Trước 30 phút", 1], [-10, "Trước 10 phút"], [0, "Đúng giờ"], [10, "Trễ 10 phút", 1], [60, "Trễ 1 tiếng"]];
+  const at = (v, p) => { const [h, m] = String(v || "").split(":").map(Number); if (!Number.isFinite(h) || !Number.isFinite(m)) return ""; const t = h * 60 + m + p; return t < 0 || t >= 1440 ? "" : String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0"); };
+  const steps = document.getElementById("steps");
+  const drawSteps = () => {
+    steps.hidden = !(form.nhacHoc.checked && form.gioNhac.value);
+    steps.innerHTML = STEPS.map(([p, n, mail]) => { const t = at(form.gioNhac.value, p); return '<li' + (p > 0 ? ' data-late' : '') + (t ? '' : ' data-off') + '><span>' + n + (mail && form.nhanEmail.checked ? '<small>Kèm email</small>' : '') + '</span><time>' + (t || 'Qua ngày, bỏ qua') + '</time></li>'; }).join("");
+  };
+  const sync = () => { const on = form.nhacHoc.checked; form.gioNhac.disabled = !on; tf.toggleAttribute("data-disabled", !on); drawSteps(); };
   form.nhacHoc.addEventListener("change", sync);
+  form.gioNhac.addEventListener("input", drawSteps);
+  form.nhanEmail.addEventListener("change", drawSteps);
+  const bnHint = document.getElementById("bn-hint");
+  const bnAsk = document.getElementById("bn-ask");
+  const HINTS = { granted: "Đã bật. Lời nhắc hiện ở góc màn hình kể cả khi bạn đang ở tab khác (trang cần đang mở).", denied: "Trình duyệt đang chặn thông báo. Mở biểu tượng ổ khóa cạnh thanh địa chỉ để cho phép lại.", default: "Bật để nhận lời nhắc nổi ở góc màn hình khi bạn đang làm việc khác.", unsupported: "Trình duyệt này không hỗ trợ thông báo." };
+  const drawBn = (p) => { bnHint.textContent = HINTS[p]; bnAsk.hidden = p !== "default"; };
+  drawBn("Notification" in window ? Notification.permission : "unsupported");
+  bnAsk.addEventListener("click", async () => drawBn(await Notification.requestPermission()));
   document.getElementById("tz-hint").textContent = "Theo múi giờ " + (VL.me().muiGio || "Asia/Ho_Chi_Minh");
 
   VL.load(document.getElementById("region"), {

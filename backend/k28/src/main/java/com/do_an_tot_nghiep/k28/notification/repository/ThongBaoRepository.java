@@ -33,6 +33,20 @@ public interface ThongBaoRepository extends JpaRepository<ThongBao, Long> {
             @Param("now") Instant now
     );
 
+    @Modifying
+    @Query(value = """
+            update thong_bao set da_doc_at = :now, updated_at = :now
+            where nguoi_dung_id = :userId and loai = :loai and ngay_dia_phuong = :ngay
+              and moc_nhac < :mocNhac and hien_thi = true and da_doc_at is null
+            """, nativeQuery = true)
+    int markOlderRemindersRead(
+            @Param("userId") Long userId,
+            @Param("loai") String loai,
+            @Param("ngay") LocalDate ngay,
+            @Param("mocNhac") int mocNhac,
+            @Param("now") Instant now
+    );
+
     @Query("""
             select t from ThongBao t
             where t.nguoiDungId = :userId and t.hienThi = true

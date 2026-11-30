@@ -882,7 +882,7 @@ Timeout, giới hạn tốc độ, sai cấu trúc và dịch vụ ngừng hoạ
 
 ### 15.2. Nhắc học
 
-Nhắc theo múi giờ và lựa chọn kênh, mỗi ngày theo 6 mốc quanh giờ nhắc: trước 60/30/10 phút, đúng giờ, trễ 10 phút và trễ 60 phút (cập nhật 30/11/2026). Tác vụ chạy mỗi phút, gửi mốc gần nhất đã đến trong 60 phút; mốc lệch sang ngày khác bị bỏ qua. Khóa chống trùng gồm User, loại nhắc, ngày địa phương và mốc nhắc (`thong_bao.moc_nhac`). Kênh: chuông + thông báo nổi + thông báo trình duyệt (khi đã cho phép, tab đang mở) và email. Không gửi nếu đã tắt kênh, tài khoản đang xóa hoặc đã hoàn thành điều kiện không cần nhắc. Email có lựa chọn ngừng nhận; thông báo hệ thống quan trọng tách khỏi nhắc học tùy chọn.
+Nhắc theo múi giờ và lựa chọn kênh, mỗi ngày theo 6 mốc quanh giờ nhắc: trước 60/30/10 phút, đúng giờ, trễ 10 phút và trễ 60 phút (cập nhật 30/11/2026). Tác vụ chạy mỗi phút, gửi mốc gần nhất đã đến trong 60 phút; mốc lệch sang ngày khác bị bỏ qua. Khóa chống trùng gồm User, loại nhắc, ngày địa phương và mốc nhắc (`thong_bao.moc_nhac`). Kênh: chuông + thông báo nổi + thông báo trình duyệt (khi đã cho phép, tab đang mở) và email. Email chỉ gửi ở 2 mốc: trước 30 phút và trễ 10 phút. Khi mốc mới tới, các lời nhắc học cũ cùng ngày tự đánh dấu đã đọc để chuông chỉ còn 1 lời nhắc chưa đọc. Không gửi nếu đã tắt kênh, tài khoản đang xóa hoặc đã hoàn thành điều kiện không cần nhắc. Email có lựa chọn ngừng nhận; thông báo hệ thống quan trọng tách khỏi nhắc học tùy chọn.
 
 Triển khai B3.7 (11/11/2026): tác vụ chạy mỗi 15 phút; xét User `HOAT_DONG` có `nhac_hoc = true` và `gio_nhac` (API cài đặt đã bắt buộc giờ khi bật nhắc); gửi ở lần chạy đầu tiên khi giờ địa phương ≥ `gio_nhac`. "Đã hoàn thành" = hôm nay đã ≥ 5 lượt hợp lệ (ngưỡng chuỗi ngày §15.1). Ghi `thong_bao` bằng chèn bỏ qua trùng; email chỉ gửi khi chèn được dòng, sau commit. Tắt kênh trong ứng dụng vẫn ghi dòng với `hien_thi = false` để email không gửi lặp. Email ngừng nhận bằng link tới trang cài đặt thông báo (chưa có link một chạm có token).
 
@@ -994,7 +994,7 @@ Phân công theo trách nhiệm, không khẳng định đây là phân công đ
 | TC-12 | AI trả sai schema, đoạn văn chứa chỉ dẫn, hết hạn mức, timeout | Không lưu dữ liệu lỗi, không làm theo chỉ dẫn trong dữ liệu; học thường vẫn chạy |
 | TC-13 | Chỉ chọn 3/8 thẻ AI, gửi commit hai lần | Lưu đúng 3 thẻ một lần |
 | TC-14 | Micro bị từ chối, tệp sai, dịch vụ thiếu chỉ số hoặc lỗi | Thông báo đúng; không tạo điểm phát âm giả; vẫn nghe mẫu khi có tệp |
-| TC-15 | Nhận thưởng/nhắc học chạy lại tác vụ | Không nhận thưởng hoặc email trùng |
+| TC-15 | Nhận thưởng/nhắc học chạy lại tác vụ; nhắc học qua 6 mốc trong ngày | Không nhận thưởng hoặc email trùng; mỗi mốc đúng 1 thông báo; email chỉ ở mốc −30 và +10 phút; chuông chỉ còn lời nhắc mới nhất chưa đọc |
 | TC-16 | Xóa bản ghi và yêu cầu xóa tài khoản | Tệp mất quyền truy cập; tiến trình xóa xử lý dữ liệu phụ thuộc theo chính sách |
 | TC-17 | Admin cuối cùng tự bỏ quyền; Admin xem dữ liệu riêng ngoài nhiệm vụ | Từ chối; nhật ký thao tác hợp lệ đầy đủ |
 | TC-18 | Điện thoại, bàn phím, mạng chậm, API lỗi | Không mất kết quả đã lưu; điều khiển và trạng thái rõ ràng |

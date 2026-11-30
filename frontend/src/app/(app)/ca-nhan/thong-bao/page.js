@@ -106,7 +106,7 @@ export default function NotificationsPage() {
             <span className="bubble box" aria-hidden="true"><Icon name="check" size={16} /></span>
             <span className="choice-body">
               <span className="choice-title">Email</span>
-              <span className="choice-desc">Gửi mỗi mốc nhắc học về hộp thư. Mỗi email có liên kết ngừng nhận.</span>
+              <span className="choice-desc">Nhắc học qua email chỉ ở 2 mốc: trước 30 phút và trễ 10 phút. Mỗi email có liên kết ngừng nhận.</span>
             </span>
           </label>
         </fieldset>
@@ -124,7 +124,7 @@ export default function NotificationsPage() {
             <span className="bubble box" aria-hidden="true"><Icon name="check" size={16} /></span>
             <span className="choice-body">
               <span className="choice-title">Nhắc tôi học</span>
-              <span className="choice-desc">Nhắc trước 1 tiếng, 30 phút, 10 phút, đúng giờ, trễ 10 phút và trễ 1 tiếng. Dừng nhắc khi hôm đó bạn đã học xong.</span>
+              <span className="choice-desc">Nhắc trước 1 tiếng, 30 phút, 10 phút, đúng giờ, trễ 10 phút và trễ 1 tiếng. Chuông chỉ giữ lời nhắc mới nhất. Dừng nhắc khi hôm đó bạn đã học xong.</span>
             </span>
           </label>
           <div className={`field ${styles.timeField}`} id="time-field" data-disabled={!formState.nhacHoc ? true : undefined}>
@@ -148,7 +148,7 @@ export default function NotificationsPage() {
                 const at = stepTime(formState.gioNhac, step.phut);
                 return (
                   <li key={step.phut} data-late={step.phut > 0 ? true : undefined} data-off={at ? undefined : true}>
-                    <span>{step.nhan}</span>
+                    <span>{step.nhan}{step.email && formState.nhanEmail && <small>Kèm email</small>}</span>
                     <time>{at || 'Qua ngày, bỏ qua'}</time>
                   </li>
                 );
