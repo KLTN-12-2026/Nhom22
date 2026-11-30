@@ -9,6 +9,7 @@ import { AnnouncementBanner, CommunitySection } from '@/components/dashboard/Das
 import { ForYouSection } from '@/components/content/ForYouDecks';
 import { LeaderboardMini } from '@/components/engagement/LeaderboardMini';
 import { TodayRoadmap } from '@/components/dashboard/TodayRoadmap';
+import { StudyCountdown } from '@/components/dashboard/StudyCountdown';
 import { ReviewSchedule } from '@/components/dashboard/ReviewSchedule';
 import { OnboardingChecklist } from '@/components/onboarding/OnboardingChecklist';
 import { TrialPanel } from '@/components/billing/TrialInvite';
@@ -424,6 +425,7 @@ export default function TodayPage() {
               </p>
             </div>
 
+            <StudyCountdown soLuot={plan.daHocHomNay?.soLuot || 0} done={!!plan.homNayDaTinhChuoi} />
             <AnnouncementBanner />
             <OnboardingChecklist />
 

@@ -1,0 +1,8 @@
+.bar { display: flex; align-items: center; gap: 12px; margin: 0 0 var(--space-4); padding: 10px 14px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--radius-control); }
+.bar[data-state="soon"], .bar[data-state="now"] { border-left-color: var(--accent); background: var(--accent-bg); }
+.bar[data-state="late"] { border-left-color: var(--warning); background: var(--warning-bg); }
+.bar[data-state="done"] { border-left-color: var(--secondary); }
+.clock { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 18px; min-width: 52px; }
+.text { display: flex; flex-direction: column; gap: 2px; flex: 1; font-size: 14px; }
+.text span { color: var(--graphite); }
+.edit { font-size: 13px; white-space: nowrap; }
