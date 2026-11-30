@@ -183,7 +183,7 @@
 .theme-options { position:absolute; z-index:60; top:calc(100% + 8px); right:0; min-width:170px; padding:6px; border:var(--rule) solid var(--primary-line); border-radius:var(--radius-btn); background:var(--field); box-shadow:0 8px 24px #0002; }
 .theme-options button { display:block; width:100%; min-height:44px; padding:8px 12px; border:0; border-radius:4px; background:transparent; color:var(--ink); text-align:left; cursor:pointer; }
 .theme-options button:hover { background:var(--primary-tint); }
-.theme-options button[aria-checked="true"] { background:var(--primary); color:var(--on-primary); font-weight:600; }
+.theme-options button[aria-checked="true"] { background:var(--primary-tint); color:var(--ink); box-shadow:inset 3px 0 0 var(--primary); font-weight:600; }
 .speech-settings { margin-top:24px; padding-top:24px; border-top:var(--rule) solid var(--primary-line); display:grid; gap:12px; }
 .speech-settings h2, .speech-settings p { margin:0; }
 .speech-settings label { display:grid; gap:6px; }

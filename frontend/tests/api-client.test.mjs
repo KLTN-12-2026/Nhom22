@@ -110,3 +110,13 @@ test('failed writes release mascot pending state without celebrating', async () 
     if (previousWindow === undefined) delete globalThis.window; else globalThis.window = previousWindow;
   }
 });
+test('slow requests time out with a TIMEOUT error instead of hanging', async () => {
+  globalThis.fetch = (path, options) => new Promise((resolve, reject) => {
+    options.signal.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
+  });
+  await assert.rejects(apiFetch('/api/v1/me', { timeoutMs: 20 }), error => error instanceof ApiError && error.status === 0 && error.code === 'TIMEOUT');
+});
+test('network failures become status 0 errors', async () => {
+  globalThis.fetch = async () => { throw new TypeError('Failed to fetch'); };
+  await assert.rejects(apiFetch('/api/v1/me'), error => error instanceof ApiError && error.status === 0 && error.code === undefined);
+});

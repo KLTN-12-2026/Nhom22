@@ -97,7 +97,7 @@ export default function OnboardingPage() {
             <img className="brand-mark" src="/shared/assets/mascot-mark.svg" alt="" width="28" height="28" />
             <span>Vocab<span className="brand-accent">Learning</span></span>
           </Link>
-          <div className="row"><ThemeToggle />
+          <div className={styles.onbHeaderActions}><ThemeToggle />
           <button type="button" className="btn btn-quiet" onClick={() => logout(queryClient).catch(error => alert(error.message))}>
             Đăng xuất
           </button></div>

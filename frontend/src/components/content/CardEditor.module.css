@@ -11,3 +11,4 @@
 .face :global(.word) { font-family:var(--font-word); font-size:2rem; line-height:var(--lh-tight); }
 .modalGrid { display: block; }
 @media (min-width: 720px) { .two { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } .even, .media { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.aiRow { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; margin-top: var(--sp-2); }

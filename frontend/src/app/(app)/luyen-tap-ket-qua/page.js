@@ -135,7 +135,7 @@ function PracticeResultContent() {
               <span style={{ padding: '2px 8px', background: 'var(--color-danger-bg)', color: 'var(--color-danger-text)', borderRadius: '4px', fontSize: 'var(--font-size-xs)', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '4px' }}><Icon name="x" size={12} /> Sai</span>
             )}
             {r.nhomLoi && (
-              <span style={{ padding: '2px 8px', background: 'var(--color-border)', borderRadius: '4px', fontSize: 'var(--font-size-xs)', fontWeight: 'bold' }}>Lỗi {label(ERROR_GROUP, r.nhomLoi).toLowerCase()}</span>
+              <span style={{ padding: '2px 8px', background: 'var(--sunk)', color: 'var(--ink-2)', border: 'var(--rule) solid var(--line)', borderRadius: '4px', fontSize: 'var(--font-size-xs)', fontWeight: 'bold' }}>Lỗi {label(ERROR_GROUP, r.nhomLoi).toLowerCase()}</span>
             )}
           </div>
 

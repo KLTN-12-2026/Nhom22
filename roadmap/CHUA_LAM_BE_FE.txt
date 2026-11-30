@@ -39,15 +39,10 @@ B. FRONTEND
 ======================================================================
 
 B1. Bước roadmap chưa tick
-  - F2.2 Phiên học flashcard: chưa kiểm khi mất mạng (hàng đợi chưa đồng bộ) và nhánh 409 tải lại phiên.
-  - F3.2 Giải thích ngữ cảnh / viết câu / tự điền thẻ: đã có trang riêng /ai-giai-thich (30/11); CHƯA nối ngăn "Giải thích câu này" trên mặt thẻ khi học (UI16) và chưa có nút tự điền thẻ từ kết quả giải thích.
-  - F3.10 Dữ liệu & xóa tài khoản (UI44): chưa tick, chưa kiểm lại trên trình duyệt.
-  - F3.26 Giới hạn gói Free: chưa kiểm mobile 390 px, chưa kiểm trang quản trị UI59 trên trình duyệt; mockup chưa cập nhật.
-  - F3.28 Điều chỉnh gói: chưa có trang quản trị ưu đãi (số ngày học tối thiểu của dùng thử chỉ sửa được qua API PUT /admin/offers/DUNG_THU); UI59 và /quan-tri/dich-vu chưa kiểm bằng tài khoản Admin; popup mời nâng cấp sau chuỗi 7 ngày / tổng kết tuần chưa kiểm trên trình duyệt; mobile 390 px; mockup.
-  - F3.29 Trang cá nhân hóa: chưa có mockup; /on-tap-ca-nhan và /phat-am-am-vi mới chỉ thấy trạng thái trống (tài khoản thử chưa có lỗi luyện tập / lần chấm phát âm); chưa kiểm mobile 390 px.
+  - F3.26 Giới hạn gói Free: đã kiểm 390 px và UI59 (30/11); còn cập nhật mockup.
+  - F3.28 Điều chỉnh gói: còn popup mời nâng cấp sau chuỗi 7 ngày / tổng kết tuần chưa kiểm trên trình duyệt (cần tài khoản có chuỗi ≥ 7 ngày); mockup.
+  - F3.29 Trang cá nhân hóa: chưa có mockup; /on-tap-ca-nhan và /phat-am-am-vi mới chỉ thấy trạng thái trống (tài khoản thử chưa có lỗi luyện tập / lần chấm phát âm). 390 px đã kiểm 30/11.
   - F4.1 E2E Playwright cho kịch bản demo.
-  - F4.2 Responsive 360 px, bàn phím, focus, tương phản, giảm chuyển động (TC-18).
-  - F4.3 Mạng chậm / API lỗi, không mất kết quả đã lưu (TC-18).
   - F4.4 Lighthouse, kích thước bundle, không lộ khóa trong bundle.
   - F5.1 Build production sau Nginx cùng domain với API.
   - F5.2 Kiểm tra mọi màn hình với dữ liệu demo.
@@ -65,5 +60,6 @@ B3. Lỗi có sẵn (không do đợt này)
 ======================================================================
 C. GHI CHÚ MÔI TRƯỜNG
 ======================================================================
+  - Tài khoản thử gói Free tạo trên DB dev ngày 30/11/2026: free.ui@test.local (đã qua thiết lập ban đầu). Mật khẩu thử chỉ lưu ở máy cục bộ; xóa trước khi demo nếu không cần.
   - Tài khoản thử tạo trên DB dev ngày 30/11/2026: premium.ui@test.local (gói PREMIUM 30 ngày, bộ "Tu cong so" 8 thẻ đang học). Mật khẩu thử chỉ lưu ở máy cục bộ; xóa tài khoản này trước khi demo nếu không cần.
   - FE dev của bạn chạy ở cổng 3000 (PID 12708); BE dev mình khởi động ở cổng 8080 qua cấu hình "backend" trong .claude/launch.json.

@@ -2,6 +2,8 @@
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 
+const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';
+
 export function RouteProgress() {
   const pathname = usePathname();
   const barRef = useRef(null);
@@ -37,7 +39,7 @@ export function RouteProgress() {
     bar.dataset.state = 'done';
     const anim = bar.animate(
       [{ transform: `scaleX(${scale})`, opacity: scale > 0 ? 1 : 0 }, { transform: 'scaleX(1)', opacity: 1, offset: 0.6 }, { transform: 'scaleX(1)', opacity: 0 }],
-      { duration: scale > 0 ? 360 : 0, easing: 'ease-out' },
+      { duration: scale > 0 && !reducedMotion() ? 360 : 0, easing: 'ease-out' },
     );
     anim.onfinish = () => { if (bar.dataset.state === 'done') bar.dataset.state = ''; };
   }, [pathname]);

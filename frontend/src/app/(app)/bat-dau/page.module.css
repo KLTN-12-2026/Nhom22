@@ -1,5 +1,6 @@
 .onbHeader { position: sticky; top: 0; z-index: 30; background: var(--sheet); border-bottom: var(--rule) solid var(--primary-line); }
 .onbHeaderInner { max-width: 1120px; margin: 0 auto; height: var(--header-h); padding: 0 var(--sp-4); display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+.onbHeaderActions { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: nowrap; flex: none; }
 .onb { max-width: 1120px; margin: 0 auto; padding: 0 0 calc(96px + env(safe-area-inset-bottom)); display: grid; gap: var(--sp-5); }
 .onbSheet { min-height: 60vh; }
 .onbStep { display: grid; gap: var(--sp-5); }

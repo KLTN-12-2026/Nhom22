@@ -27,6 +27,7 @@ export const ADMIN_NAV = [
   { group: 'Sổ sách', tab: 'books', items: [
     { key: 'payments', icon: 'card', label: 'Thanh toán và gói', href: '/quan-tri/thanh-toan', badge: 'payments', tone: 'red' },
     { key: 'revenue', icon: 'chart', label: 'Doanh thu', href: '/quan-tri/doanh-thu' },
+    { key: 'offers', icon: 'tag', label: 'Ưu đãi', href: '/quan-tri/uu-dai' },
     { key: 'services', icon: 'clock', label: 'Dịch vụ và hạn mức', href: '/quan-tri/dich-vu' },
     { key: 'announcements', icon: 'bell', label: 'Thông báo hệ thống', href: '/quan-tri/thong-bao' },
     { key: 'audit', icon: 'file', label: 'Nhật ký thao tác', href: '/quan-tri/nhat-ky' },

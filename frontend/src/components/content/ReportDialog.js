@@ -6,8 +6,8 @@ import { apiFetch } from '@/lib/api-client';
 import { REPORT_NOTE_MAX, reportNoteError, reportReasons, sendReport } from '@/lib/share.mjs';
 import styles from './ShareReport.module.css';
 
-const TARGET_LABEL = { BO_THE: 'bộ thẻ', THE_TU_VUNG: 'thẻ', NGUOI_DUNG: 'người dùng' };
-const KICKER = { BO_THE: 'Bộ thẻ bị báo cáo', THE_TU_VUNG: 'Thẻ bị báo cáo', NGUOI_DUNG: 'Người dùng bị báo cáo' };
+const TARGET_LABEL = { BO_THE: 'bộ thẻ', THE_TU_VUNG: 'thẻ', NGUOI_DUNG: 'người dùng', YEU_CAU_AI: 'kết quả AI' };
+const KICKER = { BO_THE: 'Bộ thẻ bị báo cáo', THE_TU_VUNG: 'Thẻ bị báo cáo', NGUOI_DUNG: 'Người dùng bị báo cáo', YEU_CAU_AI: 'Kết quả AI bị báo cáo' };
 const LETTERS = 'ABCDEF';
 
 export function ReportDialog({ onClose, loaiDoiTuong, doiTuongId, name }) {
