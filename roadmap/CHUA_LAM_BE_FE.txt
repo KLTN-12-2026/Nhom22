@@ -42,7 +42,7 @@ B1. Bước roadmap chưa tick
   - F2.2 Phiên học flashcard: chưa kiểm khi mất mạng (hàng đợi chưa đồng bộ) và nhánh 409 tải lại phiên.
   - F3.10 Dữ liệu & xóa tài khoản (UI44): chưa tick, chưa kiểm lại trên trình duyệt.
   - F3.26 Giới hạn gói Free: chưa kiểm mobile 390 px, chưa kiểm trang quản trị UI59 trên trình duyệt; mockup chưa cập nhật.
-  - F3.28 Điều chỉnh gói: chưa có trang quản trị ưu đãi (số ngày học tối thiểu của dùng thử chỉ sửa được qua API PUT /admin/offers/DUNG_THU); UI59 và /quan-tri/dich-vu chưa kiểm bằng tài khoản Admin; popup mời nâng cấp sau chuỗi 7 ngày / tổng kết tuần chưa kiểm trên trình duyệt; mobile 390 px; mockup.
+  - F3.28 Điều chỉnh gói: đã có trang quản trị /quan-tri/uu-dai và đã kiểm UI59, /quan-tri/dich-vu bằng Admin (30/11); còn popup mời nâng cấp sau chuỗi 7 ngày / tổng kết tuần chưa kiểm trên trình duyệt; mobile 390 px; mockup.
   - F3.29 Trang cá nhân hóa: chưa có mockup; /on-tap-ca-nhan và /phat-am-am-vi mới chỉ thấy trạng thái trống (tài khoản thử chưa có lỗi luyện tập / lần chấm phát âm); chưa kiểm mobile 390 px.
   - F4.1 E2E Playwright cho kịch bản demo.
   - F4.2 Responsive 360 px, bàn phím, focus, tương phản, giảm chuyển động (TC-18).
