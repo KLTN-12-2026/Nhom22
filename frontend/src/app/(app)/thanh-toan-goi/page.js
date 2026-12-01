@@ -228,7 +228,10 @@ export default function ThanhToanGoiPage() {
                   <button type="submit" className="btn btn-secondary">Áp dụng</button>
                   {appliedCode && <button type="button" className="btn btn-quiet" onClick={() => { setAppliedCode(''); setCode(''); }}>Bỏ mã</button>}
                 </form>
-                {quoteQuery.isError && <p className="notice notice-danger" role="alert">{quoteQuery.error.message}</p>}
+                {quoteQuery.isError && <p className="notice notice-danger" role="alert">{quoteQuery.error.fieldErrors?.find(e => e.field === 'maKhuyenMai')?.message || quoteQuery.error.message}</p>}
+                {appliedCode && quote && (quote.maKhuyenMai === appliedCode
+                  ? <p className="notice notice-success" role="status">Đã áp dụng mã {appliedCode}, giảm {formatPrice(quote.giamGia)}.</p>
+                  : <p className="notice" role="status">Mã {appliedCode} hợp lệ nhưng {quote.uuDaiHssv ? 'ưu đãi học sinh, sinh viên' : `khuyến mãi ${quote.tenKhuyenMai || quote.maKhuyenMai || 'đang chạy'}`} giảm nhiều hơn nên được áp dụng thay. Mỗi đơn chỉ dùng một ưu đãi.</p>)}
 
                 <h3 className={styles.sectionHeading}>Phương thức thanh toán</h3>
                 <div className={styles.vnpay}>

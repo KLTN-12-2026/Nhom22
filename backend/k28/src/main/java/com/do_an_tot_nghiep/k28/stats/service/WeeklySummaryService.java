@@ -84,7 +84,7 @@ public class WeeklySummaryService {
                         row.getTenBo(), row.getSoLanSai().intValue(), row.getSoLuot().intValue()))
                 .toList();
         List<RecommendationResponse> tuDaVuotQua = recommendations.progressed(userId, ketThuc);
-        int soTuMoi = Math.toIntExact(statistics.countNewCards(userId, batDau, ketThuc));
+        int soTuMoi = Math.toIntExact(statistics.countNewCards(userId, batDau, ketThuc, null));
 
         MucTieuTuanSau mucTieu = goal(overview, tuKho);
         return new WeeklySummaryResponse(

@@ -64,7 +64,14 @@ async function overview(req) {
     denNgay: range.den,
     boTheId,
     soTuDaHoc: new Set(counted.map(row => row.theId)).size,
+    soTuMoi: 0,
     soLuotOn: counted.length,
+    theoDanhGia: {
+      quen: counted.filter(row => row.danhGia === 'QUEN').length,
+      kho: counted.filter(row => row.danhGia === 'KHO').length,
+      nho: counted.filter(row => row.danhGia === 'NHO').length,
+      de: counted.filter(row => row.danhGia === 'DE').length
+    },
     tyLeNho: counted.length ? Math.round(counted.filter(row => row.danhGia !== 'QUEN').length / counted.length * 100) : null,
     baiLuyen: { soBai: attempts.length, soCauDung, tongSoCau, tyLeDung: tongSoCau ? Math.round(soCauDung / tongSoCau * 100) : null },
     tongPhut: Math.floor(Object.values(byDay).reduce((sum, day) => sum + day.ms, 0) / 60000),
