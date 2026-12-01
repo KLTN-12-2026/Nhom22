@@ -18,7 +18,7 @@
 | **S5** | 26/10–01/11 | Đợt 2 | Học SRS đầu-cuối | B2.1–B2.6 | F2.1–F2.4 | FR-06 · TC-05…10 | |
 | **S6** | 02/11–08/11 | Đợt 2 | Luyện tập, sổ tay, thống kê nền, quản trị nền, bảng điều khiển | B2.7–B2.12 | F2.5–F2.8, F2.1 (mở rộng) | FR-07, 08, 11, 13 · TC-09, 11, 17 | 🎯 **Demo Đợt 2** (08/11): học đầu-cuối · 📦 `DOT2` |
 | **S7** | 09/11–15/11 | Đợt 3 | Tác vụ nền, hạn mức, xưởng thẻ AI, TTS, thư viện mẫu 200–300 thẻ | B3.1, B3.2, B3.4a, B5.2a | F2.2 (tồn), F3.1, F3.5 (nghe) | FR-09, 10 · TC-12, 13 | |
-| **S8** | 16/11–22/11 | Đợt 3 | AI hỗ trợ + tự điền thẻ + ảnh AI, gợi ý có lý do, điểm/chuỗi, nhắc học, gói & thanh toán VNPay | B3.3, B3.5, B3.6, B3.7, B3.12a | F3.2–F3.4, F3.6, F3.7, F3.12 (UI55, UI57) | FR-08, 09, 12, 15 · TC-15, 21 | |
+| **S8** | 16/11–22/11 | Đợt 3 | AI hỗ trợ + tự điền thẻ (ảnh AI bỏ 01/12/2026), gợi ý có lý do, điểm/chuỗi, nhắc học, gói & thanh toán VNPay | B3.3, B3.5, B3.6, B3.7, B3.12a | F3.2–F3.4, F3.6, F3.7, F3.12 (UI55, UI57) | FR-08, 09, 12, 15 · TC-15, 21 | |
 | **S9** | 23/11–29/11 | Đợt 3 | Đánh giá phát âm, kiểm duyệt, tổng kết tuần, xóa dữ liệu, quản trị vận hành (gọn), lịch sử giao dịch + nhắc/hết hạn gói, quản lý thanh toán + doanh thu | B3.4b, B3.8–B3.11, B3.12b, B3.12c | F3.5, F3.8–F3.13 | FR-10, 11, 13, 14, 15 · TC-14, 16, 17, 22, 23, 24 | 🎯 **Demo Đợt 3** (29/11): đủ chức năng · 📦 `DOT3` |
 | **S10** | 30/11–06/12 | GĐ4 | Kiểm thử nghiệm thu, bảo mật, hiệu năng, sao lưu | B4.1–B4.5 | F4.1–F4.4 | TC-01…24 | 📦 `GD4` · Biên bản test/đo |
 | **S11** | 07/12–14/12 | GĐ5 | Triển khai, tài khoản demo, tài liệu, diễn tập; đóng băng mã từ 11/12 | B5.1, B5.2b, B5.3, B5.4 | F5.1–F5.4 | — | 🏁 **Bàn giao** (14/12) · 📦 `GD5` |
@@ -141,7 +141,7 @@ Cập nhật13/10/2026: [bàn giao chung](../ban-giao-cho%20fe/SPRINT_1_BAO_CAO_
 ### S8 · 16/11–22/11 · AI hỗ trợ, gợi ý, động lực, nhắc học, thanh toán — FR-08, FR-09, FR-12, FR-15
 | BE | API | FE | Màn hình |
 |---|---|---|---|
-| B3.3 Tác vụ AI khác (gọn) | `POST /ai/context-explanations`, `/ai/sentence-feedback`, `POST /ai/card-images` (X-04), `GET /ai/history`, `GET /me/service-quota` | F3.2, F3.3 | UI30, UI31 `/ai-viet-cau`, UI32 `/ai-lich-su`, nút "Gợi ý" tự điền trên UI16 (R-02), "Hoàn thiện với AI" + "Sinh ảnh AI" trên thẻ nháp UI29 (X-03, X-04) |
+| B3.3 Tác vụ AI khác (gọn) | `POST /ai/context-explanations`, `/ai/sentence-feedback`, ~~`POST /ai/card-images` (X-04)~~ (bỏ 01/12/2026), `GET /ai/history`, `GET /me/service-quota` | F3.2, F3.3 | UI30, UI31 `/ai-viet-cau`, UI32 `/ai-lich-su`, nút "Gợi ý" tự điền trên UI16 (R-02), "Hoàn thiện với AI" trên thẻ nháp UI29 (X-03; X-04 "Sinh ảnh AI" bỏ 01/12/2026) |
 | B3.5 Gợi ý có lý do | `GET /learning/recommendations` (+ `TIEN_BO`, R-04) | F3.4 | UI28 thẻ gợi ý trên UI12 và UI27 |
 | B3.6 Điểm, chuỗi, huy hiệu, thử thách (gọn) | `GET /rewards/history`, `GET /badges`, `GET /challenges` | F3.6 | UI38 `/thanh-tich`, chuỗi ngày + ngày đóng băng trên UI12 (R-03) |
 | B3.7 Thông báo & nhắc học (gọn) | `GET /notifications`, `PATCH /notifications/{id}` | F3.7 | UI39 chuông + `/thong-bao` |
@@ -245,7 +245,7 @@ Cập nhật13/10/2026: [bàn giao chung](../ban-giao-cho%20fe/SPRINT_1_BAO_CAO_
 | UI26 | Lịch sử bài luyện | `/luyen-tap-lich-su` | L | S6 |
 | UI27 | Sổ tay từ khó & cặp nhầm | `/so-tay` | L | S6 |
 | UI28 | Gợi ý có lý do | khối trên `/hom-nay`, `/so-tay`; trang riêng `/goi-y` | L | S8 |
-| UI29 | Xưởng thẻ AI (+ tải tệp, lưu bộ mới, hoàn thiện/ảnh AI từng thẻ: X-01…X-06) | `/ai-xuong-the` | L | S7 (X-03, X-04: S8) |
+| UI29 | Xưởng thẻ AI (+ tải tệp, lưu bộ mới, hoàn thiện từng thẻ: X-01…X-06, trừ X-04 đã bỏ) | `/ai-xuong-the` | L | S7 (X-03, X-04: S8) |
 | UI30 | Giải thích theo ngữ cảnh (+ tự điền thẻ trên UI16, R-02) | ngăn bên trên UI15/UI19 | L | S8 |
 | UI31 | Viết câu "dùng thử" | `/ai-viet-cau` | L | S8 |
 | UI32 | Lịch sử AI & hạn mức | `/ai-lich-su` | L | S8 |
@@ -316,7 +316,7 @@ Mỗi PR có một người review khác module. Kiểm thử và tài liệu l�
 
 - [ ] "Sửa câu tiếng Việt": giữ thiết kế viết câu tiếng Anh, AI giải thích tiếng Việt?
 - [ ] Bảng SRS §7.2 và trần 365 ngày.
-- [ ] Nhà cung cấp AI và phát âm (OpenAI / Azure Speech), ngân sách, hạn mức mặc định. AI văn bản: **OpenAI** (chốt 13/11/2026, B3.2; chưa có khóa thì dùng `FakeAiClient` nhãn "Mô phỏng"); hạn mức mặc định theo gói ở `han_muc_dich_vu` (B3.1); còn Azure Speech (mốc 16/11) và ngân sách.
+- [ ] Nhà cung cấp AI và phát âm (OpenAI / Azure Speech), ngân sách, hạn mức mặc định. AI văn bản: **DeepSeek `deepseek-flash`** (chốt 01/12/2026, thay OpenAI chốt 13/11/2026; TTS chuyển Azure Speech 01/12/2026; B3.2; chưa có khóa thì dùng `FakeAiClient` nhãn "Mô phỏng"); hạn mức mặc định theo gói ở `han_muc_dich_vu` (B3.1); còn Azure Speech (mốc 16/11) và ngân sách.
 - [ ] Chính sách xóa dữ liệu: thời hạn xử lý, dữ liệu đã chia sẻ.
 - [ ] Trần điểm/ngày (đề xuất 100) và điều kiện chuỗi ngày (≥ 5 lượt hợp lệ).
 

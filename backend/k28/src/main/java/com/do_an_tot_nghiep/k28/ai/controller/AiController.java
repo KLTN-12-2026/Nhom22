@@ -3,7 +3,6 @@ package com.do_an_tot_nghiep.k28.ai.controller;
 import com.do_an_tot_nghiep.k28.ai.dto.AiHistoryItem;
 import com.do_an_tot_nghiep.k28.ai.dto.AiHistoryQuery;
 import com.do_an_tot_nghiep.k28.ai.dto.AiRequestAcceptedResponse;
-import com.do_an_tot_nghiep.k28.ai.dto.CardImageRequest;
 import com.do_an_tot_nghiep.k28.ai.dto.ContextExplanationRequest;
 import com.do_an_tot_nghiep.k28.ai.dto.MucQuestionRequest;
 import com.do_an_tot_nghiep.k28.ai.dto.SentenceFeedbackRequest;
@@ -60,11 +59,6 @@ public class AiController {
     @PostMapping("/sentence-feedback")
     public ResponseEntity<AiRequestAcceptedResponse> feedback(@Valid @RequestBody SentenceFeedbackRequest request) {
         return accepted(tasks.feedback(currentUser.id(), request));
-    }
-
-    @PostMapping("/card-images")
-    public ResponseEntity<AiRequestAcceptedResponse> image(@Valid @RequestBody CardImageRequest request) {
-        return accepted(tasks.image(currentUser.id(), request));
     }
 
     @GetMapping("/history")

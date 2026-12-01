@@ -52,7 +52,7 @@ export function TrialPanel() {
     <h2 className="panel-title" id="trial-title">Dùng thử Premium</h2>
     <p className="small muted" style={{ marginBottom: 'var(--sp-4)' }}>
       {trial.message || (trial.eligible
-        ? 'Bạn đã học đều đặn. Mở 7 ngày Premium miễn phí: dạng bài nghe–viết, AI giải thích mọi câu sai, ảnh AI.'
+        ? 'Bạn đã học đều đặn. Mở 7 ngày Premium miễn phí: dạng bài nghe–viết, AI giải thích mọi câu sai, hội thoại AI.'
         : missingText(trial.missing))}
     </p>
     {trial.eligible && !trial.message && <TrialButton trial={trial} />}

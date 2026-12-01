@@ -243,6 +243,26 @@ class FR10TtsTest extends AbstractIntegrationTest {
         assertThat(used(learner)).isEqualTo(1);
     }
 
+    @Test
+    void tc14_listeningPracticeFallsBackToBrowserVoiceWhenTtsFails() throws Exception {
+        Learner learner = learner("RIENG_TU");
+        for (int i = 0; i < 5; i++) {
+            card(learner, "loi " + word() + " #mo-phong:LOI", null);
+        }
+
+        JsonNode practice = body(send(learner.session(), "/api/v1/practice/sessions",
+                Map.of("loaiBai", "NGHE_VIET", "soCau", 5)).andExpect(status().isCreated()));
+        JsonNode question = practice.get("cauHoi").get(0);
+        String path = "/api/v1/practice/sessions/" + practice.get("id").asText()
+                + "/questions/" + question.get("id").asText() + "/audio";
+        JsonNode file = body(mockMvc.perform(get(path).cookie(learner.session())).andExpect(status().isOk()));
+        assertThat(file.get("moPhong").asBoolean()).isTrue();
+        assertThat(file.get("downloadUrl").isNull()).isTrue();
+        assertThat(file.get("vanBanDoc").asText()).contains("#mo-phong:LOI");
+        assertThat(used(learner)).isZero();
+        assertThat(reserved(learner)).isZero();
+    }
+
     private String word() {
         return "w" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
     }

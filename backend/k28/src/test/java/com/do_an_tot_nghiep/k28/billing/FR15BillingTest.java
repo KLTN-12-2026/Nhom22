@@ -75,20 +75,18 @@ class FR15BillingTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$[0].giaThang").value(0))
                 .andExpect(jsonPath("$[0].gioiHanThe").value(300))
                 .andExpect(jsonPath("$[0].hanMucAiGiaiThich").value(2))
-                .andExpect(jsonPath("$[0].hanMucAnh").value(0))
+                .andExpect(jsonPath("$[0].hanMucAnh").doesNotExist())
                 .andExpect(jsonPath("$[0].hanMucPhatAm").value(3))
                 .andExpect(jsonPath("$[1].ma").value("PRO"))
                 .andExpect(jsonPath("$[1].giaThang").value(79000))
                 .andExpect(jsonPath("$[1].giaNam").value(599000))
                 .andExpect(jsonPath("$[1].gioiHanThe").value(5000))
                 .andExpect(jsonPath("$[1].hanMucAiGiaiThich").value(20))
-                .andExpect(jsonPath("$[1].hanMucAnh").value(0))
                 .andExpect(jsonPath("$[1].hanMucTts").value(150))
                 .andExpect(jsonPath("$[2].ma").value("PREMIUM"))
                 .andExpect(jsonPath("$[2].giaThang").value(129000))
                 .andExpect(jsonPath("$[2].giaNam").value(999000))
-                .andExpect(jsonPath("$[2].gioiHanThe").isEmpty())
-                .andExpect(jsonPath("$[2].hanMucAnh").value(10));
+                .andExpect(jsonPath("$[2].gioiHanThe").isEmpty());
     }
 
     @Test

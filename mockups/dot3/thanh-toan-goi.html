@@ -679,7 +679,6 @@
           <ul class="plan-features">
             ${feature(true, p.gioiHanThe == null ? '<strong>Không giới hạn</strong> thẻ' : `Tối đa <strong>${p.gioiHanThe.toLocaleString('vi-VN')} thẻ</strong>`)}
             ${feature(p.hanMucAi != null, p.hanMucAi != null ? `<strong>${p.hanMucAi}</strong> yêu cầu AI văn bản/ngày` : 'Không có AI văn bản')}
-            ${feature(p.hanMucAnh != null, p.hanMucAnh != null ? `<strong>${p.hanMucAnh}</strong> ảnh AI/ngày` : 'Không có ảnh AI')}
             ${feature(p.phatAm, p.phatAm ? `Đánh giá phát âm${p.hanMucPhatAm != null ? `, <strong>${p.hanMucPhatAm}</strong> lượt/ngày` : ''}` : 'Không có đánh giá phát âm')}
             ${feature(p.boMauCaoCap, p.boMauCaoCap ? 'Bộ mẫu cao cấp' : 'Không có bộ mẫu cao cấp')}
           </ul>

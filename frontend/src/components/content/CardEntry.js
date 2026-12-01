@@ -18,7 +18,7 @@ export function CardEntry({ card, number, deckId, publicDeck = false, showImages
       <div className={styles.body}>
         <div className={styles.head}>
           <span className="entry-word" lang="en">{card.tu}</span>
-          {card.amTuId ? <CardMedia {...media} role="AM_TU" compact /> : <SpeakButton text={card.tu} compact />}
+          {card.amTuId ? <CardMedia {...media} role="AM_TU" compact /> : <SpeakButton text={card.tu} cardId={card.id} compact />}
           {card.phienAm && <span className="entry-ipa" lang="en">{card.phienAm}</span>}
           {card.tuLoai && <span className="pos" lang="en">{card.tuLoai}</span>}
         </div>
@@ -28,7 +28,7 @@ export function CardEntry({ card, number, deckId, publicDeck = false, showImages
           <div className={styles.example}>
             <p className={styles.exampleEn} lang="en">
               <span>{card.viDuEn}</span>
-              {card.amCauId ? <CardMedia {...media} role="AM_CAU" compact /> : <SpeakButton sentence text={card.viDuEn} compact />}
+              {card.amCauId ? <CardMedia {...media} role="AM_CAU" compact /> : <SpeakButton sentence text={card.viDuEn} cardId={card.id} compact />}
             </p>
             {card.dichVi && <p className={styles.exampleVi}>{card.dichVi}</p>}
           </div>

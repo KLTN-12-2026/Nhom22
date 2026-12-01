@@ -49,7 +49,7 @@ function unitText(feature, value) {
   return value > 0 ? 'Có' : 'Không có';
 }
 
-const HIGHLIGHTS = ['CA_NHAN_HOA', 'HOI_THOAI_AI', 'PHAT_AM_CHUYEN_SAU', 'BAI_NANG_CAO', 'AI_GIAI_THICH', 'AI_SUA_CAU', 'AI_TAO_THE', 'PHAT_AM', 'ANH', 'LUYEN_TAP', 'THONG_KE_NANG_CAO', 'GIOI_HAN_THE'];
+const HIGHLIGHTS = ['CA_NHAN_HOA', 'HOI_THOAI_AI', 'PHAT_AM_CHUYEN_SAU', 'BAI_NANG_CAO', 'AI_GIAI_THICH', 'AI_SUA_CAU', 'AI_TAO_THE', 'PHAT_AM', 'LUYEN_TAP', 'THONG_KE_NANG_CAO', 'GIOI_HAN_THE'];
 
 export function UpgradeDialog() {
   const client = useQueryClient();

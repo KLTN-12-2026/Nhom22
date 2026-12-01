@@ -134,8 +134,8 @@ def main():
         if c is chi:
             if first_practice:
                 info["luyen1"] = practice(c, main_deck, "CHON_NGHIA", 2, "chi1")
-            img = c.call("POST", "/api/v1/ai/card-images", {"tu": "deadline", "nghia": "hạn chót #mo-phong:LOI"}, headers={"Idempotency-Key": f"demo-img-{c.key}"})
-            info["aiAnhLoi"] = img.get("requestId")
+            loi = c.call("POST", "/api/v1/ai/context-explanations", {"tu": "deadline #mo-phong:SAI_SCHEMA"}, headers={"Idempotency-Key": f"demo-ai-loi-{c.key}"})
+            info["aiLoi"] = loi.get("requestId")
         summary[c.email] = info
     time.sleep(3)
     print(json.dumps(summary, ensure_ascii=False, indent=2))

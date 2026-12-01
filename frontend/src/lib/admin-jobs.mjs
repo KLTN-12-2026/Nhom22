@@ -5,7 +5,6 @@ const STATE_TONE = { CHO: 'mute', DANG_CHAY: 'acc', LOI: 'bad', KHONG_XAC_DINH: 
 const TYPE_LABEL = {
   AI_TAO_THE: 'Tạo thẻ bằng AI',
   AI_TAC_VU: 'Yêu cầu AI',
-  AI_ANH_THE: 'Tạo ảnh thẻ',
   XOA_TAI_KHOAN: 'Xóa tài khoản',
 };
 const REF_LABEL = { yeuCauId: 'Yêu cầu AI', yeuCauAiId: 'Yêu cầu AI', nguoiDungId: 'Người dùng', yeuCauXoaId: 'Yêu cầu xóa', theId: 'Thẻ', boTheId: 'Bộ thẻ', hoiThoaiId: 'Hội thoại AI' };

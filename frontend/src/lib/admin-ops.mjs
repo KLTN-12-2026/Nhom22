@@ -17,13 +17,12 @@ export const TARGET_TYPE = { BO_THE: 'Bộ thẻ', THE_TU_VUNG: 'Thẻ', YEU_CAU
 
 export const REPORT_REASON = { SAI_NOI_DUNG: 'Sai nghĩa / thông tin', SAI_CHINH_TA: 'Sai chính tả, phiên âm', KHONG_PHU_HOP: 'Không phù hợp', SPAM: 'Spam / quảng cáo', BAN_QUYEN: 'Vi phạm bản quyền', KHAC: 'Lý do khác', ANH_DAI_DIEN_NHAY_CAM: 'Ảnh đại diện nhạy cảm', TEN_KHONG_PHU_HOP: 'Tên không phù hợp', MAO_DANH: 'Mạo danh', QUAY_ROI: 'Quấy rối' };
 
-export const SERVICE_TYPES = ['AI_TAO_THE', 'AI_GIAI_THICH', 'AI_SUA_CAU', 'ANH', 'TTS', 'PHAT_AM', 'LUYEN_TAP', 'HOI_THOAI'];
+export const SERVICE_TYPES = ['AI_TAO_THE', 'AI_GIAI_THICH', 'AI_SUA_CAU', 'TTS', 'PHAT_AM', 'LUYEN_TAP', 'HOI_THOAI'];
 
 export const SERVICE_INFO = {
   AI_TAO_THE: ['AI tạo thẻ', 'Xưởng thẻ AI: tạo thẻ từ đoạn văn'],
   AI_GIAI_THICH: ['AI giải thích', 'Nghĩa theo ngữ cảnh và giải thích câu sai'],
   AI_SUA_CAU: ['AI sửa câu', 'Nhận xét câu người học tự viết'],
-  ANH: ['Ảnh thẻ AI', 'Tạo ảnh minh họa cho thẻ'],
   TTS: ['Đọc phát âm', 'Âm thanh đọc từ và câu ví dụ'],
   PHAT_AM: ['Chấm phát âm', 'Đánh giá giọng đọc của người học'],
   LUYEN_TAP: ['Bài luyện tập', 'Số bài luyện tập tạo mới mỗi ngày, không tính luyện lại câu sai'],

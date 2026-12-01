@@ -315,7 +315,7 @@ function FlashcardSessionContent() {
                     <p className="face-label">{englishFront ? 'Mặt trước · nhớ lại nghĩa' : 'Mặt trước · nhớ lại từ tiếng Anh'}</p>
                     <div className="flipcard-word">
                       <span className={englishFront ? 'flash-word' : 'flash-mean'} lang={englishFront ? 'en' : 'vi'}>{englishFront ? the.tu : the.nghiaVi}</span>
-                      {englishFront && <SpeakButton text={the.tu} compact />}
+                      {englishFront && <SpeakButton text={the.tu} cardId={currentItem.theId} compact />}
                     </div>
                     {englishFront && the.phienAm && <p className="ipa">{the.phienAm}</p>}
                     {the.tuLoai && <p className="pos">{the.tuLoai}</p>}
@@ -325,13 +325,13 @@ function FlashcardSessionContent() {
                     <p className="face-label">Mặt sau</p>
                     <div className="flipcard-word">
                       <span className={englishFront ? 'flash-mean' : 'flash-word'} lang={englishFront ? 'vi' : 'en'}>{englishFront ? the.nghiaVi : the.tu}</span>
-                      {!englishFront && <SpeakButton text={the.tu} compact />}
+                      {!englishFront && <SpeakButton text={the.tu} cardId={currentItem.theId} compact />}
                     </div>
                     {englishFront ? <p className="flipcard-sub" lang="en">{the.tu}</p> : the.phienAm && <p className="ipa">{the.phienAm}</p>}
                     {the.viDuEn && (
                       <div className="flipcard-example">
                         <p className="example en" lang="en">“{the.viDuEn}”</p>
-                        <SpeakButton sentence text={the.viDuEn} compact />
+                        <SpeakButton sentence text={the.viDuEn} cardId={currentItem.theId} compact />
                       </div>
                     )}                  </div>
                 </div>

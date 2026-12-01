@@ -27,22 +27,22 @@ import tools.jackson.databind.json.JsonMapper;
 
 @Slf4j
 @Component
-@ConditionalOnProperty(name = "app.ai.provider", havingValue = "openai")
-public class OpenAiClient implements AiClient {
+@ConditionalOnProperty(name = "app.ai.provider", havingValue = "deepseek")
+public class DeepSeekClient implements AiClient {
 
     private final RestClient rest;
-    private final AiProperties.OpenAi props;
+    private final AiProperties.DeepSeek props;
     private final JsonMapper json;
 
-    public OpenAiClient(@Qualifier("openAiRestClient") RestClient rest, AiProperties props, JsonMapper json) {
+    public DeepSeekClient(@Qualifier("deepSeekRestClient") RestClient rest, AiProperties props, JsonMapper json) {
         this.rest = rest;
-        this.props = props.openai();
+        this.props = props.deepseek();
         this.json = json;
     }
 
     @Override
     public String nhaCungCap() {
-        return "openai";
+        return "deepseek";
     }
 
     @Override
@@ -60,51 +60,68 @@ public class OpenAiClient implements AiClient {
         } catch (ResourceAccessException e) {
             throw accessError(e);
         } catch (RestClientException e) {
-            log.warn("OpenAI call ended without a readable result: {}", e.getClass().getSimpleName());
+            log.warn("DeepSeek call ended without a readable result: {}", e.getClass().getSimpleName());
             throw new JobException(Kieu.KHONG_XAC_DINH, "MAT_KET_NOI");
         }
         return parse(raw);
     }
 
-    private Map<String, Object> body(AiRequest request) {
+    Map<String, Object> body(AiRequest request) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("model", props.model());
         body.put("temperature", props.temperature());
-        body.put("max_completion_tokens", props.maxOutputTokens());
+        body.put("max_tokens", props.maxOutputTokens());
+        body.put("thinking", Map.of("type", "disabled"));
         body.put("messages", List.of(
-                Map.of("role", "system", "content", request.systemPrompt()),
+                Map.of("role", "system", "content", systemPrompt(request)),
                 Map.of("role", "user", "content", request.userPrompt())));
-        body.put("response_format", Map.of(
-                "type", "json_schema",
-                "json_schema", Map.of("name", request.schemaName(), "strict", true, "schema", request.schema())));
+        body.put("response_format", Map.of("type", "json_object"));
         return body;
     }
 
-    private AiResponse parse(String raw) {
+    private String systemPrompt(AiRequest request) {
+        return request.systemPrompt()
+                + "\n\nChỉ trả về đúng một đối tượng JSON hợp lệ, không markdown, không văn bản ngoài JSON."
+                + "\nJSON phải khớp JSON Schema " + request.schemaName() + " sau, đủ mọi khóa bắt buộc:\n"
+                + json.writeValueAsString(request.schema());
+    }
+
+    AiResponse parse(String raw) {
         JsonNode root;
         try {
             root = json.readTree(raw == null ? "" : raw);
         } catch (JacksonException e) {
             throw new JobException(Kieu.LOI, "SAI_SCHEMA");
         }
-        JsonNode message = root.path("choices").path(0).path("message");
-        if (message.path("refusal").isString()) {
+        JsonNode choice = root.path("choices").path(0);
+        String finishReason = choice.path("finish_reason").isString() ? choice.path("finish_reason").asString() : "";
+        if ("content_filter".equals(finishReason)) {
             throw new JobException(Kieu.LOI, "NCC_TU_CHOI_ND");
         }
-        if (!message.path("content").isString()) {
+        if ("insufficient_system_resource".equals(finishReason)) {
+            throw new JobException(Kieu.THU_LAI, "NCC_LOI_5XX");
+        }
+        if ("length".equals(finishReason)) {
             throw new JobException(Kieu.LOI, "SAI_SCHEMA");
+        }
+        JsonNode content = choice.path("message").path("content");
+        if (!content.isString()) {
+            throw new JobException(Kieu.LOI, "SAI_SCHEMA");
+        }
+        if (content.asString().isBlank()) {
+            throw new JobException(Kieu.THU_LAI, "NCC_RONG");
         }
         JsonNode usage = root.path("usage");
         return new AiResponse(
-                message.path("content").asString(),
+                content.asString(),
                 root.path("model").isString() ? root.path("model").asString() : props.model(),
                 root.path("id").isString() ? root.path("id").asString() : null,
                 usage.path("prompt_tokens").isIntegralNumber() ? usage.path("prompt_tokens").asInt() : null,
                 usage.path("completion_tokens").isIntegralNumber() ? usage.path("completion_tokens").asInt() : null);
     }
 
-    private JobException statusError(int status) {
-        log.warn("OpenAI returned HTTP {}", status);
+    static JobException statusError(int status) {
+        log.warn("DeepSeek returned HTTP {}", status);
         if (status == 429 || status == 408 || status == 409) {
             return new JobException(Kieu.THU_LAI, "NCC_GIOI_HAN");
         }
@@ -113,6 +130,9 @@ public class OpenAiClient implements AiClient {
         }
         if (status == 401 || status == 403) {
             return new JobException(Kieu.LOI, "NCC_XAC_THUC");
+        }
+        if (status == 402) {
+            return new JobException(Kieu.LOI, "NCC_HET_SO_DU");
         }
         return new JobException(Kieu.LOI, "NCC_TU_CHOI");
     }
@@ -127,7 +147,7 @@ public class OpenAiClient implements AiClient {
                 return new JobException(Kieu.KHONG_XAC_DINH, "TIMEOUT");
             }
         }
-        log.warn("OpenAI connection broke: {}", e.getClass().getSimpleName());
+        log.warn("DeepSeek connection broke: {}", e.getClass().getSimpleName());
         return new JobException(Kieu.KHONG_XAC_DINH, "MAT_KET_NOI");
     }
 }

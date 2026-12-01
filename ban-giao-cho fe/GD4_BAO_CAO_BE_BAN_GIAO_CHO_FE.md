@@ -8,6 +8,8 @@
 | FE làm tương ứng | F4.1–F4.4, chuẩn bị F5.1–F5.2 (`roadmap/TienDoDuKien_fronend.md` GĐ4, GĐ5) |
 | Báo cáo trước | [SPRINT_3](SPRINT_3_BAO_CAO_BE_BAN_GIAO_CHO_FE.md); hợp đồng chung (lỗi, CSRF, phân trang) xem [SPRINT_1](SPRINT_1_BAO_CAO_BE_BAN_GIAO_CHO_FE.md) |
 
+> **Cập nhật 01/12/2026 (đổi nhà cung cấp AI, bỏ ảnh AI):** AI văn bản chạy bằng DeepSeek `deepseek-flash` (`AI_PROVIDER=deepseek`, `DEEPSEEK_API_KEY`; TK §14.4), hợp đồng API AI không đổi, `nhaCungCap` thật là `deepseek`. Bỏ hẳn sinh ảnh AI (X-04, Google Imagen): xóa `POST /api/v1/ai/card-images`, `loai` `ANH_THE` khỏi `GET /ai/requests/{id}` và `GET /ai/history?loai=`, loại hạn mức `ANH` khỏi `GET /me/service-quota`, `GET /admin/service-quotas`, `GET /admin/service-usage`, và trường `hanMucAnh` khỏi `GET /billing/plans` (migration V59). Giọng đọc TTS chuyển sang Azure (`AzureTtsClient`, `TTS_PROVIDER=azure`, giọng `en-US-AvaNeural`, dùng chung `AZURE_SPEECH_KEY` với chấm phát âm); OpenAI TTS còn là tùy chọn. Hợp đồng `GET /cards/{id}/audio` không đổi. FE đã bỏ ảnh AI khỏi bảng gói, quyền lợi, quản trị dịch vụ, nhãn job. Các mục lịch sử bên dưới nhắc OpenAI/ảnh AI là trạng thái tại ngày ghi.
+
 > **Đọc nhanh:** GD4 **không thêm API**. FE cần: (1) đọc header `X-Request-Id` để hiển thị khi báo lỗi, (2) dùng dữ liệu demo B5.2b cho E2E và kiểm màn hình, (3) build production theo `frontend/Dockerfile` sau Nginx cùng tên miền với `/api`.
 
 ---
@@ -25,7 +27,7 @@
 | B5.2b Dữ liệu demo (sớm) | ✅ `scripts/demo/seed_demo.py` | F4.1, F5.2 | Dùng tài khoản mục 7 |
 | B5.3 Tài liệu (sớm) | ✅ [docs/api/openapi.json](../docs/api/openapi.json), [huong-dan/](../huong-dan/README.md) | F5.3 | Thêm hướng dẫn sử dụng có ảnh vào `huong-dan/` (phần FE) |
 
-**Chưa có:** B5.4 diễn tập demo (cần FE xong F5.x). Dịch vụ thật OpenAI, Azure Speech, VNPay, Imagen vẫn chạy mô phỏng (`moPhong: true`) đến khi có khóa; client Imagen đã có code (17/11/2026).
+**Chưa có:** B5.4 diễn tập demo (cần FE xong F5.x). Dịch vụ thật DeepSeek (AI văn bản), Azure Speech (giọng đọc + chấm phát âm), VNPay vẫn chạy mô phỏng (`moPhong: true`) đến khi có khóa. Ảnh AI (Imagen) đã bỏ 01/12/2026.
 
 ## 2. Chạy BE
 
@@ -123,7 +125,7 @@ Mật khẩu chung `Vocab@12345`.
 
 | Tài khoản | Gói | Màn hình nên thử |
 |---|---|---|
-| `admin@vocab.local` | Admin | UI49 kiểm duyệt (báo cáo của An), UI51 dịch vụ (ca ảnh AI lỗi của Chi), UI58/UI59 doanh thu (thêm profile `demo`) |
+| `admin@vocab.local` | Admin | UI49 kiểm duyệt (báo cáo của An), UI51 dịch vụ (ca AI giải thích lỗi của Chi, từ 01/12/2026), UI58/UI59 doanh thu (thêm profile `demo`) |
 | `an@vocab.local` | `PRO` | UI12 bảng điều khiển, UI19 phiên học, sổ tay từ khó, cặp dễ nhầm, UI29 xưởng thẻ AI (bản nháp đang chờ lưu) |
 | `binh@vocab.local` | `PREMIUM` | Kế hoạch hôm nay với thẻ quá hạn, cứu lịch ôn (TC-10) |
 | `chi@vocab.local` | `PRO` | Lịch sử AI có một yêu cầu ảnh lỗi, lịch sử luyện tập |
@@ -143,8 +145,7 @@ Kiểm gói hết hạn/402 (UI55, banner `AppShell`): làm theo `backend/k28/sc
 | Việc | Khi nào | Ảnh hưởng FE |
 |---|---|---|
 | B5.4 diễn tập demo 10 bước | Sau F5.1–F5.3 | FE cùng diễn tập |
-| OpenAI/Azure/VNPay thật | Khi có khóa | Kết quả bỏ nhãn "Mô phỏng" (`moPhong: false`); hợp đồng API không đổi |
-| Ảnh Imagen thật | Khi có `GOOGLE_AI_API_KEY` (code xong 17/11/2026) | `POST /ai/card-images` giữ nguyên hợp đồng; ảnh thật PNG 512×512, `moPhong: false` |
+| DeepSeek/Azure (TTS + phát âm)/VNPay thật | Khi có khóa | Kết quả bỏ nhãn "Mô phỏng" (`moPhong: false`); hợp đồng API không đổi |
 
 ## 10. Lưu ý và kiểm chứng
 

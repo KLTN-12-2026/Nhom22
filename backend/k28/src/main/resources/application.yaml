@@ -66,13 +66,13 @@ app:
     zone: ${QUOTA_ZONE:Asia/Ho_Chi_Minh}
   ai:
     provider: ${AI_PROVIDER:fake}
-    openai:
-      base-url: ${OPENAI_BASE_URL:https://api.openai.com/v1}
-      api-key: ${OPENAI_API_KEY:}
-      model: ${OPENAI_MODEL:gpt-4o-mini}
+    deepseek:
+      base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com}
+      api-key: ${DEEPSEEK_API_KEY:}
+      model: ${DEEPSEEK_MODEL:deepseek-flash}
       connect-timeout: 5s
-      read-timeout: 60s
-      max-output-tokens: 6000
+      read-timeout: 90s
+      max-output-tokens: 8000
       temperature: 0.2
     fake:
       che-do: ${AI_FAKE_MODE:THANH_CONG}
@@ -83,25 +83,23 @@ app:
       max-the: 50
       max-tep-bytes: 1048576
       max-tu-moi-the: 6
-    image:
-      provider: ${IMAGE_PROVIDER:fake}
-      max-bytes: 2097152
-      imagen:
-        base-url: ${IMAGEN_BASE_URL:https://generativelanguage.googleapis.com/v1beta}
-        api-key: ${GOOGLE_AI_API_KEY:}
-        model: ${IMAGEN_MODEL:imagen-4.0-generate-001}
-        kich-thuoc: 512
-        connect-timeout: 5s
-        read-timeout: 60s
   tts:
     provider: ${TTS_PROVIDER:fake}
+    base-url: ${OPENAI_BASE_URL:https://api.openai.com/v1}
+    api-key: ${OPENAI_API_KEY:}
     model: ${TTS_MODEL:gpt-4o-mini-tts}
     giong: ${TTS_VOICE:alloy}
     ngon-ngu: en
     phien-ban: tts-v1
     max-ky-tu: 300
     max-bytes: 2097152
+    connect-timeout: 5s
     read-timeout: 20s
+    azure:
+      region: ${AZURE_SPEECH_REGION:southeastasia}
+      api-key: ${AZURE_SPEECH_KEY:}
+      giong: ${AZURE_TTS_VOICE:en-US-AvaNeural}
+      dinh-dang: audio-24khz-48kbitrate-mono-mp3
     fake:
       che-do: ${TTS_FAKE_MODE:THANH_CONG}
       do-tre: 0s

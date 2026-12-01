@@ -14,8 +14,7 @@ import org.mapstruct.Mapper;
 public interface BillingMapper {
 
     PlanResponse toResponse(GoiDichVu goi, Integer hanMucAiTaoThe, Integer hanMucAiGiaiThich, Integer hanMucAiSuaCau,
-                            Integer hanMucAnh, Integer hanMucPhatAm, Integer hanMucTts, Integer hanMucLuyenTap,
-                            Integer hanMucHoiThoai);
+                            Integer hanMucPhatAm, Integer hanMucTts, Integer hanMucLuyenTap, Integer hanMucHoiThoai);
 
     TransactionResponse toResponse(GiaoDichThanhToan giaoDich, String tenGoi);
 

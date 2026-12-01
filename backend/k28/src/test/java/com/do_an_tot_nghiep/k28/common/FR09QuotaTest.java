@@ -90,13 +90,13 @@ class FR09QuotaTest extends AbstractIntegrationTest {
     void setLimits() {
         jdbc.update("DELETE FROM tac_vu_nen");
         setLimit("AI_TAO_THE", 5);
-        setLimit("ANH", 2);
+        setLimit("AI_SUA_CAU", 2);
     }
 
     @AfterEach
     void restoreLimits() {
         setLimit("AI_TAO_THE", 20);
-        setLimit("ANH", 10);
+        setLimit("AI_SUA_CAU", 10);
     }
 
     private void setLimit(String loai, int value) {
@@ -178,17 +178,17 @@ class FR09QuotaTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void tc12_imageQuotaIsSeparateFromTextQuota() {
+    void tc12_sentenceQuotaIsSeparateFromCardQuota() {
         Long userId = newUser();
-        reserve(userId, LoaiDichVu.ANH);
-        reserve(userId, LoaiDichVu.ANH);
+        reserve(userId, LoaiDichVu.AI_SUA_CAU);
+        reserve(userId, LoaiDichVu.AI_SUA_CAU);
 
-        assertThatThrownBy(() -> reserve(userId, LoaiDichVu.ANH))
+        assertThatThrownBy(() -> reserve(userId, LoaiDichVu.AI_SUA_CAU))
                 .isInstanceOfSatisfying(ApiException.class,
                         e -> assertThat(e.getErrorCode()).isEqualTo(ErrorCode.RATE_LIMITED));
         reserve(userId, LoaiDichVu.AI_TAO_THE);
 
-        assertThat(total(userId, "ANH", "so_giu")).isEqualTo(2);
+        assertThat(total(userId, "AI_SUA_CAU", "so_giu")).isEqualTo(2);
         assertThat(total(userId, "AI_TAO_THE", "so_giu")).isEqualTo(1);
     }
 

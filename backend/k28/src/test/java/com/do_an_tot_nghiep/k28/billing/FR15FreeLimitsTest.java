@@ -96,7 +96,7 @@ class FR15FreeLimitsTest extends AbstractIntegrationTest {
         assertThat(item(quota, "AI_TAO_THE").get("gioiHan").asInt()).isEqualTo(1);
         assertThat(item(quota, "AI_GIAI_THICH").get("gioiHan").asInt()).isEqualTo(2);
         assertThat(item(quota, "AI_SUA_CAU").get("gioiHan").asInt()).isEqualTo(1);
-        assertThat(item(quota, "ANH").get("gioiHan").asInt()).isZero();
+        assertThat(quota.toString()).doesNotContain("\"ANH\"");
 
         send(free, post("/api/v1/ai/context-explanations"), Map.of("tu", "receipt")).andExpect(status().isAccepted());
         send(free, post("/api/v1/ai/context-explanations"), Map.of("tu", "invoice")).andExpect(status().isAccepted());
@@ -126,7 +126,7 @@ class FR15FreeLimitsTest extends AbstractIntegrationTest {
         assertThat(item(plans, "FREE", "ma").get("baiNangCao").asBoolean()).isFalse();
         assertThat(item(plans, "FREE", "ma").get("hanMucLuyenTap").asInt()).isEqualTo(15);
         assertThat(item(plans, "PRO", "ma").get("baiNangCao").asBoolean()).isTrue();
-        assertThat(item(plans, "PRO", "ma").get("hanMucAnh").asInt()).isZero();
+        assertThat(item(plans, "PRO", "ma").has("hanMucAnh")).isFalse();
         assertThat(item(plans, "PREMIUM", "ma").get("hanMucAiGiaiThich").asInt()).isEqualTo(40);
     }
 

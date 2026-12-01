@@ -1,11 +1,9 @@
 package com.do_an_tot_nghiep.k28.ai.service;
 
 import com.do_an_tot_nghiep.k28.ai.client.AiClient;
-import com.do_an_tot_nghiep.k28.ai.client.ImageClient;
 import com.do_an_tot_nghiep.k28.ai.dto.AiHistoryItem;
 import com.do_an_tot_nghiep.k28.ai.dto.AiHistoryQuery;
 import com.do_an_tot_nghiep.k28.ai.dto.AiRequestAcceptedResponse;
-import com.do_an_tot_nghiep.k28.ai.dto.CardImageRequest;
 import com.do_an_tot_nghiep.k28.ai.dto.ContextExplanationRequest;
 import com.do_an_tot_nghiep.k28.ai.dto.MistakeExplanationInput;
 import com.do_an_tot_nghiep.k28.ai.dto.MucQuestionRequest;
@@ -39,13 +37,10 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class AiTaskService {
 
-    public static final String PHIEN_BAN_ANH = "card-image-v1";
-
     private final YeuCauAiRepository requests;
     private final QuotaService quota;
     private final JobService jobs;
     private final AiClient aiClient;
-    private final ImageClient imageClient;
     private final AiRequestMapper mapper;
     private final EntitlementService entitlements;
     private final SentenceMemory memory;
@@ -55,7 +50,7 @@ public class AiTaskService {
         String nguCanh = request.nguCanh() == null || request.nguCanh().isBlank() ? null : request.nguCanh();
         return enqueue(userId, LoaiYeuCauAi.NGU_CANH, LoaiDichVu.AI_GIAI_THICH, AiTaskPrompt.PHIEN_BAN_NGU_CANH,
                 aiClient.nhaCungCap(), AiTaskJobHandler.LOAI,
-                request.tu().strip(), nguCanh, null, null);
+                request.tu().strip(), nguCanh, null);
     }
 
     @Transactional
@@ -81,14 +76,14 @@ public class AiTaskService {
         return enqueue(userId, LoaiYeuCauAi.SUA_CAU, LoaiDichVu.AI_SUA_CAU,
                 loiHayGap == null ? AiTaskPrompt.PHIEN_BAN_SUA_CAU : AiTaskPrompt.PHIEN_BAN_SUA_CAU_NHO_LOI,
                 aiClient.nhaCungCap(), AiTaskJobHandler.LOAI,
-                request.tu().strip(), loiHayGap, request.cau().strip(), null);
+                request.tu().strip(), loiHayGap, request.cau().strip());
     }
 
     @Transactional
     public AiRequestAcceptedResponse personalReview(Long userId, String hoSo, String inputRef) {
         return enqueue(userId, LoaiYeuCauAi.ON_TAP_CA_NHAN, LoaiDichVu.AI_GIAI_THICH,
                 AiTaskPrompt.PHIEN_BAN_ON_TAP_CA_NHAN, aiClient.nhaCungCap(), AiTaskJobHandler.LOAI,
-                inputRef, hoSo, null, null);
+                inputRef, hoSo, null);
     }
 
     @Transactional(readOnly = true)
@@ -102,14 +97,6 @@ public class AiTaskService {
         public boolean thatBai() {
             return trangThai == TrangThaiYeuCauAi.LOI || trangThai == TrangThaiYeuCauAi.KHONG_XAC_DINH;
         }
-    }
-
-    @Transactional
-    public AiRequestAcceptedResponse image(Long userId, CardImageRequest request) {
-        String nghia = request.nghia() == null || request.nghia().isBlank() ? null : request.nghia().strip();
-        return enqueue(userId, LoaiYeuCauAi.ANH_THE, LoaiDichVu.ANH, PHIEN_BAN_ANH,
-                imageClient.nhaCungCap(), CardImageJobHandler.LOAI,
-                request.tu().strip(), null, null, nghia);
     }
 
     @Transactional
@@ -152,10 +139,10 @@ public class AiTaskService {
 
     private AiRequestAcceptedResponse enqueue(Long userId, LoaiYeuCauAi loai, LoaiDichVu hanMuc, String phienBan,
                                               String nhaCungCap, String jobLoai,
-                                              String tu, String nguCanh, String cau, String nghia) {
+                                              String tu, String nguCanh, String cau) {
         GiuCho giuCho = quota.giuCho(userId, hanMuc);
         YeuCauAi yeuCau = requests.saveAndFlush(YeuCauAi.moi(userId, loai, tu, phienBan, nhaCungCap, giuCho));
-        jobs.enqueue(jobLoai, new AiTaskPayload(yeuCau.getId(), tu, nguCanh, cau, nghia, null, null));
+        jobs.enqueue(jobLoai, new AiTaskPayload(yeuCau.getId(), tu, nguCanh, cau, null, null, null));
         return new AiRequestAcceptedResponse(yeuCau.getId().toString(), yeuCau.getTrangThai());
     }
 }

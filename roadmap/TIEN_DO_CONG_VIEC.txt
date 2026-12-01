@@ -65,7 +65,7 @@ Cập nhật: 30/11/2026. Nhánh làm việc: huynh_gia_pho_be. Nguồn số li�
 ======================================================================
 4. VIỆC NÊN LÀM TIẾP (theo thứ tự)
 ======================================================================
-  1. Gắn khóa OPENAI_API_KEY và AZURE_SPEECH_KEY, chạy mỗi tính năng AI/phát âm một lần thật rồi tick B3.2, B3.3, B3.4a, B3.4b; xác nhận âm vị Azure cho B3.29. Demo nên đặt app.speech.provider=azure.
+  1. Gắn khóa DEEPSEEK_API_KEY (AI văn bản, AI_PROVIDER=deepseek), và AZURE_SPEECH_KEY (dùng cho cả TTS_PROVIDER=azure và SPEECH_PROVIDER=azure), chạy mỗi tính năng AI/phát âm một lần thật rồi tick B3.2, B3.3, B3.4a, B3.4b; xác nhận âm vị Azure cho B3.29. Demo nên đặt app.speech.provider=azure.
   2. Xác thực connector Postman, chạy /postman-sync cho B3.14…B3.29.
   3. Viết test TC-28 cho phiếu hỗ trợ (B3.25).
   4. Cập nhật mockup Ghép từ theo lưới thẻ (người dùng đã xác nhận giao diện 30/11/2026).

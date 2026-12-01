@@ -82,7 +82,6 @@ public class BillingService {
                     Map<LoaiDichVu, Integer> hanMuc = quota.hanMucNgay(goi.getMa());
                     return mapper.toResponse(goi, hanMuc.get(LoaiDichVu.AI_TAO_THE),
                             hanMuc.get(LoaiDichVu.AI_GIAI_THICH), hanMuc.get(LoaiDichVu.AI_SUA_CAU),
-                            hanMuc.get(LoaiDichVu.ANH),
                             hanMuc.get(LoaiDichVu.PHAT_AM), hanMuc.get(LoaiDichVu.TTS),
                             hanMuc.get(LoaiDichVu.LUYEN_TAP), hanMuc.get(LoaiDichVu.HOI_THOAI));
                 })
