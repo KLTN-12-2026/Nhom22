@@ -16,6 +16,7 @@ import com.do_an_tot_nghiep.k28.stats.dto.OverviewQuery;
 import com.do_an_tot_nghiep.k28.stats.dto.SkillStatResponse;
 import com.do_an_tot_nghiep.k28.stats.dto.SkillsQuery;
 import com.do_an_tot_nghiep.k28.stats.dto.StatisticsOverviewResponse;
+import com.do_an_tot_nghiep.k28.stats.dto.TheoDanhGiaResponse;
 import com.do_an_tot_nghiep.k28.stats.dto.TheoNgayResponse;
 import com.do_an_tot_nghiep.k28.stats.repository.AttemptStatRow;
 import com.do_an_tot_nghiep.k28.stats.repository.ReviewStatRow;
@@ -108,6 +109,8 @@ public class StatisticsService {
         int soCauDung = attempts.stream().mapToInt(AttemptStatRow::soCauDung).sum();
         int tongSoCau = attempts.stream().mapToInt(AttemptStatRow::tongSoCau).sum();
         long soNho = reviews.stream().filter(row -> row.danhGia() != DanhGia.QUEN).count();
+        Map<DanhGia, Long> theoDanhGia = reviews.stream()
+                .collect(Collectors.groupingBy(ReviewStatRow::danhGia, Collectors.counting()));
 
         return new StatisticsOverviewResponse(
                 zone.getId(),
@@ -115,8 +118,14 @@ public class StatisticsService {
                 denNgay,
                 boTheId == null ? null : String.valueOf(boTheId),
                 Math.toIntExact(reviews.stream().map(ReviewStatRow::theId).distinct().count()),
+                Math.toIntExact(statistics.countNewCards(userId, batDau, ketThuc, boTheId)),
                 reviews.size(),
                 MasteryCalculator.percent(soNho, reviews.size()),
+                new TheoDanhGiaResponse(
+                        Math.toIntExact(theoDanhGia.getOrDefault(DanhGia.QUEN, 0L)),
+                        Math.toIntExact(theoDanhGia.getOrDefault(DanhGia.KHO, 0L)),
+                        Math.toIntExact(theoDanhGia.getOrDefault(DanhGia.NHO, 0L)),
+                        Math.toIntExact(theoDanhGia.getOrDefault(DanhGia.DE, 0L))),
                 new BaiLuyenStatsResponse(
                         attempts.size(), soCauDung, tongSoCau, MasteryCalculator.percent(soCauDung, tongSoCau)),
                 theoNgay.stream().mapToInt(TheoNgayResponse::soPhut).sum(),

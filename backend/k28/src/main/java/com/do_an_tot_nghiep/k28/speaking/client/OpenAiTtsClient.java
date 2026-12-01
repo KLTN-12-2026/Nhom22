@@ -68,18 +68,9 @@ public class OpenAiTtsClient implements TtsClient {
             log.warn("OpenAI TTS call ended without a readable result: {}", e.getClass().getSimpleName());
             throw new TtsException("MAT_KET_NOI");
         }
-        if (!isMp3(audio) || audio.length > props.maxBytes()) {
+        if (!TtsResult.laMp3(audio) || audio.length > props.maxBytes()) {
             throw new TtsException("SAI_DINH_DANG");
         }
         return new TtsResult(audio, MIME_TYPE, false);
-    }
-
-    private boolean isMp3(byte[] audio) {
-        if (audio == null || audio.length < 4) {
-            return false;
-        }
-        boolean id3 = audio[0] == 'I' && audio[1] == 'D' && audio[2] == '3';
-        boolean frame = (audio[0] & 0xFF) == 0xFF && (audio[1] & 0xE0) == 0xE0;
-        return id3 || frame;
     }
 }

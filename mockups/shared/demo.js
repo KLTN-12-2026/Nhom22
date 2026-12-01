@@ -476,7 +476,7 @@
   }
   function planView(p) {
     const q = (loai) => { const row = quotaStore().find((x) => x.goiMa === p.ma && x.loai === loai); return row ? row.soLuotNgay : null; };
-    return { ma: p.ma, ten: p.ten, giaThang: p.giaThang, giaNam: p.giaNam, gioiHanThe: p.gioiHanThe, phatAm: p.phatAm, boMauCaoCap: p.boMauCaoCap, hanMucAi: q("AI"), hanMucAnh: q("ANH"), hanMucPhatAm: q("PHAT_AM") };
+    return { ma: p.ma, ten: p.ten, giaThang: p.giaThang, giaNam: p.giaNam, gioiHanThe: p.gioiHanThe, phatAm: p.phatAm, boMauCaoCap: p.boMauCaoCap, hanMucAi: q("AI"), hanMucPhatAm: q("PHAT_AM") };
   }
   function expireOrders(now, userId) {
     let n = 0;
@@ -1388,7 +1388,7 @@
     const ketQua = !done ? null : r.loai === "TAO_THE" ? { soThe: r.banNhap.length, soBoQua: 0, soTrung: r.banNhap.filter((x) => x.trung).length } : JSON.parse(JSON.stringify(r.ketQua || null));
     return { id: r.id, loai: r.loai, trangThai: r.trangThai, maLoi: r.maLoi, moPhong: true, nhaCungCap: r.nhaCungCap, model: r.model, phienBanPrompt: r.phienBanPrompt, createdAt: r.createdAt, anKiemDuyet: !!r.anKiemDuyet, banNhap: done && r.loai === "TAO_THE" ? r.banNhap.map((x) => Object.assign({}, x)) : [], ketQua };
   }
-  const aiGroup = (loai) => loai === "ANH_THE" ? "ANH" : "AI";
+  const aiGroup = () => "AI";
   function planOf(u) { const s = billing().subs[u.id]; return liveSub(s, Date.now()) ? s.goiMa : null; }
   function quotaLimit(u, loai) { const goi = planOf(u); const row = goi && quotaStore().find((x) => x.goiMa === goi && x.loai === loai); return row ? row.soLuotNgay : 0; }
   function aiUsage(u, nhom, ngay) {
@@ -1399,7 +1399,7 @@
     const ngay = localDate(Date.now(), AI_DRAFT.zone), x = aiUsage(u, nhom, ngay);
     if (flags.aiQuotaFull || x.soDung + x.soGiu >= quotaLimit(u, nhom)) {
       const reset = startOfLocalDay(Date.now(), AI_DRAFT.zone) + DAY;
-      throw new ApiError(429, "RATE_LIMITED", nhom === "ANH" ? "Bạn đã dùng hết lượt tạo ảnh AI hôm nay, vui lòng thử lại vào ngày mai" : "Bạn đã dùng hết lượt AI hôm nay, vui lòng thử lại vào ngày mai", [], { retryAfter: Math.max(1, Math.ceil((reset - Date.now()) / 1000)) });
+      throw new ApiError(429, "RATE_LIMITED", "Bạn đã dùng hết lượt AI hôm nay, vui lòng thử lại vào ngày mai", [], { retryAfter: Math.max(1, Math.ceil((reset - Date.now()) / 1000)) });
     }
     return ngay;
   }
@@ -2145,7 +2145,7 @@
     ["GET", /^\/ai\/history$/, (m, b, q) => {
       const u = requireMe(); const errors = [];
       const [p, size] = pageParams(q, errors);
-      if (q.loai && !["TAO_THE", "NGU_CANH", "SUA_CAU", "ANH_THE"].includes(q.loai)) errors.push(fe("loai", "Giá trị không hợp lệ"));
+      if (q.loai && !["TAO_THE", "NGU_CANH", "SUA_CAU"].includes(q.loai)) errors.push(fe("loai", "Giá trị không hợp lệ"));
       if (errors.length) bad(errors);
       const list = aiStore().aiRequests.filter((r) => r.uid === u.id && (!q.loai || r.loai === q.loai)).map(aiAdvance).sort((a, c) => c.createdAt.localeCompare(a.createdAt) || Number(c.id) - Number(a.id));
       const inputRef = (r) => r.loai === "TAO_THE" ? (r.doanVan ? "TEXT:" + (r.doanVan.length * 2654435761 % 4294967296).toString(16).padStart(8, "0") + "00000000" : "FILE:" + r.tepId) : r.tu;
@@ -2154,9 +2154,9 @@
     ["GET", /^\/me\/service-quota$/, () => {
       const u = requireMe(), now = Date.now(), ngay = localDate(now, AI_DRAFT.zone);
       const pron = (db.pronunciations || []).filter((x) => x.uid === u.id && localDate(Date.parse(x.createdAt), AI_DRAFT.zone) === ngay).length;
-      const hanMuc = ["AI", "ANH", "TTS", "PHAT_AM"].map((loai) => {
+      const hanMuc = ["AI", "TTS", "PHAT_AM"].map((loai) => {
         const gioiHan = quotaLimit(u, loai);
-        const x = loai === "AI" || loai === "ANH" ? aiUsage(u, loai, ngay) : { soDung: loai === "PHAT_AM" ? pron : 0, soGiu: 0 };
+        const x = loai === "AI" ? aiUsage(u, loai, ngay) : { soDung: loai === "PHAT_AM" ? pron : 0, soGiu: 0 };
         return { loai, gioiHan, soDung: x.soDung, soGiu: x.soGiu, conLai: Math.max(0, gioiHan - x.soDung - x.soGiu) };
       });
       return { goiMa: planOf(u), ngay, datLaiAt: iso(startOfLocalDay(now, AI_DRAFT.zone) + DAY), hanMuc };
@@ -2422,10 +2422,10 @@
       if (tuNgay > denNgay) bad([fe("denNgay", "Ngày kết thúc phải từ ngày bắt đầu trở đi")]);
       if ((Date.parse(denNgay) - Date.parse(tuNgay)) / DAY >= 90) bad([fe("tuNgay", "Chọn khoảng tối đa 90 ngày")]);
       const ai = aiStore().aiRequests.filter((r) => r.ngay >= tuNgay && r.ngay <= denNgay);
-      const base = { AI: [26, 1, 9, 2, 1], ANH: [8, 0, 4, 1, 0], PHAT_AM: [6, 0, 3, null, null], TTS: [14, 0, 6, null, null] };
+      const base = { AI: [26, 1, 9, 2, 1], PHAT_AM: [6, 0, 3, null, null], TTS: [14, 0, 6, null, null] };
       return {
         muiGio: zone, tuNgay, denNgay,
-        dichVu: ["AI", "ANH", "PHAT_AM", "TTS"].map((loai) => {
+        dichVu: ["AI", "PHAT_AM", "TTS"].map((loai) => {
           const [dung, giu, nguoi, loi, kxd] = base[loai];
           const mine = loai === "AI" ? ai : [];
           return {
@@ -2890,7 +2890,7 @@
   }
   function quotaStore() {
     if (!db.serviceQuotas) {
-      const rows = [["PREMIUM", "AI", 100], ["PREMIUM", "ANH", 30], ["PREMIUM", "PHAT_AM", 100], ["PREMIUM", "TTS", 300], ["PRO", "AI", 20], ["PRO", "ANH", 10], ["PRO", "PHAT_AM", 30], ["PRO", "TTS", 100]];
+      const rows = [["PREMIUM", "AI", 100], ["PREMIUM", "PHAT_AM", 100], ["PREMIUM", "TTS", 300], ["PRO", "AI", 20], ["PRO", "PHAT_AM", 30], ["PRO", "TTS", 100]];
       db.serviceQuotas = rows.map(([goiMa, loai, soLuotNgay], i) => ({ id: String(i + 1), goiMa, loai, soLuotNgay, version: 0 }));
     }
     return db.serviceQuotas;

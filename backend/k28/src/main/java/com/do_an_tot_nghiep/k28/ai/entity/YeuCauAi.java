@@ -158,6 +158,6 @@ public class YeuCauAi extends BaseEntity {
     }
 
     public boolean isMoPhong() {
-        return !"openai".equals(nhaCungCap) && !"google".equals(nhaCungCap);
+        return !"deepseek".equals(nhaCungCap) && !"openai".equals(nhaCungCap);
     }
 }

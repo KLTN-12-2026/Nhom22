@@ -76,12 +76,12 @@ docker exec -i vocab-mysql-1 sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" vocab_
 
 | Tài khoản | Vai trò | Lịch sử |
 |---|---|---|
-| `admin@vocab.local` | Admin | Thấy báo cáo của An, ca lỗi dịch vụ ảnh của Chi ở `GET /admin/service-usage`, giao dịch demo |
+| `admin@vocab.local` | Admin | Thấy báo cáo của An, ca lỗi AI giải thích của Chi ở `GET /admin/service-usage`, giao dịch demo |
 | `an@vocab.local` | User, `PRO`, cơ bản | 2 bộ, 12 lượt ôn có Quên/Khó, 3 bài luyện nhiều câu sai (sổ tay từ khó, cặp dễ nhầm), 1 lượt AI tạo thẻ còn nháp, 1 báo cáo nội dung |
 | `binh@vocab.local` | User, `PREMIUM`, TOEIC | 1 bộ, ôn nhiều, toàn bộ thẻ đã học bị đẩy quá hạn 2–7 ngày (dùng cứu lịch ôn) |
-| `chi@vocab.local` | User, `PRO`, nâng cao | 1 bộ, 4 lượt ôn, 1 bài luyện, 1 yêu cầu ảnh AI lỗi (mô phỏng `#mo-phong:LOI`, đã hoàn hạn mức) |
+| `chi@vocab.local` | User, `PRO`, nâng cao | 1 bộ, 4 lượt ôn, 1 bài luyện, 1 yêu cầu AI giải thích lỗi (mô phỏng `#mo-phong:SAI_SCHEMA`, đã hoàn hạn mức) |
 
-Mật khẩu chung `Vocab@12345`. Script chạy lại được: sao chép bộ theo `Idempotency-Key`, bỏ qua phần ôn/luyện đã có; riêng yêu cầu ảnh lỗi của Chi tạo thêm một bản ghi mỗi lần chạy.
+Mật khẩu chung `Vocab@12345`. Script chạy lại được: sao chép bộ theo `Idempotency-Key`, bỏ qua phần ôn/luyện đã có; riêng yêu cầu AI lỗi của Chi tạo thêm một bản ghi mỗi lần chạy.
 
 ## Công cụ demo gói (chỉ `dev`/`demo`)
 

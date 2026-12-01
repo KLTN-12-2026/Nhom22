@@ -3,16 +3,16 @@ import assert from 'node:assert/strict';
 import { access, nextPlanFor, lowestPlanFor, upgradeFromError, usageLevel, formatLimit, planValue } from '../src/lib/plan-access.mjs';
 
 const plans = [
-  { ma: 'FREE', ten: 'Free', giaThang: 0, gioiHanThe: 300, phatAm: true, hanMucAiGiaiThich: 2, baiNangCao: false, hanMucAnh: 0, hanMucPhatAm: 3, hanMucTts: 20 },
-  { ma: 'PRO', ten: 'Pro', giaThang: 79000, gioiHanThe: 5000, phatAm: true, hanMucAiGiaiThich: 20, baiNangCao: true, hanMucAnh: 3, hanMucPhatAm: 30, hanMucTts: 150 },
-  { ma: 'PREMIUM', ten: 'Premium', giaThang: 129000, gioiHanThe: null, phatAm: true, hanMucAiGiaiThich: 40, baiNangCao: true, hanMucAnh: 10, hanMucPhatAm: 100, hanMucTts: 500 }
+  { ma: 'FREE', ten: 'Free', giaThang: 0, gioiHanThe: 300, phatAm: true, hanMucAiGiaiThich: 2, baiNangCao: false, hoiThoaiAi: false, hanMucHoiThoai: 0, hanMucPhatAm: 3, hanMucTts: 20 },
+  { ma: 'PRO', ten: 'Pro', giaThang: 79000, gioiHanThe: 5000, phatAm: true, hanMucAiGiaiThich: 20, baiNangCao: true, hoiThoaiAi: true, hanMucHoiThoai: 5, hanMucPhatAm: 30, hanMucTts: 150 },
+  { ma: 'PREMIUM', ten: 'Premium', giaThang: 129000, gioiHanThe: null, phatAm: true, hanMucAiGiaiThich: 40, baiNangCao: true, hoiThoaiAi: true, hanMucHoiThoai: 20, hanMucPhatAm: 100, hanMucTts: 500 }
 ];
 
-test('free plan locks image AI and points at the cheapest plan that has it', () => {
-  const image = access({ plans, planCode: 'FREE', feature: 'ANH' });
-  assert.equal(image.locked, true);
-  assert.equal(image.required.ma, 'PRO');
-  assert.equal(access({ plans, planCode: 'PRO', feature: 'ANH' }).locked, false);
+test('free plan locks AI conversation and points at the cheapest plan that has it', () => {
+  const conversation = access({ plans, planCode: 'FREE', feature: 'HOI_THOAI' });
+  assert.equal(conversation.locked, true);
+  assert.equal(conversation.required.ma, 'PRO');
+  assert.equal(access({ plans, planCode: 'PRO', feature: 'HOI_THOAI' }).locked, false);
 });
 
 test('quota from the server wins and an empty quota is exhausted with a bigger plan offered', () => {
@@ -26,9 +26,9 @@ test('quota from the server wins and an empty quota is exhausted with a bigger p
 });
 
 test('admin never sees a lock', () => {
-  const image = access({ plans, planCode: 'PREMIUM', admin: true, feature: 'ANH' });
-  assert.equal(image.locked, false);
-  assert.equal(image.upgrade, null);
+  const conversation = access({ plans, planCode: 'PREMIUM', admin: true, feature: 'HOI_THOAI' });
+  assert.equal(conversation.locked, false);
+  assert.equal(conversation.upgrade, null);
 });
 
 test('server errors become upgrade prompts', () => {

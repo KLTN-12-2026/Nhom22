@@ -1,8 +1,11 @@
 package com.do_an_tot_nghiep.k28.stats.repository;
 
 import com.do_an_tot_nghiep.k28.learning.entity.LichSuOn;
+import com.do_an_tot_nghiep.k28.learning.entity.enums.TrangThaiTienDo;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 import org.springframework.data.repository.query.Param;
@@ -126,14 +129,78 @@ public interface StatisticsRepository extends Repository<LichSuOn, Long> {
                 select t.the_id, min(l.created_at) as dau_tien
                 from lich_su_on l
                 join tien_do_the t on t.id = l.tien_do_id
+                join the_tu_vung c on c.id = t.the_id
                 where l.nguoi_dung_id = :userId
+                  and (:boTheId is null or c.bo_the_id = :boTheId)
                 group by t.the_id
             ) x
             where x.dau_tien >= :batDau
               and x.dau_tien < :ketThuc
             """, nativeQuery = true)
     long countNewCards(@Param("userId") Long userId, @Param("batDau") Instant batDau,
-                       @Param("ketThuc") Instant ketThuc);
+                       @Param("ketThuc") Instant ketThuc, @Param("boTheId") Long boTheId);
+
+    @Query("""
+            select new com.do_an_tot_nghiep.k28.stats.repository.CardStateCountRow(
+                t.trangThai, count(t), sum(case when t.khoangOnNgay >= :nguong then 1 else 0 end))
+            from TienDoThe t
+            join TheTuVung c on c.id = t.theId
+            join BoThe b on b.id = c.boTheId
+            where t.nguoiDungId = :userId
+              and b.chuSoHuuId = :userId
+              and c.xoaAt is null
+              and b.xoaAt is null
+              and (:boTheId is null or c.boTheId = :boTheId)
+            group by t.trangThai
+            """)
+    List<CardStateCountRow> cardStates(@Param("userId") Long userId, @Param("boTheId") Long boTheId,
+                                       @Param("nguong") int nguong);
+
+    @Query("""
+            select count(c)
+            from TheTuVung c
+            join BoThe b on b.id = c.boTheId
+            where b.chuSoHuuId = :userId
+              and c.xoaAt is null
+              and b.xoaAt is null
+              and (:boTheId is null or c.boTheId = :boTheId)
+            """)
+    long countCards(@Param("userId") Long userId, @Param("boTheId") Long boTheId);
+
+    @Query("""
+            select t.hanOnAt
+            from TienDoThe t
+            join TheTuVung c on c.id = t.theId
+            join BoThe b on b.id = c.boTheId
+            where t.nguoiDungId = :userId
+              and t.trangThai in :trangThais
+              and t.hanOnAt < :ketThuc
+              and b.chuSoHuuId = :userId
+              and c.xoaAt is null
+              and b.xoaAt is null
+              and (:boTheId is null or c.boTheId = :boTheId)
+            """)
+    List<Instant> dueBefore(@Param("userId") Long userId, @Param("boTheId") Long boTheId,
+                            @Param("trangThais") Collection<TrangThaiTienDo> trangThais,
+                            @Param("ketThuc") Instant ketThuc);
+
+    @Query("""
+            select new com.do_an_tot_nghiep.k28.stats.repository.ForgottenCardRow(
+                c.id, c.tu, c.nghiaVi, b.id, b.ten, sum(t.soLanQuen))
+            from TienDoThe t
+            join TheTuVung c on c.id = t.theId
+            join BoThe b on b.id = c.boTheId
+            where t.nguoiDungId = :userId
+              and b.chuSoHuuId = :userId
+              and c.xoaAt is null
+              and b.xoaAt is null
+              and (:boTheId is null or c.boTheId = :boTheId)
+            group by c.id, c.tu, c.nghiaVi, b.id, b.ten
+            having sum(t.soLanQuen) > 0
+            order by sum(t.soLanQuen) desc, c.id desc
+            """)
+    List<ForgottenCardRow> forgottenCards(@Param("userId") Long userId, @Param("boTheId") Long boTheId,
+                                          Pageable pageable);
 
     @Query("""
             select new com.do_an_tot_nghiep.k28.stats.repository.SkillCountRow(

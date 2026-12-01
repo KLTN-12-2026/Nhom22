@@ -18,7 +18,7 @@ const CYCLES = [
   ['NAM', 'Hàng năm', 'năm'],
 ];
 
-const ROWS = ['GIOI_HAN_THE', 'CA_NHAN_HOA', 'HOI_THOAI_AI', 'HOI_THOAI', 'PHAT_AM_CHUYEN_SAU', 'BAI_NANG_CAO', 'AI_GIAI_THICH', 'AI_SUA_CAU', 'AI_TAO_THE', 'ANH', 'TTS', 'PHAT_AM', 'LUYEN_TAP', 'THONG_KE_NANG_CAO'];
+const ROWS = ['GIOI_HAN_THE', 'CA_NHAN_HOA', 'HOI_THOAI_AI', 'HOI_THOAI', 'PHAT_AM_CHUYEN_SAU', 'BAI_NANG_CAO', 'AI_GIAI_THICH', 'AI_SUA_CAU', 'AI_TAO_THE', 'TTS', 'PHAT_AM', 'LUYEN_TAP', 'THONG_KE_NANG_CAO'];
 const SOURCE = { DUNG_THU: 'dùng thử', HSSV: 'ưu đãi học sinh, sinh viên', MUA: '' };
 
 const formatPrice = value => `${Number(value || 0).toLocaleString('vi-VN')} đ`;
@@ -123,7 +123,7 @@ export default function ThanhToanGoiPage() {
         <div className="form-head">
           <div className="form-code"><span>Tài khoản</span></div>
           <h1 id="page-title">Gói dịch vụ</h1>
-          <p>Gói Free dùng mãi. Pro mở dạng bài nghe–viết, phân biệt cặp từ và AI giải thích mọi câu sai; Premium thêm ảnh AI và chấm phát âm nhiều hơn.</p>
+          <p>Gói Free dùng mãi. Pro mở dạng bài nghe–viết, phân biệt cặp từ và AI giải thích mọi câu sai; Premium thêm hội thoại AI, phát âm chuyên sâu và chấm phát âm nhiều hơn.</p>
         </div>
 
         <div className={styles.currentBanner}>
@@ -228,7 +228,10 @@ export default function ThanhToanGoiPage() {
                   <button type="submit" className="btn btn-secondary">Áp dụng</button>
                   {appliedCode && <button type="button" className="btn btn-quiet" onClick={() => { setAppliedCode(''); setCode(''); }}>Bỏ mã</button>}
                 </form>
-                {quoteQuery.isError && <p className="notice notice-danger" role="alert">{quoteQuery.error.message}</p>}
+                {quoteQuery.isError && <p className="notice notice-danger" role="alert">{quoteQuery.error.fieldErrors?.find(e => e.field === 'maKhuyenMai')?.message || quoteQuery.error.message}</p>}
+                {appliedCode && quote && (quote.maKhuyenMai === appliedCode
+                  ? <p className="notice notice-success" role="status">Đã áp dụng mã {appliedCode}, giảm {formatPrice(quote.giamGia)}.</p>
+                  : <p className="notice" role="status">Mã {appliedCode} hợp lệ nhưng {quote.uuDaiHssv ? 'ưu đãi học sinh, sinh viên' : `khuyến mãi ${quote.tenKhuyenMai || quote.maKhuyenMai || 'đang chạy'}`} giảm nhiều hơn nên được áp dụng thay. Mỗi đơn chỉ dùng một ưu đãi.</p>)}
 
                 <h3 className={styles.sectionHeading}>Phương thức thanh toán</h3>
                 <div className={styles.vnpay}>

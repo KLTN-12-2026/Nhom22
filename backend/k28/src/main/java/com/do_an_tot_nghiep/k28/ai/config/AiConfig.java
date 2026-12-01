@@ -10,46 +10,26 @@ import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
 @Configuration
-@EnableConfigurationProperties({AiProperties.class, ImageProperties.class})
+@EnableConfigurationProperties(AiProperties.class)
 public class AiConfig {
 
     @Bean
-    @ConditionalOnProperty(name = "app.ai.provider", havingValue = "openai")
-    RestClient openAiRestClient(AiProperties props) {
-        AiProperties.OpenAi openai = props.openai();
-        if (openai.apiKey() == null || openai.apiKey().isBlank()) {
-            throw new IllegalStateException("OPENAI_API_KEY is required when app.ai.provider=openai");
+    @ConditionalOnProperty(name = "app.ai.provider", havingValue = "deepseek")
+    RestClient deepSeekRestClient(AiProperties props) {
+        AiProperties.DeepSeek deepseek = props.deepseek();
+        if (deepseek == null || deepseek.apiKey() == null || deepseek.apiKey().isBlank()) {
+            throw new IllegalStateException("DEEPSEEK_API_KEY is required when app.ai.provider=deepseek");
         }
         HttpClient http = HttpClient.newBuilder()
-                .connectTimeout(openai.connectTimeout())
+                .connectTimeout(deepseek.connectTimeout())
                 .followRedirects(HttpClient.Redirect.NEVER)
                 .build();
         JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(http);
-        factory.setReadTimeout(openai.readTimeout());
+        factory.setReadTimeout(deepseek.readTimeout());
         return RestClient.builder()
-                .baseUrl(openai.baseUrl())
+                .baseUrl(deepseek.baseUrl())
                 .requestFactory(factory)
-                .defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer " + openai.apiKey())
-                .build();
-    }
-
-    @Bean
-    @ConditionalOnProperty(name = "app.ai.image.provider", havingValue = "imagen")
-    RestClient imagenRestClient(ImageProperties props) {
-        ImageProperties.Imagen imagen = props.imagen();
-        if (imagen == null || imagen.apiKey() == null || imagen.apiKey().isBlank()) {
-            throw new IllegalStateException("GOOGLE_AI_API_KEY is required when app.ai.image.provider=imagen");
-        }
-        HttpClient http = HttpClient.newBuilder()
-                .connectTimeout(imagen.connectTimeout())
-                .followRedirects(HttpClient.Redirect.NEVER)
-                .build();
-        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(http);
-        factory.setReadTimeout(imagen.readTimeout());
-        return RestClient.builder()
-                .baseUrl(imagen.baseUrl())
-                .requestFactory(factory)
-                .defaultHeader("x-goog-api-key", imagen.apiKey())
+                .defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer " + deepseek.apiKey())
                 .build();
     }
 }

@@ -182,7 +182,17 @@ public class PracticeService {
         }
         JsonNode amTuId = json.readTree(question.getDeBaiJson()).get("amTuId");
         if (amTuId == null || amTuId.isNull()) {
-            CardAudioResponse tts = ttsService.cardAudio(userId, question.getTheId(), LoaiAmThanh.TU);
+            CardAudioResponse tts;
+            try {
+                tts = ttsService.cardAudio(userId, question.getTheId(), LoaiAmThanh.TU);
+            } catch (ApiException e) {
+                if (e.getErrorCode() != ErrorCode.TTS_UNAVAILABLE && e.getErrorCode() != ErrorCode.RATE_LIMITED) {
+                    throw e;
+                }
+                return new PracticeAudioResponse(null, LoaiAmThanh.TU.name(), null, 0, null, null, null, null,
+                        TtsService.NGUON_TTS, true,
+                        json.readTree(question.getDapAnJson()).path("noiDung").asText(null));
+            }
             String vanBanDoc = tts.moPhong() ? json.readTree(question.getDapAnJson()).path("noiDung").asText(null) : null;
             return new PracticeAudioResponse(tts.id(), tts.loai(), tts.mimeType(), tts.kichThuoc(), tts.checksum(),
                     tts.hoanTatAt(), tts.downloadUrl(), tts.expiresAt(), tts.nguon(), tts.moPhong(), vanBanDoc);

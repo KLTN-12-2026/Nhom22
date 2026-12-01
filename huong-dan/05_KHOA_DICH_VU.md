@@ -1,6 +1,6 @@
 # Lấy và gắn khóa dịch vụ thật
 
-Cập nhật 17/11/2026. Hướng dẫn từng bước để chuyển 5 dịch vụ từ bản mô phỏng (`fake`) sang dịch vụ thật, kèm cách kiểm tra và cách xử lý lỗi.
+Cập nhật 01/12/2026 (AI văn bản chuyển sang DeepSeek `deepseek-flash`, giọng đọc chuyển sang Azure TTS, bỏ Google Imagen). Hướng dẫn từng bước để chuyển 5 dịch vụ từ bản mô phỏng (`fake`) sang dịch vụ thật, kèm cách kiểm tra và cách xử lý lỗi.
 
 > Giao diện trang quản trị của nhà cung cấp và bảng giá có thể thay đổi. Tên menu ở đây đúng tại thời điểm viết. Nếu khác, tìm theo từ khóa trong ngoặc.
 
@@ -8,14 +8,13 @@ Cập nhật 17/11/2026. Hướng dẫn từng bước để chuyển 5 dịch v
 
 | # | Dịch vụ | Dùng cho (bước, màn hình) | Biến bật | Biến khóa | Tốn phí |
 |---|---|---|---|---|---|
-| 1 | OpenAI Chat | B3.2, B3.3: tạo thẻ từ đoạn văn (UI29), giải thích ngữ cảnh (UI30), sửa câu (UI31) | `AI_PROVIDER=openai` | `OPENAI_API_KEY` | Có, nạp trước |
-| 2 | OpenAI TTS | B3.4a: phát âm thẻ, bài nghe (UI19, UI24) | `TTS_PROVIDER=openai` | `OPENAI_API_KEY` (dùng chung) | Có |
+| 1 | DeepSeek (AI văn bản) | B3.2, B3.3, B3.26, B3.29, B3.30: tạo thẻ (UI29), giải thích ngữ cảnh (UI30), sửa câu (UI31), giải thích câu sai, ôn tập riêng, hội thoại AI, Hỏi Mực | `AI_PROVIDER=deepseek` | `DEEPSEEK_API_KEY` | Có, nạp trước |
+| 2 | Azure TTS | B3.4a: phát âm thẻ, bài nghe (UI19, UI24) | `TTS_PROVIDER=azure` | `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` (chung với mục 3) | 0,5 triệu ký tự/tháng miễn phí (F0) |
 | 3 | Azure Speech | B3.4b: chấm phát âm (luyện nói) | `SPEECH_PROVIDER=azure` | `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | Có gói miễn phí F0 |
-| 4 | Google Imagen | B3.3: ảnh minh họa thẻ (UI29) | `IMAGE_PROVIDER=imagen` | `GOOGLE_AI_API_KEY` | Có, cần bật thanh toán |
-| 5 | VNPay sandbox | B3.12a: thanh toán gói (UI55) | `PAYMENT_PROVIDER=vnpay` | `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` | Không (sandbox) |
-| 6 | Google OAuth | B1.x: đăng nhập bằng Google | luôn bật | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Không |
+| 4 | VNPay sandbox | B3.12a: thanh toán gói (UI55) | `PAYMENT_PROVIDER=vnpay` | `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` | Không (sandbox) |
+| 5 | Google OAuth | B1.x: đăng nhập bằng Google | luôn bật | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Không |
 
-Mỗi dịch vụ bật độc lập. Có thể bật OpenAI mà vẫn để Azure, Imagen, VNPay ở `fake`.
+Mỗi dịch vụ bật độc lập. Có thể bật DeepSeek mà vẫn để TTS, chấm phát âm, VNPay ở `fake`. TTS và chấm phát âm dùng chung một khóa Azure nhưng bật riêng (`TTS_PROVIDER`, `SPEECH_PROVIDER`). Tính năng sinh ảnh minh họa bằng Google Imagen đã bỏ (01/12/2026); ảnh thẻ chỉ còn do người học tự tải lên, nên không còn `IMAGE_PROVIDER`, `GOOGLE_AI_API_KEY`, `IMAGEN_MODEL`.
 
 ### Quy tắc chung
 
@@ -23,7 +22,7 @@ Mỗi dịch vụ bật độc lập. Có thể bật OpenAI mà vẫn để Azu
    - Dev: `backend/k28/.env`, tạo từ `.env.example`.
    - Production: `backend/k28/.env.prod`, tạo từ `.env.prod.example`.
    - Cả hai đều đã nằm trong `.gitignore`. **Không** ghi khóa vào `application*.yaml`, mã nguồn, Postman, ảnh chụp hay báo cáo.
-2. **Bật mà thiếu khóa thì server không khởi động.** Log báo rõ, ví dụ `OPENAI_API_KEY is required when app.ai.provider=openai`. Đây là chủ ý để không chạy nhầm bản mô phỏng.
+2. **Bật mà thiếu khóa thì server không khởi động.** Log báo rõ, ví dụ `DEEPSEEK_API_KEY is required when app.ai.provider=deepseek`. Đây là chủ ý để không chạy nhầm bản mô phỏng.
 3. **Đổi biến xong phải khởi động lại BE:**
    - Dev: dừng rồi chạy lại `spring-boot:run`.
    - Prod: `docker compose --env-file .env.prod -f docker-compose.prod.yml up -d api`.
@@ -31,7 +30,7 @@ Mỗi dịch vụ bật độc lập. Có thể bật OpenAI mà vẫn để Azu
 5. **Lộ khóa thì làm ngay:**
    - Thu hồi khóa trên trang nhà cung cấp và tạo khóa mới.
    - Nếu khóa đã lọt vào git, đổi khóa là bắt buộc; xóa lịch sử git là không đủ.
-6. **Mỗi người dùng có hạn mức AI theo ngày và theo gói** (`PRO`/`PREMIUM`, bảng `han_muc_dich_vu`). Hạn mức này giới hạn chi phí khi dùng khóa thật. Ngoài ra nên đặt thêm giới hạn chi tiêu ở phía nhà cung cấp (xem từng mục).
+6. **Mỗi người dùng có hạn mức AI theo ngày và theo gói** (`FREE`/`PRO`/`PREMIUM`, bảng `han_muc_dich_vu`). Hạn mức này giới hạn chi phí khi dùng khóa thật. Ngoài ra nên giữ số dư nạp trước ở mức nhỏ (xem từng mục).
 
 Dev không cần nạp biến thủ công. `application.yaml` tự đọc `.env` qua `spring.config.import: optional:file:.env[.properties]`. Chỉ cần sửa `.env` rồi chạy lại:
 
@@ -41,84 +40,135 @@ Dev không cần nạp biến thủ công. `application.yaml` tự đọc `.env`
 
 ---
 
-## 1. OpenAI (Chat + TTS)
+## 1. DeepSeek (AI văn bản)
 
-Một khóa dùng cho cả tạo thẻ, giải thích, sửa câu và đọc âm thanh.
+Một khóa dùng cho mọi tác vụ AI văn bản. BE gọi API tương thích OpenAI của DeepSeek, model `deepseek-flash`.
 
 ### 1.1 Lấy khóa
 
-1. Vào <https://platform.openai.com> và đăng nhập (tạo tài khoản nếu chưa có).
+1. Vào <https://platform.deepseek.com> và đăng nhập (tạo tài khoản nếu chưa có).
 2. **Nạp tiền:**
-   - Vào **Settings → Billing** và thêm thẻ.
-   - Nạp trước (prepaid), mức tối thiểu hiện là khoảng 5 USD.
-   - Chưa có số dư thì mọi lệnh gọi trả `429 insufficient_quota`.
-3. **Giới hạn chi tiêu:**
-   - Ở **Settings → Limits**, đặt *monthly budget*, ví dụ 10 USD.
-   - Bật email cảnh báo.
-4. **Tạo khóa:**
-   - Vào **Settings → API keys → Create new secret key**.
-   - Owned by: *You*. Project: *Default project*, hoặc tạo project `vocab-learning` riêng để tách chi phí.
-   - Permissions: *All*. Muốn chặt hơn thì chọn *Restricted*, bật *Model capabilities* (Write), còn lại để *None*.
-5. Sao chép khóa dạng `sk-proj-...` ngay. Trang chỉ hiện khóa **một lần**.
+   - Vào **Top up** và nạp trước (prepaid). Vài USD đủ cho demo vì `deepseek-flash` rẻ.
+   - Hết số dư thì mọi lệnh gọi trả `402 Insufficient Balance`.
+3. **Tạo khóa:** vào **API keys → Create new API key**, đặt tên `vocab-learning`.
+4. Sao chép khóa dạng `sk-...` ngay. Trang chỉ hiện khóa **một lần**.
 
 ### 1.2 Gắn vào hệ thống
 
 ```dotenv
-AI_PROVIDER=openai
-TTS_PROVIDER=openai
-OPENAI_API_KEY=sk-proj-...
-OPENAI_MODEL=gpt-4o-mini
-TTS_MODEL=gpt-4o-mini-tts
-TTS_VOICE=alloy
+AI_PROVIDER=deepseek
+DEEPSEEK_API_KEY=sk-...
+DEEPSEEK_MODEL=deepseek-flash
 ```
 
 | Biến | Mặc định | Ghi chú |
 |---|---|---|
-| `OPENAI_MODEL` | `gpt-4o-mini` | Model phải hỗ trợ `response_format: json_schema` (strict). Các model `gpt-4o*`, `gpt-4.1*` đều được |
-| `OPENAI_BASE_URL` | `https://api.openai.com/v1` | Chỉ đổi khi dùng proxy tương thích OpenAI |
-| `TTS_MODEL` | `gpt-4o-mini-tts` | Có thể dùng `tts-1` cho rẻ hơn |
-| `TTS_VOICE` | `alloy` | Đổi giọng thì âm thanh đã cache vẫn giữ giọng cũ, vì khóa cache có phiên bản `tts-v1` |
+| `DEEPSEEK_MODEL` | `deepseek-flash` | Tên cũ `deepseek-v4-flash` vẫn được nhận nhưng đã ngừng; `deepseek-v4-pro` mạnh hơn và đắt hơn |
+| `DEEPSEEK_BASE_URL` | `https://api.deepseek.com` | Chỉ đổi khi dùng proxy tương thích |
 
-Cấu hình cố định trong `application.yaml`: `temperature 0.2`, `max-output-tokens 6000`, connect timeout 5s, read timeout 60s (TTS 20s).
+Cấu hình cố định trong `application.yaml`: `temperature 0.2`, `max-output-tokens 8000` (gửi thành `max_tokens`), connect timeout 5s, read timeout 90s.
 
-Có thể bật riêng: `AI_PROVIDER=openai` và `TTS_PROVIDER=fake`, hoặc ngược lại.
+Mỗi lệnh gọi gửi:
+
+- `thinking: {type: disabled}`: tắt chế độ suy luận (mặc định của `deepseek-flash` là bật) để trả nhanh, rẻ và để `temperature` có hiệu lực.
+- `response_format: {type: json_object}`: DeepSeek không hỗ trợ `json_schema`, nên BE nối JSON Schema của từng tác vụ vào chỉ dẫn hệ thống; BE vẫn tự kiểm cấu trúc, sai thì `SAI_SCHEMA`.
 
 ### 1.3 Kiểm tra
 
-1. **Kiểm khóa trước, không qua BE.** Lệnh này trả danh sách model nếu khóa đúng:
+1. **Kiểm khóa trước, không qua BE.** Lệnh này trả danh sách model nếu khóa đúng (phải thấy `deepseek-flash`):
    ```bash
-   curl -s https://api.openai.com/v1/models -H "Authorization: Bearer $OPENAI_API_KEY" | head -c 300
+   curl -s https://api.deepseek.com/models -H "Authorization: Bearer $DEEPSEEK_API_KEY"
    ```
+   Xem số dư: `curl -s https://api.deepseek.com/user/balance -H "Authorization: Bearer $DEEPSEEK_API_KEY"`.
 2. **Khởi động BE.** Log không có `IllegalStateException`.
-3. **Thử tạo thẻ (Chat):**
+3. **Thử tạo thẻ:**
    - Đăng nhập `an@vocab.local` và vào UI29 `/ai-xuong-the`.
    - Hoặc gọi thẳng `POST /api/v1/ai/card-drafts` với một đoạn văn ngắn.
-   - Hỏi `GET /api/v1/ai/requests/{id}` đến khi `trangThai = THANH_CONG`.
-   - Kết quả phải có `moPhong: false` và `nhaCungCap: "openai"`.
-4. **Thử TTS:**
-   - Mở một thẻ chưa có âm thanh và bấm nút loa, tương đương `GET /api/v1/cards/{id}/audio`.
-   - Phải nghe được giọng thật (không phải âm "bíp" mô phỏng).
-   - Gọi lần 2 phải lấy từ cache, không tốn phí.
-5. **Ghi kết quả:** tick B3.2, B3.3 (phần chữ) và B3.4a trong `roadmap/TienDoDuKien_backend.md`, có ngày và model đã dùng.
+   - Hỏi `GET /api/v1/ai/requests/{id}` đến khi `trangThai = HOAN_TAT`.
+   - Kết quả phải có `moPhong: false` và `nhaCungCap: "deepseek"`.
+4. **Thử thêm** giải thích ngữ cảnh (UI30) và sửa câu (UI31), kiểm như bước 3.
+5. **Ghi kết quả:** tick B3.2, B3.3 trong `roadmap/TienDoDuKien_backend.md`, có ngày và model đã dùng.
 
 ### 1.4 Lỗi thường gặp
 
 | Hiện tượng | Mã lỗi trong `yeu_cau_ai.ma_loi` | Nguyên nhân | Cách xử lý |
 |---|---|---|---|
-| Yêu cầu lỗi ngay | `NCC_XAC_THUC` | Khóa sai, bị thu hồi hoặc thiếu quyền (401/403) | Tạo khóa mới; nếu dùng *Restricted* thì bật quyền *Model capabilities* |
-| Thử lại nhiều lần rồi lỗi | `NCC_GIOI_HAN` | 429: hết số dư, chạm budget hoặc vượt giới hạn tốc độ | Nạp thêm tiền hoặc tăng budget; tài khoản mới có giới hạn tốc độ thấp |
-| Lỗi ngay | `NCC_TU_CHOI` | 400: model không tồn tại hoặc không hỗ trợ `json_schema` | Đổi `OPENAI_MODEL` về `gpt-4o-mini` |
-| Lỗi ngay | `SAI_SCHEMA` | Model trả JSON sai cấu trúc | Hiếm; thử lại hoặc dùng model mạnh hơn |
-| Lỗi ngay | `NCC_TU_CHOI_ND` | Nội dung bị bộ lọc an toàn từ chối | Đổi đoạn văn đầu vào |
-| Thử lại | `NCC_LOI_5XX`, `KET_NOI` | OpenAI lỗi hoặc mạng | Tự thử lại tối đa 3 lần, giãn cách 5s→5 phút |
+| Lỗi ngay | `NCC_XAC_THUC` | 401/403: khóa sai hoặc bị thu hồi | Tạo khóa mới |
+| Lỗi ngay | `NCC_HET_SO_DU` | 402: hết số dư | Nạp thêm tiền |
+| Thử lại nhiều lần rồi lỗi | `NCC_GIOI_HAN` | 429: vượt giới hạn tốc độ/đồng thời | Chờ rồi gửi lại |
+| Lỗi ngay | `NCC_TU_CHOI` | 400/422: tên model sai hoặc tham số không hợp lệ | Đổi `DEEPSEEK_MODEL` về `deepseek-flash` |
+| Lỗi ngay | `SAI_SCHEMA` | Model trả JSON sai cấu trúc hoặc bị cắt cụt (`finish_reason = length`) | Hiếm; thử lại |
+| Lỗi ngay | `NCC_TU_CHOI_ND` | Bộ lọc an toàn chặn (`finish_reason = content_filter`) | Đổi đoạn văn đầu vào |
+| Thử lại | `NCC_RONG` | DeepSeek trả nội dung rỗng ở chế độ JSON | Tự thử lại |
+| Thử lại | `NCC_LOI_5XX`, `KET_NOI` | DeepSeek lỗi, quá tải (503) hoặc mạng | Tự thử lại tối đa 3 lần, giãn cách 5s→5 phút |
 
 Xem lỗi: Admin → UI51 "Dịch vụ", hoặc `GET /api/v1/ai/history` của người dùng.
 
 ---
 
-## 2. Azure Speech (chấm phát âm)
+## 2. Azure TTS (giọng đọc mẫu)
+
+Từ 01/12/2026 giọng đọc mẫu dùng **Azure Speech** với **cùng khóa** của chấm phát âm (mục 3). Gói F0 có 0,5 triệu ký tự giọng neural miễn phí mỗi tháng; mỗi từ/câu chỉ gọi một lần rồi lưu cache, nên quy mô demo không tốn tiền. OpenAI TTS vẫn dùng được nếu muốn (mục 2.5).
 
 ### 2.1 Lấy khóa
+
+Dùng chung `AZURE_SPEECH_KEY` và `AZURE_SPEECH_REGION` lấy ở mục 3.1. Không cần tạo tài nguyên mới.
+
+### 2.2 Gắn vào hệ thống
+
+```dotenv
+TTS_PROVIDER=azure
+AZURE_SPEECH_KEY=<KEY 1>
+AZURE_SPEECH_REGION=southeastasia
+AZURE_TTS_VOICE=en-US-AvaNeural
+```
+
+| Biến | Mặc định | Ghi chú |
+|---|---|---|
+| `AZURE_TTS_VOICE` | `en-US-AvaNeural` | Giọng neural en-US, khớp IPA giọng Mỹ và chấm phát âm `en-US`. Có thể dùng `en-US-JennyNeural`, `en-US-AndrewNeural`. Không dùng giọng HD/Dragon vì không nằm trong mức miễn phí. Phải có dạng `xx-XX-TenNeural`, sai thì BE không khởi động |
+
+- **Endpoint BE gọi:** `POST https://<region>.tts.speech.microsoft.com/cognitiveservices/v1`.
+- **Header:** `Ocp-Apim-Subscription-Key`, `Content-Type: application/ssml+xml`, `X-Microsoft-OutputFormat: audio-24khz-48kbitrate-mono-mp3`, `User-Agent`.
+- **Thân:** SSML `<speak xml:lang="en-US"><voice name="...">văn bản</voice></speak>`, văn bản đã thoát ký tự XML.
+- Connect timeout 5s, read timeout 20s. Bật mà thiếu khóa thì log báo `AZURE_SPEECH_KEY is required when app.tts.provider=azure`.
+- **Cache:** khóa cache gồm nhà cung cấp, định dạng, giọng, ngôn ngữ, phiên bản `tts-v1`. Đổi từ OpenAI sang Azure hay đổi giọng thì tự tạo âm thanh mới, không lẫn bản cũ.
+
+### 2.3 Kiểm tra
+
+1. **Kiểm khóa trước, không qua BE.** Lệnh này tạo tệp `test.mp3` nghe được nếu khóa và vùng đúng:
+   ```bash
+   curl -s -o test.mp3 -w "%{http_code}\n" -X POST "https://southeastasia.tts.speech.microsoft.com/cognitiveservices/v1" -H "Ocp-Apim-Subscription-Key: $AZURE_SPEECH_KEY" -H "Content-Type: application/ssml+xml" -H "X-Microsoft-OutputFormat: audio-24khz-48kbitrate-mono-mp3" -H "User-Agent: vocab-learning" --data "<speak version='1.0' xml:lang='en-US'><voice name='en-US-AvaNeural'>receipt</voice></speak>"
+   ```
+2. Mở một thẻ chưa có âm thanh và bấm nút loa, tương đương `GET /api/v1/cards/{id}/audio`.
+3. Phải nghe được giọng thật (không phải âm "bíp" mô phỏng), `moPhong: false`. Gọi lần 2 phải lấy từ cache, không tốn ký tự.
+4. Ghi kết quả: tick B3.4a trong roadmap.
+
+### 2.4 Lỗi thường gặp
+
+| Hiện tượng | Nguyên nhân | Cách xử lý |
+|---|---|---|
+| 503, log `NCC_TU_CHOI` | 401/403: khóa sai hoặc sai `AZURE_SPEECH_REGION`; 400: tên giọng không tồn tại | So vùng ở trang *Keys and Endpoint*; kiểm tên giọng trong *Voice Gallery* của Speech Studio |
+| 503, log `NCC_GIOI_HAN` | 429: F0 hết ký tự trong tháng hoặc gửi quá nhanh | Chờ tháng sau hoặc nâng S0 |
+| 503, log `SAI_DINH_DANG` | Azure trả dữ liệu không phải MP3 | Hiếm; kiểm `X-Microsoft-OutputFormat` |
+
+### 2.5 Tùy chọn: OpenAI TTS
+
+Dùng khi không muốn dùng Azure. Cần nạp tiền trước ở <https://platform.openai.com> (Settings → Billing), đặt budget ở Settings → Limits, tạo khóa `sk-proj-...` ở Settings → API keys.
+
+```dotenv
+TTS_PROVIDER=openai
+OPENAI_API_KEY=sk-proj-...
+TTS_MODEL=gpt-4o-mini-tts
+TTS_VOICE=alloy
+```
+
+`OPENAI_BASE_URL` mặc định `https://api.openai.com/v1`. Thiếu khóa thì log báo `OPENAI_API_KEY is required when app.tts.provider=openai`. Lỗi: 401/403/400 → `NCC_TU_CHOI`, 429 (hết số dư) → `NCC_GIOI_HAN`.
+
+---
+
+## 3. Azure Speech (chấm phát âm)
+
+### 3.1 Lấy khóa
 
 1. Vào <https://portal.azure.com> và đăng nhập.
    - Sinh viên có thể dùng **Azure for Students** (<https://azure.microsoft.com/free/students>), có tín dụng miễn phí và không cần thẻ.
@@ -142,7 +192,7 @@ Xem lỗi: Admin → UI51 "Dịch vụ", hoặc `GET /api/v1/ai/history` của n
 
 Mỗi subscription chỉ được một tài nguyên F0 cho Speech. Nếu nút F0 bị mờ thì đã có một tài nguyên F0 khác.
 
-### 2.2 Gắn vào hệ thống
+### 3.2 Gắn vào hệ thống
 
 ```dotenv
 SPEECH_PROVIDER=azure
@@ -155,7 +205,7 @@ AZURE_SPEECH_REGION=southeastasia
 - **Header:** `Ocp-Apim-Subscription-Key` và `Pronunciation-Assessment`.
 - **Âm thanh gửi đi:** WAV PCM, ngôn ngữ `en-US`, dài 0,3–15 giây, tối đa 512 KB. FE đã ghi âm đúng định dạng này.
 
-### 2.3 Kiểm tra
+### 3.3 Kiểm tra
 
 1. **Kiểm khóa trước, không qua BE.** Kết quả `200` và một chuỗi token dài là khóa đúng:
    ```bash
@@ -168,7 +218,7 @@ AZURE_SPEECH_REGION=southeastasia
    - Nói sai rõ ràng thì điểm phải thấp. Bản mô phỏng luôn trả điểm cố định.
 4. **Ghi kết quả:** tick B3.4b trong roadmap.
 
-### 2.4 Lỗi thường gặp
+### 3.4 Lỗi thường gặp
 
 | Hiện tượng | Nguyên nhân | Cách xử lý |
 |---|---|---|
@@ -176,75 +226,6 @@ AZURE_SPEECH_REGION=southeastasia
 | `NCC_GIOI_HAN` / 429 | F0 hết giờ âm thanh trong tháng, hoặc vượt số request đồng thời | Chờ tháng sau hoặc nâng lên S0 |
 | "Không nghe thấy giọng nói" | `RecognitionStatus` là `NoMatch` / `InitialSilenceTimeout` | Thu lại gần micro hơn; kiểm tra file không rỗng |
 | `SAI_DINH_DANG` | Âm thanh không phải WAV PCM | Kiểm tra bộ ghi âm FE |
-
----
-
-## 3. Google Imagen (ảnh minh họa thẻ)
-
-Dùng **Gemini API** (Google AI Studio), không phải Vertex AI, nên chỉ cần một API key.
-
-### 3.1 Lấy khóa
-
-1. Vào <https://aistudio.google.com> và đăng nhập tài khoản Google.
-2. **Tạo khóa:**
-   - Chọn **Get API key → Create API key**.
-   - Chọn một Google Cloud project có sẵn, hoặc để AI Studio tạo project mới.
-3. Sao chép khóa dạng `AIza...`.
-4. **Bật thanh toán (bắt buộc với Imagen).** Imagen không có trong gói miễn phí của Gemini API; khóa gói miễn phí gọi Imagen sẽ trả lỗi 400 hoặc 403.
-   - Trong AI Studio, vào **Get API key** và bấm **Set up billing** cạnh project.
-   - Hoặc vào <https://console.cloud.google.com/billing> và gắn tài khoản thanh toán cho đúng project đó.
-   - Tài khoản Google Cloud mới thường có tín dụng dùng thử.
-5. **Giới hạn chi phí:**
-   - Vào Cloud Console → **Billing → Budgets & alerts → Create budget** và đặt ngưỡng, ví dụ 5 USD.
-   - Budget chỉ gửi cảnh báo, không tự chặn. Chặn thật dựa vào hạn mức theo gói của hệ thống.
-6. **Hạn chế khóa (nên làm):**
-   - Vào Cloud Console → **APIs & Services → Credentials**, mở khóa vừa tạo.
-   - Ở **API restrictions**, chọn *Restrict key* → **Generative Language API**.
-   - Ở **Application restrictions**, chọn *IP addresses* và nhập IP máy chủ production (dev thì bỏ trống).
-
-### 3.2 Gắn vào hệ thống
-
-```dotenv
-IMAGE_PROVIDER=imagen
-GOOGLE_AI_API_KEY=AIza...
-IMAGEN_MODEL=imagen-4.0-generate-001
-```
-
-| Biến | Mặc định | Ghi chú |
-|---|---|---|
-| `IMAGEN_MODEL` | `imagen-4.0-generate-001` | `imagen-4.0-fast-generate-001` rẻ và nhanh hơn; `imagen-4.0-ultra-generate-001` đẹp hơn và đắt hơn |
-| `IMAGEN_BASE_URL` | `https://generativelanguage.googleapis.com/v1beta` | Không cần đổi |
-
-BE gọi `POST {base}/models/{model}:predict` với header `x-goog-api-key`. Tham số gửi đi:
-
-- `sampleCount: 1`
-- `aspectRatio: "1:1"`
-- `personGeneration: "dont_allow"`, không vẽ người, để tránh bị lọc
-
-Ảnh nhận về được thu thành **PNG 512×512**, nên luôn nhỏ hơn giới hạn 2 MB. Read timeout là 60 giây.
-
-### 3.3 Kiểm tra
-
-1. **Kiểm khóa và model trước, không qua BE.** Tìm `imagen-4.0` trong kết quả:
-   ```bash
-   curl -s "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200" -H "x-goog-api-key: $GOOGLE_AI_API_KEY" | grep -o '"models/imagen[^"]*"'
-   ```
-2. **Khởi động BE**, rồi ở UI29 bấm "Tạo ảnh" cho một thẻ, tương đương `POST /api/v1/ai/card-images`.
-3. **Xem kết quả:**
-   - Gọi `GET /api/v1/ai/requests/{id}` đến khi `THANH_CONG`.
-   - Phải có `nhaCungCap: "google"` và `moPhong: false`.
-   - Ảnh trên thẻ là ảnh thật, không phải hình học mô phỏng.
-4. **Ghi kết quả:** tick phần ảnh của B3.3 trong roadmap, có ngày và model.
-
-### 3.4 Lỗi thường gặp
-
-| Hiện tượng | Mã lỗi | Nguyên nhân | Cách xử lý |
-|---|---|---|---|
-| Lỗi ngay | `NCC_XAC_THUC` | 401/403: khóa sai, hạn chế API/IP chặn, hoặc project chưa bật thanh toán | Kiểm tra billing và phần hạn chế khóa |
-| Lỗi ngay | `NCC_TU_CHOI` | 400: tên model sai, hoặc Imagen chưa mở cho khóa này | Chạy lệnh kiểm tra 3.3 bước 1 và chọn model có trong danh sách |
-| Lỗi ngay | `NCC_TU_CHOI_ND` | Ảnh bị bộ lọc an toàn chặn (`raiFilteredReason`) hoặc không trả ảnh | Đổi từ hoặc nghĩa của thẻ; chuyện này bình thường với một số từ |
-| Thử lại | `NCC_GIOI_HAN` | 429: vượt hạn mức số ảnh/phút của project | Chờ; xem *Quotas* trong AI Studio |
-| Lỗi ngay | `ANH_KHONG_HOP_LE` | Dữ liệu ảnh hỏng | Hiếm; thử lại |
 
 ---
 
@@ -353,11 +334,11 @@ Cách hệ thống làm việc với VNPay:
 
 ## 5. Google OAuth (đăng nhập bằng Google)
 
-Khác với khóa Imagen ở mục 3. Đây là OAuth client cho nút "Đăng nhập với Google".
+Đây là OAuth client cho nút "Đăng nhập với Google".
 
 ### 5.1 Lấy khóa
 
-1. Vào <https://console.cloud.google.com> và chọn hoặc tạo project `vocab-learning`. Có thể dùng chung project với Imagen.
+1. Vào <https://console.cloud.google.com> và chọn hoặc tạo project `vocab-learning`.
 2. **Cấu hình màn hình đồng ý:**
    - Vào **APIs & Services → OAuth consent screen** (giao diện mới: **Google Auth Platform → Branding/Audience**).
    - User type: **External**.
@@ -412,13 +393,12 @@ GOOGLE_REDIRECT_URI=http://localhost:8080/api/v1/auth/google/callback
 |---|---|---|
 | Khóa nằm ngoài git | `git status` không thấy `.env`, `.env.prod` | ✅ |
 | BE khởi động | Log không có `IllegalStateException ... is required` | ✅ |
-| OpenAI Chat | UI29 tạo bản nháp | `moPhong: false`, `nhaCungCap: openai` |
-| OpenAI TTS | Nút loa trên thẻ mới | Giọng thật, lần 2 lấy cache |
+| DeepSeek | UI29 tạo bản nháp | `moPhong: false`, `nhaCungCap: deepseek` |
+| Azure TTS | Nút loa trên thẻ mới | Giọng thật `en-US-AvaNeural`, lần 2 lấy cache |
 | Azure Speech | Luyện nói một từ | Điểm thay đổi theo cách đọc, `moPhong: false` |
-| Imagen | UI29 tạo ảnh | Ảnh thật 512×512, `nhaCungCap: google` |
 | VNPay | Mua gói bằng thẻ NCB test | Gói đổi, IPN `00` trên trang merchant |
 | Google OAuth | Đăng nhập bằng email tester | Vào được; email đã có tài khoản thì phải liên kết, không tạo trùng |
-| Giới hạn chi phí | OpenAI *Limits*, Google *Budgets*, Azure F0 | Đã đặt |
+| Giới hạn chi phí | Số dư DeepSeek nhỏ, Azure F0 | Đã đặt |
 | Roadmap | `roadmap/TienDoDuKien_backend.md` | Tick B3.2, B3.3, B3.4a, B3.4b, B3.12a có ngày |
 
 Khi demo trước hội đồng mà mạng yếu hoặc hết hạn mức, có thể đặt lại các `*_PROVIDER=fake` và khởi động lại. Giao diện vẫn chạy đủ, kết quả gắn nhãn "Mô phỏng".

@@ -180,7 +180,7 @@ function NotebookContent() {
                   <div className={styles.nbBody}>
                     <div className={styles.nbHead}>
                       <span className="entry-word" lang="en">{it.tu}</span>
-                      <SpeakButton text={it.tu} compact />
+                      <SpeakButton text={it.tu} cardId={it.theId} compact />
                       {it.phienAm && <span className="entry-ipa" lang="en">{it.phienAm}</span>}
                       {it.tuLoai && <span className="pos" lang="en">{it.tuLoai}</span>}
                     </div>

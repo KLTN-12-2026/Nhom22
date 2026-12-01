@@ -15,7 +15,6 @@ public record PlanResponse(
         Integer hanMucAiTaoThe,
         Integer hanMucAiGiaiThich,
         Integer hanMucAiSuaCau,
-        Integer hanMucAnh,
         Integer hanMucPhatAm,
         Integer hanMucTts,
         Integer hanMucLuyenTap,

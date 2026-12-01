@@ -45,11 +45,11 @@ function unitText(feature, value) {
   const f = FEATURES[feature];
   if (f.limit) return value == null || value === Infinity ? 'Không giới hạn' : `${formatLimit(value)} thẻ`;
   if (f.quota) return value > 0 ? `${formatLimit(value)} ${f.unit}/ngày` : 'Không có';
-  if (feature === 'THONG_KE_NANG_CAO') return value > 0 ? 'Mọi khoảng ngày, từng bộ thẻ' : '7 ngày gần nhất';
+  if (feature === 'THONG_KE_NANG_CAO') return value > 0 ? 'Mọi khoảng ngày, từng bộ thẻ, dự báo 30 ngày, từ hay quên' : '7 ngày gần nhất';
   return value > 0 ? 'Có' : 'Không có';
 }
 
-const HIGHLIGHTS = ['CA_NHAN_HOA', 'HOI_THOAI_AI', 'PHAT_AM_CHUYEN_SAU', 'BAI_NANG_CAO', 'AI_GIAI_THICH', 'AI_SUA_CAU', 'AI_TAO_THE', 'PHAT_AM', 'ANH', 'LUYEN_TAP', 'THONG_KE_NANG_CAO', 'GIOI_HAN_THE'];
+const HIGHLIGHTS = ['CA_NHAN_HOA', 'HOI_THOAI_AI', 'PHAT_AM_CHUYEN_SAU', 'BAI_NANG_CAO', 'AI_GIAI_THICH', 'AI_SUA_CAU', 'AI_TAO_THE', 'PHAT_AM', 'LUYEN_TAP', 'THONG_KE_NANG_CAO', 'GIOI_HAN_THE'];
 
 export function UpgradeDialog() {
   const client = useQueryClient();

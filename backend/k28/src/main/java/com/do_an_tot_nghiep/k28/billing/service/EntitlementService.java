@@ -130,6 +130,11 @@ public class EntitlementService {
     }
 
     @Transactional(readOnly = true)
+    public boolean hasAdvancedStats(Long nguoiDungId) {
+        return plan(nguoiDungId).map(GoiDichVu::isThongKeNangCao).orElse(true);
+    }
+
+    @Transactional(readOnly = true)
     public boolean hasPersonalization(Long nguoiDungId) {
         return plan(nguoiDungId).map(GoiDichVu::isCaNhanHoa).orElse(false);
     }

@@ -48,7 +48,6 @@ public class QuotaService {
                         case AI_TAO_THE -> "tạo thẻ bằng AI";
                         case AI_GIAI_THICH -> "AI giải thích";
                         case AI_SUA_CAU -> "AI sửa câu";
-                        case ANH -> "tạo ảnh AI";
                         case TTS -> "giọng đọc mẫu";
                         case PHAT_AM -> "đánh giá phát âm";
                         case LUYEN_TAP -> "tạo bài luyện tập";

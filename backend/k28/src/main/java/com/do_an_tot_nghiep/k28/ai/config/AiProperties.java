@@ -6,12 +6,12 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties("app.ai")
 public record AiProperties(
         String provider,
-        OpenAi openai,
+        DeepSeek deepseek,
         Fake fake,
         CardDraft cardDraft
 ) {
 
-    public record OpenAi(
+    public record DeepSeek(
             String baseUrl,
             String apiKey,
             String model,
@@ -22,7 +22,7 @@ public record AiProperties(
     ) {
         @Override
         public String toString() {
-            return "OpenAi[baseUrl=" + baseUrl + ", model=" + model + "]";
+            return "DeepSeek[baseUrl=" + baseUrl + ", model=" + model + "]";
         }
     }
 

@@ -27,7 +27,7 @@
 | **GĐ0** — Nền tảng | S1–S2 | 28/09–11/10 | Dự án Next.js, design system, `api-client`, layout, trang công khai, mockup Đợt 1 | F0.1–F0.6 |
 | **Đợt 1** — Tài khoản & nội dung | S3–S4 | 12/10–25/10 | Đăng ký/đăng nhập, onboarding, hồ sơ, thư viện, bộ/thẻ, CSV | F1.1–F1.12 |
 | **Đợt 2** — Học & luyện | S5–S6 | 26/10–08/11 | Hôm nay học gì, flashcard SRS, luyện tập, sổ tay, thống kê, quản trị nền | F2.1–F2.8 |
-| **Đợt 3** — AI & mở rộng | S7–S9 | 09/11–29/11 | Xưởng thẻ AI (+ ảnh AI), viết câu, phát âm, thành tích, thông báo, kiểm duyệt, vận hành, gói bắt buộc & thanh toán, doanh thu | F3.1–F3.13 |
+| **Đợt 3** — AI & mở rộng | S7–S9 | 09/11–29/11 | Xưởng thẻ AI (ảnh AI bỏ 01/12/2026), viết câu, phát âm, thành tích, thông báo, kiểm duyệt, vận hành, gói bắt buộc & thanh toán, doanh thu | F3.1–F3.13 |
 | **GĐ4** — Kiểm thử | S10 | 30/11–06/12 | E2E, responsive, tiếp cận, lỗi mạng | F4.1–F4.4 |
 | **GĐ5** — Bàn giao | S11 | 07/12–14/12 | Build production, dữ liệu demo, hướng dẫn, diễn tập | F5.1–F5.4 |
 
@@ -187,9 +187,9 @@ frontend/
 ### [x] F3.1 Xưởng thẻ AI — UI29 ← B3.1, B3.2
 - **Tick 27/11/2026 theo đối chiếu code:** trang có trong `src/app/(app)` và gọi API Spring thật qua `apiFetch`; DoD 360px, bàn phím, tương phản kiểm ở F4.2.
 - Trái đoạn văn, phải thẻ nháp: chọn, sửa, nghe, cảnh báo trùng, liên kết đoạn nguồn; 202 → hỏi trạng thái định kỳ; "Lưu N thẻ đã chọn" với `Idempotency-Key`.
-- **Bổ sung 07/11/2026** (theo demo nhóm FE, [KE_HOACH_CAT_DOT3.md §7](../docs/KE_HOACH_CAT_DOT3.md)): **X-01** nút "Tải tệp (Word/TXT/CSV)" — `.txt`/`.csv` đọc tại trình duyệt, `.docx` tải qua `/files/upload-requests` rồi gửi `tepId`; **X-02** chọn bộ có sẵn *hoặc* nhập tên bộ mới (khóa ô còn lại); **X-03** "Hoàn thiện với AI (IPA + Ví dụ)" từng thẻ (API của F3.2); **X-04** "Sinh ảnh AI" (Imagen 3, **Giữ**) có "Tạo lại"/"Bỏ ảnh", nhãn "Ảnh AI"; hết hạn mức ảnh của gói → nút "Nâng cấp gói" sang UI55 (S8, sau B3.3); **X-05** loa nghe từng thẻ nháp; **X-06** sửa/xóa từng thẻ, "Xóa tất cả" có xác nhận, đếm số thẻ.
+- **Bổ sung 07/11/2026** (theo demo nhóm FE, [KE_HOACH_CAT_DOT3.md §7](../docs/KE_HOACH_CAT_DOT3.md)): **X-01** nút "Tải tệp (Word/TXT/CSV)" — `.txt`/`.csv` đọc tại trình duyệt, `.docx` tải qua `/files/upload-requests` rồi gửi `tepId`; **X-02** chọn bộ có sẵn *hoặc* nhập tên bộ mới (khóa ô còn lại); **X-03** "Hoàn thiện với AI (IPA + Ví dụ)" từng thẻ (API của F3.2); **X-04** "Sinh ảnh AI" (**đã bỏ 01/12/2026**, BE xóa `POST /ai/card-images`; FE bỏ ảnh AI khỏi bảng gói, quyền lợi, quản trị dịch vụ, nhãn job); **X-05** loa nghe từng thẻ nháp; **X-06** sửa/xóa từng thẻ, "Xóa tất cả" có xác nhận, đếm số thẻ.
 - Mã demo của nhóm FE chưa có trên `main`; khi đưa vào phải bỏ gọi backend Node (`newduan/backend`) và gọi API Spring.
-- **Giữ** (S7; X-03, X-04 xong ở S8).
+- **Giữ** (S7; X-03 xong ở S8; X-04 bỏ 01/12/2026).
 
 ### [x] F3.2 Giải thích ngữ cảnh, viết câu & tự điền thẻ — UI30, UI31, UI16 ← B3.3
 - **Tick 30/11/2026:** UI16 mặt sau thẻ trong `/hoc-phien` có ngăn "Giải thích câu này" (`ExplainSentence`, gọi `context-explanations` với câu ví dụ, lỗi AI không chặn chấm thẻ, nút "Báo cáo đầu ra" gửi `YEU_CAU_AI`); `/ai-giai-thich` có "Tạo thẻ từ kết quả" (chọn bộ, sửa rồi lưu) và mở lại kết quả cũ qua `?requestId=` (link "Mở kết quả" ở `/ai-lich-su`); R-02: `CardEditor` có nút "Gợi ý bằng AI" điền IPA, nghĩa, ví dụ, bản dịch, không tự lưu. Kiểm trình duyệt: hộp tạo thẻ điền đúng từ yêu cầu #16, ngăn trên thẻ hiện trạng thái khóa khi hết lượt; chưa gọi AI mới (tài khoản thử hết 2/2 lượt hôm nay), mobile 390 px để F4.2.
@@ -215,6 +215,7 @@ frontend/
 - **Tick 27/11/2026 theo đối chiếu code:** trang có trong `src/app/(app)` và gọi API Spring thật qua `apiFetch`; DoD 360px, bàn phím, tương phản kiểm ở F4.2.
 - Nghe mẫu (B3.4a, dùng cả trên UI19 và bài nghe viết từ S7); xin quyền micro khi bấm ghi; ghi ≤ 15 giây, phát lại, ghi lại; gửi; chỉ hiện chỉ số có thật; so sánh 2 lần gần nhất cùng từ; xóa bản ghi. Kết quả Fake hiện nhãn "Mô phỏng".
 - **Gọn** (S9).
+- **Đã làm 01/12/2026 (nghe mẫu qua TTS của BE):** `components/content/SpeakButton.js` nhận `cardId`; có `cardId` thì gọi `GET /api/v1/cards/{id}/audio?loai=TU|CAU` (cache URL ký đến 30 giây trước `expiresAt`), phát tệp theo tốc độ đã chọn ở `/ca-nhan/hoc-tap`; kết quả `moPhong`, lỗi 429/503/404 hoặc không phát được thì dùng giọng trình duyệt. Gắn `cardId` ở `/hoc-phien`, `/so-tay`, `/phat-am`, `CardEntry` (danh sách thẻ), `CardEditor` (chỉ khi từ/câu chưa bị sửa). Từ điển và trang AI vẫn đọc bằng giọng trình duyệt (không có thẻ). Bài nghe viết: BE trả `vanBanDoc` khi Azure lỗi/hết lượt nên FE đọc bằng giọng trình duyệt thay vì báo lỗi (`FR10TtsTest` 8/8). Kiểm chứng: eslint sạch, `npm test` 173/175 (2 lỗi mascot có sẵn).
 
 ### [x] F3.6 Động lực — UI38 ← B3.6
 - **Tick 27/11/2026 theo đối chiếu code:** trang có trong `src/app/(app)` và gọi API Spring thật qua `apiFetch`; DoD 360px, bàn phím, tương phản kiểm ở F4.2.

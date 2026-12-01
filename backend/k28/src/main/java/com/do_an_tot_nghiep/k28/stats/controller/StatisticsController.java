@@ -3,11 +3,14 @@ package com.do_an_tot_nghiep.k28.stats.controller;
 import com.do_an_tot_nghiep.k28.common.security.CurrentUser;
 import com.do_an_tot_nghiep.k28.stats.dto.ActivityQuery;
 import com.do_an_tot_nghiep.k28.stats.dto.ActivityResponse;
+import com.do_an_tot_nghiep.k28.stats.dto.CardStatsQuery;
+import com.do_an_tot_nghiep.k28.stats.dto.CardStatsResponse;
 import com.do_an_tot_nghiep.k28.stats.dto.OverviewQuery;
 import com.do_an_tot_nghiep.k28.stats.dto.SkillStatResponse;
 import com.do_an_tot_nghiep.k28.stats.dto.SkillsQuery;
 import com.do_an_tot_nghiep.k28.stats.dto.StatisticsOverviewResponse;
 import com.do_an_tot_nghiep.k28.stats.service.ActivityService;
+import com.do_an_tot_nghiep.k28.stats.service.CardStatisticsService;
 import com.do_an_tot_nghiep.k28.stats.service.StatisticsService;
 import com.do_an_tot_nghiep.k28.stats.service.WeeklySummaryService;
 import com.do_an_tot_nghiep.k28.stats.dto.WeeklySummaryQuery;
@@ -28,6 +31,7 @@ public class StatisticsController {
     private final StatisticsService statisticsService;
     private final ActivityService activityService;
     private final WeeklySummaryService weeklySummaryService;
+    private final CardStatisticsService cardStatisticsService;
     private final CurrentUser currentUser;
 
     @GetMapping("/overview")
@@ -43,6 +47,11 @@ public class StatisticsController {
     @GetMapping("/skills")
     public List<SkillStatResponse> skills(@Valid @ModelAttribute SkillsQuery query) {
         return statisticsService.skills(currentUser.id(), query);
+    }
+
+    @GetMapping("/cards")
+    public CardStatsResponse cards(@Valid @ModelAttribute CardStatsQuery query) {
+        return cardStatisticsService.cards(currentUser.id(), query);
     }
 
     @GetMapping("/weekly-summary")

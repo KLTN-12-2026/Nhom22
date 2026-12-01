@@ -56,6 +56,151 @@ function Tally({ title, note, value, unit, meter }) {
   );
 }
 
+const STATES = [
+  ['thuocLau', 'Thuộc lâu', styles.sMature],
+  ['onTap', 'Đang ôn', styles.sReview],
+  ['dangHoc', 'Đang học', styles.sLearn],
+  ['hocLai', 'Học lại', styles.sRelearn],
+  ['moi', 'Mới', styles.sNew],
+  ['tamNgung', 'Tạm ngưng', styles.sPaused],
+];
+
+const RATINGS = [
+  ['quen', 'Quên', styles.rForgot],
+  ['kho', 'Khó', styles.rHard],
+  ['nho', 'Nhớ', styles.rGood],
+  ['de', 'Dễ', styles.rEasy],
+];
+
+function StackBar({ parts, label: aria }) {
+  const total = parts.reduce((sum, p) => sum + p.value, 0);
+  return (
+    <div className={styles.stack} role="img" aria-label={`${aria}: ${parts.map(p => `${p.label} ${p.value}`).join(', ')}`}>
+      {total > 0 && parts.filter(p => p.value > 0).map(p => (
+        <i key={p.key} className={p.cls} style={{ flexGrow: p.value }} title={`${p.label}: ${p.value}`}></i>
+      ))}
+    </div>
+  );
+}
+
+function StackLegend({ parts }) {
+  return (
+    <ul className={styles.stackLegend}>
+      {parts.map(p => (
+        <li key={p.key}><i className={p.cls} aria-hidden="true"></i>{p.label}<strong>{p.value}</strong></li>
+      ))}
+    </ul>
+  );
+}
+
+function RatingSplit({ theoDanhGia }) {
+  if (!theoDanhGia) return null;
+  const parts = RATINGS.map(([key, text, cls]) => ({ key, label: text, cls, value: theoDanhGia[key] || 0 }));
+  if (!parts.some(p => p.value)) return null;
+  return (
+    <div className={styles.ratingBox}>
+      <h3 className={styles.subTitle}>Cách bạn chấm thẻ</h3>
+      <StackBar parts={parts} label="Phân bố lượt chấm" />
+      <StackLegend parts={parts} />
+    </div>
+  );
+}
+
+function CardsPanel({ deckId, basic, lockedTag }) {
+  const [days, setDays] = useState(7);
+  const pickDays = value => {
+    if (basic && value > 7) return requestUpgrade('THONG_KE_NANG_CAO');
+    setDays(value);
+  };
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['stats-cards', deckId, days],
+    queryFn: () => apiFetch(`/api/v1/statistics/cards?soNgay=${days}${deckId ? `&boTheId=${deckId}` : ''}`)
+  });
+
+  if (isLoading) return <div className="skeleton"><div className="sk sk-row"></div><div className="sk sk-row"></div></div>;
+  if (error) return <p className="small muted">{error.message || 'Chưa tải được tiến độ thẻ.'}</p>;
+  if (!data) return null;
+
+  const states = STATES.map(([key, text, cls]) => ({ key, label: text, cls, value: data.theoTrangThai?.[key] || 0 }));
+  const started = states.reduce((sum, p) => sum + p.value, 0);
+  const due = (data.quaHan || 0) + (data.denHanHomNay || 0);
+  const maxDue = Math.max(1, ...data.duBao.map(d => d.soCanOn));
+  const showEvery = data.duBao.length > 7 ? 5 : 1;
+
+  return (
+    <>
+      <dl className={`tally cols-2 ${styles.tally}`}>
+        <Tally title="Thẻ trong bộ" note="bộ của bạn" value={data.tongThe} unit="thẻ" />
+        <Tally title="Thuộc lâu" note={`khoảng ôn từ ${data.nguongThuocLau} ngày`} value={data.theoTrangThai?.thuocLau || 0} unit="lượt thẻ" />
+        <Tally title="Cần ôn hôm nay" note={data.quaHan ? `${data.quaHan} quá hạn, ${data.denHanHomNay} đến hạn` : 'đến hạn trong hôm nay'} value={due} unit="lượt thẻ" />
+      </dl>
+
+      {started > 0 ? (
+        <>
+          <StackBar parts={states} label="Trạng thái thẻ" />
+          <StackLegend parts={states} />
+        </>
+      ) : (
+        <p className="small muted">Bạn chưa ôn thẻ nào. <Link href="/hom-nay">Bắt đầu học</Link></p>
+      )}
+      {due > 0 && <Link className="btn btn-secondary" href="/hom-nay" style={{ marginTop: 'var(--sp-3)' }}>Ôn {due} lượt thẻ đến hạn</Link>}
+
+      <div className={styles.secHead}>
+        <h3 className={styles.subTitle}>Dự báo lượt ôn</h3>
+        <div className={styles.seg} role="group" aria-label="Số ngày dự báo">
+          <button type="button" aria-pressed={days === 7} onClick={() => pickDays(7)}>7 ngày</button>
+          <button type="button" aria-pressed={days === 30} onClick={() => pickDays(30)}>30 ngày {lockedTag}</button>
+        </div>
+      </div>
+      <div className={styles.forecast} role="img" aria-label={`Dự báo lượt ôn ${days} ngày tới: ${data.duBao.map(d => `${formatDay(d.ngay)} ${d.soCanOn}`).join(', ')}`}>
+        {data.duBao.map((d, i) => (
+          <div key={d.ngay} className={styles.fcCol} title={`${formatDay(d.ngay, true)}: ${d.soCanOn} lượt thẻ`}>
+            <span className={styles.fcN}>{d.soCanOn || ''}</span>
+            <i style={{ '--v': d.soCanOn / maxDue }}></i>
+            <span className={styles.fcX} aria-hidden="true">{i % showEvery === 0 ? formatDay(d.ngay) : ''}</span>
+          </div>
+        ))}
+      </div>
+
+      {!data.duBao.some(d => d.soCanOn) && <p className="small muted" style={{ marginTop: 'var(--sp-4)' }}>Không có thẻ nào đến hạn trong {days} ngày tới.</p>}
+
+      <h3 className={styles.subTitle}>Từ hay quên {lockedTag}</h3>
+      {data.tuHayQuen == null ? (
+        <div className={styles.lockedBox}>
+          <p className="small muted">Xem 10 từ bạn quên nhiều nhất để ôn lại đúng chỗ yếu.</p>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => requestUpgrade('THONG_KE_NANG_CAO')}>Mở thống kê nâng cao</button>
+        </div>
+      ) : data.tuHayQuen.length === 0 ? (
+        <p className="small muted">Chưa có từ nào bị chấm Quên.</p>
+      ) : (
+        <div className="table-wrap">
+          <table className="data-table">
+            <caption className="sr-only">Từ hay quên</caption>
+            <thead>
+              <tr>
+                <th scope="col">Từ</th>
+                <th scope="col">Nghĩa</th>
+                <th scope="col">Bộ thẻ</th>
+                <th scope="col" className={styles.num}>Số lần quên</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.tuHayQuen.map(w => (
+                <tr key={w.theId}>
+                  <td><strong>{w.tu}</strong></td>
+                  <td>{w.nghiaVi}</td>
+                  <td><Link href={`/bo-the/${w.boTheId}`}>{w.tenBo}</Link></td>
+                  <td className={styles.num}>{w.soLanQuen}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
+  );
+}
+
 const goalShare = overview => {
   const days = overview?.theoNgay?.length || 0;
   const target = (overview?.phutMoiNgay || 0) * days;
@@ -301,6 +446,7 @@ function StatsContent() {
             <h2 className={styles.secTitle} style={{ marginTop: 0 }} id="range-title">Tổng quan {formatDay(overview?.tuNgay)} đến {formatDay(overview?.denNgay)}</h2>
             <dl className={`tally cols-2 ${styles.tally}`} id="tally">
               <Tally title="Từ đã học" note="thẻ có lượt ôn" value={overview?.soTuDaHoc || 0} unit="từ" />
+              <Tally title="Từ mới" note="lần ôn đầu tiên trong khoảng này" value={overview?.soTuMoi || 0} unit="từ" />
               <Tally title="Lượt ôn" note="mỗi chiều tính riêng" value={overview?.soLuotOn || 0} unit="lượt" />
               <Tally title="Tỷ lệ nhớ" note="Khó, Nhớ, Dễ trên tổng lượt" value={percent(overview?.tyLeNho)} meter={overview?.tyLeNho} />
               <Tally title="Bài luyện" note={`${overview?.baiLuyen?.soBai || 0} bài, ${overview?.baiLuyen?.soCauDung || 0}/${overview?.baiLuyen?.tongSoCau || 0} câu đúng`} value={percent(overview?.baiLuyen?.tyLeDung)} unit="đúng" meter={overview?.baiLuyen?.tyLeDung} />
@@ -308,6 +454,7 @@ function StatsContent() {
               <Tally title="Ngày đạt mục tiêu" note={`có học ${overview?.soNgayCoHoc || 0}/${dayCount} ngày`} value={overview?.soNgayDatMucTieu || 0} unit={`/${dayCount} ngày`} meter={dayCount ? Math.round((overview?.soNgayDatMucTieu || 0) * 100 / dayCount) : null} />
               <Tally title="Chuỗi ngày hiện tại" note="tính đến hôm nay" value={overview?.chuoiNgay || 0} unit="ngày" />
             </dl>
+            <RatingSplit theoDanhGia={overview?.theoDanhGia} />
 
             <div className={styles.secHead}>
               <h2 className={styles.secTitle} id="chart-title">Thời gian học theo ngày</h2>
@@ -330,6 +477,10 @@ function StatsContent() {
           </div>
           <div data-when="error"><p className="notice notice-danger" role="alert">{overviewError?.message || 'Chưa tải được thống kê.'}</p></div>
         </div>
+
+        <h2 className={styles.secTitle}>Tiến độ thẻ</h2>
+        <p className="small muted" style={{ marginTop: 'calc(-1 * var(--sp-2))', marginBottom: 'var(--sp-3)' }}>Tính đến hiện tại, không phụ thuộc khoảng ngày. Mỗi chiều Anh–Việt, Việt–Anh tính riêng.</p>
+        <CardsPanel deckId={deckId} basic={basic} lockedTag={lockedTag} />
 
         <h2 className={styles.secTitle}>Mức làm chủ theo kỹ năng</h2>
         <div data-view={skillsLoading ? "loading" : skillsError ? "error" : (skills?.length > 0 ? "ready" : "empty")} id="skills-region" aria-live="polite">
@@ -391,6 +542,9 @@ function StatsContent() {
             <li><strong>Tỷ lệ nhớ</strong>: lượt chấm Khó, Nhớ hoặc Dễ trên tổng lượt ôn.</li>
             <li><strong>Thời gian học</strong>: tổng thời gian trả lời thẻ và làm bài luyện.</li>
             <li><strong>Chuỗi ngày</strong>: số ngày liên tiếp có ít nhất một phiên ôn từ 5 thẻ trở lên.</li>
+            <li><strong>Từ mới</strong>: thẻ có lượt ôn đầu tiên rơi vào khoảng đã chọn.</li>
+            <li><strong>Thuộc lâu</strong>: thẻ đang ôn với khoảng cách từ 21 ngày trở lên.</li>
+            <li><strong>Dự báo</strong>: số lượt thẻ đến hạn mỗi ngày nếu bạn ôn đúng lịch; thẻ tạm ngưng không tính.</li>
             <li id="tz-note">Ngày được chia theo múi giờ của bạn.</li>
           </ul>
         </section>

@@ -1,5 +1,7 @@
 # Báo cáo bàn giao BE → FE — DOT3 AI, phát âm, động lực, vận hành & thanh toán
 
+> **Cập nhật 01/12/2026 (đổi nhà cung cấp AI, bỏ ảnh AI):** AI văn bản chạy bằng DeepSeek `deepseek-flash` (`AI_PROVIDER=deepseek`, `DEEPSEEK_API_KEY`; TK §14.4), hợp đồng API AI không đổi, `nhaCungCap` thật là `deepseek`. Bỏ hẳn sinh ảnh AI (X-04, Google Imagen): xóa `POST /api/v1/ai/card-images`, `loai` `ANH_THE` khỏi `GET /ai/requests/{id}` và `GET /ai/history?loai=`, loại hạn mức `ANH` khỏi `GET /me/service-quota`, `GET /admin/service-quotas`, `GET /admin/service-usage`, và trường `hanMucAnh` khỏi `GET /billing/plans` (migration V59). Giọng đọc TTS chuyển sang Azure (`AzureTtsClient`, `TTS_PROVIDER=azure`, giọng `en-US-AvaNeural`, dùng chung `AZURE_SPEECH_KEY` với chấm phát âm); OpenAI TTS còn là tùy chọn. Hợp đồng `GET /cards/{id}/audio` không đổi. FE đã bỏ ảnh AI khỏi bảng gói, quyền lợi, quản trị dịch vụ, nhãn job. Các mục lịch sử bên dưới nhắc OpenAI/ảnh AI là trạng thái tại ngày ghi.
+
 | Mục | Giá trị |
 |---|---|
 | Giai đoạn | Đợt 3 — AI, phát âm, động lực, vận hành & thanh toán (09/11 – 29/11/2026, Sprint S7–S9) |
@@ -57,8 +59,8 @@ Giữ nguyên cách chạy ở [Đợt 2 mục 2](SPRINT_2_BAO_CAO_BE_BAN_GIAO_C
 | Dịch vụ mới | Không (chỉ dùng MySQL có sẵn) |
 | B3.6 | Migration `V16__engagement.sql` (`so_diem_thuong`, `huy_hieu`, `nguoi_dung_huy_hieu`, `thu_thach`, `tien_do_thu_thach`; seed 6 huy hiệu, 1 thử thách tuần). Biến `REWARD_DAILY_CAP` (mặc định 100); cố định `app.rewards.diem-moi-luot-on: 1`, `diem-moi-cau-dung: 1`. Test: `.\mvnw.cmd -q test -Dtest='FR12RewardTest,StreakCalculatorTest'` |
 | B3.7 | Migration `V17__notification.sql` (`thong_bao`). Biến `REMINDERS_ENABLED` (mặc định `true`), `REMINDERS_INTERVAL_MS` (900000), `REMINDERS_INITIAL_DELAY_MS` (60000); test đặt `app.reminders.enabled=false` |
-| B3.2 | Migration `V18__ai_card_drafts.sql` (`TAI_LIEU`, `mime_type` 100, `yeu_cau_luu_the_ai`). Biến `AI_PROVIDER` (`fake` mặc định / `openai`), `OPENAI_API_KEY`, `OPENAI_MODEL` (`gpt-4o-mini`), `OPENAI_BASE_URL`, `AI_FAKE_MODE` |
-| B3.4a | Migration `V19__tts_cache.sql` (`am_thanh_tts`, hạn mức `TTS`, `tep_tin.chu_so_huu_id` nullable). Biến `TTS_PROVIDER` (`fake` mặc định / `openai`, dùng chung `OPENAI_API_KEY`), `TTS_MODEL`, `TTS_VOICE`, `TTS_FAKE_MODE` |
+| B3.2 | Migration `V18__ai_card_drafts.sql` (`TAI_LIEU`, `mime_type` 100, `yeu_cau_luu_the_ai`). Biến `AI_PROVIDER` (`fake` mặc định / `deepseek`), `DEEPSEEK_API_KEY`, `DEEPSEEK_MODEL` (`deepseek-flash`), `DEEPSEEK_BASE_URL`, `AI_FAKE_MODE` (đổi từ OpenAI 01/12/2026) |
+| B3.4a | Migration `V19__tts_cache.sql` (`am_thanh_tts`, hạn mức `TTS`, `tep_tin.chu_so_huu_id` nullable). Biến `TTS_PROVIDER` (`fake` mặc định / `azure` từ 01/12/2026 dùng `AZURE_SPEECH_KEY` + `AZURE_TTS_VOICE` / `openai` tùy chọn dùng `OPENAI_API_KEY`, `TTS_MODEL`, `TTS_VOICE`), `TTS_FAKE_MODE` |
 | B3.4b | Migration `V20__speaking.sql` (`ket_qua_phat_am`, hạn mức `PHAT_AM`). Biến `SPEECH_PROVIDER` (`fake` mặc định / `azure`), `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` (`southeastasia`), `SPEECH_FAKE_MODE` |
 | Tệp mẫu | `backend/k28/.env.example` đã có các biến nhà cung cấp ở trên (sửa 14/11/2026; tên cũ `AI_API_KEY`, `SPEECH_KEY` không được mã đọc) |
 
@@ -70,7 +72,7 @@ Mã lỗi mới của Đợt 3: `TTS_UNAVAILABLE` (503, B3.4a, mục 5.6), `SPEE
 
 | Mục | Chi tiết |
 |---|---|
-| 429 hết hạn mức ngày | Các API AI (B3.2+) trả 429 với `code = RATE_LIMITED` (mã đã có), `message` tiếng Việt ("Bạn đã dùng hết lượt AI hôm nay, vui lòng thử lại vào ngày mai", hoặc "…tạo ảnh AI…" cho nhóm ảnh), header **`Retry-After`** = số giây đến 00:00 giờ Việt Nam. `fieldErrors` rỗng. FE hiện thời điểm dùng lại từ `Retry-After` và liên kết "Nâng cấp gói" (UI55) khi có B3.12a |
+| 429 hết hạn mức ngày | Các API AI (B3.2+) trả 429 với `code = RATE_LIMITED` (mã đã có), `message` tiếng Việt ("Bạn đã dùng hết lượt … hôm nay, vui lòng thử lại vào ngày mai", tên lượt theo loại hạn mức), header **`Retry-After`** = số giây đến 00:00 giờ Việt Nam. `fieldErrors` rỗng. FE hiện thời điểm dùng lại từ `Retry-After` và liên kết "Nâng cấp gói" (UI55) khi có B3.12a |
 | 429 khác | `RATE_LIMITED` cũng dùng cho giới hạn tốc độ (đăng nhập…) và không phân biệt bằng `code`; chỉ phân biệt bằng ngữ cảnh API và `message` |
 | Tác vụ dài | Từ B3.2 các API AI trả 202 + `requestId`; FE hỏi `GET /ai/requests/{id}` định kỳ (xem mục 4). Trạng thái yêu cầu: `CHO`, `DANG_XU_LY`, `HOAN_TAT`, `LOI`, `KHONG_XAC_DINH` (mục 5.5) |
 | `KHONG_XAC_DINH` | Nhà cung cấp có thể đã xử lý nhưng BE không biết kết quả (timeout lúc đọc phản hồi, worker chết). BE **không tự thử lại và không hoàn lượt**; FE hiện "Chưa xác định, bạn có thể thử lại" và nói rõ thử lại sẽ dùng thêm một lượt |
@@ -122,7 +124,7 @@ B3.1 không thêm route nào; không có request/response để kiểm chứng. 
 
 | Quy tắc | Chi tiết (theo mã nguồn, test người dùng chạy không lỗi 11/11/2026) |
 |---|---|
-| Nhóm hạn mức | `AI` (tạo thẻ, giải thích, sửa câu) và `ANH` (ảnh AI, X-04) tách riêng; hết `ANH` không chặn `AI`. Thêm `TTS` (giọng đọc mẫu, B3.4a) và `PHAT_AM` (đánh giá phát âm, B3.4b), mỗi nhóm đếm riêng |
+| Nhóm hạn mức | `AI` (tạo thẻ, giải thích, sửa câu; tách ba loại ở B3.28) và `ANH` (ảnh AI, X-04, **bỏ 01/12/2026**) tách riêng; hết `ANH` không chặn `AI`. Thêm `TTS` (giọng đọc mẫu, B3.4a) và `PHAT_AM` (đánh giá phát âm, B3.4b), mỗi nhóm đếm riêng |
 | Còn lại | `giới hạn − đang giữ − đã dùng`; lượt đang xử lý vẫn tính, nên bấm liên tiếp không vượt hạn mức |
 | Ngày | Theo giờ `Asia/Ho_Chi_Minh`, đổi ngày lúc 00:00; không theo múi giờ cá nhân của người học |
 | Lỗi xác định | Hoàn lượt (`LOI`) |
@@ -331,7 +333,7 @@ Hợp đồng theo mã nguồn và `FR15BillingTest` (MockMvc + Testcontainers, 
 
 | Method / path | Quyền | Request | Response |
 |---|---|---|---|
-| `GET /api/v1/billing/plans` | Công khai | – | 200 `[{ma, ten, giaThang, giaNam, gioiHanThe, phatAm, boMauCaoCap, hanMucAi, hanMucAnh, hanMucPhatAm}]` (`gioiHanThe: null` = không giới hạn) |
+| `GET /api/v1/billing/plans` | Công khai | – | 200 `[{ma, ten, giaThang, giaNam, gioiHanThe, phatAm, boMauCaoCap, hanMucAi, hanMucAnh, hanMucPhatAm}]` (`gioiHanThe: null` = không giới hạn; bản 16/11, hiện tại xem `docs/api/openapi.json` `PlanResponse`: không còn `hanMucAnh`) |
 | `GET /api/v1/me/subscription` | Đăng nhập (không cần gói) | – | 200 `{goiMa, tenGoi, trangThai: HIEU_LUC\|HET_HAN\|CHUA_CO_GOI, batDauAt, hetHanAt, soNgayConLai}` |
 | `POST /api/v1/billing/checkouts` | Đăng nhập + CSRF | `{goiMa: PRO\|PREMIUM, chuKy: THANG\|NAM}` | 201 `{maDon, paymentUrl, soTien, hanThanhToanAt, moPhong}` |
 | `GET /api/v1/billing/transactions/{maDon}` | Chủ đơn | – | 200 `{maDon, goiMa, tenGoi, chuKy, soTien, cong: VNPAY\|MO_PHONG, trangThai: CHO_THANH_TOAN\|THANH_CONG\|THAT_BAI\|HET_HAN, maPhanHoi, taoAt, hoanTatAt}` |
@@ -349,26 +351,24 @@ Luồng FE: UI55 gọi `POST /billing/checkouts` → `window.location.assign(pay
 
 Được phép khi chưa có gói: `/auth/**`, `/public/**`, `/library/**`, `/me`, `/me/**` (hồ sơ, cài đặt, `/me/subscription`), `/billing/**`, `/notifications/**`, `/files/**`, `GET /decks/{id}/export`. Admin không bị chặn.
 
-### 5.9 B3.3 — Giải thích ngữ cảnh, sửa câu, ảnh AI, hạn mức (UI30–UI32, UI16, UI29)
+### 5.9 B3.3 — Giải thích ngữ cảnh, sửa câu, hạn mức (UI30–UI32, UI16, UI29)
 
-Hợp đồng theo mã nguồn và `FR09AiTaskTest` (MockMvc + Testcontainers, 16/11/2026); HTTP thật trên dev pass 16/11/2026; chạy với `FakeAiClient`/`FakeImageClient` (`moPhong: true`); chưa gọi OpenAI hay nhà cung cấp ảnh thật. Luồng: [B3.3](../docs/luong-backend/B3.3-tac-vu-ai-khac.md).
+Hợp đồng theo mã nguồn và `FR09AiTaskTest` (MockMvc + Testcontainers, 16/11/2026); HTTP thật trên dev pass 16/11/2026; chạy với `FakeAiClient` (`moPhong: true`); chưa gọi DeepSeek thật. Ảnh AI đã bỏ 01/12/2026. Luồng: [B3.3](../docs/luong-backend/B3.3-tac-vu-ai-khac.md).
 
 | Method / path | Request | Response |
 |---|---|---|
 | `POST /api/v1/ai/context-explanations` | `{tu ≤ 100, nguCanh? ≤ 1000}` | 202 `{requestId, trangThai}` + `Location` |
 | `POST /api/v1/ai/sentence-feedback` | `{tu ≤ 100, cau ≤ 500}` | 202 |
-| `POST /api/v1/ai/card-images` | `{tu ≤ 100, nghia? ≤ 300}` | 202 (hạn mức nhóm `ANH`) |
 | `GET /api/v1/ai/requests/{id}` | – | như B3.2, **thêm `ketQua`** (`null` khi chưa `HOAN_TAT`) |
-| `GET /api/v1/ai/history` | `loai?` (`TAO_THE\|NGU_CANH\|SUA_CAU\|ANH_THE`), `page` (0), `size` (20, ≤ 100) | 200 `PageResponse<{id, loai, trangThai, maLoi, inputRef, moPhong, nhaCungCap, createdAt}>` |
-| `GET /api/v1/me/service-quota` | – | 200 `{goiMa, ngay, datLaiAt, hanMuc: [{loai: AI\|ANH\|TTS\|PHAT_AM, gioiHan, soDung, soGiu, conLai}]}` |
+| `GET /api/v1/ai/history` | `loai?` (`TAO_THE\|NGU_CANH\|SUA_CAU\|GIAI_THICH_LOI\|ON_TAP_CA_NHAN\|HOI_THOAI\|HOI_MUC`), `page` (0), `size` (20, ≤ 100) | 200 `PageResponse<{id, loai, trangThai, maLoi, inputRef, moPhong, nhaCungCap, createdAt}>` |
+| `GET /api/v1/me/service-quota` | – | 200 `{goiMa, ngay, datLaiAt, hanMuc: [{loai: AI_TAO_THE\|AI_GIAI_THICH\|AI_SUA_CAU\|TTS\|PHAT_AM\|LUYEN_TAP\|HOI_THOAI, gioiHan, soDung, soGiu, conLai}]}` |
 
 `ketQua` theo `loai`:
 - `NGU_CANH`: `{tu, tuLoai, phienAm, nghiaVi, giaiThich, viDuEn, dichVi, meoNho, doanLienQuan}`. Tên trường trùng thẻ → R-02/X-03 điền thẳng vào form (`tuLoai`, `phienAm`, `nghiaVi`, `viDuEn`, `dichVi`); người học sửa rồi mới lưu. `phienAm`, `tuLoai`, `meoNho`, `doanLienQuan` có thể `null`. Ghi chú "Gợi ý AI, chưa kiểm chứng như từ điển".
 - `SUA_CAU`: `{cauGoc, cauSua, dungTuMucTieu, loi: [{loai, doanGoc, doanSua, giaiThich}], nhanXet, cachDungTu}`. `loai` = `NGU_PHAP`/`CHINH_TA`/`TU_VUNG` hiển thị là **lỗi**, `PHONG_CACH` hiển thị là **gợi ý** (TK §14.1); không ghi "cách viết đúng duy nhất".
-- `ANH_THE`: `{tepId}` → `GET /api/v1/files/{tepId}` lấy URL ký; gửi `anhId = tepId` khi tạo/sửa thẻ (UI16) hoặc sau khi lưu thẻ nháp.
 - `TAO_THE`: `{soThe, soBoQua, soTrung}`.
 
-Trạng thái và lỗi giống B3.2: `LOI` (đã hoàn lượt, `maLoi` ví dụ `SAI_SCHEMA`, `MO_PHONG_LOI`, `ANH_KHONG_HOP_LE`), `KHONG_XAC_DINH` (đã tính lượt). 400 không tốn lượt; 429 + `Retry-After`; 402 nếu chưa có gói. AI lỗi không chặn lưu thẻ bằng tay. Sau khi tạo yêu cầu: invalidate `['ai','history']`, `['me','service-quota']`.
+Trạng thái và lỗi giống B3.2: `LOI` (đã hoàn lượt, `maLoi` ví dụ `SAI_SCHEMA`, `MO_PHONG_LOI`, `NCC_HET_SO_DU`), `KHONG_XAC_DINH` (đã tính lượt). 400 không tốn lượt; 429 + `Retry-After`; 402 nếu chưa có gói. AI lỗi không chặn lưu thẻ bằng tay. Sau khi tạo yêu cầu: invalidate `['ai','history']`, `['me','service-quota']`.
 
 ### 5.10 B3.12b — Lịch sử giao dịch, biên nhận, hết hạn gói, quyền lợi (UI56, banner, UI44, UI49)
 
@@ -677,7 +677,7 @@ Sau khi ghi lượt ôn hoặc nộp bài thành công: invalidate `['rewards']`
 - **Gói (B3.12a):** seed dev cấp gói 1 năm từ lúc chạy seed: `an`, `chi` → `PRO`, `binh` → `PREMIUM`; Admin không cần gói. Muốn xem 402/UI55 khi chưa có gói: đăng ký tài khoản mới (xác thực qua Mailpit `localhost:8025`). Thanh toán dev mặc định `PAYMENT_PROVIDER=fake` (`PAYMENT_FAKE_RESULT=THAT_BAI` để thử thất bại); VNPay sandbox cần `PAYMENT_PROVIDER=vnpay`, `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` trong `.env` của máy.
 - Hạn mức seed bởi `V15__jobs_ai.sql` (theo TK §6.9, mọi môi trường): `PRO` AI 20 / ảnh 10; `PREMIUM` AI 100 / ảnh 30 mỗi ngày. `V19` thêm `TTS` 100 / 300, `V20` thêm `PHAT_AM` 30 / 100 (PRO / PREMIUM). Từ B3.12a (16/11/2026) hạn mức theo gói đang hiệu lực. Quản trị đổi mức qua `PUT /admin/service-quotas` (B3.11, mục 5.15).
 - **Thư viện mẫu (B5.2a, R-01, 15/11/2026):** `R__library_starter.sql` (seed dev) có 8 bộ mẫu `nguon=MAU`, mỗi bộ 30 thẻ, đủ 2 mục tiêu × 4 trình độ: "Giao tiếp mới bắt đầu — Chào hỏi và sinh hoạt hằng ngày", "Giao tiếp cơ bản — Hẹn gặp, hỏi đường và mua sắm", "Giao tiếp trung cấp — Trao đổi ý kiến và giải quyết vấn đề", "Giao tiếp nâng cao — Thuyết phục và diễn đạt tinh tế", "TOEIC mới bắt đầu — Văn phòng và đi lại", "TOEIC cơ bản — Mua bán, giao hàng và đặt chỗ", "TOEIC trung cấp — Tài chính, nhân sự và quy trình", "TOEIC nâng cao — Hợp đồng, rủi ro và chiến lược". Tên cũ "Khởi động — …" được đổi tại chỗ khi app dev khởi động lại (Flyway chạy lại seed). Mọi thẻ có `phienAm` (IPA giọng Mỹ, dạng `/…/`), `tuLoai`, `viDuEn` chứa đúng từ, `dichVi`; không thẻ nào có `AM_TU`, nên bài `NGHE_VIET` luôn trả `deBai.amThanhTts: true` và FE lấy âm qua `GET /practice/sessions/{id}/questions/{qid}/audio` (TTS B3.4a). Không đổi API; FE không cần sửa gì ngoài chuỗi tìm kiếm cũ "Khởi động —" nếu có (FE hiện không dùng).
-- Dev mặc định `AI_PROVIDER=fake` (mọi tài khoản demo tạo thẻ AI được, nhãn "Mô phỏng"), độ trễ 1 giây. Bật OpenAI: đặt `AI_PROVIDER=openai` và `OPENAI_API_KEY` trong `.env` của máy (không ghi khóa thật vào `.env.example`). Tương tự `TTS_PROVIDER=openai` cho giọng đọc và `SPEECH_PROVIDER=azure` + `AZURE_SPEECH_KEY` cho phát âm; mặc định cả hai là `fake`.
+- Dev mặc định `AI_PROVIDER=fake` (mọi tài khoản demo tạo thẻ AI được, nhãn "Mô phỏng"), độ trễ 1 giây. Bật AI thật: đặt `AI_PROVIDER=deepseek` và `DEEPSEEK_API_KEY` trong `.env` của máy (không ghi khóa thật vào `.env.example`). `TTS_PROVIDER=azure` + `AZURE_SPEECH_KEY` cho giọng đọc và `SPEECH_PROVIDER=azure` + `AZURE_SPEECH_KEY` cho phát âm; mặc định cả hai là `fake`.
 
 ## 8. Checklist FE hoàn thành Đợt 3
 

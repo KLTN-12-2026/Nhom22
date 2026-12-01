@@ -52,7 +52,7 @@ Mỗi tài liệu giải thích từng bước và nhánh lỗi. Tình trạng s
 - [B3.2 — Adapter AI và tạo thẻ từ đoạn văn](B3.2-tao-the-ai.md) (mã Mermaid, chưa sinh SVG)
 - [B3.4a — Âm thanh TTS](B3.4a-am-thanh-tts.md) (mã Mermaid, chưa sinh SVG)
 - [B3.4b — Đánh giá phát âm](B3.4b-danh-gia-phat-am.md) (mã Mermaid, chưa sinh SVG)
-- [B3.3 — Giải thích ngữ cảnh, sửa câu, ảnh AI, hạn mức dịch vụ](B3.3-tac-vu-ai-khac.md) (mã Mermaid, chưa sinh SVG)
+- [B3.3 — Giải thích ngữ cảnh, sửa câu, hạn mức dịch vụ](B3.3-tac-vu-ai-khac.md) (mã Mermaid, chưa sinh SVG)
 - [B3.11 — Quản trị vận hành](B3.11-quan-tri-van-hanh.md) (mã Mermaid, chưa sinh SVG)
 - [B3.12a — Gói dịch vụ và thanh toán VNPay](B3.12a-goi-va-thanh-toan.md) (mã Mermaid, chưa sinh SVG)
 - [B3.12b — Lịch sử giao dịch, biên nhận, hết hạn gói, áp quyền lợi](B3.12b-lich-su-het-han-quyen-loi.md) (mã Mermaid, chưa sinh SVG)

@@ -1,19 +1,14 @@
 package com.do_an_tot_nghiep.k28.ai;
 
 import com.do_an_tot_nghiep.k28.account.entity.NguoiDung;
-import com.do_an_tot_nghiep.k28.account.entity.enums.TrinhDo;
 import com.do_an_tot_nghiep.k28.account.repository.NguoiDungRepository;
 import com.do_an_tot_nghiep.k28.account.repository.VaiTroRepository;
 import com.do_an_tot_nghiep.k28.common.job.JobWorker;
-import com.do_an_tot_nghiep.k28.content.entity.BoThe;
-import com.do_an_tot_nghiep.k28.content.entity.enums.QuyenTruyCap;
-import com.do_an_tot_nghiep.k28.content.repository.BoTheRepository;
 import com.do_an_tot_nghiep.k28.support.AbstractIntegrationTest;
 import jakarta.servlet.http.Cookie;
 import java.time.Clock;
 import java.util.Map;
 import java.util.UUID;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,7 +31,6 @@ class FR09AiTaskTest extends AbstractIntegrationTest {
     @Autowired NguoiDungRepository users;
     @Autowired VaiTroRepository roles;
     @Autowired PasswordEncoder passwords;
-    @Autowired BoTheRepository decks;
     @Autowired JobWorker worker;
     @Autowired JdbcTemplate jdbc;
     @Autowired Clock clock;
@@ -50,12 +44,6 @@ class FR09AiTaskTest extends AbstractIntegrationTest {
         String email = UUID.randomUUID() + "@test.local";
         userId = register(email);
         session = login(email);
-        jdbc.update("UPDATE han_muc_dich_vu SET so_luot_ngay = 10 WHERE goi_ma = 'PRO' AND loai = 'ANH'");
-    }
-
-    @AfterEach
-    void restoreLimit() {
-        jdbc.update("UPDATE han_muc_dich_vu SET so_luot_ngay = 0 WHERE goi_ma = 'PRO' AND loai = 'ANH'");
     }
 
     @Test
@@ -158,42 +146,11 @@ class FR09AiTaskTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void x04_cardImageStoresPngOwnedByUserAndUsesImageQuota() throws Exception {
-        String id = accepted("/api/v1/ai/card-images", Map.of("tu", "apple", "nghia", "quả táo"));
-        runJobs();
-
-        JsonNode done = request(id);
-        assertThat(done.get("loai").asString()).isEqualTo("ANH_THE");
-        assertThat(done.get("trangThai").asString()).isEqualTo("HOAN_TAT");
-        String tepId = done.get("ketQua").get("tepId").asString();
-        mockMvc.perform(get("/api/v1/files/" + tepId).cookie(session))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.mimeType").value("image/png"));
-        assertThat(usage("ANH", "so_dung")).isEqualTo(1);
-        assertThat(usage("AI%", "so_dung")).isZero();
-
-        Long deckId = decks.saveAndFlush(BoThe.create(userId, null, "Ảnh AI", null, TrinhDo.CO_BAN,
-                QuyenTruyCap.RIENG_TU)).getId();
-        mockMvc.perform(post("/api/v1/decks/" + deckId + "/cards").cookie(session).with(xsrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(toJson(Map.of("tu", "apple", "nghiaVi", "quả táo", "anhId", tepId))))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.anhId").value(tepId));
-
-        String failed = accepted("/api/v1/ai/card-images", Map.of("tu", "pear #mo-phong:LOI"));
-        runJobs();
-        assertThat(request(failed).get("trangThai").asString()).isEqualTo("LOI");
-        assertThat(usage("ANH", "so_dung")).isEqualTo(1);
-        assertThat(usage("ANH", "so_giu")).isZero();
-    }
-
-    @Test
-    void tc12_imageQuotaReturns429() throws Exception {
-        jdbc.update("UPDATE han_muc_dich_vu SET so_luot_ngay = 0 WHERE goi_ma = 'PRO' AND loai = 'ANH'");
+    void x04_cardImageGenerationIsRemoved() throws Exception {
         send("/api/v1/ai/card-images", Map.of("tu", "apple"))
-                .andExpect(status().isTooManyRequests())
-                .andExpect(header().exists("Retry-After"));
-        accepted("/api/v1/ai/context-explanations", Map.of("tu", "apple"));
+                .andExpect(status().is4xxClientError());
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM han_muc_dich_vu WHERE loai = 'ANH'", Integer.class))
+                .isZero();
     }
 
     @Test
@@ -221,7 +178,7 @@ class FR09AiTaskTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.hanMuc[?(@.loai == 'AI_GIAI_THICH')].conLai").value(19))
                 .andExpect(jsonPath("$.hanMuc[?(@.loai == 'AI_SUA_CAU')].gioiHan").value(10))
                 .andExpect(jsonPath("$.hanMuc[?(@.loai == 'AI_SUA_CAU')].soDung").value(1))
-                .andExpect(jsonPath("$.hanMuc[?(@.loai == 'ANH')].gioiHan").value(10));
+                .andExpect(jsonPath("$.hanMuc[?(@.loai == 'ANH')]").isEmpty());
 
         send("/api/v1/ai/context-explanations", Map.of("tu", " ")).andExpect(status().isBadRequest());
         send("/api/v1/ai/sentence-feedback", Map.of("tu", "apple", "cau", "x".repeat(501)))
