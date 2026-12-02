@@ -1,4 +1,4 @@
-.filters { display: grid; gap: var(--sp-4); padding-bottom: var(--sp-5); margin-bottom: var(--sp-5); border-bottom: var(--rule-strong) solid var(--primary); }
+.filters { display: grid; gap: var(--sp-4); padding-bottom: var(--sp-5); margin-bottom: var(--sp-5); border-bottom: var(--rule) solid var(--line); }
 .filters .choiceGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .filters .dates { display: grid; gap: var(--sp-3); grid-template-columns: 1fr 1fr; }
 .filters .foot { display: flex; flex-wrap: wrap; align-items: end; gap: var(--sp-3); }
@@ -8,7 +8,7 @@
 .secHead .secTitle { margin: 0; }
 .chart { position: relative; display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: var(--sp-2); }
 .chartAxis { display: flex; flex-direction: column; justify-content: space-between; height: 180px; font-size: var(--fs-caption); color: var(--ink-3); text-align: right; }
-.chartPlot { position: relative; height: 180px; border-left: var(--rule) solid var(--primary-line); border-bottom: var(--rule) solid var(--primary); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: end; gap: 3px; padding: 0 3px; background: repeating-linear-gradient(to top, transparent 0 44px, var(--primary-tint) 44px 45px); }
+.chartPlot { position: relative; height: 180px; border-left: var(--rule) solid var(--primary-line); border-bottom: var(--rule) solid var(--line); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: end; gap: 3px; padding: 0 3px; background: repeating-linear-gradient(to top, transparent 0 44px, var(--primary-tint) 44px 45px); }
 .chartBar { height: 100%; display: flex; align-items: flex-end; }
 .chartBar i { display: block; width: 100%; height: 100%; background: var(--graphite); transform-origin: bottom; transform: scaleY(var(--v, 0)); transition: transform var(--dur-3) var(--ease-out); }
 .chartBar[data-goal] i { background: var(--secondary); }
@@ -52,7 +52,7 @@
 .seg button { font: inherit; font-size: var(--fs-small); padding: 4px var(--sp-3); background: var(--sheet); color: var(--ink-2); border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
 .seg button + button { border-left: var(--rule) solid var(--primary-line); }
 .seg button[aria-pressed="true"] { background: var(--primary-fill); color: var(--on-primary); }
-.forecast { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; height: 140px; padding-bottom: 18px; border-bottom: var(--rule) solid var(--primary); position: relative; }
+.forecast { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; height: 140px; padding-bottom: 18px; border-bottom: var(--rule) solid var(--line); position: relative; }
 .fcCol { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; height: 100%; }
 .fcCol i { display: block; height: calc(var(--v, 0) * 100%); min-height: 1px; background: var(--graphite); transition: height var(--dur-3) var(--ease-out); }
 .fcN { font-size: var(--fs-caption); color: var(--ink-3); text-align: center; font-variant-numeric: tabular-nums; }

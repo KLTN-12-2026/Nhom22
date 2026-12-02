@@ -8,7 +8,7 @@
 .form > .btn, .form > button { justify-self: start; }
 .output { min-height: 18rem; }
 .feedbackHeader { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
-.compare { display: grid; gap: var(--sp-2); padding: var(--sp-4) var(--sp-5); border: var(--rule) solid var(--primary-line); border-left: 4px solid var(--secondary, var(--primary)); border-radius: var(--radius-btn); background: var(--field); justify-items: start; }
+.compare { display: grid; gap: var(--sp-2); padding: var(--sp-4) var(--sp-5); border: var(--rule) solid var(--primary-line); border-radius: var(--radius-btn); background: var(--field); justify-items: start; }
 .was { margin: 0; color: var(--ink-3); text-decoration: line-through; text-decoration-thickness: 1px; }
 .usage { margin: 0; padding-left: var(--sp-3); border-left: 2px solid var(--primary-line); font-size: var(--fs-small); color: var(--ink-2); }
 .quote { font-family: var(--font-word); font-size: var(--fs-lead); color: var(--ink); }

@@ -72,7 +72,7 @@ public class LeaderboardService {
         LocalDate homNay = LocalDate.ofInstant(clock.instant(), accountService.zoneOf(id));
         List<PublicBadgeResponse> huyHieu = engagement.badges(id).stream()
                 .filter(BadgeResponse::daNhan)
-                .map(badge -> new PublicBadgeResponse(badge.ma(), badge.ten(), badge.moTa(), badge.nhanAt()))
+                .map(badge -> new PublicBadgeResponse(badge.ma(), badge.ten(), badge.moTa(), badge.bieuTuong(), badge.mauSac(), badge.nhanAt()))
                 .toList();
         return new LeaderboardProfileResponse(
                 String.valueOf(row.id()),

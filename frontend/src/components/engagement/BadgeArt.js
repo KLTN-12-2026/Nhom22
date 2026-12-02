@@ -83,8 +83,29 @@ const EMBLEM = {
       <path d="M50 29l14 6v11c0 9-6 15-14 19-8-4-14-10-14-19V35Z" className={styles.solid} />
       <path d="M44 47l5 5 8-9" className={styles.cut} />
     </g>
+  ),
+  target: (
+    <g>
+      <circle cx="50" cy="46" r="15" />
+      <circle cx="50" cy="46" r="9" />
+      <circle cx="50" cy="46" r="3.5" className={styles.solid} />
+      <path d="M50 46l13-13M58 31h5v5" />
+    </g>
   )
 };
+
+export const BADGE_ICONS = [
+  ['MAM_CAY', 'seedling', 'Mầm cây'], ['NGON_LUA', 'flame', 'Ngọn lửa'], ['LICH', 'calendar', 'Lịch'], ['THE', 'cards', 'Thẻ học'],
+  ['BUT', 'pencil', 'Bút'], ['NGOI_SAO', 'star', 'Ngôi sao'], ['CUP', 'trophy', 'Cúp'], ['BUC', 'podium', 'Bục vinh quang'],
+  ['HUY_CHUONG', 'medal', 'Huy chương'], ['KHIEN', 'shield', 'Khiên'], ['MUC_TIEU', 'target', 'Mục tiêu'],
+];
+export const BADGE_COLORS = [
+  ['XANH_DUONG', 'primary', 'Xanh dương'], ['XANH_LA', 'secondary', 'Xanh lá'], ['DO', 'favorite', 'Đỏ'],
+  ['VANG', 'accent', 'Vàng'], ['CAM', 'orange', 'Cam'],
+];
+const ICON_OF = Object.fromEntries(BADGE_ICONS.map(([key, emblem]) => [key, emblem]));
+const COLOR_OF = Object.fromEntries(BADGE_COLORS.map(([key, tone]) => [key, tone]));
+
 
 const BY_CODE = {
   BUOC_DAU: ['seedling', 'secondary'],
@@ -103,10 +124,12 @@ const BY_KIND = {
   CHUOI_NGAY: ['flame', 'favorite'],
   TONG_BAI_LUYEN: ['pencil', 'secondary'],
   TONG_DIEM: ['star', 'accent'],
-  XEP_HANG_TUAN: ['trophy', 'accent']
+  XEP_HANG_TUAN: ['trophy', 'accent'],
+  LUOT_ON: ['target', 'primary']
 };
 
 export function badgeLook(badge) {
+  if (ICON_OF[badge?.bieuTuong] && COLOR_OF[badge?.mauSac]) return [ICON_OF[badge.bieuTuong], COLOR_OF[badge.mauSac]];
   return BY_CODE[badge?.ma] || BY_KIND[badge?.loaiDieuKien] || ['shield', 'primary'];
 }
 

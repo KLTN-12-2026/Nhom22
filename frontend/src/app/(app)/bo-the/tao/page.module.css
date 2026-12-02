@@ -1,6 +1,6 @@
 .formGrid { display: grid; gap: var(--sp-5); }
-.formFoot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-3); padding-top: var(--sp-5); border-top: var(--rule-strong) solid var(--primary); }
+.formFoot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-3); padding-top: var(--sp-5); border-top: var(--rule) solid var(--line); }
 .formFoot .row { margin-left: auto; }
-.previewRow { border-top: var(--rule) solid var(--primary); }
+.previewRow { border-top: var(--rule) solid var(--line); }
 .previewRow .answer-row { grid-template-columns: 1.5rem minmax(0, 1fr); padding-right: 0; }
 .dangerZone { margin-top: var(--sp-6); padding-top: var(--sp-4); border-top: var(--rule) dashed var(--primary-line); display: grid; gap: var(--sp-2); justify-items: start; }

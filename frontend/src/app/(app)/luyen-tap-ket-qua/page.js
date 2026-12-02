@@ -100,7 +100,7 @@ function PracticeResultContent() {
   if (session && !session.daNop) {
     return (
       <div className="page page-grid">
-        <section className="sheet" style={{ backgroundColor: 'var(--color-field)', padding: 'var(--space-6)', borderRadius: 'var(--radius-xl)', boxShadow: 'var(--shadow-sm)' }}>
+        <section className="sheet">
           <div style={{ marginBottom: 'var(--space-4)' }}>
             <div style={{ display: 'flex', gap: 'var(--space-2)', fontSize: 'var(--font-size-sm)', color: 'var(--color-ink-2)', marginBottom: 'var(--space-2)' }}>
               <span>Kết quả</span> <span>&bull;</span> <span>Chưa nộp</span>
@@ -177,7 +177,7 @@ function PracticeResultContent() {
 
   return (
     <div className="page page-grid with-side">
-      <section ref={sheetRef} className="sheet" style={{ backgroundColor: 'var(--color-field)', padding: 'var(--space-6)', borderRadius: 'var(--radius-xl)', boxShadow: 'var(--shadow-sm)' }}>
+      <section ref={sheetRef} className="sheet">
         <div style={{ marginBottom: 'var(--space-6)' }}>
           <div style={{ display: 'flex', gap: 'var(--space-2)', fontSize: 'var(--font-size-sm)', color: 'var(--color-ink-2)', marginBottom: 'var(--space-2)' }}>
             <span>Kết quả</span> <span>&bull;</span> <span>{label(PRACTICE_TYPE, A.loaiBai)}{A.laLuyenLai ? ', luyện lại' : ''}</span>

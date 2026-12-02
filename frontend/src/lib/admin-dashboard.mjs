@@ -22,12 +22,15 @@ export const ACTION_LABEL = {
   TAO_HUY_HIEU: 'tạo huy hiệu', SUA_HUY_HIEU: 'sửa huy hiệu',
   TAO_THU_THACH: 'tạo thử thách', SUA_THU_THACH: 'sửa thử thách',
   SUA_UU_DAI: 'sửa ưu đãi',
+  TAO_KHUYEN_MAI: 'tạo mã khuyến mãi', SUA_KHUYEN_MAI: 'sửa mã khuyến mãi',
+  DUYET_HSSV: 'duyệt xác minh HSSV của', TU_CHOI_HSSV: 'từ chối xác minh HSSV của',
+  AN_ANH_DAI_DIEN: 'ẩn ảnh đại diện của', HIEN_ANH_DAI_DIEN: 'hiện ảnh đại diện của',
 };
 
 export const ACTION_TONE = {
-  KHOA_TAI_KHOAN: 'bad', XOA_TAI_KHOAN: 'bad', XOA_BO_MAU: 'bad', XOA_THE_MAU: 'bad', AN_NOI_DUNG: 'bad', THU_HOI_CONG_KHAI: 'bad', TU_CHOI_CONG_KHAI: 'bad',
+  KHOA_TAI_KHOAN: 'bad', XOA_TAI_KHOAN: 'bad', XOA_BO_MAU: 'bad', XOA_THE_MAU: 'bad', AN_NOI_DUNG: 'bad', THU_HOI_CONG_KHAI: 'bad', TU_CHOI_CONG_KHAI: 'bad', TU_CHOI_HSSV: 'bad', AN_ANH_DAI_DIEN: 'bad',
   AN_BO_MAU: 'warn', SUA_HAN_MUC: 'warn', SUA_HAN_GOI: 'warn', SUA_GOI_DICH_VU: 'warn',
-  MO_KHOA_TAI_KHOAN: 'ok', XUAT_BAN_BO_MAU: 'ok', DUYET_CONG_KHAI: 'ok', GIU_NOI_DUNG: 'ok',
+  MO_KHOA_TAI_KHOAN: 'ok', XUAT_BAN_BO_MAU: 'ok', DUYET_CONG_KHAI: 'ok', GIU_NOI_DUNG: 'ok', DUYET_HSSV: 'ok',
 };
 
 const nf = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 });

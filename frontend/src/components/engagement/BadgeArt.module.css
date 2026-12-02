@@ -4,6 +4,7 @@
 .warning { --b: var(--warning); --b-bg: var(--warning-bg); }
 .accent { --b: var(--accent); --b-bg: var(--accent-bg); }
 .favorite { --b: var(--favorite); --b-bg: var(--favorite-bg); }
+.orange { --b: #e8590c; --b-bg: #ffe8d6; }
 
 .ribbon { fill: color-mix(in srgb, var(--b) 78%, var(--ink)); }
 .rosette { fill: var(--b); }

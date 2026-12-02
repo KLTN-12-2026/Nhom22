@@ -5,9 +5,11 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
 import { usePlanAccess } from '@/hooks/usePlanAccess';
-import { RemoteState, EmptyData } from '@/components/remote/Remote';
+import { RemoteState } from '@/components/remote/Remote';
 import { GuardedAction } from '@/components/billing/PlanAccess';
+import { Icon } from '@/components/ui';
 import styles from '@/components/personal/Personal.module.css';
+import own from './page.module.css';
 
 const DAYS = [7, 30, 90];
 
@@ -35,12 +37,20 @@ export default function PhonemePage() {
           </div>
         ) : !allowed ? <p role="status">Đang tải dữ liệu…</p> : (
           <RemoteState queries={[progress]}>
-            <div className={styles.row} role="group" aria-label="Khoảng thời gian">
-              {DAYS.map(d => <button key={d} type="button" className={`btn btn-sm ${d === days ? 'btn-primary' : 'btn-quiet'}`} onClick={() => setDays(d)}>{d} ngày</button>)}
+            <div className={own.toolbar}>
+              <div className={own.seg} role="group" aria-label="Khoảng thời gian">
+                {DAYS.map(d => <button key={d} type="button" aria-pressed={d === days} onClick={() => setDays(d)}>{d} ngày</button>)}
+              </div>
+              <Link href="/phat-am" className="btn btn-secondary btn-sm"><Icon name="mic" />Chấm phát âm</Link>
             </div>
             {progress.data?.moPhong && <p className="small muted">Có kết quả từ nhà cung cấp mô phỏng trong khoảng này.</p>}
             {progress.data && (progress.data.amVi.length === 0 ? (
-              <EmptyData>Chưa có lần chấm nào trong {days} ngày. Thử <Link href="/phat-am">chấm phát âm</Link> vài từ trước.</EmptyData>
+              <div className={own.empty}>
+                <span className={own.emptyIcon}><Icon name="mic" /></span>
+                <b>Chưa có lần chấm nào trong {days} ngày</b>
+                <p>Chấm phát âm vài từ, hệ thống sẽ tách điểm tới từng âm (θ, ð, r, l, æ…) và chỉ ra âm bạn cần luyện.</p>
+                <Link href="/phat-am" className="btn btn-primary"><Icon name="mic" />Chấm phát âm ngay</Link>
+              </div>
             ) : (
               <div className={styles.grid}>
                 <section className={styles.panel}>

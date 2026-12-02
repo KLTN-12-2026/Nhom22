@@ -3,6 +3,8 @@ package com.do_an_tot_nghiep.k28.engagement.entity;
 import com.do_an_tot_nghiep.k28.common.entity.BaseEntity;
 import com.do_an_tot_nghiep.k28.engagement.entity.enums.ChuKyThuThach;
 import com.do_an_tot_nghiep.k28.engagement.entity.enums.LoaiDieuKienThuThach;
+import com.do_an_tot_nghiep.k28.engagement.entity.enums.BieuTuong;
+import com.do_an_tot_nghiep.k28.engagement.entity.enums.MauSac;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -49,6 +51,14 @@ public class ThuThach extends BaseEntity {
 
     private boolean hoatDong;
 
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    private BieuTuong bieuTuong;
+
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    private MauSac mauSac;
+
     @Version
     private Long version;
 
@@ -66,5 +76,10 @@ public class ThuThach extends BaseEntity {
         this.chuKy = chuKy;
         this.mucTieu = mucTieu;
         this.hoatDong = hoatDong;
+    }
+
+    public void changeLook(BieuTuong bieuTuong, MauSac mauSac) {
+        this.bieuTuong = bieuTuong;
+        this.mauSac = mauSac;
     }
 }

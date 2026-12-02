@@ -8,13 +8,13 @@
 .form { padding: var(--sp-4); background: var(--field); border: var(--rule) solid var(--primary-line); border-radius: var(--radius-btn); }
 .form > .btn, .form > button { justify-self: start; }
 .output { scroll-margin-top: calc(var(--header-h) + var(--sp-4)); }
-.notice { display: flex; gap: var(--sp-3); align-items: flex-start; padding: var(--sp-3) var(--sp-4); border-left: 3px solid var(--primary); background: var(--primary-tint); color: var(--ink-2); }
+.notice { display: flex; gap: var(--sp-3); align-items: flex-start; padding: var(--sp-3) var(--sp-4); border-radius: var(--radius-control); background: var(--primary-tint); color: var(--ink-2); }
 .notice .icon { flex: 0 0 auto; color: var(--primary); }
 .toolbar { position: sticky; top: var(--header-h, 56px); z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); background: var(--field); border: var(--rule) solid var(--primary-line); border-radius: var(--radius-btn); }
 .count { color: var(--ink-2); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
 .drafts { display: grid; gap: var(--sp-3); margin: 0; padding: 2px; list-style: none; }
-.card { min-width: 0; display: grid; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); background: var(--field); border: var(--rule) solid var(--primary-line); border-left: 4px solid var(--primary-line); border-radius: var(--radius-btn); }
-.selected { border-color: var(--primary); border-left-color: var(--primary); background: var(--primary-tint); }
+.card { min-width: 0; display: grid; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); background: var(--field); border: var(--rule) solid var(--primary-line); border-radius: var(--radius-btn); }
+.selected { border-color: var(--primary); background: var(--primary-tint); }
 .cardHead { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--sp-3); }
 .pick { flex: 0 0 auto; min-width: 28px; min-height: 28px; }
 .no { flex: 0 0 auto; min-width: 1.6em; color: var(--ink-3, var(--ink-2)); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }

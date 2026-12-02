@@ -51,7 +51,7 @@ function PracticeHistoryContent() {
 
   return (
     <div className="page" style={{ padding: 'var(--space-5)', maxWidth: '1000px', margin: '0 auto' }}>
-      <section className="sheet" style={{ backgroundColor: 'var(--color-field)', padding: 'var(--space-6)', borderRadius: 'var(--radius-xl)', boxShadow: 'var(--shadow-sm)' }}>
+      <section className="sheet">
         <div style={{ marginBottom: 'var(--space-6)' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--space-3)' }}>
             <Button variant="ghost" onClick={() => router.push('/luyen-tap')} style={{ marginLeft: '-12px' }}>

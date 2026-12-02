@@ -117,6 +117,48 @@ class AdminMotivationTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void eachLookBelongsToOneBadgeAndOneChallenge() throws Exception {
+        Actor admin = actor(true);
+        Map<String, Object> first = badge();
+        first.put("bieuTuong", "KHIEN"); first.put("mauSac", "CAM");
+        JsonNode created = create(admin, "badges", first);
+        assertThat(created.get("bieuTuong").asString()).isEqualTo("KHIEN");
+        assertThat(created.get("mauSac").asString()).isEqualTo("CAM");
+
+        Map<String, Object> second = badge();
+        second.put("bieuTuong", "KHIEN"); second.put("mauSac", "CAM");
+        write(admin, "badges", null, second).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("bieuTuong"));
+        second.put("mauSac", "XANH_LA");
+        String secondId = create(admin, "badges", second).get("id").asString();
+        second.put("mauSac", "CAM"); second.put("version", 0);
+        write(admin, "badges", secondId, second).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("bieuTuong"));
+
+        first.put("ten", "Giữ nguyên kiểu"); first.put("version", 0);
+        write(admin, "badges", created.get("id").asString(), first).andExpect(status().isOk())
+                .andExpect(jsonPath("$.bieuTuong").value("KHIEN"));
+
+        Map<String, Object> challenge = challenge();
+        challenge.put("bieuTuong", "KHIEN"); challenge.put("mauSac", "CAM");
+        create(admin, "challenges", challenge);
+        Map<String, Object> other = challenge();
+        other.put("bieuTuong", "KHIEN"); other.put("mauSac", "CAM");
+        write(admin, "challenges", null, other).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("bieuTuong"));
+
+        Map<String, Object> half = badge();
+        half.put("bieuTuong", "CUP");
+        write(admin, "badges", null, half).andExpect(status().isBadRequest());
+        half.put("bieuTuong", "UNKNOWN"); half.put("mauSac", "CAM");
+        write(admin, "badges", null, half).andExpect(status().isBadRequest());
+
+        mockMvc.perform(get("/api/v1/badges").cookie(admin.session())).andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.ma == 'BUOC_DAU')].bieuTuong").value("MAM_CAY"))
+                .andExpect(jsonPath("$[?(@.ma == 'BUOC_DAU')].mauSac").value("XANH_LA"));
+    }
+
+    @Test
     void validatesFieldsEnumsMissingVersionAndNotFound() throws Exception {
         Actor admin = actor(true);
         Map<String, Object> body = badge();

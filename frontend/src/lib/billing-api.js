@@ -25,7 +25,7 @@ export async function loadAdminBilling() {
   const [payments, subscriptions, plans] = await Promise.all([
     fetchAllPages('/api/v1/admin/payments'), fetchAllPages('/api/v1/admin/subscriptions'), apiFetch('/api/v1/admin/plans'),
   ]);
-  return { transactions: payments.map(mapPayment), plans: plans.map(mapPlan), subscriptions: subscriptions.map(s => ({ id: s.id, name: s.tenHienThi || s.email, email: s.email, plan: s.goiMa, start: s.batDauAt, expiry: s.hetHanAt, status: s.trangThai, days: s.soNgayConLai })) };
+  return { transactions: payments.map(mapPayment), plans: plans.map(mapPlan), subscriptions: subscriptions.map(s => ({ id: s.id, name: s.tenHienThi || s.email, email: s.email, plan: s.goiMa, start: s.batDauAt, expiry: s.hetHanAt, status: s.trangThai, days: s.soNgayConLai, version: s.version, source: s.nguon, planName: s.tenGoi })) };
 }
 export function planPayload(p) {
   return { ten: p.name, giaThang: p.month, giaNam: p.year, gioiHanThe: p.cards, phatAm: p.speech, thongKeNangCao: p.stats, baiNangCao: p.advanced, hoatDong: p.active, version: p.version };

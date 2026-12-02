@@ -17,6 +17,7 @@ export const ADMIN_NAV = [
     { key: 'publish', icon: 'globe', label: 'Duyệt công khai', href: '/quan-tri/duyet-cong-khai', badge: 'publish' },
     { key: 'support', icon: 'mail', label: 'Tiếp nhận hỗ trợ', href: '/quan-tri/tiep-nhan-ho-tro', badge: 'support', tone: 'red' },
     { key: 'reports', icon: 'flag', label: 'Báo cáo vi phạm', href: '/quan-tri/bao-cao', badge: 'reports', tone: 'red' },
+    { key: 'students', icon: 'user', label: 'Xác minh HSSV', href: '/quan-tri/xac-minh-hssv', badge: 'students' },
   ] },
   { group: 'Hồ sơ', tab: 'records', items: [
     { key: 'users', icon: 'user', label: 'Tài khoản và vai trò', href: '/quan-tri/tai-khoan' },
@@ -28,6 +29,7 @@ export const ADMIN_NAV = [
     { key: 'payments', icon: 'card', label: 'Thanh toán và gói', href: '/quan-tri/thanh-toan', badge: 'payments', tone: 'red' },
     { key: 'revenue', icon: 'chart', label: 'Doanh thu', href: '/quan-tri/doanh-thu' },
     { key: 'offers', icon: 'tag', label: 'Ưu đãi', href: '/quan-tri/uu-dai' },
+    { key: 'promotions', icon: 'sparkles', label: 'Mã khuyến mãi', href: '/quan-tri/khuyen-mai' },
     { key: 'services', icon: 'clock', label: 'Dịch vụ và hạn mức', href: '/quan-tri/dich-vu' },
     { key: 'announcements', icon: 'bell', label: 'Thông báo hệ thống', href: '/quan-tri/thong-bao' },
     { key: 'audit', icon: 'file', label: 'Nhật ký thao tác', href: '/quan-tri/nhat-ky' },
@@ -46,7 +48,14 @@ function useAdminQueue() {
     staleTime: 30_000,
     refetchInterval: 300_000,
   });
+  const students = useQuery({
+    queryKey: ['admin-student-pending'],
+    queryFn: () => apiFetch('/api/v1/admin/student-verifications?trangThai=CHO_DUYET&page=0&size=1'),
+    staleTime: 30_000,
+    refetchInterval: 300_000,
+  });
   return {
+    students: students.data?.totalElements || 0,
     publish: data?.congKhaiChoDuyet || 0,
     reports: data?.baoCaoChoXuLy || 0,
     payments: data?.giaoDichTreo || 0,

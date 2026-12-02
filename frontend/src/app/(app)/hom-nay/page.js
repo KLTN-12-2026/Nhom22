@@ -1,4 +1,5 @@
 'use client';
+import { BadgeArt } from '@/components/engagement/BadgeArt';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -288,7 +289,7 @@ function ChallengePanel() {
     <section className="panel" aria-labelledby="challenge-title">
       <h2 className="panel-title" id="challenge-title">Thử thách tuần</h2>
       <p className={styles.goalLine}>
-        <span>{pick.ten}</span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--sp-2)' }}><BadgeArt badge={pick} earned={done} size={30} number={null} />{pick.ten}</span>
         <span className="num">{Math.min(pick.giaTri, pick.mucTieu)}/{pick.mucTieu}</span>
       </p>
       <div className="meter is-progress" role="img" aria-label={`${pick.ten}: ${pick.giaTri} trên ${pick.mucTieu}`} style={{ '--v': Math.min(1, pick.giaTri / (pick.mucTieu || 1)) }}><span></span></div>

@@ -13,11 +13,18 @@ public record ChallengeWriteRequest(
         @NotNull ChuKyThuThach chuKy,
         @NotNull @Positive(message = "Mục tiêu phải lớn hơn 0") Integer mucTieu,
         @NotNull Boolean hoatDong,
+        BieuTuong bieuTuong,
+        MauSac mauSac,
         @PositiveOrZero(message = "Phiên bản không hợp lệ") Long version
 ) {
     public ChallengeWriteRequest {
         ma = ma == null ? null : ma.strip();
         ten = ten == null ? null : CardText.text(ten);
         moTa = moTa == null ? null : CardText.text(moTa);
+    }
+
+    @AssertTrue(message = "Chọn đủ biểu tượng và màu, hoặc bỏ trống cả hai")
+    public boolean isLookComplete() {
+        return (bieuTuong == null) == (mauSac == null);
     }
 }

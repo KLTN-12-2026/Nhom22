@@ -163,7 +163,7 @@
 .toast__action { flex:none; }
 .toast__close { flex:none; display:grid; place-items:center; border:0; background:transparent; color:var(--ink-3); min-width:var(--tap); min-height:var(--tap); border-radius:var(--radius-btn); cursor:pointer; }
 .toast__close:hover { background:var(--sunk); color:var(--ink); }
-.toast__timer { position:absolute; left:0; right:0; bottom:0; height:3px; background:color-mix(in srgb, var(--tone) 35%, transparent); transform-origin:left; animation:toast-timer linear forwards; }
+.toast__timer { display:none; }
 @keyframes toast-timer { to { transform:scaleX(0); } }
 @media (prefers-reduced-motion: reduce) { .toast__timer { animation:none; opacity:0; } }
 .page, .sheet, .answer-main { min-width:0; }
