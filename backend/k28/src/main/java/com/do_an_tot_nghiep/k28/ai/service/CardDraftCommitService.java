@@ -44,6 +44,7 @@ public class CardDraftCommitService {
     private final CardDraftTargetService targets;
     private final CardLimitService limits;
     private final CardDraftService cardDrafts;
+    private final com.do_an_tot_nghiep.k28.dictionary.service.DictionaryService dictionary;
     private final CardDraftParser parser;
     private final AiProperties props;
     private final JsonMapper json;
@@ -110,7 +111,7 @@ public class CardDraftCommitService {
                 draft.suaNoiDung(json.writeValueAsString(data));
             }
             List<Long> existing = index.getOrDefault(CardDraftTargetService.termKey(data.tu()), List.of());
-            Long theId = targets.createCard(deckId, data.tu(), data.tuLoai(), data.nghiaVi(), data.viDuEn(), data.dichVi());
+            Long theId = targets.createCard(deckId, data.tu(), data.tuLoai(), dictionary.phienAm(data.tu()), data.nghiaVi(), data.viDuEn(), data.dichVi());
             draft.daLuu(theId);
             results.add(new ResultItem(draft.getId().toString(), theId.toString(), !existing.isEmpty(),
                     existing.stream().map(String::valueOf).toList()));

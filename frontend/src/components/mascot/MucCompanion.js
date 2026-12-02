@@ -431,7 +431,7 @@ function Muc({ pathname }) {
 
         <section className="muc-sec" aria-label="Tra từ nhanh">
           <span className="muc-label">Tra từ nhanh</span>
-          <WordCombobox id="muc-lookup" value={lookupDraft} onChange={setLookupDraft} onPick={option => { setLookupDraft(option.tu); setLookupTerm(option.tu); mucContext({ tu: option.tu, nghiaVi: option.nghiaVi, nguon: 'tra' }); }} placeholder="Gõ từ tiếng Anh hoặc tiếng Việt…" />
+          <WordCombobox id="muc-lookup" label="Tra từ điển"value={lookupDraft} onChange={setLookupDraft} onPick={option => { setLookupDraft(option.tu); setLookupTerm(option.tu); mucContext({ tu: option.tu, nghiaVi: option.nghiaVi, nguon: 'tra' }); }} placeholder="Gõ từ tiếng Anh hoặc tiếng Việt…" />
           {lookupTerm && <MucLookupResult term={lookupTerm} onSave={user ? saveCard : undefined} />}
           {!lookupTerm && <p className="small muted">Mẹo: bôi đen từ tiếng Anh trên trang, {name} tra giúp ngay.</p>}
         </section>

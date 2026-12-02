@@ -24,10 +24,10 @@ export default function AiSentencePage() {
   };
 
   return (
-    <AiShell title="Viết câu dùng thử" description="Dùng từ mới trong một câu của chính bạn. Gói Pro trở lên: AI nhớ lỗi bạn hay lặp." quota="AI_SUA_CAU" wide>
+    <AiShell title="Viết câu dùng thử" description="Dùng từ mới trong một câu của chính bạn. Gói Pro trở lên: hệ thống nhớ lỗi bạn hay lặp." quota="AI_SUA_CAU" wide>
 
         {request.error && <p role="alert" className="notice">{request.error}{request.id && <button type="button" className="btn btn-quiet" onClick={() => request.refetch()}>Kiểm tra lại</button>}</p>}
-        {request.data && <p role="status">{AI_STATUS[request.data.trangThai]}{request.data.moPhong ? ' · Nhà cung cấp mô phỏng' : ''}</p>}
+        {request.data && <p role="status">{AI_STATUS[request.data.trangThai]}{request.data.moPhong ? ' · Bản mô phỏng' : ''}</p>}
         <div className={styles.workspace}>
           <form className={styles.form} onSubmit={handleSubmit}>
             <div className="field">
@@ -59,7 +59,7 @@ export default function AiSentencePage() {
             <GuardedAction feature="AI_SUA_CAU" className="btn btn-primary" type="submit" disabled={isChecking}>
               {isChecking ? 'Đang nhận phản hồi…' : 'Nhận phản hồi'}
             </GuardedAction>
-            <p className="muted small">Giải thích bằng tiếng Việt. Phản hồi AI là gợi ý để tham khảo, không phải điểm kiểm tra cố định.</p>
+            <p className="muted small">Giải thích bằng tiếng Việt. Phản hồi chỉ để tham khảo, không phải điểm kiểm tra cố định.</p>
           </form>
 
           <section className={styles.output} aria-live="polite">
@@ -71,20 +71,19 @@ export default function AiSentencePage() {
             ) : (
               <>
                 <div className={styles.feedbackHeader}>
-                  <span className="caption">Phản hồi</span>
-                  <span className="stamp stamp-success">Đã nhận xét</span>
+                  <span className="caption">Bài chấm</span>
                 </div>
-                <div className={styles.corrected}>
-                  <p className="small muted">Câu gợi ý</p>
+                <div className={styles.compare}>
+                  <p className={styles.was} lang="en">{sentence}</p>
                   <p className={styles.quote} lang="en">{feedback.corrected}</p>
                   <button className="btn btn-media btn-sm" type="button" onClick={speak}>
                     <Icon name="volume" /> Đọc câu
                   </button>
                 </div>
                 <div className={styles.explanation}>
-                  <h2>Giải thích</h2>
+                  <h2>Nhận xét</h2>
                   <p>{feedback.explanation}</p>
-                  <p className="small muted">{feedback.note}</p>
+                  {feedback.note && <p className={styles.usage}>{feedback.note}</p>}
                 </div>
                 {feedback.repeated.length > 0 && (
                   <div className="notice">

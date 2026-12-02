@@ -4,6 +4,7 @@ import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
+import { loadMe } from '@/hooks/useMe';
 import { ErrorState, Icon, Pagination } from '@/components/ui';
 import { libraryPage } from '@/lib/library-query.mjs';
 import styles from './page.module.css';
@@ -80,7 +81,7 @@ function LibraryContent() {
   const setSort = value => change('sort', value);
   
   const { data: topics = [], error: topicsError, refetch: reloadTopics } = useTopics();
-  const { data: me } = useQuery({ queryKey: ['me'], queryFn: () => apiFetch('/api/v1/me'), retry: false, staleTime: 60000 });
+  const { data: me } = useQuery({ queryKey: ['me'], queryFn: loadMe, retry: false, staleTime: 60000 });
   const forYou = sort === 'forYou' && !!me;
   const libraryResult = useLibraryDecks({ chuDeId: topicId, q, mucTieu: goal, trinhDo: level, nguon: source, sort: sort === 'forYou' ? 'trending' : sort, page, size }, { enabled: !forYou });
   const forYouResult = useForYouDecks(20, { enabled: forYou });

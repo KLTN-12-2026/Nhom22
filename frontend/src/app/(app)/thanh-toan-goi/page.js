@@ -157,7 +157,7 @@ export default function ThanhToanGoiPage() {
             {student.coTheNhan
               ? <button type="button" className="btn btn-primary btn-sm" onClick={() => studentAction('/api/v1/me/student-offer/claim')}>Nhận ưu đãi</button>
               : !student.xacMinh || student.xacMinh.trangThai === 'TU_CHOI'
-                ? <button type="button" className="btn btn-secondary btn-sm" onClick={() => studentAction('/api/v1/me/student-verifications')}>Xác minh bằng email</button>
+                ? <button type="button" className="btn btn-secondary btn-sm" disabled={!student.tenMien?.length} title={student.tenMien?.length ? undefined : 'Chưa có tên miền trường nào được hỗ trợ'} onClick={() => studentAction('/api/v1/me/student-verifications')}>Xác minh bằng email</button>
                 : null}
           </div>}
           {offerMessage && <p className="notice" role="status">{offerMessage}</p>}
@@ -183,9 +183,9 @@ export default function ThanhToanGoiPage() {
             </tr></thead>
             <tbody>
               <tr><th scope="row">Giá</th>{plans.map(p => <td key={p.ma} className={pickCode === p.ma ? styles.picked : ''}>
-                {p.giaThang > 0 ? <><span className={styles.price}>{formatPrice(p.giaThang)}</span><small className={styles.unit}>/tháng</small>
+                {p.giaThang > 0 ? <><span className={styles.price}>{formatPrice(p.giaThang)}</span>{' '}<small className={styles.unit}>/tháng</small>
                   <span className={styles.yearly}>hoặc {formatPrice(p.giaNam)}/năm, bớt {formatPrice(p.giaThang * 12 - p.giaNam)}</span></>
-                  : <><span className={styles.price}>0 đ</span><small className={styles.unit}>dùng mãi</small></>}
+                  : <><span className={styles.price}>0 đ</span>{' '}<small className={styles.unit}>dùng mãi</small></>}
               </td>)}</tr>
               {ROWS.map(key => <tr key={key}><th scope="row">{FEATURES[key].label}</th>{plans.map(p => {
                 const has = planValue(p, key) > 0;

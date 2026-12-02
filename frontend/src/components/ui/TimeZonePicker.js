@@ -65,6 +65,7 @@ export function TimeZonePicker({ value, onChange, id, label = 'Múi giờ' }) {
               id={base}
               type="search"
               role="combobox"
+              aria-label="Tìm thành phố, quốc gia hoặc GMT"
               aria-expanded="true"
               aria-controls={`${base}-list`}
               aria-activedescendant={results[active] ? `${base}-opt-${active}` : undefined}

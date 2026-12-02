@@ -171,7 +171,7 @@ export function PracticeSample({ type, mini = false }) {
       {s.options ? <Options s={s} /> : <TypeBox s={s} />}
     </>;
   }
-  return <div className={`${styles.sample}${mini ? ` ${styles.mini}` : ''}`} aria-hidden={mini ? 'true' : undefined}>{body}</div>;
+  return <div className={`${styles.sample}${mini ? ` ${styles.mini}` : ''}`} aria-hidden={mini ? 'true' : undefined}>{mini && <small className="muted">Ví dụ minh họa</small>}{body}</div>;
 }
 
 export function PracticeHowTo({ type, name, skill }) {

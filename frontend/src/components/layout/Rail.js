@@ -17,10 +17,10 @@ export const NAV = [
     { key: 'notebook', label: 'Sổ tay', icon: 'notebook', href: '/so-tay' }
   ] },
   { group: 'Công cụ AI', items: [
-    { key: 'ai-workshop', label: 'Xưởng thẻ AI', icon: 'sparkles', href: '/ai-xuong-the', feature: 'AI_TAO_THE', subs: [
+    { key: 'ai-workshop', label: 'Xưởng thẻ AI', icon: 'decks', href: '/ai-xuong-the', feature: 'AI_TAO_THE', subs: [
       { key: 'ai-context', label: 'Giải thích ngữ cảnh', icon: 'book', href: '/ai-giai-thich' },
       { key: 'ai-sentence', label: 'Viết câu', icon: 'edit', href: '/ai-viet-cau' },
-      { key: 'ai-conversation', label: 'Hội thoại AI', icon: 'sparkles', href: '/hoi-thoai-ai' },
+      { key: 'ai-conversation', label: 'Hội thoại AI', icon: 'message', href: '/hoi-thoai-ai' },
       { key: 'ai-history', label: 'Lịch sử AI', icon: 'clock', href: '/ai-lich-su' }
     ] },
     { key: 'pronunciation', label: 'Phát âm', icon: 'mic', href: '/phat-am', feature: 'PHAT_AM', subs: [{ key: 'pronunciation-history', label: 'Lịch sử phát âm', icon: 'clock', href: '/phat-am-lich-su' }, { key: 'phonemes', label: 'Phát âm từng âm', icon: 'mic', href: '/phat-am-am-vi' }] }

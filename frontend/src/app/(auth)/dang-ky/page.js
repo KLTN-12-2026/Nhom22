@@ -5,6 +5,9 @@ import { useRouter } from 'next/navigation';
 import { useMutation } from '@tanstack/react-query';
 import { useCooldown } from '@/hooks/useCooldown';
 import { FieldError } from '@/components/ui/FieldError';
+import { fieldA11y, firstInvalidMessage } from '@/lib/form-validity';
+import { writeSessionHint } from '@/lib/session-hint';
+import { writePendingEmail } from '@/lib/pending-email';
 import { apiFetch } from '@/lib/api-client';
 import { Icon } from '@/components/ui';
 
@@ -23,7 +26,8 @@ export default function RegisterPage() {
       }
     },
     onSuccess: (data, variables) => {
-      router.push(`/xac-thuc-email?email=${encodeURIComponent(variables.email)}`);
+      writePendingEmail(variables.email);
+      router.push('/xac-thuc-email');
     },
     onError: (err) => {
       setErrorMsg(err.message);
@@ -33,7 +37,9 @@ export default function RegisterPage() {
   const cooldown = useCooldown(registerMutation.error);
   const handleRegister = (e) => {
     e.preventDefault();
-    if (registerMutation.isPending || cooldown > 0 || !e.currentTarget.reportValidity()) return;
+    if (registerMutation.isPending || cooldown > 0) return;
+    const invalid = firstInvalidMessage(e.currentTarget);
+    if (invalid) { setErrorMsg(invalid.message); invalid.element.focus(); return; }
     setErrorMsg('');
     if (e.target.password.value !== e.target.confirm.value) { setErrorMsg('Hai mật khẩu chưa khớp.'); return; }
     registerMutation.mutate({
@@ -52,7 +58,7 @@ export default function RegisterPage() {
         <p>Bắt đầu hành trình cải thiện vốn từ.</p>
       </div>
 
-      <button type="button" className="btn btn-secondary btn-lg btn-block" onClick={() => window.location.assign('/api/v1/auth/google/start')}>
+      <button type="button" className="btn btn-secondary btn-lg btn-block" onClick={() => { writeSessionHint(null); window.location.assign('/api/v1/auth/google/start'); }}>
         <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
           <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.6 9.5 24 9.5Z" />
           <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 2.9-2.2 5.4-4.7 7.1l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.5Z" />
@@ -65,7 +71,7 @@ export default function RegisterPage() {
       <p className="or-divider">hoặc dùng email</p>
 
       {errorMsg && <p className="notice notice-error" role="alert">{errorMsg}</p>}
-      <form onSubmit={handleRegister}>
+      <form noValidate onSubmit={handleRegister}>
         <div className="field">
           <label className="field-label" htmlFor="name">Tên hiển thị</label>
           <input
@@ -76,6 +82,7 @@ export default function RegisterPage() {
             autoComplete="name"
             required
             placeholder="Ví dụ: Hoàng Anh"
+            {...fieldA11y(registerMutation.error, 'tenHienThi')}
           />
           <FieldError error={registerMutation.error} field="tenHienThi" />
         </div>
@@ -91,6 +98,7 @@ export default function RegisterPage() {
             inputMode="email"
             required
             placeholder="ten@gmail.com"
+            {...(registerMutation.error?.status === 409 ? { 'aria-invalid': true, 'aria-describedby': 'email-error' } : fieldA11y(registerMutation.error, 'email'))}
           />
           <FieldError error={registerMutation.error?.status === 409 ? {fieldErrors:[{field:"email",message:"Email đã được đăng ký"}]} : registerMutation.error} field="email" />
         </div>
@@ -104,6 +112,7 @@ export default function RegisterPage() {
             type="password"
             autoComplete="new-password"
             required
+            {...fieldA11y(registerMutation.error, 'password')}
           />
           <FieldError error={registerMutation.error} field="password" />
         </div>

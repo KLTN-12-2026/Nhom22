@@ -7,6 +7,7 @@ public record CardDraftResponse(
         int thuTu,
         String tu,
         String tuLoai,
+        String phienAm,
         String nghiaVi,
         String viDuEn,
         String dichVi,

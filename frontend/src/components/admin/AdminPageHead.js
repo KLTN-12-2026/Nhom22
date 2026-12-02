@@ -2,7 +2,7 @@ export function AdminPageHead({ title, description, meta, actions }) {
   return (
     <div className="adm-head">
       <div>
-        <h1>{title}{meta != null && <span className="adm-head-meta">{meta}</span>}</h1>
+        <h1>{title}{meta != null && <>{' '}<span className="adm-head-meta">{meta}</span></>}</h1>
         {description && <p>{description}</p>}
       </div>
       {actions && <div className="adm-head-actions">{actions}</div>}

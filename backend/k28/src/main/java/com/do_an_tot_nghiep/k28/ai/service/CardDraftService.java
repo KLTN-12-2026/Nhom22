@@ -6,6 +6,7 @@ import com.do_an_tot_nghiep.k28.ai.dto.AiRequestAcceptedResponse;
 import com.do_an_tot_nghiep.k28.ai.dto.AiRequestResponse;
 import com.do_an_tot_nghiep.k28.ai.dto.CardDraftData;
 import com.do_an_tot_nghiep.k28.ai.dto.CardDraftResponse;
+import com.do_an_tot_nghiep.k28.dictionary.service.DictionaryService;
 import com.do_an_tot_nghiep.k28.ai.dto.CreateCardDraftRequest;
 import com.do_an_tot_nghiep.k28.ai.entity.BanNhapTheAi;
 import com.do_an_tot_nghiep.k28.ai.entity.YeuCauAi;
@@ -43,6 +44,7 @@ public class CardDraftService {
     private final JobService jobs;
     private final FileService files;
     private final CardDraftTargetService targets;
+    private final DictionaryService dictionary;
     private final AiClient client;
     private final AiProperties props;
     private final AiRequestMapper mapper;
@@ -84,7 +86,7 @@ public class CardDraftService {
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Không tìm thấy yêu cầu AI"));
         boolean coKetQua = yeuCau.getTrangThai() == TrangThaiYeuCauAi.HOAN_TAT && !yeuCau.isAnKiemDuyet();
         List<CardDraftResponse> banNhap = coKetQua
-                ? drafts.findByYeuCauIdOrderByThuTu(id).stream().map(draft -> mapper.toResponse(draft, read(draft))).toList()
+                ? drafts.findByYeuCauIdOrderByThuTu(id).stream().map(draft -> { CardDraftData data = read(draft); return mapper.toResponse(draft, data, dictionary.phienAm(data.tu())); }).toList()
                 : List.of();
         JsonNode ketQua = coKetQua && yeuCau.getKetQuaJson() != null
                 ? json.readTree(yeuCau.getKetQuaJson())

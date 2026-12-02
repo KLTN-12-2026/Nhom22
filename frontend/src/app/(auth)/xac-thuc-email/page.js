@@ -1,6 +1,7 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { readPendingEmail, writePendingEmail } from '@/lib/pending-email';
 import Link from 'next/link';
 import { Icon } from '@/components/ui';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -9,9 +10,14 @@ import { apiFetch } from '@/lib/api-client';
 
 export default function VerifyEmailPage() {
   const searchParams = useSearchParams();
-  const token = searchParams.get('token');
-  const emailParam = searchParams.get('email') || '';
-  const [email, setEmail] = useState(emailParam);
+  const [token] = useState(() => searchParams.get('token'));
+  const [email, setEmail] = useState(() => searchParams.get('email') || readPendingEmail());
+
+  useEffect(() => {
+    if (!window.location.search) return;
+    if (email) writePendingEmail(email);
+    window.history.replaceState(null, '', window.location.pathname);
+  }, [email]);
 
   const verify = useQuery({
     queryKey: ['verify-email', token],

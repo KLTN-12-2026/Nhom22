@@ -57,9 +57,10 @@ public class CardDraftTargetService {
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public Long createCard(Long deckId, String tu, String tuLoai, String nghiaVi, String viDuEn, String dichVi) {
+    public Long createCard(Long deckId, String tu, String tuLoai, String phienAm, String nghiaVi, String viDuEn, String dichVi) {
         return cards.saveAndFlush(TheTuVung.builder().boTheId(deckId)
                 .tu(CardText.term(tu)).tuLoai(CardText.nullable(CardText.text(tuLoai)))
+                .phienAm(CardText.nullable(CardText.text(phienAm)))
                 .nghiaVi(CardText.text(nghiaVi)).viDuEn(CardText.nullable(CardText.text(viDuEn)))
                 .dichVi(CardText.nullable(CardText.text(dichVi))).doKho(1).build()).getId();
     }

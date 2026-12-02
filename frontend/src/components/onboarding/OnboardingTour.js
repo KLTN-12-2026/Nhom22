@@ -193,7 +193,7 @@ export function OnboardingTour() {
     if (action.go) router.push(action.go);
   };
 
-  const finishModal = (
+  const finishModal = !celebrate ? null : (
     <Modal isOpen={celebrate} onClose={() => setCelebrate(false)} title="Xong nhiệm vụ đầu tiên!"
       footer={<button type="button" className="btn btn-primary" onClick={() => { setCelebrate(false); router.push('/hom-nay'); }}>Về trang Hôm nay</button>}>
       <div className={styles.finish}>

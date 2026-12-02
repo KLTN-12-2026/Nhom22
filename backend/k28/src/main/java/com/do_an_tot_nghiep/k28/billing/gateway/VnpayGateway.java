@@ -43,7 +43,7 @@ public class VnpayGateway implements PaymentGateway {
         thamSo.put("vnp_OrderType", "other");
         thamSo.put("vnp_Locale", "vn");
         thamSo.put("vnp_ReturnUrl", vnpay.returnUrl());
-        thamSo.put("vnp_IpAddr", ipKhach);
+        thamSo.put("vnp_IpAddr", ipv4(ipKhach));
         thamSo.put("vnp_CreateDate", VnpaySigner.ngay(giaoDich.getTaoAt()));
         thamSo.put("vnp_ExpireDate", VnpaySigner.ngay(hetHanAt));
         return vnpay.payUrl() + "?" + signer.query(thamSo);
@@ -52,6 +52,13 @@ public class VnpayGateway implements PaymentGateway {
     @Override
     public KetQuaCong xacMinh(Map<String, String> thamSo) {
         return signer.xacMinh(thamSo);
+    }
+
+    private static String ipv4(String ip) {
+        if (ip != null && ip.matches("^(\\d{1,3}\\.){3}\\d{1,3}$")) {
+            return ip;
+        }
+        return "127.0.0.1";
     }
 
     private static boolean blank(String value) {
