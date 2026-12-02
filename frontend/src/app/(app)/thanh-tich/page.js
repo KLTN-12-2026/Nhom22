@@ -142,7 +142,8 @@ export default function AchievementsPage() {
             {challenges.data?.length ? challenges.data.map(x => (
               <article key={x.id} className={`panel ${styles.challenge}`}>
                 <div className={styles.challengeHead}>
-                  <h3>{x.ten}</h3>
+                  <BadgeArt badge={x} earned={!!x.hoanThanhAt} size={44} number={null} />
+                  <h3 style={{ marginRight: 'auto' }}>{x.ten}</h3>
                   <span className={`stamp ${x.hoanThanhAt ? 'stamp-success' : 'stamp-quiet'}`}>{x.hoanThanhAt ? 'Đã hoàn thành' : 'Đang tham gia'}</span>
                 </div>
                 <p className={styles.challengeNum}><strong>{x.giaTri}</strong>/{x.mucTieu} lượt ôn hợp lệ · {fmtDay(x.tuanBatDau)} – {fmtDay(x.tuanKetThuc)}</p>

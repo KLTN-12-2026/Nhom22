@@ -81,7 +81,7 @@
   align-items: center;
   gap: var(--sp-3);
   padding-top: var(--sp-4);
-  border-top: var(--rule-strong) solid var(--primary);
+  border-top: var(--rule) solid var(--line);
 }
 
 .resultNum {

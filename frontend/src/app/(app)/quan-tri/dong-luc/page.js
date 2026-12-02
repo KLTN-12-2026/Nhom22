@@ -3,9 +3,11 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
-import { BADGE_CONDITIONS, newMotivation, motivationPayload, motivationErrors, motivationCondition } from '@/lib/engagement-admin.mjs';
+import { BADGE_CONDITIONS, newMotivation, motivationPayload, motivationErrors, motivationCondition, lookKey, firstFreeLook } from '@/lib/engagement-admin.mjs';
 import { Button, EmptyState, ErrorState, Icon, Input, Modal, Pagination, Select, Textarea } from '@/components/ui';
 import { AdminPageHead } from '@/components/admin/AdminPageHead';
+import { BadgeArt, BADGE_COLORS, BADGE_ICONS } from '@/components/engagement/BadgeArt';
+import { LookPicker } from './LookPicker';
 import styles from './page.module.css';
 
 const KINDS = [{ id: 'badges', label: 'Huy hiệu', icon: 'shield' }, { id: 'challenges', label: 'Thử thách', icon: 'target' }];
@@ -27,6 +29,11 @@ export default function MotivationAdminPage() {
     queryKey: [...adminKey, kind, page],
     queryFn: () => apiFetch(`/api/v1/admin/${kind}?page=${page - 1}&size=20`),
   });
+  const all = useQuery({
+    queryKey: [...adminKey, kind, 'all'],
+    queryFn: () => apiFetch(`/api/v1/admin/${kind}?page=0&size=100`),
+  });
+  const owners = new Map((all.data?.items || []).filter(item => lookKey(item) && item.id !== editor?.item?.id).map(item => [lookKey(item), item.ten]));
   const refresh = () => Promise.all([
     client.invalidateQueries({ queryKey: adminKey }),
     client.invalidateQueries({ queryKey: ['badges'] }),
@@ -61,15 +68,18 @@ export default function MotivationAdminPage() {
     setKind(next); setPage(1); setMessage(''); save.reset(); toggle.reset();
   }
   function openEditor(item = null) {
-    setDraft(item ? { ...item } : newMotivation(kind));
+    const taken = new Set((all.data?.items || []).filter(other => other.id !== item?.id).map(lookKey).filter(Boolean));
+    setDraft(item ? { ...item, bieuTuong: item.bieuTuong || '', mauSac: item.mauSac || '' } : { ...newMotivation(kind), ...firstFreeLook(BADGE_ICONS, BADGE_COLORS, taken) });
     setFields({}); save.reset(); setEditor({ item });
   }
   function submit(event) {
     event.preventDefault();
     const errors = motivationErrors(kind, draft);
+    if (!errors.bieuTuong && owners.has(lookKey(draft))) errors.bieuTuong = `Kiểu này đã dùng cho “${owners.get(lookKey(draft))}”. Chọn kiểu khác.`;
     setFields(errors);
     if (Object.keys(errors).length) {
-      event.currentTarget.querySelector(`[name="${Object.keys(errors)[0]}"]`)?.focus();
+      const first = Object.keys(errors)[0];
+      (event.currentTarget.querySelector(`[name="${first}"]`) || (first === 'bieuTuong' && event.currentTarget.querySelector('[role="radio"]')))?.focus?.();
       return;
     }
     save.mutate({ item: editor.item, body: motivationPayload(kind, draft, editor.item) });
@@ -113,7 +123,7 @@ export default function MotivationAdminPage() {
                     <thead><tr><th scope="col">Tên</th><th scope="col">Điều kiện</th><th scope="col">Trạng thái</th><th scope="col"><span className="sr-only">Thao tác</span></th></tr></thead>
                     <tbody>{query.data.items.map(item => (
                       <tr key={item.id}>
-                        <td data-label="Tên"><div className={styles.itemName}><span className={styles.itemIcon}><Icon name={tab.icon} /></span><div><strong>{item.ten}</strong><span className={styles.code}>{item.ma}</span><p>{item.moTa}</p></div></div></td>
+                        <td data-label="Tên"><div className={styles.itemName}><span className={`${styles.badgeArt} ${item.hoatDong ? '' : styles.badgeOff}`}><BadgeArt badge={item} size={60} number={isBadge ? undefined : null} /></span><div><strong>{item.ten}</strong><span className={styles.code}>{item.ma}</span><p>{item.moTa}</p></div></div></td>
                         <td data-label="Điều kiện"><span>{motivationCondition(kind, item)}</span>{!isBadge && <small className={styles.hint}>Thứ Hai – Chủ nhật</small>}</td>
                         <td data-label="Trạng thái"><span className={`stamp ${item.hoatDong ? 'stamp-success' : 'stamp-quiet'}`}><Icon name={item.hoatDong ? 'check' : 'pause'} />{item.hoatDong ? 'Đang dùng' : 'Đã tắt'}</span></td>
                         <td data-label="Thao tác"><div className="adm-row-actions"><button type="button" className="adm-btn adm-btn-sm" onClick={() => openEditor(item)} aria-label={`Sửa ${item.ten}`}><Icon name="edit" />Sửa</button><button type="button" className="adm-btn adm-btn-sm" onClick={() => { toggle.reset(); setToggling(item); }} aria-label={`${item.hoatDong ? 'Tắt' : 'Bật'} ${item.ten}`}><Icon name={item.hoatDong ? 'pause' : 'play'} />{item.hoatDong ? 'Tắt' : 'Bật'}</button></div></td>
@@ -144,9 +154,11 @@ export default function MotivationAdminPage() {
               <div className={styles.rule}><Icon name="calendar" /><div><strong>Lượt ôn hợp lệ · Hằng tuần</strong><p>Thứ Hai – Chủ nhật, theo múi giờ của người học.</p></div></div>
               <Input {...control('mucTieu')} label="Mục tiêu lượt ôn" required type="number" min={1} max={2147483647} step={1} hint={editor.item ? 'Không thể đổi mục tiêu nếu thử thách đã có tiến độ. Bạn vẫn có thể sửa mô tả hoặc bật/tắt.' : 'Số lượt ôn hợp lệ cần đạt trong một tuần.'} />
             </>}
+            <LookPicker value={{ bieuTuong: draft.bieuTuong, mauSac: draft.mauSac }} owners={owners} error={fields.bieuTuong}
+              onChange={look => { setDraft(previous => ({ ...previous, ...look })); setFields(previous => ({ ...previous, bieuTuong: undefined })); }} />
             <label className={styles.activeChoice}><input type="checkbox" name="hoatDong" checked={draft.hoatDong} onChange={editField} /><span><strong>Đang dùng</strong><small>Cho phép hệ thống xét điều kiện của danh mục này.</small></span></label>
           </fieldset>
-          <div className={styles.preview}><span className={styles.hint}>Điều kiện ghi nhận</span><strong>{motivationCondition(kind, motivationPayload(kind, draft, editor.item))}</strong></div>
+          <div className={`${styles.preview} ${styles.previewBadge}`}><span className={styles.badgeArt}><BadgeArt key={`${draft.ma}-${draft.loaiDieuKien}-${lookKey(draft)}`} badge={{ ma: draft.ma, loaiDieuKien: draft.loaiDieuKien, nguong: Number(draft.nguong) || 1, bieuTuong: draft.bieuTuong, mauSac: draft.mauSac }} earned={draft.hoatDong} size={84} number={isBadge ? undefined : null} /></span><div><span className={styles.hint}>Xem trước {noun} · Điều kiện ghi nhận</span><strong>{motivationCondition(kind, motivationPayload(kind, draft, editor.item))}</strong></div></div>
         </form>}
       </Modal>
 

@@ -116,7 +116,7 @@ public class LibrarySearchService {
         FileResponse avatar = fileService.publicAvatar(id);
         List<PublicBadgeResponse> huyHieu = engagementService.badges(id).stream()
                 .filter(BadgeResponse::daNhan)
-                .map(badge -> new PublicBadgeResponse(badge.ma(), badge.ten(), badge.moTa(), badge.nhanAt()))
+                .map(badge -> new PublicBadgeResponse(badge.ma(), badge.ten(), badge.moTa(), badge.bieuTuong(), badge.mauSac(), badge.nhanAt()))
                 .toList();
         return new AuthorProfileResponse(
                 author.id(),

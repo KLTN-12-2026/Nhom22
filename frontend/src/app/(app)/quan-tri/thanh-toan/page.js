@@ -11,6 +11,7 @@ const planName = code => code === 'PRO' ? 'Pro' : code === 'PREMIUM' ? 'Premium'
 import styles from './page.module.css';
 import { AdminTable } from '@/components/admin/AdminTable';
 import { AdminPageHead, Pill, Who } from '@/components/admin/AdminPageHead';
+import { ExpiryCheckButton, ExpiryDialog } from '@/components/admin/SubscriptionExpiry';
 
 const PAYMENT_FILTERS = { query: '', status: '', plan: '', from: '', to: '' };
 const SUB_FILTERS = { query: '', status: '', plan: '' };
@@ -57,6 +58,7 @@ function PaymentAdmin() {
   const [dialog, setDialog] = useState(null);
   const [formError, setFormError] = useState('');
   const [conflict, setConflict] = useState(false);
+  const [expiryFor, setExpiryFor] = useState(null);
 
   const items = transactions.filter(t => (!filters.query || normalize(`${t.id} ${t.email}`).includes(normalize(filters.query.trim()))) && (!filters.status || t.status === filters.status) && (!filters.plan || t.plan === filters.plan) && (!filters.from || new Date(t.created).toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }) >= filters.from) && (!filters.to || new Date(t.created).toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }) <= filters.to) && !(filters.from && filters.to && filters.from > filters.to));
   const pages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
@@ -195,7 +197,7 @@ function PaymentAdmin() {
       </section>
 
       <section id="panel-subscriptions" role="tabpanel" aria-labelledby="tab-subscriptions" tabIndex={0} hidden={tab !== 'subscriptions'}>
-        <div className={styles.sectionHead}><div><h2>Gói người dùng</h2><p>Theo dõi hiệu lực gói và các tài khoản cần gia hạn.</p></div></div>
+        <div className={styles.sectionHead}><div><h2>Gói người dùng</h2><p>Theo dõi hiệu lực gói, đổi hạn cho từng người và chạy kiểm tra hết hạn.</p></div><ExpiryCheckButton /></div>
         <form className={styles.filters} aria-label="Lọc gói người dùng" onSubmit={event => event.preventDefault()} onReset={() => setSubFilters(SUB_FILTERS)}>
           <label className={`field ${styles.search}`}>Người dùng<input className="input" type="search" placeholder="Tên hoặc email…" value={subFilters.query} onChange={event => setSubFilters({ ...subFilters, query: event.target.value })} /></label>
           <PlanSelect value={subFilters.plan} onChange={event => setSubFilters({ ...subFilters, plan: event.target.value })} />
@@ -211,6 +213,7 @@ function PaymentAdmin() {
             { key: 'start', header: 'Bắt đầu', nowrap: true, sortValue: x => Date.parse(x.start), render: x => date(x.start) },
             { key: 'expiry', header: 'Hết hạn', nowrap: true, sortValue: x => Date.parse(x.expiry), render: x => <span><b style={{ fontWeight: 500 }}>{date(x.expiry)}</b><br /><span className="adm-muted">{time(x.expiry)} · giờ Việt Nam</span></span> },
             { key: 'status', header: 'Trạng thái', render: x => <StatusBadge status={subscriptionStatus(x)} /> },
+            { key: 'actions', header: 'Thao tác', srHeader: true, render: x => isCancelled(x) ? <span className="adm-muted">—</span> : <div className="adm-row-actions"><button type="button" className="adm-btn adm-btn-sm" onClick={() => setExpiryFor(x)}><Icon name="calendar" />Đổi hạn</button></div> },
           ]}
           emptyTitle="Không có gói phù hợp"
           emptyText="Thử thay đổi tên, email hoặc điều kiện lọc."
@@ -241,6 +244,7 @@ function PaymentAdmin() {
         <div className={styles.actions}><button className="btn btn-quiet" type="button" onClick={() => setDialog(null)} disabled={saving}>Hủy</button>{conflict && <button className="btn btn-secondary" type="button" onClick={reloadPlan}>Tải lại cấu hình</button>}<button className="btn btn-primary" type="submit" disabled={conflict || saving}>Lưu thay đổi</button></div>
       </form>}
     </Modal>
+    <ExpiryDialog subscription={expiryFor} onClose={() => setExpiryFor(null)} />
   </div>;
 }
 

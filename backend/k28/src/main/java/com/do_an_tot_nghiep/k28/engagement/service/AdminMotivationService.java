@@ -1,5 +1,10 @@
 package com.do_an_tot_nghiep.k28.engagement.service;
 
+import org.springframework.dao.DataIntegrityViolationException;
+import java.util.function.Supplier;
+import java.util.LinkedHashMap;
+import com.do_an_tot_nghiep.k28.engagement.entity.enums.MauSac;
+import com.do_an_tot_nghiep.k28.engagement.entity.enums.BieuTuong;
 import com.do_an_tot_nghiep.k28.admin.entity.enums.HanhDongQuanTri;
 import com.do_an_tot_nghiep.k28.admin.entity.enums.LoaiDoiTuong;
 import com.do_an_tot_nghiep.k28.admin.service.AuditService;
@@ -46,8 +51,11 @@ public class AdminMotivationService {
     @Transactional
     public AdminBadgeResponse createBadge(Long adminId, BadgeWriteRequest request) {
         if (badges.existsByMa(request.ma())) throw duplicateCode();
-        HuyHieu badge = badges.saveAndFlush(HuyHieu.create(request.ma(), request.ten(), request.moTa(),
-                request.loaiDieuKien(), request.nguong(), request.thuTu(), request.hoatDong()));
+        ensureBadgeLookFree(null, request.bieuTuong(), request.mauSac());
+        HuyHieu draft = HuyHieu.create(request.ma(), request.ten(), request.moTa(),
+                request.loaiDieuKien(), request.nguong(), request.thuTu(), request.hoatDong());
+        draft.changeLook(request.bieuTuong(), request.mauSac());
+        HuyHieu badge = saveLook(() -> badges.saveAndFlush(draft), "huy hiệu");
         audit.record(adminId, HanhDongQuanTri.TAO_HUY_HIEU, LoaiDoiTuong.HUY_HIEU,
                 badge.getId(), badge.getTen(), null, null, badgeSnapshot(badge));
         return badgeResponse(badge);
@@ -60,8 +68,10 @@ public class AdminMotivationService {
         validateVersion(badge.getVersion(), request.version());
         validateImmutableCode(badge.getMa(), request.ma());
         Map<String, ?> before = badgeSnapshot(badge);
+        ensureBadgeLookFree(id, request.bieuTuong(), request.mauSac());
         badge.update(request.ten(), request.moTa(), request.loaiDieuKien(), request.nguong(), request.thuTu(), request.hoatDong());
-        badges.saveAndFlush(badge);
+        badge.changeLook(request.bieuTuong(), request.mauSac());
+        saveLook(() -> badges.saveAndFlush(badge), "huy hiệu");
         audit.record(adminId, HanhDongQuanTri.SUA_HUY_HIEU, LoaiDoiTuong.HUY_HIEU,
                 id, badge.getTen(), null, before, badgeSnapshot(badge));
         return badgeResponse(badge);
@@ -70,8 +80,11 @@ public class AdminMotivationService {
     @Transactional
     public AdminChallengeResponse createChallenge(Long adminId, ChallengeWriteRequest request) {
         if (challenges.existsByMa(request.ma())) throw duplicateCode();
-        ThuThach challenge = challenges.saveAndFlush(ThuThach.create(request.ma(), request.ten(), request.moTa(),
-                request.loaiDieuKien(), request.chuKy(), request.mucTieu(), request.hoatDong()));
+        ensureChallengeLookFree(null, request.bieuTuong(), request.mauSac());
+        ThuThach draft = ThuThach.create(request.ma(), request.ten(), request.moTa(),
+                request.loaiDieuKien(), request.chuKy(), request.mucTieu(), request.hoatDong());
+        draft.changeLook(request.bieuTuong(), request.mauSac());
+        ThuThach challenge = saveLook(() -> challenges.saveAndFlush(draft), "thử thách");
         audit.record(adminId, HanhDongQuanTri.TAO_THU_THACH, LoaiDoiTuong.THU_THACH,
                 challenge.getId(), challenge.getTen(), null, null, challengeSnapshot(challenge));
         return challengeResponse(challenge);
@@ -92,8 +105,10 @@ public class AdminMotivationService {
                     "Thử thách đã có người tham gia; tạo thử thách mới để đổi mục tiêu hoặc điều kiện");
         }
         Map<String, ?> before = challengeSnapshot(challenge);
+        ensureChallengeLookFree(id, request.bieuTuong(), request.mauSac());
         challenge.update(request.ten(), request.moTa(), request.loaiDieuKien(), request.chuKy(), request.mucTieu(), request.hoatDong());
-        challenges.saveAndFlush(challenge);
+        challenge.changeLook(request.bieuTuong(), request.mauSac());
+        saveLook(() -> challenges.saveAndFlush(challenge), "thử thách");
         audit.record(adminId, HanhDongQuanTri.SUA_THU_THACH, LoaiDoiTuong.THU_THACH,
                 id, challenge.getTen(), null, before, challengeSnapshot(challenge));
         return challengeResponse(challenge);
@@ -101,24 +116,30 @@ public class AdminMotivationService {
 
     private AdminBadgeResponse badgeResponse(HuyHieu row) {
         return new AdminBadgeResponse(String.valueOf(row.getId()), row.getMa(), row.getTen(), row.getMoTa(),
-                row.getLoaiDieuKien(), row.getNguong(), row.getThuTu(), row.isHoatDong(), row.getVersion());
+                row.getLoaiDieuKien(), row.getNguong(), row.getThuTu(), row.isHoatDong(), row.getBieuTuong(), row.getMauSac(), row.getVersion());
     }
 
     private AdminChallengeResponse challengeResponse(ThuThach row) {
         return new AdminChallengeResponse(String.valueOf(row.getId()), row.getMa(), row.getTen(), row.getMoTa(),
-                row.getLoaiDieuKien(), row.getChuKy(), row.getMucTieu(), row.isHoatDong(), row.getVersion());
+                row.getLoaiDieuKien(), row.getChuKy(), row.getMucTieu(), row.isHoatDong(), row.getBieuTuong(), row.getMauSac(), row.getVersion());
     }
 
-    private Map<String, ?> badgeSnapshot(HuyHieu row) {
-        return Map.of("ma", row.getMa(), "ten", row.getTen(), "moTa", row.getMoTa(),
+    private Map<String, Object> badgeSnapshot(HuyHieu row) {
+        Map<String, Object> map = new LinkedHashMap<>(Map.of("ma", row.getMa(), "ten", row.getTen(), "moTa", row.getMoTa(),
                 "loaiDieuKien", row.getLoaiDieuKien(), "nguong", row.getNguong(), "thuTu", row.getThuTu(),
-                "hoatDong", row.isHoatDong(), "version", row.getVersion());
+                "hoatDong", row.isHoatDong(), "version", row.getVersion()));
+        map.put("bieuTuong", row.getBieuTuong());
+        map.put("mauSac", row.getMauSac());
+        return map;
     }
 
-    private Map<String, ?> challengeSnapshot(ThuThach row) {
-        return Map.of("ma", row.getMa(), "ten", row.getTen(), "moTa", row.getMoTa(),
+    private Map<String, Object> challengeSnapshot(ThuThach row) {
+        Map<String, Object> map = new LinkedHashMap<>(Map.of("ma", row.getMa(), "ten", row.getTen(), "moTa", row.getMoTa(),
                 "loaiDieuKien", row.getLoaiDieuKien(), "chuKy", row.getChuKy(), "mucTieu", row.getMucTieu(),
-                "hoatDong", row.isHoatDong(), "version", row.getVersion());
+                "hoatDong", row.isHoatDong(), "version", row.getVersion()));
+        map.put("bieuTuong", row.getBieuTuong());
+        map.put("mauSac", row.getMauSac());
+        return map;
     }
 
     private void validatePaging(int page, int size) {
@@ -134,6 +155,34 @@ public class AdminMotivationService {
 
     private void validateImmutableCode(String current, String supplied) {
         if (!current.equals(supplied)) throw new ApiException(ErrorCode.BUSINESS_RULE, "ma", "Không thể thay đổi mã đã tạo");
+    }
+
+    private void ensureBadgeLookFree(Long id, BieuTuong bieuTuong, MauSac mauSac) {
+        if (bieuTuong == null) return;
+        badges.findFirstByBieuTuongAndMauSac(bieuTuong, mauSac)
+                .filter(other -> !other.getId().equals(id))
+                .ifPresent(other -> { throw lookTaken("huy hiệu", other.getTen()); });
+    }
+
+    private void ensureChallengeLookFree(Long id, BieuTuong bieuTuong, MauSac mauSac) {
+        if (bieuTuong == null) return;
+        challenges.findFirstByBieuTuongAndMauSac(bieuTuong, mauSac)
+                .filter(other -> !other.getId().equals(id))
+                .ifPresent(other -> { throw lookTaken("thử thách", other.getTen()); });
+    }
+
+    private <T> T saveLook(Supplier<T> save, String noun) {
+        try {
+            return save.get();
+        } catch (DataIntegrityViolationException e) {
+            throw lookTaken(noun, null);
+        }
+    }
+
+    private ApiException lookTaken(String noun, String owner) {
+        return new ApiException(ErrorCode.CONFLICT, "bieuTuong", owner == null
+                ? "Biểu tượng và màu này đã được dùng cho " + noun + " khác"
+                : "Biểu tượng và màu này đã dùng cho " + noun + " “" + owner + "”. Chọn kiểu khác");
     }
 
     private ApiException duplicateCode() {

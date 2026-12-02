@@ -276,7 +276,7 @@ input, textarea { caret-color: var(--primary); }
 }
 
 .site-footer {
-  border-top: var(--rule-strong) solid var(--primary);
+  border-top: var(--rule) solid var(--line);
   background: var(--sheet);
 }
 .site-footer-inner {

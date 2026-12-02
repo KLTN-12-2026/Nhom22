@@ -1,7 +1,7 @@
 .crumb { display: flex; gap: var(--sp-2); align-items: center; margin-bottom: var(--sp-4); font-size: var(--fs-small); color: var(--ink-3); }
 .crumb span:last-child { color: var(--ink-2); }
 
-.filters { display: grid; gap: var(--sp-3); padding-bottom: var(--sp-5); margin-bottom: var(--sp-5); border-bottom: var(--rule-strong) solid var(--primary); }
+.filters { display: grid; gap: var(--sp-3); padding-bottom: var(--sp-5); margin-bottom: var(--sp-5); border-bottom: var(--rule) solid var(--line); }
 .filters .choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .filters :global(.field) { max-width: 20rem; }
 .zone { margin: 0; }
@@ -22,7 +22,7 @@
 .columns { display: grid; gap: var(--sp-6); }
 @media (min-width: 1024px) { .columns { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); } }
 
-.words { list-style: none; margin: 0; padding: 0; border-top: var(--rule) solid var(--primary); }
+.words { list-style: none; margin: 0; padding: 0; border-top: var(--rule) solid var(--line); }
 .words li { display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; gap: var(--sp-3); align-items: center; padding: var(--sp-3) 0; border-bottom: var(--rule) solid var(--line); }
 .wordMain { display: grid; gap: 2px; min-width: 0; }
 .wordMain :global(.meter) { margin-top: 4px; max-width: 14rem; }

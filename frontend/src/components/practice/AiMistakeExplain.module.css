@@ -1,4 +1,4 @@
-.box { margin-top: var(--sp-3); padding: var(--sp-3) var(--sp-4); border-left: 3px solid var(--primary); background: var(--field); border-radius: 0 var(--radius-btn) var(--radius-btn) 0; font-size: var(--fs-small); display: grid; gap: var(--sp-2); }
+.box { margin-top: var(--sp-3); padding: var(--sp-3) var(--sp-4); border: var(--rule) solid var(--line); background: var(--field); border-radius: var(--radius-btn); font-size: var(--fs-small); display: grid; gap: var(--sp-2); }
 .kicker { font-weight: 600; color: var(--ink-2); font-size: var(--fs-small); }
 .tip { color: var(--ink); }
 .example { color: var(--ink-2); font-family: var(--font-word); }

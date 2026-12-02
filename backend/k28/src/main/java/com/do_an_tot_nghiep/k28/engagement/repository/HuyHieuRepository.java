@@ -1,5 +1,8 @@
 package com.do_an_tot_nghiep.k28.engagement.repository;
 
+import com.do_an_tot_nghiep.k28.engagement.entity.enums.BieuTuong;
+import com.do_an_tot_nghiep.k28.engagement.entity.enums.MauSac;
+import java.util.Optional;
 import com.do_an_tot_nghiep.k28.engagement.entity.HuyHieu;
 import java.util.List;
 import java.util.Optional;
@@ -18,6 +21,8 @@ public interface HuyHieuRepository extends JpaRepository<HuyHieu, Long> {
     Page<HuyHieu> findAllByOrderByThuTuAscIdAsc(Pageable pageable);
 
     boolean existsByMa(String ma);
+
+    Optional<HuyHieu> findFirstByBieuTuongAndMauSac(BieuTuong bieuTuong, MauSac mauSac);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select row from HuyHieu row where row.id = :id")

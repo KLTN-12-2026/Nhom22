@@ -1,0 +1,11 @@
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap; margin-bottom: var(--sp-5); }
+.seg { display: inline-flex; padding: 3px; border: var(--rule) solid var(--line); border-radius: 999px; background: var(--sunk); }
+.seg button { min-height: 36px; padding: 0 var(--sp-4); border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); font: inherit; font-weight: 600; cursor: pointer; transition: background var(--dur-1), color var(--dur-1); }
+.seg button:hover { color: var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--primary-fill); color: var(--on-primary); }
+.seg button:focus-visible { outline: none; box-shadow: var(--focus); }
+.empty { display: grid; justify-items: center; gap: var(--sp-3); padding: var(--sp-7) var(--sp-5); border: var(--rule) dashed var(--line-2); border-radius: var(--radius-card); text-align: center; }
+.empty b { font-size: var(--fs-h3); }
+.empty p { margin: 0; max-width: 46ch; color: var(--ink-3); }
+.emptyIcon { display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: 50%; background: var(--primary-tint); color: var(--primary); }
+.emptyIcon :global(.icon) { width: 1.75rem; height: 1.75rem; }

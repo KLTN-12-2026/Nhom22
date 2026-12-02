@@ -65,7 +65,7 @@ export function AppShell({ children, user, isAdmin = false }) {
   return (
     <div className="app">
       <header className="app-header">
-        <MobileNavigation groups={allGroups} onLogout={handleLogout} />
+        <MobileNavigation groups={allGroups} onLogout={handleLogout} user={user} avatar={avatar} />
         <Link href={HOME} className="brand">
           <img className="brand-mark" src="/shared/assets/mascot-mark.svg" alt="" width="28" height="28" />
           <span>Vocab<span className="brand-accent">Learning</span></span>

@@ -7,7 +7,7 @@ export const BADGE_CONDITIONS = {
 };
 
 export const newMotivation = kind => ({
-  ma: '', ten: '', moTa: '', hoatDong: true,
+  ma: '', ten: '', moTa: '', hoatDong: true, bieuTuong: '', mauSac: '',
   ...(kind === 'badges' ? { loaiDieuKien: 'TONG_LUOT_ON', nguong: 1, thuTu: 0 }
     : { loaiDieuKien: 'LUOT_ON', chuKy: 'TUAN', mucTieu: 40 }),
 });
@@ -16,6 +16,7 @@ export function motivationPayload(kind, draft, original) {
   const common = {
     ma: original?.ma ?? draft.ma.trim(), ten: draft.ten.trim(), moTa: draft.moTa.trim(),
     hoatDong: draft.hoatDong,
+    bieuTuong: draft.bieuTuong || null, mauSac: draft.mauSac || null,
     ...(original ? { version: original.version } : {}),
   };
   return kind === 'badges'
@@ -30,6 +31,7 @@ export function motivationErrors(kind, draft) {
   if (!draft.moTa.trim() || draft.moTa.trim().length > 255) errors.moTa = 'Nhập mô tả từ 1 đến 255 ký tự.';
   const target = kind === 'badges' ? 'nguong' : 'mucTieu';
   if (!/^\d+$/.test(String(draft[target])) || Number(draft[target]) < 1 || Number(draft[target]) > 2147483647) errors[target] = 'Nhập số nguyên dương, tối đa 2.147.483.647.';
+  if (!draft.bieuTuong || !draft.mauSac) errors.bieuTuong = 'Chọn biểu tượng và màu.';
   if (kind === 'badges') {
     if (!BADGE_CONDITIONS[draft.loaiDieuKien]) errors.loaiDieuKien = 'Chọn điều kiện nhận huy hiệu.';
     if (!/^\d+$/.test(String(draft.thuTu)) || Number(draft.thuTu) > 2147483647) errors.thuTu = 'Nhập số nguyên không âm, tối đa 2.147.483.647.';
@@ -45,4 +47,11 @@ export function motivationCondition(kind, item) {
     TONG_BAI_LUYEN: `${value} bài luyện đã nộp`, TONG_DIEM: `${value} điểm thưởng`,
     XEP_HANG_TUAN: item.nguong === 1 ? 'Hạng nhất bảng xếp hạng tuần' : `Top ${value} bảng xếp hạng tuần`,
   })[item.loaiDieuKien] || 'Điều kiện chưa được hỗ trợ';
+}
+
+export const lookKey = item => (item?.bieuTuong && item?.mauSac ? `${item.bieuTuong}:${item.mauSac}` : '');
+
+export function firstFreeLook(icons, colors, taken) {
+  for (const [color] of colors) for (const [icon] of icons) if (!taken.has(`${icon}:${color}`)) return { bieuTuong: icon, mauSac: color };
+  return { bieuTuong: '', mauSac: '' };
 }

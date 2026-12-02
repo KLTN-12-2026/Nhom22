@@ -26,6 +26,18 @@ const AUTHOR = {
   links: [],
 };
 
+const TEAM = [
+  { name: 'Huỳnh Gia Pho', id: '28211152416', badge: 'Tác giả chính' },
+  { name: 'Phạm Ngọc Thái', id: '28211106637', role: 'Phát triển giao diện' },
+  { name: 'Nguyễn Đình Nhật Quân', id: '28211100097', role: 'Phát triển backend' },
+  { name: 'Lê Hữu Thảo', id: '28212241493', role: 'Kiểm thử hệ thống' },
+  { name: 'Trần Văn Màu', id: '28212306184', role: 'Tài liệu & dữ liệu' },
+];
+
+function initialsOf(name) {
+  return name.split(' ').slice(-2).map(part => part[0]).join('').toUpperCase();
+}
+
 function findQrImage() {
   try {
     const dir = path.join(process.cwd(), 'public', 'qr');
@@ -77,6 +89,21 @@ export default function AboutPage() {
               </aside>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className={home.section} aria-labelledby="dong-gop">
+        <div className={home.wrap}>
+          <h2 id="dong-gop">Những người đóng góp</h2>
+          <p className={home.intro}>VocabLearning là khóa luận tốt nghiệp K28 do {TEAM.length} sinh viên cùng thực hiện.</p>
+          <ul className={styles.team} role="list">
+            {TEAM.map((member, index) => <li key={member.id} className={styles.member} data-lead={member.badge ? 'true' : undefined} data-tone={index % 3}>
+              <span className={styles.memberAvatar} aria-hidden="true">{initialsOf(member.name)}</span>
+              <h3>{member.name}</h3>
+              <p className={styles.memberRole}>{member.badge || member.role}</p>
+              <p className={styles.memberId}><span>MSSV</span><strong>{member.id}</strong></p>
+            </li>)}
+          </ul>
         </div>
       </section>
 
