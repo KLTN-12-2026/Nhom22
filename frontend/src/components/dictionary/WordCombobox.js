@@ -28,7 +28,7 @@ function buildGroups(term, av, meaning, va) {
     .map(group => ({ ...group, items: group.items.map(item => ({ ...item, index: index++ })) }));
 }
 
-export function WordCombobox({ id, value, onChange, onPick, inputRef, invalid, describedBy, autoFocus, placeholder = 'Gõ từ tiếng Anh hoặc nghĩa tiếng Việt…' }) {
+export function WordCombobox({ id, value, onChange, onPick, inputRef, invalid, describedBy, autoFocus, label, placeholder ='Gõ từ tiếng Anh hoặc nghĩa tiếng Việt…' }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const [typed, setTyped] = useState(false);
@@ -76,6 +76,7 @@ export function WordCombobox({ id, value, onChange, onPick, inputRef, invalid, d
       autoFocus={autoFocus}
       placeholder={placeholder}
       role="combobox"
+      aria-label={label}
       aria-expanded={showing && options.length > 0}
       aria-controls={listId}
       aria-autocomplete="list"

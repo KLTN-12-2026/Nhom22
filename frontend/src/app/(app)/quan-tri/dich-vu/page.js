@@ -183,7 +183,7 @@ export default function AdminServiceOpsPage() {
       <div className="adm-head">
         <div>
           <h1>Dịch vụ & hạn mức</h1>
-          <p>Theo dõi lượt dùng AI, ảnh, đọc và chấm phát âm; chỉnh hạn mức mỗi ngày cho từng gói. Hạn mức đặt riêng cho từng gói trả phí.</p>
+          <p>Theo dõi lượt dùng AI, đọc và chấm phát âm; chỉnh hạn mức mỗi ngày cho từng gói. Hạn mức đặt riêng cho từng gói trả phí.</p>
         </div>
       </div>
       <UsageCard />

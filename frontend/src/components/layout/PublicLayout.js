@@ -3,7 +3,7 @@ import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { apiFetch } from '@/lib/api-client';
+import { loadMe } from '@/hooks/useMe';
 
 import { AppShell } from './AppShell';
 import { GlobalSearch } from './GlobalSearch';
@@ -13,7 +13,7 @@ export function PublicLayout({ children }) {
 
   const { data: me } = useQuery({
     queryKey: ['me'],
-    queryFn: () => apiFetch('/api/v1/me'),
+    queryFn: loadMe,
     retry: false,
     staleTime: 60000
   });

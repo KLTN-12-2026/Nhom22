@@ -347,3 +347,8 @@ h1 { font-weight: 800; letter-spacing: -0.025em; }
 .muc-companion:not([data-bubble="on"]) .muc-bubble { display: none; }
 .side-col > .panel, aside > .panel { border-color: transparent; box-shadow: none; }
 ::selection { background: var(--primary-tint-2); color: var(--ink); }
+@media (max-width: 640px) {
+  a.answer-title { display: inline-block; padding-block: 4px; }
+  .adm-a, .adm-head-actions .adm-btn { display: inline-flex; align-items: center; min-height: 32px; }
+  .adm-dt-sort { min-height: 32px; }
+}

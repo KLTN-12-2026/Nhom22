@@ -51,7 +51,7 @@
 .planTable tbody th { font-weight:600; color:var(--ink-2); }
 .planCol { min-width:150px; }
 .picked { background:color-mix(in srgb, var(--primary-tint) 70%, transparent); }
-.pick { position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:var(--sp-2) var(--sp-3); cursor:pointer; }
+.pick { position:relative; display:flex; min-height:var(--tap); flex-wrap:wrap; align-items:center; gap:var(--sp-2) var(--sp-3); cursor:pointer; }
 .pick input { position:absolute; opacity:0; pointer-events:none; }
 .pickBubble { width:24px; height:24px; flex:none; border-radius:50%; border:1.5px solid var(--ink-3); background:var(--field); }
 .pick input:checked + .pickBubble { background:var(--ink); border-color:var(--ink); }

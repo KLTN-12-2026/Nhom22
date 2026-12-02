@@ -18,6 +18,7 @@ import { MucLaunch } from '@/components/mascot/MucLaunch';
 import { OnboardingTour } from '@/components/onboarding/OnboardingTour';
 import { RouteProgress } from '@/components/layout/RouteProgress';
 import { NetworkStatus } from '@/components/layout/NetworkStatus';
+import { RouteTitle } from '@/components/layout/RouteTitle';
 
 export const metadata = {
   title: { default: 'VocabLearning', template: '%s — VocabLearning' },
@@ -46,6 +47,7 @@ export default function RootLayout({ children }) {
         <Providers>
           <RouteProgress />
           <NetworkStatus />
+          <RouteTitle />
           {children}
           <MucCompanion />
           <MucLaunch />

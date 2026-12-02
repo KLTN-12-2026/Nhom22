@@ -40,7 +40,7 @@ export function ExplainSentence({ tu, cau }) {
     <section className={styles.panel} aria-label="Giải thích câu ví dụ">
       {!open ? (
         <GuardedAction feature="AI_GIAI_THICH" className="btn btn-secondary btn-sm" onClick={ask}>
-          <Icon name="sparkles" />Giải thích câu này
+          <Icon name="book" />Giải thích câu này
         </GuardedAction>
       ) : (
         <div className={styles.body} aria-live="polite">

@@ -5,6 +5,9 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { safeNext } from '@/lib/content-contract.mjs';
 import { useCooldown } from '@/hooks/useCooldown';
 import { FieldError } from '@/components/ui/FieldError';
+import { fieldA11y, firstInvalidMessage } from '@/lib/form-validity';
+import { writeSessionHint } from '@/lib/session-hint';
+import { writePendingEmail } from '@/lib/pending-email';
 import { apiFetch } from '@/lib/api-client';
 import { Icon } from '@/components/ui';
 import { useState } from 'react';
@@ -56,6 +59,8 @@ export default function LoginPage() {
   const handleLogin = (e) => {
     e.preventDefault();
     if (loginMutation.isPending || cooldown > 0) return;
+    const invalid = firstInvalidMessage(e.currentTarget);
+    if (invalid) { setErrorMsg(invalid.message); invalid.element.focus(); return; }
     setErrorMsg('');
     loginMutation.mutate({
       email,
@@ -84,7 +89,7 @@ export default function LoginPage() {
         </p>
       )}
 
-      <button type="button" className="btn btn-secondary btn-lg btn-block" onClick={() => window.location.assign(`/api/v1/auth/google/start?next=${encodeURIComponent(safeNext(nextParam, '/chon-khu-vuc'))}`)}>
+      <button type="button" className="btn btn-secondary btn-lg btn-block" onClick={() => { writeSessionHint(null); window.location.assign(`/api/v1/auth/google/start?next=${encodeURIComponent(safeNext(nextParam, '/chon-khu-vuc'))}`); }}>
         <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
           <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.6 9.5 24 9.5Z" />
           <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 2.9-2.2 5.4-4.7 7.1l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.5Z" />
@@ -99,9 +104,9 @@ export default function LoginPage() {
       {oauthMessage && <p className={`notice ${googleError === 'ACCOUNT_LOCKED' ? 'notice-error' : 'notice-warning'}`} role="alert">{oauthMessage}</p>}
       {googleError === 'EMAIL_NOT_VERIFIED' && <Link className="btn btn-quiet" href="/dang-ky">Đăng ký bằng email</Link>}
       {googleError === 'OAUTH_LINK_REQUIRED' && loginMutation.error?.code === 'EMAIL_NOT_VERIFIED' && <p className="notice notice-warning" role="alert">Hãy xác thực email trước, rồi đăng nhập để liên kết Google.</p>}
-      {loginMutation.error?.code === 'EMAIL_NOT_VERIFIED' && <Link className="btn btn-secondary" href={`/xac-thuc-email?email=${encodeURIComponent(email)}`}>Gửi lại thư xác thực</Link>}
+      {loginMutation.error?.code === 'EMAIL_NOT_VERIFIED' && <Link className="btn btn-secondary" href="/xac-thuc-email" onClick={() => writePendingEmail(email)}>Gửi lại thư xác thực</Link>}
       {errorMsg && <p className="notice notice-error" role="alert">{errorMsg}</p>}
-      <form id="form" onSubmit={handleLogin}>
+      <form id="form" noValidate onSubmit={handleLogin}>
         <div className="field">
           <label className="field-label" htmlFor="email">Email</label>
           <input
@@ -115,6 +120,7 @@ export default function LoginPage() {
             placeholder="ten@gmail.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            {...fieldA11y(loginMutation.error, 'email')}
           />
           <FieldError error={loginMutation.error} field="email" />
         </div>
@@ -135,6 +141,7 @@ export default function LoginPage() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              {...fieldA11y(loginMutation.error, 'password')}
             />
             <button
               type="button"

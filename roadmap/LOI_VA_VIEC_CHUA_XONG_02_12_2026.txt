@@ -1,0 +1,49 @@
+LỖI VÀ VIỆC CHƯA HOÀN THÀNH — AI + THANH TOÁN (kiểm thử 02/12/2026)
+Môi trường test: BE phụ :8081 (profile dev, APP_FRONTEND_URL=3001), FE phụ :3001 (API_URL=8081), BE gốc :8080 vẫn chạy bản cũ.
+
+======================================================================
+1. ĐÃ XÁC NHẬN CHẠY THẬT
+======================================================================
+  - DeepSeek (deepseek-flash) gọi thật thành công: giải thích ngữ cảnh (NGU_CANH), sửa câu (SUA_CAU), hỏi Mực (HOI_MUC), tạo thẻ từ đoạn văn (TAO_THE, 18 thẻ đúng từ vựng), mở đầu hội thoại AI. Kết quả tiếng Việt đúng ngữ cảnh, moPhong=false.
+  - UI /ai-xuong-the: nhập đoạn văn -> chọn bộ -> tạo bản nháp -> lưu 18 thẻ vào bộ (đã kiểm trên trình duyệt, bộ có 18 thẻ).
+  - UI /hoi-thoai-ai: tạo cuộc hội thoại, hiện từ mục tiêu và lời mở đầu của AI; hạn mức 59/60 và hoàn lượt khi lỗi hoạt động đúng.
+  - VNPay sandbox: POST /billing/quotes và /billing/checkouts (nâng cấp PRO -> PREMIUM, 5.000 đ sau khấu trừ) trả paymentUrl; trang sandbox.vnpayment.vn chấp nhận chữ ký (hiện "Chọn phương thức thanh toán"), không báo sai chữ ký. Sửa vnp_IpAddr IPv6 -> IPv4 trong VnpayGateway đã hiệu lực.
+
+======================================================================
+2. LỖI ĐÃ SỬA TRONG LƯỢT NÀY
+======================================================================
+  - backend/k28/.env: DEEPSEEK_API_KEY có thừa ký tự "9" đầu (36 ký tự) nên DeepSeek trả 401 (NCC_XAC_THUC). Đã bỏ ký tự thừa, khóa hợp lệ (GET /models = 200).
+  - GlobalExceptionHandler: client ngắt kết nối SSE gây log ERROR "Unhandled error" + HttpMessageNotWritableException (text/event-stream). Thêm handler AsyncRequestNotUsableException ghi log debug. Đã compile OK, chưa test lại bằng ngắt SSE.
+  - /ai-xuong-the: chặn lưu thẻ khi kết quả "mô phỏng" (mục 2.1.9 của DANH_SACH_LOI_KIEM_THU_02_12_2026.md). /ai-giai-thich đã có sẵn chặn này.
+  - .claude/launch.json: thêm cấu hình "frontend-3001"; "backend-dev-8081" đặt APP_FRONTEND_URL=http://localhost:3001 (để CORS cho FE phụ).
+
+======================================================================
+3. LỖI / CHƯA XONG — CẦN BẠN XỬ LÝ [CHẶN]
+======================================================================
+  3.1 [CHẶN — QUAN TRỌNG] Tiến trình BE cũ (PID 33668, cổng 8080, khởi động 07:38 trước khi .env có khóa) vẫn chạy với khóa/AI_PROVIDER cũ và dùng chung hàng đợi tác vụ trong MySQL: nó nhận ~50% tác vụ AI rồi báo NCC_XAC_THUC hoặc trả kết quả "fake". Triệu chứng: tạo thẻ AI / hội thoại / sửa câu lúc được lúc lỗi.
+      -> Dừng PID 33668 (và mvn cha), chạy lại BE bằng cấu hình "backend" (cổng 8080). Mình không dừng được vì lệnh kill bị chặn.
+      -> Sau khi dừng: gửi lại tin nhắn trong /hoi-thoai-ai (cuộc id=4 của ai.test@vocab.local) để xác nhận lượt trả lời + nhận xét.
+  3.2 [CHẶN] Thanh toán VNPay chưa hoàn tất một giao dịch thật: bước nhập thẻ test trên sandbox.vnpayment.vn do bạn tự làm (không nhập số thẻ giúp). Cần thêm:
+      - VNPAY_RETURN_URL đang trỏ http://localhost:8080/api/v1/billing/vnpay/return (BE) — sau thanh toán kiểm tra có chuyển về /thanh-toan-ket-qua và kích hoạt gói không.
+      - IPN cần URL công khai (ngrok/tunnel) cấu hình trong cổng VNPay; localhost không nhận được IPN.
+      - Đơn DH20261202LMNPBT9R (an@vocab.local, PREMIUM THANG, 5.000 đ) đang CHO_THANH_TOAN, hết hạn 11:20 — sẽ tự hết hạn.
+  3.3 [CHẶN] Azure Speech/TTS: TTS_PROVIDER=fake, SPEECH_PROVIDER=fake dù AZURE_SPEECH_KEY/REGION đã có. Đổi sang azure để test phát âm/giọng đọc thật (B3.4a, B3.4b, B3.29 điểm âm vị).
+  3.4 Mật khẩu của premium.ui@test.local / free.ui@test.local không biết nên không đăng nhập được. Mình tạo tài khoản test ai.test@vocab.local (mật khẩu dev Vocab@12345), gói PREMIUM 30 ngày chèn thẳng vào bảng dang_ky_goi (user id 170). Xóa khi không cần.
+
+======================================================================
+4. LỖI / ĐIỂM LỆCH PHÁT HIỆN, CHƯA SỬA
+======================================================================
+  4.1 Hội thoại AI: khi lượt AI lỗi, tin nhắn người học đã lưu vẫn còn; gửi lại tạo thêm bản sao (cuộc id=4 có 2 lượt NGUOI_HOC giống nhau, thuTu 2 và 3). Nên xóa/đánh dấu lượt lỗi hoặc dùng lại lượt khi gửi lại.
+  4.2 Thẻ AI tạo ra phienAm=null (phiên âm trống) cho mọi thẻ; nên tra từ điển nội bộ để điền IPA khi lưu thẻ (ca-nhan mục 2.1.7 của danh sách lỗi kiểm thử cũng ghi "chọn environmental không điền phiên âm").
+  4.3 Tạo thẻ AI: ví dụ trùng lặp giữa các thẻ chung một câu (mỗi câu dùng cho 4–5 thẻ); chấp nhận được nhưng nên ưu tiên câu khác/ví dụ mới.
+  4.4 Giải thích ngữ cảnh: viDuEn do AI sinh ra là câu mới, không liên quan câu người dùng nhập (doanLienQuan giữ câu gốc) — kiểm tra có đúng ý thiết kế.
+  4.5 Hạn mức hiển thị "59/60 lượt hội thoại" nhưng cuộc hội thoại ghi "1/20 lượt của bạn" khi lượt lỗi đã được hoàn — đúng nhưng dễ gây hiểu nhầm.
+  4.6 Mọi mục còn lại của roadmap/DANH_SACH_LOI_KIEM_THU_02_12_2026.md (2.1.1–2.1.8, 2.1.10, 2.2–2.6, 3) chưa xử lý trong lượt này.
+  4.7 Test chưa chạy lại sau thay đổi: ./mvnw test (640 test, 1 lỗi có sẵn FR04LibrarySearchTest), npm test (2 lỗi mascot có sẵn), eslint.
+  4.8 Chưa xem bằng mắt ở 390/768/1280 px: pane trình duyệt có lúc ẩn (viewport 0x0), kiểm bằng DOM/văn bản và ảnh nhỏ.
+
+======================================================================
+5. CHƯA LÀM TRONG LƯỢT NÀY (đã được liệt kê ở roadmap/CHUA_LAM_BE_FE.txt)
+======================================================================
+  - Postman đồng bộ B3.14–B3.29; E2E Playwright F4.1; Lighthouse F4.4; build production F5.1; hướng dẫn có ảnh F5.3; diễn tập demo B5.4/F5.4.
+  - Kiểm /ai-viet-cau, /ai-giai-thich, /on-tap-ca-nhan, /muc-tieu-thi, /phat-am-am-vi, mascot Mực bằng giao diện với DeepSeek thật (mới kiểm bằng API: giải thích, sửa câu, hỏi Mực).

@@ -86,7 +86,7 @@ export function SettingsMenu({ user, avatar, tier, plan, isAdmin, open, onOpenCh
   const hint = key => key === 'plans' ? tierLabel : null;
 
   return <>
-    <button ref={button} type="button" className="rail-settings" aria-haspopup="menu" aria-expanded={open} aria-controls="settings-menu" onClick={() => onOpenChange(!open)}>
+    <button ref={button} type="button" className="rail-settings" aria-label={`Tài khoản và cài đặt${user?.tenHienThi ? `: ${user.tenHienThi}` : ''}`} aria-haspopup="menu" aria-expanded={open} aria-controls="settings-menu" onClick={() => onOpenChange(!open)}>
       <span className="rail-settings-avatar" data-plate={tier || 'none'}>
         <Avatar user={user} avatar={avatar} />
         <span className="rail-gear"><Icon name="settings" /></span>

@@ -1,3 +1,5 @@
+import { writeSessionHint } from '@/lib/session-hint';
+
 export class ApiError extends Error {
   constructor(status, data = {}, retryAfter) {
     const fields = Array.isArray(data.fieldErrors) ? data.fieldErrors.map(e => e.message).join('; ') : '';
@@ -67,7 +69,10 @@ export async function apiFetch(path, options = {}) {
       if (data.details?.quyenLoi && typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('vocab:upgrade', { detail: { status: res.status, data } }));
       throw new ApiError(res.status, data, Number.parseInt(res.headers.get('Retry-After'), 10));
     }
-    if (['/api/v1/auth/login', '/api/v1/auth/logout'].includes(path)) resetCsrf();
+    if (['/api/v1/auth/login', '/api/v1/auth/logout'].includes(path)) {
+      resetCsrf();
+      writeSessionHint(path.endsWith('/login') ? 'yes' : 'no');
+    }
     if (res.status === 204) return null;
     if (options.responseType === 'blob') return res.blob();
     const body = await res.text();

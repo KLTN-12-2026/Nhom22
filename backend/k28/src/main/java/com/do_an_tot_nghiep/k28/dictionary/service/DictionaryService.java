@@ -7,6 +7,7 @@ import com.do_an_tot_nghiep.k28.dictionary.dto.DictionaryLookupResponse;
 import com.do_an_tot_nghiep.k28.dictionary.dto.DictionaryQuery;
 import com.do_an_tot_nghiep.k28.dictionary.dto.DictionarySuggestionResponse;
 import com.do_an_tot_nghiep.k28.dictionary.entity.TuDien;
+import com.do_an_tot_nghiep.k28.dictionary.entity.enums.ChieuTuDien;
 import com.do_an_tot_nghiep.k28.dictionary.mapper.DictionaryMapper;
 import com.do_an_tot_nghiep.k28.dictionary.repository.TuDienRepository;
 import java.util.List;
@@ -53,6 +54,18 @@ public class DictionaryService {
                 literal + ",%",
                 literal + ";%",
                 query.limit()));
+    }
+
+    public String phienAm(String tu) {
+        String exact = DictionaryText.normalize(tu);
+        if (exact.isEmpty()) {
+            return null;
+        }
+        return repository.lookup(ChieuTuDien.ANH_VIET, exact, tu, PageRequest.of(0, 3)).stream()
+                .map(TuDien::getPhienAm)
+                .filter(value -> value != null && !value.isBlank())
+                .findFirst()
+                .orElse(null);
     }
 
     public DictionaryLookupResponse lookup(DictionaryQuery query) {

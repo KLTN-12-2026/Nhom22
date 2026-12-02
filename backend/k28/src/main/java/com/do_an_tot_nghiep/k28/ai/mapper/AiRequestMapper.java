@@ -19,5 +19,5 @@ public interface AiRequestMapper {
 
     AiHistoryItem toHistory(YeuCauAi yeuCau);
 
-    CardDraftResponse toResponse(BanNhapTheAi banNhap, CardDraftData noiDung);
+    CardDraftResponse toResponse(BanNhapTheAi banNhap, CardDraftData noiDung, String phienAm);
 }

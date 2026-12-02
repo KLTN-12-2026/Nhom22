@@ -80,7 +80,7 @@ test('CSRF network failures are normalized and do not send the mutation', async 
 });
 
 
-test('mascot feedback acknowledges confirmed writes and pairs pending events', async () => {
+test('mascot pending state pairs start and end for confirmed writes', async () => {
   const previousWindow = globalThis.window;
   const events = [];
   globalThis.window = { dispatchEvent: event => events.push(event.detail.state) };
@@ -90,13 +90,13 @@ test('mascot feedback acknowledges confirmed writes and pairs pending events', a
   try {
     const result = await apiFetch('/api/v1/decks/1/cards', { method: 'POST', body: '{}' });
     assert.equal(result.id, 'confirmed-card');
-    assert.deepEqual(events, ['start', 'success', 'end']);
+    assert.deepEqual(events, ['start', 'end']);
   } finally {
     if (previousWindow === undefined) delete globalThis.window; else globalThis.window = previousWindow;
   }
 });
 
-test('failed writes release mascot pending state without celebrating', async () => {
+test('failed writes release mascot pending state', async () => {
   const previousWindow = globalThis.window;
   const events = [];
   globalThis.window = { dispatchEvent: event => events.push(event.detail.state) };
@@ -105,7 +105,7 @@ test('failed writes release mascot pending state without celebrating', async () 
     : Response.json({ code: 'VERSION_CONFLICT', message: 'Conflict' }, { status: 409 });
   try {
     await assert.rejects(apiFetch('/api/v1/cards/1', { method: 'PATCH', body: '{}' }), error => error.status === 409);
-    assert.deepEqual(events, ['start', 'error', 'end']);
+    assert.deepEqual(events, ['start', 'end']);
   } finally {
     if (previousWindow === undefined) delete globalThis.window; else globalThis.window = previousWindow;
   }

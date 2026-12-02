@@ -111,7 +111,7 @@ function JobsContent() {
       <AdminPageHead
         title="Tác vụ nền"
         meta={data ? data.totalElements.toLocaleString('vi-VN') : null}
-        description="Hàng đợi việc chạy ngầm: AI, ảnh, xóa tài khoản. Chỉ đọc. Số lần thử và lịch chạy lại do worker quyết định; không có nút chạy lại tác vụ chưa rõ kết quả."
+        description="Hàng đợi việc chạy ngầm: AI, xóa tài khoản. Chỉ đọc. Số lần thử và lịch chạy lại do worker quyết định; không có nút chạy lại tác vụ chưa rõ kết quả."
         actions={<>
           <Link className="adm-btn" href="/quan-tri/nhat-ky"><Icon name="file" />Nhật ký thao tác</Link>
           <button type="button" className="adm-btn" onClick={() => { refetch(); summary.refetch(); }} disabled={isFetching}><Icon name="refresh" />{isFetching ? 'Đang tải…' : 'Làm mới'}</button>
