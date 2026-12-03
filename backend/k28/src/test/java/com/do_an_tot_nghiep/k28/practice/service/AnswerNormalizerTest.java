@@ -26,6 +26,19 @@ class AnswerNormalizerTest {
     }
 
     @Test
+    void matchesVariantsParenthesesAndTrailingPunctuation() {
+        assertThat(AnswerNormalizer.matches("postpone", " Postpone. ")).isTrue();
+        assertThat(AnswerNormalizer.matches("color / colour", "colour")).isTrue();
+        assertThat(AnswerNormalizer.matches("make up (sth)", "make up")).isTrue();
+        assertThat(AnswerNormalizer.matches("postpone", "postpon")).isFalse();
+        assertThat(AnswerNormalizer.nearMiss("postpone", "postpon")).isTrue();
+        assertThat(AnswerNormalizer.nearMiss("receipt", "recipe")).isFalse();
+        assertThat(AnswerNormalizer.nearMiss("go", "")).isFalse();
+        assertThat(AnswerNormalizer.matches("postpone", "  ")).isFalse();
+        assertThat(AnswerNormalizer.matches("postpone", null)).isFalse();
+    }
+
+    @Test
     void nullBecomesEmpty() {
         assertThat(AnswerNormalizer.normalize(null)).isEmpty();
     }

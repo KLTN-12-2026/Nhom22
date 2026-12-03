@@ -22,10 +22,12 @@ import com.do_an_tot_nghiep.k28.learning.repository.PhienHocTheRepository;
 import com.do_an_tot_nghiep.k28.learning.repository.ReviewEventRow;
 import com.do_an_tot_nghiep.k28.learning.repository.SuDungHocNgayRepository;
 import com.do_an_tot_nghiep.k28.learning.repository.TienDoTheRepository;
+import com.do_an_tot_nghiep.k28.practice.service.AnswerNormalizer;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.List;
 import java.util.Optional;
 import com.do_an_tot_nghiep.k28.engagement.service.RewardService;
 import lombok.RequiredArgsConstructor;
@@ -103,6 +105,7 @@ public class ReviewService {
                     "Thẻ này không còn khả dụng để học"
             );
         }
+        requireHonestRating(userId, theId, request);
 
         Instant now = clock.instant();
         LocalDate homNay = LocalDate.ofInstant(now, ZoneId.of(session.getMuiGio()));
@@ -170,7 +173,7 @@ public class ReviewService {
         usage.saveAndFlush(dayUsage);
         rewardService.reviewed(userId, row.getId(), homNay);
 
-        boolean lai = backInSession(after.trangThai(), after.hanOnAt(), hetGioAt);
+        boolean lai = !after.equals(before) && backInSession(after.trangThai(), after.hanOnAt(), hetGioAt);
         if (lai) {
             item.requeue(queue.maxThuTu(sessionId) + 1);
         } else {
@@ -186,7 +189,8 @@ public class ReviewService {
                         request.danhGia(),
                         truoc,
                         sau,
-                        lai
+                        lai,
+                        calculator.preview(after, now)
                 ),
                 false
         );
@@ -218,7 +222,8 @@ public class ReviewService {
                 danhGia,
                 truoc,
                 sau,
-                backInSession(sau.trangThai(), sau.hanOnAt(), hetGioAt)
+                !toState(sau).equals(toState(truoc)) && backInSession(sau.trangThai(), sau.hanOnAt(), hetGioAt),
+                calculator.preview(toState(sau), clock.instant())
         );
     }
 
@@ -243,6 +248,37 @@ public class ReviewService {
                 state.hanOnAt(),
                 version
         );
+    }
+
+    private SrsState toState(TienDoResponse tienDo) {
+        return new SrsState(
+                tienDo.trangThai(),
+                tienDo.buocHoc(),
+                tienDo.ef(),
+                tienDo.khoangOnNgay(),
+                tienDo.chuoiThanhCong(),
+                tienDo.soLanQuen(),
+                tienDo.hanOnAt()
+        );
+    }
+
+    private void requireHonestRating(Long userId, Long theId, ReviewRequest request) {
+        if (request.cauTraLoi() == null
+                || request.chieuHoc() != ChieuHoc.VI_EN
+                || request.danhGia() == DanhGia.QUEN) {
+            return;
+        }
+        String tu = cardService.studyCards(userId, List.of(theId)).get(theId).tu();
+        boolean hopLe = request.danhGia() == DanhGia.KHO
+                ? AnswerNormalizer.nearMiss(tu, request.cauTraLoi())
+                : AnswerNormalizer.matches(tu, request.cauTraLoi());
+        if (!hopLe) {
+            throw new ApiException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "danhGia",
+                    "Từ bạn gõ chưa đúng nên chưa chọn được mức này"
+            );
+        }
     }
 
     private String json(TienDoResponse value) {

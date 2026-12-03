@@ -34,3 +34,9 @@
 
 .sideTopics { display: none; }
 @media (min-width: 1024px) { .sideTopics { display: block; } }
+
+.filterToggle { display: none; }
+@media (max-width: 719px) {
+  .filterToggle { display: inline-flex; grid-column: 1 / -1; justify-content: center; }
+  .filters:not([data-open]) > :global(.field):not(.search) { display: none; }
+}

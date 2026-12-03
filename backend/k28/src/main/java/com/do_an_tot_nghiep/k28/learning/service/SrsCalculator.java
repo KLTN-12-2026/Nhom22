@@ -8,11 +8,13 @@ import java.math.RoundingMode;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.Objects;
 
 public final class SrsCalculator {
 
-    public static final String VERSION = "SM2-VN-2";
+    public static final String VERSION = "SM2-VN-4";
 
     private static final BigDecimal EF_BONUS = new BigDecimal("0.10");
     private static final BigDecimal EF_BASE = new BigDecimal("0.08");
@@ -20,17 +22,33 @@ public final class SrsCalculator {
     private static final BigDecimal HARD_FACTOR = new BigDecimal("1.2");
     private static final BigDecimal EASY_FACTOR = new BigDecimal("1.3");
     private static final int SECOND_REVIEW_DAYS = 6;
+    private static final Duration EARLY_TOLERANCE = Duration.ofHours(12);
+    private static final Duration STEP_TOLERANCE = Duration.ofMinutes(8);
 
     public SrsState calculate(SrsState previous, DanhGia rating, Instant now) {
         Objects.requireNonNull(previous, "Trạng thái tiến độ cũ không được null");
         Objects.requireNonNull(rating, "Mức đánh giá không được null");
         Objects.requireNonNull(now, "Thời điểm trả lời không được null");
         return switch (previous.trangThai()) {
-            case MOI, DANG_HOC -> learn(previous, rating, now);
+            case MOI, DANG_HOC -> isEarlyStep(previous, rating, now) ? previous : learn(previous, rating, now);
             case ON_TAP -> review(previous, rating, now);
-            case HOC_LAI -> relearn(previous, rating, now);
+            case HOC_LAI -> isEarlyStep(previous, rating, now) ? previous : relearn(previous, rating, now);
             case TAM_NGUNG -> throw new IllegalArgumentException("Không thể đánh giá thẻ đang tạm ngưng");
         };
+    }
+
+    public Map<DanhGia, Long> preview(SrsState state, Instant now) {
+        if (state.trangThai() == TrangThaiTienDo.TAM_NGUNG) {
+            return Map.of();
+        }
+        Instant at = state.trangThai() != TrangThaiTienDo.ON_TAP && state.hanOnAt() != null && state.hanOnAt().isAfter(now)
+                ? state.hanOnAt()
+                : now;
+        Map<DanhGia, Long> seconds = new EnumMap<>(DanhGia.class);
+        for (DanhGia rating : DanhGia.values()) {
+            seconds.put(rating, Duration.between(at, calculate(state, rating, at).hanOnAt()).toSeconds());
+        }
+        return seconds;
     }
 
     private SrsState learn(SrsState previous, DanhGia rating, Instant now) {
@@ -48,6 +66,9 @@ public final class SrsCalculator {
     }
 
     private SrsState review(SrsState previous, DanhGia rating, Instant now) {
+        if (rating != DanhGia.QUEN && isEarly(previous, now)) {
+            return previous;
+        }
         BigDecimal ef = nextEf(previous.ef(), rating);
         int interval = previous.khoangOnNgay();
         return switch (rating) {
@@ -62,6 +83,16 @@ public final class SrsCalculator {
                             ? grow(SECOND_REVIEW_DAYS, EASY_FACTOR)
                             : grow(interval, ef.multiply(EASY_FACTOR)), now);
         };
+    }
+
+    private boolean isEarly(SrsState previous, Instant now) {
+        return now.plus(EARLY_TOLERANCE).isBefore(previous.hanOnAt());
+    }
+
+    private boolean isEarlyStep(SrsState previous, DanhGia rating, Instant now) {
+        return rating != DanhGia.QUEN
+                && previous.hanOnAt() != null
+                && now.plus(STEP_TOLERANCE).isBefore(previous.hanOnAt());
     }
 
     private SrsState relearn(SrsState previous, DanhGia rating, Instant now) {

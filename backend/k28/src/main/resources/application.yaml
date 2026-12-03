@@ -156,6 +156,10 @@ app:
     enabled: ${REMINDERS_ENABLED:true}
     interval-ms: ${REMINDERS_INTERVAL_MS:60000}
     initial-delay-ms: ${REMINDERS_INITIAL_DELAY_MS:60000}
+  push:
+    public-key: ${VAPID_PUBLIC_KEY:}
+    private-key: ${VAPID_PRIVATE_KEY:}
+    subject: ${VAPID_SUBJECT:mailto:no-reply@vocab.local}
   dictionary:
     import-on-startup: ${DICTIONARY_IMPORT:true}
     batch-size: 500

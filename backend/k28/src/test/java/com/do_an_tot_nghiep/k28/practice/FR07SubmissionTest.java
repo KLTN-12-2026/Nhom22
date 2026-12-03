@@ -317,6 +317,43 @@ class FR07SubmissionTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.fieldErrors[?(@.field == 'lanLamId')]").exists());
     }
 
+    @Test
+    void fr07_wrongAnswerBringsOnlyThatScheduledDirectionForward() throws Exception {
+        Learner learner = learner();
+        cards(learner, 5);
+        String id = idOf(create(learner, Map.of("loaiBai", "NHAP_TU_THEO_NGHIA", "soCau", 5))
+                .andExpect(status().isCreated()));
+        List<Key> keys = keys(id);
+        for (Key key : keys) {
+            schedule(learner, key.theId(), "VI_EN");
+            schedule(learner, key.theId(), "EN_VI");
+        }
+
+        submit(learner, id, Map.of("submitKey", "k-" + UUID.randomUUID(), "thoiGian", 1000, "traLoi", List.of(
+                Map.of("cauHoiId", keys.get(0).id(), "noiDung", "zzzz"),
+                Map.of("cauHoiId", keys.get(1).id(), "noiDung", word(keys.get(1))))))
+                .andExpect(status().isCreated());
+
+        assertThat(interval(learner, keys.get(0).theId(), "VI_EN")).isEqualTo("20:1:1");
+        assertThat(interval(learner, keys.get(0).theId(), "EN_VI")).isEqualTo("40:30:0");
+        assertThat(interval(learner, keys.get(1).theId(), "VI_EN")).isEqualTo("40:30:0");
+        assertThat(interval(learner, keys.get(2).theId(), "VI_EN")).isEqualTo("40:30:0");
+    }
+
+    private void schedule(Learner learner, long theId, String chieu) {
+        jdbc.update("INSERT INTO tien_do_the (nguoi_dung_id, the_id, chieu_hoc, trang_thai, buoc_hoc, ef, "
+                        + "khoang_on_ngay, chuoi_thanh_cong, so_lan_quen, han_on_at, version) "
+                        + "VALUES (?, ?, ?, 'ON_TAP', 0, 2.50, 40, 3, 0, ?, 0)",
+                learner.id(), theId, chieu,
+                java.time.LocalDateTime.ofInstant(clock.instant().plus(java.time.Duration.ofDays(30)), java.time.ZoneOffset.UTC));
+    }
+
+    private String interval(Learner learner, long theId, String chieu) {
+        return jdbc.queryForObject("SELECT CONCAT(khoang_on_ngay, ':', ROUND(TIMESTAMPDIFF(MINUTE, UTC_TIMESTAMP(3), han_on_at) / 1440), "
+                        + "':', version) FROM tien_do_the WHERE nguoi_dung_id = ? AND the_id = ? AND chieu_hoc = ?",
+                String.class, learner.id(), theId, chieu);
+    }
+
     private void expectField(Learner learner, String id, Map<String, Object> body, String field) throws Exception {
         submit(learner, id, body)
                 .andExpect(status().isBadRequest())

@@ -33,6 +33,9 @@ public record ReviewRequest(
 
         @NotNull(message = "Thiếu thời gian trả lời")
         @PositiveOrZero(message = "Thời gian trả lời không hợp lệ")
-        Long thoiGianTraLoiMs
+        Long thoiGianTraLoiMs,
+
+        @Size(max = 255, message = "Câu trả lời tối đa 255 ký tự")
+        String cauTraLoi
 ) {
 }

@@ -19,7 +19,6 @@ import {
 import styles from './page.module.css';
 
 const TYPES = [
-  { id: 'FLASHCARD', name: 'Luyện Flashcard (SRS)', desc: 'Lật thẻ ghi nhớ 2 mặt, tự đánh giá theo 4 mức ngắt quãng (SRS)', skill: 'Ghi nhớ cốt lõi' },
   { id: 'CHON_NGHIA', name: 'Chọn nghĩa', desc: 'Thấy từ tiếng Anh, chọn nghĩa đúng trong 4 phương án', skill: 'Nhận nghĩa' },
   { id: 'CHON_TU', name: 'Chọn từ', desc: 'Thấy nghĩa tiếng Việt, chọn từ đúng', skill: 'Nhận nghĩa' },
   { id: 'GHEP_TU', name: 'Ghép từ', desc: 'Chọn nghĩa tiếng Việt cho từng từ tiếng Anh', skill: 'Nhận nghĩa' },
@@ -39,7 +38,6 @@ function PracticeForm() {
   const defaultSource = searchParams.get('nguon');
 
   const [loaiBai, setLoaiBai] = useState(TYPES.find(t => t.id === defaultType) ? defaultType : 'CHON_NGHIA');
-  const current = TYPES.find(t => t.id === loaiBai) || TYPES[0];
   const [soCau, setSoCau] = useState(10);
   const [picked, setPicked] = useState(initialSource({ nguon: defaultSource, boTheId: defaultDeckId }));
   const [touched, setTouched] = useState(false);
@@ -94,7 +92,7 @@ function PracticeForm() {
     if (typeLocked(id)) { requestUpgrade('BAI_NANG_CAO'); return; }
     setLoaiBai(id);
   };
-  const practiceExhausted = loaiBai !== 'FLASHCARD' && !!practiceQuota?.exhausted;
+  const practiceExhausted = !!practiceQuota?.exhausted;
   const sessionMutation = useMutation({
     mutationFn: (body) => apiFetch('/api/v1/practice/sessions', { method: 'POST', body: JSON.stringify(body) }),
     onMutate: (body) => startLaunch({ kind: 'practice', title: 'Vào luyện tập', detail: `${TYPES.find(t => t.id === body.loaiBai)?.name || 'Bài luyện'} · ${body.soCau} câu` }),
@@ -109,37 +107,9 @@ function PracticeForm() {
     }
   });
 
-  const flashcardMutation = useMutation({
-    mutationFn: (body) => apiFetch('/api/v1/learning/sessions', { method: 'POST', body: JSON.stringify(body) }),
-    onMutate: (body) => startLaunch({ kind: 'learn', title: 'Vào học Flashcard', detail: `Lật thẻ SRS · ${body.quyThoiGian} phút` }),
-    onSuccess: (res) => {
-      launchTo(() => router.push(`/hoc-phien?id=${res.id}`));
-    },
-    onError: (err) => {
-      cancelLaunch();
-      if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
-      setErrorMsg(err.message || 'Lỗi khi bắt đầu phiên học Flashcard');
-    }
-  });
-
   const handleSubmit = (e) => {
     e.preventDefault();
     setErrorMsg('');
-    if (loaiBai === 'FLASHCARD') {
-      const boTheId = source.startsWith('deck:') ? source.slice(5) : null;
-      if (source === 'SO_TAY') {
-        setErrorMsg('Học Flashcard SRS áp dụng cho Tất cả bộ của tôi hoặc từng Bộ thẻ cụ thể. Để luyện từ trong Sổ tay, vui lòng chọn các dạng bài khác.');
-        return;
-      }
-      if (focusFull && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
-      flashcardMutation.mutate({
-        boTheId: boTheId ? String(boTheId) : null,
-        chieuHoc: 'EN_VI',
-        quyThoiGian: Number(soCau),
-        hocTuDo: true
-      });
-      return;
-    }
     if (typeLocked(loaiBai)) {
       requestUpgrade('BAI_NANG_CAO');
       return;
@@ -158,10 +128,10 @@ function PracticeForm() {
         <div className="form-head">
           <div className="form-code">
             <span>Luyện tập</span>
-            <span>Bài cố định, chấm tại máy chủ</span>
+            <span>Chấm và giải thích từng câu</span>
           </div>
           <h1 id="page-title">Chọn dạng bài</h1>
-          <p>Đề không kèm đáp án. Bạn nộp một lần, máy chủ chấm và giải thích từng câu. Câu sai được ghi vào sổ tay.</p>
+          <p>Làm xong là có kết quả và giải thích từng câu. Từ trả lời sai vào sổ tay và được hỏi lại trong lịch ôn ngày mai. Muốn lật thẻ theo lịch, vào <Link href="/hoc">Học flashcard</Link>.</p>
         </div>
 
         <form id="form" className="stack-lg" noValidate onSubmit={handleSubmit}>
@@ -289,23 +259,21 @@ function PracticeForm() {
           </fieldset>
 
           <fieldset className="fieldset field" data-field="soCau">
-            <legend>{loaiBai === 'FLASHCARD' ? 'Thời gian học' : 'Số câu'}</legend>
+            <legend>Số câu</legend>
             <div className="choice-grid cols-3">
               {[5, 10, 20].map(m => (
                 <label key={m} className="choice choice-card">
                   <input type="radio" name="soCau" value={m} checked={soCau === m} onChange={() => setSoCau(m)} />
                   <span className="bubble" aria-hidden="true"></span>
                   <span className="choice-body">
-                    <span className="choice-title">{loaiBai === 'FLASHCARD' ? `${m} phút` : `${m} câu`}</span>
-                    <span className="choice-desc">{loaiBai === 'FLASHCARD' ? `Khoảng ${m * 3} thẻ` : `khoảng ${m === 5 ? 3 : m === 10 ? 6 : 12} phút`}</span>
+                    <span className="choice-title">{m} câu</span>
+                    <span className="choice-desc">khoảng {m === 5 ? 3 : m === 10 ? 6 : 12} phút</span>
                   </span>
                 </label>
               ))}
             </div>
             <p className="field-hint">
-              {loaiBai === 'FLASHCARD'
-                ? 'Hệ thống tự động xếp thẻ theo thuật toán ngắt quãng SRS (thẻ quá hạn, đến hạn và từ mới).'
-                : 'Nếu nguồn có ít thẻ hơn, đề sẽ ngắn hơn. Với ghép từ, mỗi câu gồm tối đa 5 cặp.'}
+              Nếu nguồn có ít thẻ hơn, đề sẽ ngắn hơn. Với ghép từ, mỗi câu gồm tối đa 5 cặp.
             </p>
             <p className="field-error"></p>
           </fieldset>
@@ -319,7 +287,7 @@ function PracticeForm() {
             </span>
           </label>
 
-          {loaiBai !== 'FLASHCARD' && <QuotaMeter feature="LUYEN_TAP" />}
+          <QuotaMeter feature="LUYEN_TAP" />
           {practiceExhausted && <p className="field-hint">Hôm nay bạn đã dùng hết lượt tạo bài mới. Bạn vẫn ôn thẻ đến hạn và luyện lại câu sai trong <Link href="/luyen-tap-lich-su">lịch sử bài làm</Link> bình thường.</p>}
 
           <div data-form-error hidden={!errorMsg}>{errorMsg}</div>
@@ -329,11 +297,9 @@ function PracticeForm() {
               type="submit"
               className="btn btn-accent btn-lg"
               id="submit"
-              disabled={sessionMutation.isPending || flashcardMutation.isPending || (loaiBai !== 'FLASHCARD' && recentBlocked)}
+              disabled={sessionMutation.isPending || recentBlocked}
             >
-              {sessionMutation.isPending || flashcardMutation.isPending
-                ? 'Đang tạo...'
-                : (loaiBai === 'FLASHCARD' ? 'Bắt đầu học' : 'Làm bài')}
+              {sessionMutation.isPending ? 'Đang tạo...' : 'Làm bài'}
             </button>}
             <Link className="btn btn-quiet" href="/luyen-tap-lich-su">Xem lịch sử bài làm</Link>
           </div>

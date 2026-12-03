@@ -1,0 +1,7 @@
+.wrap { width: min(100% - 2rem, 42rem); margin: var(--sp-6) auto; }
+.body { display: grid; gap: var(--sp-3); padding-top: var(--sp-5); }
+.body > p { margin: 0; }
+.body > :global(.btn) { justify-self: start; }
+.word { display: flex; align-items: center; gap: var(--sp-3); font-family: var(--font-word); font-size: 2.25rem; line-height: var(--lh-tight); overflow-wrap: anywhere; }
+.meaning { font-size: var(--fs-h3); font-weight: 650; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); padding-top: var(--sp-2); }

@@ -3,8 +3,8 @@ import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
 import { aiPending } from '@/lib/remote-contract.mjs';
-export function useAiRequest() {
-  const [id, setId] = useState(null);
+export function useAiRequest(initialId = null) {
+  const [id, setId] = useState(initialId);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const client = useQueryClient();

@@ -8,12 +8,15 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
 import { Button, Icon } from '@/components/ui';
-import { fx, RATE_SOUND, nextReviewText } from '@/lib/fx';
+import { fx, RATE_SOUND, nextReviewText, isScheduleKept } from '@/lib/fx';
 import { mucContext, mucReview } from '@/lib/mascot.mjs';
 import { useRealtimeEvent } from '@/hooks/useEventStream';
+import { pickStudyItem } from '@/lib/study-queue.mjs';
+import { allowedRatings, letterHint, dueLabel } from '@/lib/answer-check.mjs';
+import { hideQueued, keepForRetry, mergeReview, readOutbox, writeOutbox } from '@/lib/review-outbox.mjs';
+import { CardMedia } from '@/components/content/CardMedia';
 import { ExplainSentence } from '@/components/ai/ExplainSentence';
 
-const ALWAYS_DUE = ['MOI', 'ON_TAP'];
 const currentTime = () => Date.now();
 
 function generateClientEventId() {
@@ -21,24 +24,6 @@ function generateClientEventId() {
     return crypto.randomUUID();
   }
   return 'ev_' + currentTime() + '_' + Math.random().toString(36).substring(2, 9);
-}
-
-const pendingKey = sessionId => `vl-pending-review-${sessionId}`;
-
-function readPending(sessionId) {
-  try { return JSON.parse(window.localStorage.getItem(pendingKey(sessionId)) || 'null'); } catch { return null; }
-}
-
-function writePending(sessionId, value) {
-  try {
-    if (value) window.localStorage.setItem(pendingKey(sessionId), JSON.stringify(value));
-    else window.localStorage.removeItem(pendingKey(sessionId));
-  } catch {}
-}
-
-function isDue(item, now) {
-  const hanOnAt = item.tienDo?.hanOnAt;
-  return !hanOnAt || ALWAYS_DUE.includes(item.tienDo?.trangThai) || Date.parse(hanOnAt) <= now;
 }
 
 function FlashcardSessionContent() {
@@ -58,9 +43,13 @@ function FlashcardSessionContent() {
   const [flippedKey, setFlippedKey] = useState(null);
   const [queueDraft, setQueue] = useState(null);
   const [notice, setNotice] = useState('');
+  const [typed, setTyped] = useState({ key: null, text: '', hint: false });
   const [now, setNow] = useState(currentTime);
-  const [pendingReview, setPendingReview] = useState(() => (typeof window === 'undefined' || !id ? null : readPending(id)));
-  const retrying = useRef(false);
+  const [pickedAt, setPickedAt] = useState(currentTime);
+  const [outbox, setOutbox] = useState(() => (typeof window === 'undefined' || !id ? [] : readOutbox(id)));
+  const [stopped, setStopped] = useState(false);
+  const [sending, setSending] = useState(false);
+  const flushing = useRef(false);
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['session', id],
@@ -69,7 +58,7 @@ function FlashcardSessionContent() {
   });
 
   const session = data;
-  const queue = queueDraft ?? data?.hangDoi ?? [];
+  const queue = hideQueued(queueDraft ?? data?.hangDoi ?? [], outbox);
 
   const reviewMutation = useMutation({
     mutationFn: (body) => apiFetch(`/api/v1/learning/sessions/${id}/reviews`, { method: 'POST', body: JSON.stringify(body) }),
@@ -91,6 +80,13 @@ function FlashcardSessionContent() {
     function onKeyDown(event) {
       if (event.repeat || event.ctrlKey || event.metaKey || event.altKey ||
         event.target.closest('input, textarea, select, button, a, [contenteditable="true"], dialog')) return;
+      if (event.key.toLowerCase() === 'p') {
+        const card = faceRef.current;
+        const speak = card?.querySelector(card.dataset.flipped ? '.flipcard-back .flipcard-word button' : '.flipcard-front .flipcard-word button')
+          ?? (card?.dataset.flipped ? card.querySelector('.flipcard-front .flipcard-word button') : null);
+        if (speak && !speak.disabled) { event.preventDefault(); speak.click(); }
+        return;
+      }
       const button = event.code === 'Space' ? flipButton.current : rateButtons.current[Number(event.key) - 1];
       if (button && !button.disabled) { event.preventDefault(); button.click(); }
     }
@@ -100,15 +96,20 @@ function FlashcardSessionContent() {
 
   const active = session?.trangThai === 'DANG_HOC';
   const pending = queue.filter(q => q.trangThai === 'CHUA_TRA_LOI' && q.the);
-  const currentItem = pending.find(q => isDue(q, now));
+  const currentItem = stopped ? null : pickStudyItem(pending, pickedAt, session?.hetGioAt);
   const realItems = queue.filter(q => q.the);
   const doneCount = realItems.filter(q => q.trangThai !== 'CHUA_TRA_LOI').length;
   const progressPercent = realItems.length ? (doneCount / realItems.length) * 100 : 0;
   const timeUp = !!session?.hetGioAt && Date.parse(session.hetGioAt) <= now;
-  const nextDueAt = !currentItem && pending.length ? Math.min(...pending.map(q => Date.parse(q.tienDo.hanOnAt))) : null;
-  const shouldFinish = active && !currentItem && (pending.length === 0 || timeUp);
+  const shouldFinish = active && !currentItem && outbox.length === 0;
   const currentKey = currentItem ? `${currentItem.theId}:${currentItem.thuTu}` : null;
   const flipped = flippedKey !== null && flippedKey === currentKey;
+  const typing = session?.chieuHoc === 'VI_EN';
+  const answer = typed.key === currentKey ? typed.text : '';
+  const allowed = typing ? allowedRatings(currentItem?.the?.tu, answer) : ['QUEN', 'KHO', 'NHO', 'DE'];
+  const stepWait = ['DANG_HOC', 'HOC_LAI'].includes(currentItem?.tienDo?.trangThai) ? Date.parse(currentItem.tienDo.hanOnAt) - pickedAt : 0;
+  const previewSeconds = rate => (stepWait > 480000 && rate !== 'QUEN' ? Math.round(stepWait / 1000) : currentItem?.duKien?.[rate]);
+  const answerRight = allowed.includes('NHO');
 
   useEffect(() => {
     cardStartTimeRef.current = currentTime();
@@ -129,54 +130,54 @@ function FlashcardSessionContent() {
     if (shouldFinish && finishMutation.isIdle) startFinish();
   });
 
-  const contextCard = currentItem?.the;
+  const contextCard = flipped ? currentItem?.the : null;
   useEffect(() => {
-    if (contextCard?.tu) mucContext({ tu: contextCard.tu, nghiaVi: contextCard.nghiaVi, cau: contextCard.viDuEn, nguon: 'the' });
+    mucContext(contextCard?.tu ? { tu: contextCard.tu, nghiaVi: contextCard.nghiaVi, cau: contextCard.viDuEn, nguon: 'the' } : null);
   }, [contextCard?.tu, contextCard?.nghiaVi, contextCard?.viDuEn]);
 
   const ratings = [['QUEN', 'Quên'], ['KHO', 'Khó'], ['NHO', 'Nhớ'], ['DE', 'Dễ']];
 
-  const applyResult = (item, rate, res) => {
-    mucReview(rate !== 'QUEN', { tu: item.the?.tu, theId: item.theId });
-    const rateIndex = ratings.findIndex(([value]) => value === rate);
-    fx.play(RATE_SOUND[rate]);
-    if (rateButtons.current[rateIndex]) fx.floatText(rateButtons.current[rateIndex], res.laiTrongPhien ? 'Gặp lại trong phiên này' : nextReviewText(res.tienDo?.hanOnAt), RATE_SOUND[rate]);
-    const base = queueDraft ?? data?.hangDoi ?? [];
-    const next = base.map(q => (q.theId === item.theId && q.thuTu === item.thuTu ? { ...q, trangThai: 'DA_TRA_LOI', tienDo: res.tienDo ?? q.tienDo } : q));
-    if (res.laiTrongPhien) {
-      next.push({
-        theId: item.theId,
-        thuTu: Math.max(0, ...base.map(q => q.thuTu || 0)) + 1,
-        trangThai: 'CHUA_TRA_LOI',
-        tienDo: res.tienDo ?? item.tienDo,
-        the: item.the
-      });
-    }
-    setQueue(next);
+  const advance = () => {
+    const at = currentTime();
     setFlippedKey(null);
-    setNow(currentTime());
-    if (session?.hetGioAt && Date.parse(session.hetGioAt) <= currentTime()) startFinish();
+    setNow(at);
+    setPickedAt(at);
+    if (session?.hetGioAt && Date.parse(session.hetGioAt) <= at) setStopped(true);
+  };
+
+  const changeOutbox = entries => {
+    writeOutbox(id, entries);
+    setOutbox(entries);
+  };
+
+  const mergeResult = (theId, res) => setQueue(current => mergeReview(current ?? data?.hangDoi ?? [], theId, res));
+
+  const celebrate = (item, rate, res) => {
+    mucReview(rate !== 'QUEN', { tu: item.the?.tu, theId: item.theId });
+    fx.play(RATE_SOUND[rate]);
+    const button = rateButtons.current[ratings.findIndex(([value]) => value === rate)];
+    const text = !res ? 'Đã giữ trên máy' : res.laiTrongPhien ? 'Gặp lại trong phiên này' : isScheduleKept(res) ? 'Ôn sớm, giữ lịch cũ' : nextReviewText(res.tienDo?.hanOnAt);
+    if (button) fx.floatText(button, text, RATE_SOUND[rate]);
+  };
+
+  const keepOffline = (item, rate, body) => {
+    changeOutbox([...readOutbox(id), { rate, body }]);
+    celebrate(item, rate, null);
+    advance();
   };
 
   const submitReview = async (item, rate, body) => {
     setNotice('');
     try {
       const res = await reviewMutation.mutateAsync(body);
-      writePending(id, null);
-      setPendingReview(null);
-      applyResult(item, rate, res);
+      celebrate(item, rate, res);
+      mergeResult(item.theId, res);
+      advance();
     } catch (err) {
-      if (err.status === 0) {
-        const pending = { body, rate, item: { theId: item.theId, thuTu: item.thuTu } };
-        writePending(id, pending);
-        setPendingReview(current => (current?.body.clientEventId === body.clientEventId ? current : pending));
-        setNotice('');
-        return;
-      }
-      writePending(id, null);
-      setPendingReview(null);
       const queueNow = queueDraft ?? data?.hangDoi ?? [];
-      if (err.code === 'VERSION_CONFLICT') {
+      if (!err.status) {
+        keepOffline(item, rate, body);
+      } else if (err.code === 'VERSION_CONFLICT') {
         setQueue(null);
         await refetch();
         setFlippedKey(null);
@@ -206,45 +207,61 @@ function FlashcardSessionContent() {
   };
 
   const handleRate = async (rate) => {
-    if (!currentItem || !flipped || reviewMutation.isPending || pendingReview) return;
+    if (!currentItem || !flipped || reviewMutation.isPending || !allowed.includes(rate)) return;
     const item = currentItem;
-    const thoiGianTraLoiMs = Math.min(120000, Math.max(100, currentTime() - cardStartTimeRef.current));
-    await submitReview(item, rate, {
+    const body = {
       clientEventId: generateClientEventId(),
       theId: item.theId,
       chieuHoc: session.chieuHoc,
       danhGia: rate,
       expectedVersion: item.tienDo?.version ?? 0,
-      thoiGianTraLoiMs
-    });
+      thoiGianTraLoiMs: Math.min(120000, Math.max(100, currentTime() - cardStartTimeRef.current)),
+      ...(typing ? { cauTraLoi: answer.trim() } : {})
+    };
+    if (outbox.length || !navigator.onLine) keepOffline(item, rate, body);
+    else await submitReview(item, rate, body);
   };
 
-  const retryPending = async () => {
-    const pending = pendingReview;
-    if (!pending || retrying.current || reviewMutation.isPending) return;
-    const queueNow = queueDraft ?? data?.hangDoi ?? [];
-    const item = queueNow.find(q => q.theId === pending.item.theId && q.thuTu === pending.item.thuTu)
-      ?? queueNow.find(q => q.theId === pending.item.theId && q.trangThai === 'CHUA_TRA_LOI');
-    if (!item || item.trangThai !== 'CHUA_TRA_LOI') {
-      writePending(id, null);
-      setPendingReview(null);
-      return;
+  const flushOutbox = async () => {
+    if (flushing.current) return;
+    flushing.current = true;
+    setSending(true);
+    let rejected = 0;
+    try {
+      for (let entries = readOutbox(id); entries.length; entries = readOutbox(id)) {
+        const { body } = entries[0];
+        try {
+          const res = await apiFetch(`/api/v1/learning/sessions/${id}/reviews`, { method: 'POST', body: JSON.stringify(body) });
+          mergeResult(body.theId, res);
+        } catch (err) {
+          if (keepForRetry(err.status)) return;
+          rejected += 1;
+        }
+        changeOutbox(readOutbox(id).filter(entry => entry.body.clientEventId !== body.clientEventId));
+      }
+    } finally {
+      flushing.current = false;
+      setSending(false);
+      if (rejected) {
+        setQueue(null);
+        refetch();
+        setNotice(`${rejected} kết quả chấm lúc mất mạng không còn hợp lệ (thẻ đã chấm ở nơi khác, hết suất từ mới hoặc phiên đã kết thúc). Đã tải lại phiên.`);
+      }
     }
-    retrying.current = true;
-    try { await submitReview(item, pending.rate, pending.body); }
-    finally { retrying.current = false; }
   };
 
   const sessionReady = active && !!data;
-  const onRetry = useEffectEvent(() => retryPending());
+  const hasOutbox = outbox.length > 0;
+  const onRetry = useEffectEvent(() => { if (navigator.onLine) flushOutbox(); });
 
   useEffect(() => {
-    if (!pendingReview || !sessionReady) return undefined;
+    if (!hasOutbox || !sessionReady) return undefined;
     const run = () => onRetry();
+    const first = setTimeout(run, 1500);
     const timer = setInterval(run, 10000);
     window.addEventListener('online', run);
-    return () => { clearInterval(timer); window.removeEventListener('online', run); };
-  }, [pendingReview, sessionReady]);
+    return () => { clearTimeout(first); clearInterval(timer); window.removeEventListener('online', run); };
+  }, [hasOutbox, sessionReady]);
 
   if (!id) return <div className="flash-note" role="alert">Thiếu mã phiên học. <Link href="/luyen-tap">Chọn bài học / luyện tập</Link></div>;
   if (isLoading) return <div style={{ padding: 'var(--space-8)', textAlign: 'center' }}>Đang tải phiên học...</div>;
@@ -262,8 +279,8 @@ function FlashcardSessionContent() {
   };
 
   const handleExit = () => {
-    if (pendingReview) {
-      setNotice('Còn một kết quả chấm chưa gửi được. Hãy kết nối mạng và gửi lại trước khi kết thúc phiên để không mất kết quả.');
+    if (hasOutbox) {
+      setNotice('Còn kết quả chấm chưa gửi được. Hãy kết nối mạng và gửi lại trước khi kết thúc phiên để không mất kết quả.');
       return;
     }
     if (window.confirm('Kết thúc phiên học? Các thẻ đã chấm vẫn được lưu. Thẻ chưa chấm sẽ quay lại ở phiên sau.')) startFinish();
@@ -271,7 +288,6 @@ function FlashcardSessionContent() {
 
   const the = currentItem?.the;
   const englishFront = session.chieuHoc === 'EN_VI';
-  const waitSeconds = nextDueAt ? Math.max(0, Math.round((nextDueAt - now) / 1000)) : 0;
   const finishing = finishMutation.isPending || finishMutation.isSuccess || (shouldFinish && !finishMutation.isError);
 
   return (
@@ -282,7 +298,7 @@ function FlashcardSessionContent() {
           <p className="bar-title">{session.boTheTen || 'Tất cả bộ thẻ'}</p>
           <p className="bar-sub">{englishFront ? 'Anh → Việt' : 'Việt → Anh'}<span>{doneCount} / {realItems.length} thẻ</span></p>
         </div>
-        <span className="stamp" role="status">{reviewMutation.isPending ? 'Đang lưu…' : pendingReview ? 'Chưa đồng bộ' : finishing ? 'Đang kết thúc…' : 'Đã lưu'}</span>
+        <span className="stamp" role="status">{reviewMutation.isPending ? 'Đang lưu…' : hasOutbox ? `Chờ gửi ${outbox.length}` : finishing ? 'Đang kết thúc…' : 'Đã lưu'}</span>
         <SoundToggle />
         <ThemeToggle className="theme-session" />
       </header>
@@ -292,10 +308,10 @@ function FlashcardSessionContent() {
       <main className="session-main" id="main">
         <div className="sheet flash">
           {otherSession && <p className="notice notice-warning study-error" role="status">Bạn vừa mở một phiên học khác ở tab hoặc thiết bị khác. Phiên này vẫn lưu từng thẻ đã chấm, nhưng nên học tiếp ở một nơi để tránh chấm trùng.</p>}
-          {pendingReview && (
+          {hasOutbox && (
             <div className="notice notice-warning study-error" role="status">
-              <p>Mất kết nối. Kết quả “{ratings.find(([value]) => value === pendingReview.rate)?.[1] || pendingReview.rate}” của thẻ này đang được giữ trên máy và sẽ tự gửi lại khi có mạng.</p>
-              <Button variant="secondary" className="btn-sm" onClick={retryPending} disabled={reviewMutation.isPending}>{reviewMutation.isPending ? 'Đang gửi lại…' : 'Gửi lại ngay'}</Button>
+              <p>Đang mất kết nối. {outbox.length} kết quả chấm được giữ trên máy và tự gửi khi có mạng. Bạn cứ học tiếp; thẻ chọn Quên sẽ quay lại sau khi gửi xong. Đừng tải lại trang khi chưa có mạng.</p>
+              <Button variant="secondary" className="btn-sm" onClick={flushOutbox} disabled={sending}>{sending ? 'Đang gửi lại…' : 'Gửi lại ngay'}</Button>
             </div>
           )}
           {notice && <p className={`notice ${notice.startsWith('Hôm nay bạn đã học đủ') ? '' : 'notice-danger'} study-error`} role="alert">{notice}</p>}
@@ -309,7 +325,7 @@ function FlashcardSessionContent() {
                 <div className="form-code"><span>Thẻ {doneCount + 1}</span><span>{englishFront ? 'Anh → Việt' : 'Việt → Anh'}</span></div>
               </div>
               <div key={currentKey} className="flipcard" ref={faceRef} data-flipped={flipped || undefined}
-                onClick={event => { if (!flipped && !event.target.closest('button, a')) handleFlip(); }}>
+                onClick={event => { if (!typing && !flipped && !event.target.closest('button, a')) handleFlip(); }}>
                 <div className="flipcard-inner">
                   <div className="flipcard-face flipcard-front" aria-hidden={flipped || undefined} inert={flipped || undefined}>
                     <p className="face-label">{englishFront ? 'Mặt trước · nhớ lại nghĩa' : 'Mặt trước · nhớ lại từ tiếng Anh'}</p>
@@ -319,7 +335,7 @@ function FlashcardSessionContent() {
                     </div>
                     {englishFront && the.phienAm && <p className="ipa">{the.phienAm}</p>}
                     {the.tuLoai && <p className="pos">{the.tuLoai}</p>}
-                    <p className="flipcard-hint"><Icon name="refresh" />Chạm vào thẻ hoặc nhấn Space để lật</p>
+                    <p className="flipcard-hint"><Icon name={typing ? 'edit' : 'refresh'} />{typing ? 'Gõ từ tiếng Anh vào ô bên dưới' : 'Chạm vào thẻ hoặc nhấn Space để lật'}</p>
                   </div>
                   <div className="flipcard-face flipcard-back" role="region" aria-label="Mặt sau" aria-hidden={!flipped || undefined} inert={!flipped || undefined}>
                     <p className="face-label">Mặt sau</p>
@@ -333,17 +349,44 @@ function FlashcardSessionContent() {
                         <p className="example en" lang="en">“{the.viDuEn}”</p>
                         <SpeakButton sentence text={the.viDuEn} cardId={currentItem.theId} compact />
                       </div>
-                    )}                  </div>
+                    )}
+                    {the.viDuEn && the.dichVi && <p className="flipcard-sub">{the.dichVi}</p>}
+                    {the.viDuThem?.length > 0 && (
+                      <ul className="flipcard-more" role="list" aria-label="Ví dụ khác">
+                        {the.viDuThem.map(item => (
+                          <li key={item.viDuEn}><span className="en" lang="en">{item.viDuEn}</span>{item.dichVi && <small>{item.dichVi}</small>}</li>
+                        ))}
+                      </ul>
+                    )}
+                    {flipped && the.anhId && <CardMedia deckId={the.boTheId} cardId={the.id} role="ANH" autoShow />}
+                  </div>
                 </div>
               </div>
               {flipped && the.viDuEn && <ExplainSentence key={`explain-${currentKey}`} tu={the.tu} cau={the.viDuEn} />}
               <div className="actions">
-                {!flipped ? (
+                {!flipped && typing ? (
+                  <form className="type-answer" onSubmit={event => { event.preventDefault(); if (answer.trim()) handleFlip(); }}>
+                    <label className="field-label" htmlFor="type-answer">Từ tiếng Anh</label>
+                    <input key={currentKey} id="type-answer" className="input" lang="en" autoFocus autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={255}
+                      value={answer} onChange={event => setTyped({ key: currentKey, text: event.target.value, hint: typed.key === currentKey && typed.hint })} />
+                    {typed.key === currentKey && typed.hint && <p className="type-hint" lang="en" role="status">{letterHint(the.tu)}</p>}
+                    <div className="type-actions">
+                      <Button type="submit" variant="primary" disabled={!answer.trim()}>Kiểm tra</Button>
+                      <Button type="button" variant="secondary" onClick={() => setTyped({ key: currentKey, text: answer, hint: true })}>Gợi ý chữ cái</Button>
+                      <Button type="button" variant="quiet" onClick={() => { setTyped({ key: currentKey, text: '', hint: false }); handleFlip(); }}>Không nhớ</Button>
+                    </div>
+                  </form>
+                ) : !flipped ? (
                   <Button ref={flipButton} data-tour="flip" variant="primary" className="flip" onClick={handleFlip}>
                     Lật thẻ <span className="kbd">Space</span>
                   </Button>
                 ) : (
                   <div>
+                    {typing && (
+                      <p className={`notice ${answerRight ? 'notice-success' : 'notice-warning'} study-error`} role="status">
+                        {answerRight ? 'Bạn gõ đúng.' : !answer.trim() ? 'Bạn chưa nhớ ra từ này. Chọn Quên để gặp lại sớm.' : allowed.includes('KHO') ? `Bạn gõ “${answer.trim()}”, lệch một chữ. Chọn Quên hoặc Khó.` : `Bạn gõ “${answer.trim()}”, chưa đúng. Chọn Quên để gặp lại sớm.`}
+                      </p>
+                    )}
                     <p className="rate-caption">Đánh giá khả năng nhớ</p>
                     <div className="rates" data-tour="rates" role="group" aria-label="Bạn nhớ từ này thế nào?">
                       {ratings.map(([rate, label], index) => (
@@ -353,9 +396,10 @@ function FlashcardSessionContent() {
                           key={rate}
                           ref={element => { rateButtons.current[index] = element; }}
                           onClick={() => handleRate(rate)}
-                          disabled={reviewMutation.isPending || !!pendingReview}
+                          disabled={reviewMutation.isPending || !allowed.includes(rate)}
                         >
                           <span className="rate-top"><span className="kbd">{index + 1}</span>{label}</span>
+                          {previewSeconds(rate) != null && <span className="rate-when">{dueLabel(previewSeconds(rate))}</span>}
                         </button>
                       ))}
                     </div>
@@ -363,17 +407,10 @@ function FlashcardSessionContent() {
                 )}
               </div>
             </>
-          ) : nextDueAt && !finishing ? (
-            <div className="wait" role="status" style={{ textAlign: 'center', padding: 'var(--space-6) var(--space-4)' }}>
-              <h2 style={{ fontSize: 'var(--font-size-xl)', marginBottom: 'var(--space-2)' }}>Thẻ tiếp theo chưa đến giờ ôn</h2>
-              <p><span className="tally-n">{waitSeconds >= 60 ? Math.ceil(waitSeconds / 60) : waitSeconds}</span> {waitSeconds >= 60 ? 'phút nữa' : 'giây nữa'}</p>
-              <p style={{ color: 'var(--color-ink-2)', marginBottom: 'var(--space-4)' }}>Các thẻ vừa học lại cần nghỉ ngắn trước khi gặp lại. Bạn có thể đợi hoặc kết thúc phiên ngay.</p>
-              <Button variant="primary" onClick={startFinish}>Kết thúc phiên</Button>
-            </div>
           ) : (
             <div className="wait" role="status" style={{ textAlign: 'center', padding: 'var(--space-6) var(--space-4)' }}>
               <h2 style={{ fontSize: 'var(--font-size-xl)', marginBottom: 'var(--space-2)' }}>
-                {finishMutation.isError ? 'Chưa kết thúc được phiên học' : 'Đang kết thúc phiên học…'}
+                {finishMutation.isError ? 'Chưa kết thúc được phiên học' : hasOutbox ? 'Đã chấm hết thẻ, đang chờ mạng để gửi kết quả' : 'Đang kết thúc phiên học…'}
               </h2>
               {finishMutation.isError && <Button variant="primary" onClick={startFinish}>Thử kết thúc lại</Button>}
             </div>

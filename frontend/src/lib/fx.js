@@ -19,6 +19,10 @@ export const fx = {
 
 export const RATE_SOUND = { QUEN: 'forget', KHO: 'hard', NHO: 'good', DE: 'easy' };
 
+export function isScheduleKept(res) {
+  return !!res?.truoc?.hanOnAt && res.truoc.trangThai === 'ON_TAP' && res.truoc.hanOnAt === res.tienDo?.hanOnAt;
+}
+
 export function nextReviewText(hanOnAt, now = Date.now()) {
   const ms = Date.parse(hanOnAt) - now;
   if (!Number.isFinite(ms)) return '';

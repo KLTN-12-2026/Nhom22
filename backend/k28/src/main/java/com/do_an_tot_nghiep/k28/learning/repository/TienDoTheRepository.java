@@ -10,6 +10,7 @@ import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -302,6 +303,47 @@ public interface TienDoTheRepository extends JpaRepository<TienDoThe, Long> {
             @Param("boTheId") Long boTheId,
             @Param("tamNgung") TrangThaiTienDo tamNgung,
             Pageable pageable
+    );
+
+    @Query("""
+            select count(t)
+            from TienDoThe t
+            join TheTuVung c on c.id = t.theId
+            join BoThe b on b.id = c.boTheId
+            where t.nguoiDungId = :userId
+              and t.chieuHoc = :chieu
+              and t.trangThai in :trangThais
+              and t.hanOnAt <= :now
+              and c.xoaAt is null
+              and b.xoaAt is null
+              and b.chuSoHuuId = :userId
+            """)
+    long dueNow(
+            @Param("userId") Long userId,
+            @Param("chieu") ChieuHoc chieu,
+            @Param("trangThais") Collection<TrangThaiTienDo> trangThais,
+            @Param("now") Instant now
+    );
+
+    @Modifying(flushAutomatically = true)
+    @Query(value = """
+            UPDATE tien_do_the
+            SET han_on_at = :hanMoi,
+                khoang_on_ngay = GREATEST(1, khoang_on_ngay DIV 2),
+                version = version + 1,
+                updated_at = :now
+            WHERE nguoi_dung_id = :userId
+              AND chieu_hoc = :chieu
+              AND the_id IN (:theIds)
+              AND trang_thai = 'ON_TAP'
+              AND han_on_at > :hanMoi
+            """, nativeQuery = true)
+    int bringForward(
+            @Param("userId") Long userId,
+            @Param("chieu") String chieu,
+            @Param("theIds") Collection<Long> theIds,
+            @Param("hanMoi") Instant hanMoi,
+            @Param("now") Instant now
     );
 
     Optional<TienDoThe> findByNguoiDungIdAndTheIdAndChieuHoc(

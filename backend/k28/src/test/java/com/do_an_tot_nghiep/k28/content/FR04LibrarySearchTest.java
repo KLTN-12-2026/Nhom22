@@ -29,6 +29,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class FR04LibrarySearchTest extends AbstractIntegrationTest {
@@ -153,6 +154,9 @@ class FR04LibrarySearchTest extends AbstractIntegrationTest {
                 .andExpect(status().isBadRequest());
         Long lonely = user(UUID.randomUUID() + "@test.local", "Không có bộ");
         mockMvc.perform(get("/api/v1/library/authors/{id}", lonely))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.soBoThe").value(0));
+        mockMvc.perform(get("/api/v1/library/authors/{id}", Long.MAX_VALUE))
                 .andExpect(status().isNotFound());
     }
 

@@ -1,7 +1,7 @@
 export const DECK_FIELD = { ten: 'Tên bộ', moTa: 'Mô tả', chuDe: 'Chủ đề', trinhDo: 'Trình độ', mucTieu: 'Mục tiêu' };
 
 export const CARD_FIELD = {
-  tu: 'Từ', tuLoai: 'Từ loại', phienAm: 'Phiên âm', nghiaVi: 'Nghĩa', viDuEn: 'Ví dụ', dichVi: 'Dịch ví dụ', doKho: 'Độ khó', nguon: 'Nguồn',
+  tu: 'Từ', tuLoai: 'Từ loại', phienAm: 'Phiên âm', nghiaVi: 'Nghĩa', viDuEn: 'Ví dụ', dichVi: 'Dịch ví dụ', viDuThem: 'Ví dụ thêm', doKho: 'Độ khó', nguon: 'Nguồn',
 };
 
 const VALUE = {

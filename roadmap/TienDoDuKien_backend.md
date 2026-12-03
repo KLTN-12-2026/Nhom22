@@ -327,6 +327,9 @@ ENTRYPOINT ["java", "-jar", "/app/app.jar"]
     - `FR04DeckCopyTest`: không sao chép tiến độ/lịch sử.
     - `FR02SettingsTest`: `chuDeIds`.
   - **Kiểm chứng:** `./mvnw -B test` 357 test, 0 lỗi, BUILD SUCCESS. **Chưa kiểm chứng:** Postman, HTTP thật.
+- **Sửa 03/12/2026 (ôn sớm không giãn lịch):** `SrsCalculator` lên `SM2-VN-3`: thẻ `ON_TAP` còn hơn 12 giờ mới đến hạn mà chấm Khó/Nhớ/Dễ thì giữ nguyên lịch (trước đó Nhớ liên tiếp trong một buổi đẩy khoảng ôn tới 238 ngày); Quên vẫn sang `HOC_LAI`. Không migration, không đổi API. Test mới: 5 ca ở `FR06SrsCalculatorTest`, 1 ở `FR06ReviewTest`. Kiểm chứng: 125 test FR06, FR07RecentReview, FR08, FR11, FR12Reward pass; chưa chạy lại toàn bộ test.
+- **Sửa 03/12/2026 (bằng chứng trả lời):** `PracticeEvidenceService` + `TienDoTheRepository.bringForward` (câu luyện sai kéo hạn về ngày mai), `cauTraLoi` và `duKien` ở phiên học, đáp án nhiễu ưu tiên cùng từ loại, test `FR04LibrarySearchTest` theo hợp đồng hồ sơ tác giả hiện tại. Không migration. Postman chưa đồng bộ. Danh sách ưu tiên: [UU_TIEN_CAI_TIEN.md](UU_TIEN_CAI_TIEN.md).
+- **Làm 03/12/2026 (cải tiến đợt 2):** `SM2-VN-4` (bước ngắn chấm lại dưới 2 phút giữ nguyên), `chieuGoiY` ở `/learning/today`, `viDuThem` (V61), Web Push VAPID không payload cho nhắc học (V62 `dang_ky_day`, `PushService`, `PushDispatcher`, `VapidSigner`; cần `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, tạo bằng `node frontend/scripts/gen-vapid.mjs`), test TC-28 `FR13SupportTicketTest`. Kiểm chứng: `mvnw test` 687/687. Chưa gửi push thật (chưa có khóa trong `.env`). Postman chưa đồng bộ.
 
 ### [x] B2.2 Kế hoạch hôm nay — FR-02, FR-06, TC-09
 - API: `GET /learning/today` (cần đăng nhập): `ngay`, `soQuaHan`, `soDenHan`, `soTheMoiDaHoc`, `tuMoiMoiNgay`, `soMoiConLai`, `giayMoiLuot`, `uocTinhPhut`, `phutMoiNgay`, `chuoiNgay`, `homNayDaTinhChuoi`, `luotToiThieuChuoi`, `daHocHomNay{soLuot,soPhut}`, `tongSoThe`, `boThe[{boTheId,ten,soCanOn,soMoi}]`.

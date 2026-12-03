@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAiRequest } from '@/hooks/useAiRequest';
 import { useMe } from '@/hooks/useMe';
@@ -24,30 +25,33 @@ function highlight(sentence, word) {
 }
 
 export default function AiCardWorkshopPage() {
+  return <Suspense fallback={<p className="page" role="status">Đang tải xưởng thẻ…</p>}><AiCardWorkshop /></Suspense>;
+}
+
+function AiCardWorkshop() {
   const [passage, setPassage] = useState('');
   const [deck, setDeck] = useState('');
   const [cards, setCards] = useState([]);
   const [status, setStatus] = useState('');
-  const request = useAiRequest();
+  const resumeId = useSearchParams().get('requestId');
+  const request = useAiRequest(/^[1-9][0-9]*$/.test(resumeId || '') ? resumeId : null);
   const isGenerating = request.busy;
   const client = useQueryClient();
   const { data: user } = useMe();
   const decks = useQuery({ queryKey: ['all-my-decks'], queryFn: () => fetchAllPages('/api/v1/decks') });
   const [saving, setSaving] = useState(false);
   const [attempt, setAttempt] = useState(null);
-  const seeded = useRef(null);
-  useEffect(() => { const id = new URLSearchParams(window.location.search).get('requestId'); if (id && /^[1-9][0-9]*$/.test(id)) request.resume(id); }, [request.resume]);
+  const [seeded, setSeeded] = useState(null);
   useEffect(() => { if (request.id) { const url = new URL(window.location.href); url.searchParams.set('requestId', request.id); window.history.replaceState(null, '', url); } }, [request.id]);
   const storageKey = user?.id && request.id ? `vocab:ai-commit:${user.id}:${request.id}` : null;
-  useEffect(() => {
-    if (!storageKey || request.data?.trangThai !== 'HOAN_TAT' || seeded.current === request.id) return;
-    seeded.current = request.id;
+  if (storageKey && request.data?.trangThai === 'HOAN_TAT' && seeded !== request.id) {
+    setSeeded(request.id);
     setCards((request.data.banNhap || []).map(c => ({ id:c.id, word:c.tu, part:c.tuLoai, ipa:c.phienAm, meaning:c.nghiaVi, sentence:c.viDuEn, translation:c.dichVi, duplicate:c.trung, selected:!c.trung && c.trangThaiDuyet==='CHO_DUYET', saved:c.trangThaiDuyet==='DA_LUU' })));
-    if (storageKey) { try { const saved = JSON.parse(sessionStorage.getItem(storageKey)); if (typeof saved?.key === 'string' && Array.isArray(saved.body?.banNhapIds) && Array.isArray(saved.body?.sua) && typeof saved.body.boTheId === 'string') {
+    try { const saved = JSON.parse(sessionStorage.getItem(storageKey)); if (typeof saved?.key === 'string' && Array.isArray(saved.body?.banNhapIds) && Array.isArray(saved.body?.sua) && typeof saved.body.boTheId === 'string') {
       setAttempt(saved); setDeck(saved.body.boTheId);
       setCards(current => current.map(card => { const edit = saved.body.sua.find(row => row.banNhapId === card.id); return { ...card, selected:saved.body.banNhapIds.includes(card.id), ...(edit ? {word:edit.tu,meaning:edit.nghiaVi,part:edit.tuLoai,sentence:edit.viDuEn,translation:edit.dichVi} : {}) }; }));
-    } } catch {} }
-  }, [request.data, request.id, storageKey]);
+    } } catch {}
+  }
   const [isSaved, setIsSaved] = useState(false);
 
   const selectedCount = cards.filter(card => card.selected).length;
@@ -143,7 +147,7 @@ export default function AiCardWorkshopPage() {
             </GuardedAction>
             <p className="muted small">Nội dung gốc không bị thay đổi. Thẻ chưa được lưu tự động.</p>
             <Link className="btn btn-quiet" href="/ai-lich-su">Lịch sử và hạn mức</Link>
-            {isSaved && <button type="button" className="btn btn-secondary" onClick={() => { request.resume(null); seeded.current=null; setAttempt(null); setIsSaved(false); setCards([]); setStatus(''); const url=new URL(window.location.href); url.searchParams.delete('requestId'); window.history.replaceState(null,'',url); }}>Tạo lượt mới</button>}
+            {isSaved && <button type="button" className="btn btn-secondary" onClick={() => { request.resume(null); setSeeded(null); setAttempt(null); setIsSaved(false); setCards([]); setStatus(''); const url=new URL(window.location.href); url.searchParams.delete('requestId'); window.history.replaceState(null,'',url); }}>Tạo lượt mới</button>}
           </form>
 
           <section className={styles.output} aria-labelledby="output-title" tabIndex="-1">

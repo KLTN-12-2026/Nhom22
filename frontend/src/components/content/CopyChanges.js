@@ -4,7 +4,7 @@ import { Icon } from '@/components/ui';
 import { CARD_FIELD, CHANGE_KIND, DECK_FIELD, fieldValue, wordDiff } from '@/lib/copy-diff.mjs';
 import styles from './CopyChanges.module.css';
 
-const TEXT_FIELDS = new Set(['ten', 'moTa', 'nghiaVi', 'viDuEn', 'dichVi', 'nguon', 'tu', 'phienAm']);
+const TEXT_FIELDS = new Set(['ten', 'moTa', 'nghiaVi', 'viDuEn', 'dichVi', 'viDuThem', 'nguon', 'tu', 'phienAm']);
 
 function Marked({ parts, side }) {
   return parts.map((part, index) => part.type === 'same'

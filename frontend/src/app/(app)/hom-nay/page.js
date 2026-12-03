@@ -310,7 +310,7 @@ const errorText = (err, fallback) => {
 
 export default function TodayPage() {
   const router = useRouter();
-  const [chieuHoc, setChieuHoc] = useState('EN_VI');
+  const [pickedDirection, setChieuHoc] = useState(null);
   const [deckId, setDeckId] = useState('');
   const [minutes, setMinutes] = useState(null);
   const [rescueMinutes, setRescueMinutes] = useState(null);
@@ -347,6 +347,7 @@ export default function TodayPage() {
     onSuccess: (_, id) => router.push(`/hoc-tong-ket?id=${id}`)
   });
 
+  const chieuHoc = pickedDirection ?? plan?.chieuGoiY ?? 'EN_VI';
   const chosenMinutes = minutes ?? nearest(plan?.phutMoiNgay || 10);
 
   const handleStart = (e) => {
@@ -363,7 +364,7 @@ export default function TodayPage() {
   const startError = errorText(sessionMutation.error, 'Chưa bắt đầu được phiên học. Hãy thử lại.');
 
   return (
-    <div className="page page-grid with-side today-page" data-view={isLoading ? 'loading' : error && !plan ? 'error' : 'ready'}>
+    <div className="page page-grid with-side today-page" data-view={isLoading ? 'loading' : error && !plan ? 'error' : plan?.tongSoThe === 0 ? 'empty' : 'ready'}>
       {isLoading && (
         <div data-when="loading">
           <div className="sheet">
@@ -457,10 +458,83 @@ export default function TodayPage() {
                   <p className="notice notice-danger study-error" role="alert" style={{ marginBottom: 'var(--space-4)' }}>{startError}</p>
                 )}
 
+                {totalCardsToday > 0 && (
+                  <form className={`${styles.start} today-plan`} onSubmit={handleStart} noValidate>
+                    <div className={styles.quick}>
+                      <Button type="submit" data-tour="start-session" variant={resumeOpen ? 'secondary' : 'accent'} size="lg" disabled={sessionMutation.isPending}>
+                        <Icon name="play" />{sessionMutation.isPending ? 'Đang tạo phiên…' : `Học ${chosenMinutes} phút`}
+                      </Button>
+                      <p className="small muted">{deckId ? 'Học riêng bộ đã chọn' : 'Trộn thẻ đến hạn, từ làm sai gần đây và từ mới'} · {DIR[chieuHoc]}</p>
+                    </div>
+                    <details className={styles.options}>
+                      <summary>Đổi thời gian, chiều học hoặc bộ thẻ</summary>
+                      <div className={styles.optionsBody}>
+                      <fieldset className="fieldset">
+                        <legend>Hôm nay bạn có bao nhiêu phút?</legend>
+                        <div className="choice-grid cols-3">
+                          {MINUTE_OPTIONS.map((v) => (
+                            <label key={v} className="choice choice-card">
+                              <input type="radio" name="minutes" value={v} checked={chosenMinutes === v} onChange={() => setMinutes(v)} />
+                              <span className="bubble" aria-hidden="true"></span>
+                              <span className="choice-body">
+                                <span className="choice-title">{v} phút</span>
+                                <span className="choice-desc">khoảng {Math.floor((v * 60) / (plan.giayMoiLuot || 20))} lượt</span>
+                              </span>
+                            </label>
+                          ))}
+                        </div>
+                      </fieldset>
+
+                      {plan.boThe?.length > 1 && (
+                        <div className={`field ${styles.deckPick}`}>
+                          <label className="field-label" htmlFor="today-deck">Học bộ nào?</label>
+                          <select id="today-deck" className="input" value={deckId} onChange={(e) => setDeckId(e.target.value)}>
+                            <option value="">Tất cả bộ của tôi (khuyên dùng)</option>
+                            {plan.boThe.map((b) => (
+                              <option key={b.boTheId} value={b.boTheId}>
+                                {b.ten} · {b.soCanOn} cần ôn · {b.soMoi} chưa học{!plan.soMoiConLai && b.soMoi > 0 ? ' · ngoài suất từ mới' : ''}
+                              </option>
+                            ))}
+                          </select>
+                          {deckId && !plan.soMoiConLai && (
+                            <p className="field-hint">
+                              Hôm nay bạn đã học đủ {plan.tuMoiMoiNgay} từ mới theo thiết lập. Học riêng bộ này vẫn được chấm và lưu kết quả, các từ mới học thêm được tính là học tự do.
+                            </p>
+                          )}
+                        </div>
+                      )}
+
+                      <fieldset className="fieldset">
+                        <legend>Chiều học</legend>
+                        <div className="choice-grid cols-2">
+                          <label className="choice choice-card">
+                            <input type="radio" name="chieuHoc" value="EN_VI" checked={chieuHoc === 'EN_VI'} onChange={() => setChieuHoc('EN_VI')} />
+                            <span className="bubble" aria-hidden="true"></span>
+                            <span className="choice-body">
+                              <span className="choice-title">Anh → Việt</span>
+                              <span className="choice-desc">Thấy từ tiếng Anh, nhớ lại nghĩa</span>
+                            </span>
+                          </label>
+                          <label className="choice choice-card">
+                            <input type="radio" name="chieuHoc" value="VI_EN" checked={chieuHoc === 'VI_EN'} onChange={() => setChieuHoc('VI_EN')} />
+                            <span className="bubble" aria-hidden="true"></span>
+                            <span className="choice-body">
+                              <span className="choice-title">Việt → Anh</span>
+                              <span className="choice-desc">Thấy nghĩa, nhớ lại từ tiếng Anh</span>
+                            </span>
+                          </label>
+                        </div>
+                      </fieldset>
+                        <Link className="btn btn-quiet" href="/luyen-tap">Làm bài luyện thay vì lật thẻ</Link>
+                      </div>
+                    </details>
+                  </form>
+                )}
+
                 <TodayRoadmap plan={plan} chieuHoc={chieuHoc} starting={sessionMutation.isPending} onStart={(body) => sessionMutation.mutate(body)} />
                 <ReviewSchedule decks={plan.boThe || []} />
 
-                {totalCardsToday === 0 ? (
+                {totalCardsToday === 0 && (
                   <div className={`${styles.done} today-done`} style={{ marginTop: 'var(--space-6)' }}>
                     <p className="notice notice-success">
                       <Icon name="check" />
@@ -469,72 +543,6 @@ export default function TodayPage() {
                       </span>
                     </p>
                   </div>
-                ) : (
-                  <form className={`${styles.start} today-plan`} onSubmit={handleStart} noValidate style={{ marginTop: 'var(--space-6)' }}>
-                    <fieldset className="fieldset">
-                      <legend>Hôm nay bạn có bao nhiêu phút?</legend>
-                      <div className="choice-grid cols-3">
-                        {MINUTE_OPTIONS.map((v) => (
-                          <label key={v} className="choice choice-card">
-                            <input type="radio" name="minutes" value={v} checked={chosenMinutes === v} onChange={() => setMinutes(v)} />
-                            <span className="bubble" aria-hidden="true"></span>
-                            <span className="choice-body">
-                              <span className="choice-title">{v} phút</span>
-                              <span className="choice-desc">khoảng {Math.floor((v * 60) / (plan.giayMoiLuot || 20))} lượt</span>
-                            </span>
-                          </label>
-                        ))}
-                      </div>
-                    </fieldset>
-
-                    {plan.boThe?.length > 1 && (
-                      <div className={`field ${styles.deckPick}`}>
-                        <label className="field-label" htmlFor="today-deck">Học bộ nào?</label>
-                        <select id="today-deck" className="input" value={deckId} onChange={(e) => setDeckId(e.target.value)}>
-                          <option value="">Tất cả bộ của tôi (khuyên dùng)</option>
-                          {plan.boThe.map((b) => (
-                            <option key={b.boTheId} value={b.boTheId}>
-                              {b.ten} · {b.soCanOn} cần ôn · {b.soMoi} chưa học{!plan.soMoiConLai && b.soMoi > 0 ? ' · ngoài suất từ mới' : ''}
-                            </option>
-                          ))}
-                        </select>
-                        {deckId && !plan.soMoiConLai && (
-                          <p className="field-hint">
-                            Hôm nay bạn đã học đủ {plan.tuMoiMoiNgay} từ mới theo thiết lập. Học riêng bộ này vẫn được chấm và lưu kết quả, các từ mới học thêm được tính là học tự do.
-                          </p>
-                        )}
-                      </div>
-                    )}
-
-                    <fieldset className="fieldset">
-                      <legend>Chiều học</legend>
-                      <div className="choice-grid cols-2">
-                        <label className="choice choice-card">
-                          <input type="radio" name="chieuHoc" value="EN_VI" checked={chieuHoc === 'EN_VI'} onChange={() => setChieuHoc('EN_VI')} />
-                          <span className="bubble" aria-hidden="true"></span>
-                          <span className="choice-body">
-                            <span className="choice-title">Anh → Việt</span>
-                            <span className="choice-desc">Thấy từ tiếng Anh, nhớ lại nghĩa</span>
-                          </span>
-                        </label>
-                        <label className="choice choice-card">
-                          <input type="radio" name="chieuHoc" value="VI_EN" checked={chieuHoc === 'VI_EN'} onChange={() => setChieuHoc('VI_EN')} />
-                          <span className="bubble" aria-hidden="true"></span>
-                          <span className="choice-body">
-                            <span className="choice-title">Việt → Anh</span>
-                            <span className="choice-desc">Thấy nghĩa, nhớ lại từ tiếng Anh</span>
-                          </span>
-                        </label>
-                      </div>
-                    </fieldset>
-
-                    <div className={`${styles.startFoot} start-foot`} style={{ marginTop: 'var(--space-6)' }}>
-                      <Button type="submit" data-tour="start-session" variant={resumeOpen ? 'secondary' : 'accent'} size="lg" disabled={sessionMutation.isPending}>
-                        {sessionMutation.isPending ? 'Đang tạo phiên…' : resumeOpen ? 'Bắt đầu phiên mới' : 'Bắt đầu phiên hôm nay'}
-                      </Button>
-                      <Link className="btn btn-quiet" href="/luyen-tap">Tự chọn bộ và dạng bài</Link>
-                    </div>
-                  </form>
                 )}
               </div>
             )}

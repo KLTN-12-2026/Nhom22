@@ -125,6 +125,13 @@ class FR06ReviewTest extends AbstractIntegrationTest {
 
         review(learner, tabB, "evt-" + uuid(), card, "EN_VI", "NHO", 1)
                 .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.tienDo.trangThai").value("DANG_HOC"))
+                .andExpect(jsonPath("$.laiTrongPhien").value(false))
+                .andExpect(jsonPath("$.tienDo.version").value(1));
+
+        jdbc.update("UPDATE tien_do_the SET han_on_at = DATE_SUB(han_on_at, INTERVAL 10 MINUTE) WHERE the_id = ?", card);
+        review(learner, createSession(learner, "EN_VI"), "evt-" + uuid(), card, "EN_VI", "NHO", 1)
+                .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.truoc.version").value(1))
                 .andExpect(jsonPath("$.tienDo.trangThai").value("ON_TAP"))
                 .andExpect(jsonPath("$.tienDo.khoangOnNgay").value(1))
@@ -281,6 +288,61 @@ class FR06ReviewTest extends AbstractIntegrationTest {
         assertThat(usageSum(learner, "so_the_moi")).isEqualTo(3);
         assertThat(jdbc.queryForObject("SELECT hoc_tu_do FROM phien_hoc WHERE id = ?",
                 Boolean.class, Long.valueOf(deckSession))).isTrue();
+    }
+
+    @Test
+    void tc06_earlyReviewInDeckSessionIsRecordedButKeepsSchedule() throws Exception {
+        Learner learner = learner();
+        long card = card(learner, "early");
+        review(learner, createSession(learner, "EN_VI"), "evt-" + uuid(), card, "EN_VI", "DE", 0)
+                .andExpect(status().isCreated());
+        Instant due = jdbc.queryForObject("SELECT han_on_at FROM tien_do_the WHERE nguoi_dung_id = ?",
+                java.sql.Timestamp.class, learner.id()).toInstant();
+
+        for (int i = 0; i < 3; i++) {
+            String deckSession = idOf(send(learner.session(), "/api/v1/learning/sessions",
+                    Map.of("boTheId", learner.deckId(), "chieuHoc", "EN_VI", "quyThoiGian", 5))
+                    .andExpect(status().isCreated()).andReturn());
+            review(learner, deckSession, "evt-" + uuid(), card, "EN_VI", "DE", 1)
+                    .andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.tienDo.khoangOnNgay").value(4))
+                    .andExpect(jsonPath("$.tienDo.chuoiThanhCong").value(1))
+                    .andExpect(jsonPath("$.tienDo.version").value(1))
+                    .andExpect(jsonPath("$.laiTrongPhien").value(false));
+        }
+
+        assertThat(jdbc.queryForObject("SELECT han_on_at FROM tien_do_the WHERE nguoi_dung_id = ?",
+                java.sql.Timestamp.class, learner.id()).toInstant()).isEqualTo(due);
+        assertThat(count("lich_su_on", learner)).isEqualTo(4);
+        assertThat(usageSum(learner, "so_luot_hop_le")).isEqualTo(4);
+    }
+
+    @Test
+    void fr06_typedAnswerLimitsRatingAndPreviewIsReturned() throws Exception {
+        Learner learner = learner();
+        long card = card(learner, "typed");
+        String session = createSession(learner, "VI_EN");
+        mockMvc.perform(get("/api/v1/learning/sessions/" + session).cookie(learner.session()))
+                .andExpect(jsonPath("$.hangDoi[0].duKien.QUEN").value(60))
+                .andExpect(jsonPath("$.hangDoi[0].duKien.NHO").value(600))
+                .andExpect(jsonPath("$.hangDoi[0].duKien.DE").value(345600));
+
+        Map<String, Object> wrong = body("evt-" + uuid(), card, "VI_EN", "DE", 0, 1000);
+        wrong.put("cauTraLoi", "tiped");
+        submit(learner, session, wrong)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("danhGia"));
+        wrong.put("danhGia", "KHO");
+        wrong.put("cauTraLoi", "");
+        submit(learner, session, wrong).andExpect(status().isBadRequest());
+        assertThat(count("lich_su_on", learner)).isZero();
+
+        Map<String, Object> right = body("evt-" + uuid(), card, "VI_EN", "NHO", 0, 1000);
+        right.put("cauTraLoi", " " + jdbc.queryForObject("SELECT tu FROM the_tu_vung WHERE id = ?",
+                String.class, card).toUpperCase() + " ");
+        submit(learner, session, right)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.duKien.NHO").value(86400));
     }
 
     @Test

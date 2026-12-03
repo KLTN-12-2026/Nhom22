@@ -203,6 +203,8 @@ public class CardService {
                 .nguon(CardText.nullable(request.nguon()))
                 .build();
 
+        card.updateExamples(request.viDuThem());
+
         card = cards.saveAndFlush(card);
 
         Instant now = clock.instant();
@@ -345,7 +347,8 @@ public class CardService {
                                     fileId(fileLinks, VaiTroTep.ANH),
                                     fileId(fileLinks, VaiTroTep.AM_TU),
                                     fileId(fileLinks, VaiTroTep.AM_CAU),
-                                    card.getVersion()
+                                    card.getVersion(),
+                                    card.getViDuThem()
                             );
                         }
                 ));
@@ -371,6 +374,9 @@ public class CardService {
                         : request.doKho(),
                 optionalValue(request.nguon(), card.getNguon())
         );
+        if (request.viDuThem() != null) {
+            card.updateExamples(request.viDuThem());
+        }
     }
 
     private String optionalValue(

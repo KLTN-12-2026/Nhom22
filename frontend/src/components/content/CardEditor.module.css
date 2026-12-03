@@ -12,3 +12,7 @@
 .modalGrid { display: block; }
 @media (min-width: 720px) { .two { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } .even, .media { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .aiRow { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; margin-top: var(--sp-2); }
+
+.examples { display: grid; gap: var(--sp-3); justify-items: start; }
+.examples > div { width: 100%; }
+.examples .btn, .examples :global(.btn) { justify-self: start; }

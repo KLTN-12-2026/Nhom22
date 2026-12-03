@@ -65,6 +65,8 @@ public class StudySessionService {
             TrangThaiTienDo.ON_TAP
     );
 
+    private final SrsCalculator calculator = new SrsCalculator();
+
     private final Clock clock;
     private final AccountService accountService;
     private final SettingsService settingsService;
@@ -312,6 +314,14 @@ public class StudySessionService {
         return Math.max(0, tuMoiMoiNgay - daHoc);
     }
 
+    private Map<DanhGia, Long> duKien(TienDoThe row, Instant now) {
+        try {
+            return calculator.preview(row == null ? SrsState.newCard() : row.toState(), now);
+        } catch (IllegalArgumentException exception) {
+            return Map.of();
+        }
+    }
+
     private StudySessionResponse toResponse(
             Long userId,
             PhienHoc session,
@@ -329,13 +339,15 @@ public class StudySessionService {
                                 TienDoThe::getTheId, Function.identity()
                         ));
 
+        Instant now = clock.instant();
         List<StudyQueueItemResponse> hangDoi = rows.stream()
                 .map(row -> new StudyQueueItemResponse(
                         String.valueOf(row.getTheId()),
                         row.getThuTu(),
                         row.getTrangThai(),
                         TienDoResponse.of(progressByCard.get(row.getTheId())),
-                        cards.get(row.getTheId())
+                        cards.get(row.getTheId()),
+                        duKien(progressByCard.get(row.getTheId()), now)
                 ))
                 .toList();
 

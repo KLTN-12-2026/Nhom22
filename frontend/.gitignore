@@ -9,3 +9,6 @@ lint-result.json
 node_modules/
 .next/
 .DS_Store
+
+test-results/
+playwright-report/

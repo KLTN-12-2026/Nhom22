@@ -63,6 +63,7 @@ public class AccountDataEraser {
         run(u, "DELETE FROM so_diem_thuong WHERE nguoi_dung_id = :u");
         run(u, "DELETE FROM nguoi_dung_huy_hieu WHERE nguoi_dung_id = :u");
         run(u, "DELETE FROM tien_do_thu_thach WHERE nguoi_dung_id = :u");
+        run(u, "DELETE FROM dang_ky_day WHERE nguoi_dung_id = :u");
         run(u, "DELETE FROM thong_bao WHERE nguoi_dung_id = :u");
         run(u, "DELETE FROM su_dung_dich_vu WHERE nguoi_dung_id = :u");
         run(u, "DELETE FROM bo_yeu_thich WHERE nguoi_dung_id = :u");

@@ -18,6 +18,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,6 +34,7 @@ public class CopyDiffService {
             Map.entry("nghiaVi", TheTuVung::getNghiaVi),
             Map.entry("viDuEn", TheTuVung::getViDuEn),
             Map.entry("dichVi", TheTuVung::getDichVi),
+            Map.entry("viDuThem", CopyDiffService::examples),
             Map.entry("doKho", TheTuVung::getDoKho),
             Map.entry("nguon", TheTuVung::getNguon)
     );
@@ -120,6 +122,12 @@ public class CopyDiffService {
 
     private String topicName(Long id) {
         return id == null ? null : topics.findById(id).map(ChuDe::getTen).orElse(null);
+    }
+
+    private static String examples(TheTuVung card) {
+        return card.getViDuThem().stream()
+                .map(item -> item.dichVi() == null ? item.viDuEn() : item.viDuEn() + " (" + item.dichVi() + ")")
+                .collect(Collectors.joining("\n"));
     }
 
     private static String name(Enum<?> value) {

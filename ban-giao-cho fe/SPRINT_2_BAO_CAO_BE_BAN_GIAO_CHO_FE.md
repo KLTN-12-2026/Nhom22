@@ -54,6 +54,9 @@ Không có mã lỗi mới.
 
 **Sửa lỗi 03/11/2026 (lô 3 rà soát; không đổi tên field, không thêm mã lỗi):**
 - SRS `SM2-VN-2`: ở `ON_TAP`, chuỗi thành công = 1, mức Dễ cho 8 ngày (trước đây có thể chỉ 3 ngày, ngắn hơn Nhớ 6 ngày).
+- SRS `SM2-VN-3` (03/12/2026): ôn sớm thẻ `ON_TAP` còn hơn 12 giờ mới đến hạn mà chấm Khó/Nhớ/Dễ thì `tienDo` bằng `truoc` (cùng `hanOnAt`, `version`); hợp đồng không đổi. FE hiện "Ôn sớm, giữ lịch cũ".
+- **03/12/2026, trường mới (không đổi trường cũ):** `POST .../reviews` nhận `cauTraLoi` (tùy chọn, tối đa 255); `VI_EN` gõ sai mà chọn mức không được phép → 400 `VALIDATION_FAILED` field `danhGia`. `hangDoi[].duKien` và `duKien` của response review: `{QUEN,KHO,NHO,DE}` = số giây tới hạn. Nộp bài luyện có câu sai thì thẻ tương ứng được kéo hạn về ngày mai (`tienDo.version` tăng, phiên đang mở có thể gặp 409 `VERSION_CONFLICT`).
+- **03/12/2026, đợt 2:** SRS `SM2-VN-4`: bước ngắn chấm Khó/Nhớ/Dễ khi còn hơn 8 phút mới đến hạn thì `tienDo` bằng `truoc`, `laiTrongPhien=false`. `GET /learning/today` thêm `chieuGoiY` (`EN_VI`/`VI_EN`, chiều có nhiều thẻ đến hạn hơn). Thẻ thêm `viDuThem: [{viDuEn, dichVi}]` (tối đa 2; PATCH không gửi = giữ, `[]` = xóa) ở `CardResponse`, `LibraryCardResponse`, `hangDoi[].the`. `GET/PUT /me/push-subscription`, `POST /me/push-subscription/remove` (body `{endpoint}`); thiếu khóa VAPID thì `batDay=false`, PUT trả 422.
 - Mọi thời điểm trả về (`hanOnAt`, `ketThucAt`, `createdAt`…) có độ chính xác mili giây, nên response review khớp với `GET /learning/sessions/{id}`.
 - Hai tab ghi đồng thời trên hai thẻ khác nhau không còn trả 500; cùng một thẻ thì một bên nhận 409 `VERSION_CONFLICT`.
 - `phienDangDo.soChuaTraLoi` chỉ đếm thẻ còn trả lời được (bỏ thẻ/bộ đã xóa, thẻ tạm ngưng). Bằng 0 thì hiện "Xem tổng kết".
@@ -307,7 +310,7 @@ Response cùng dạng mục 5.2 (200), kể cả `cheDo`. `hangDoi` đọc từ 
 | 409 | `CONFLICT` | Phiên đã `KET_THUC`; hoặc `clientEventId` đã dùng cho lượt khác | Phiên đã kết thúc: về `/hoc`. Mã sự kiện trùng: sinh `clientEventId` mới |
 | 422 | `BUSINESS_RULE` | Thẻ không thuộc hàng đợi / đã trả lời; thẻ đã xóa hoặc tạm ngưng; hết suất từ mới hôm nay | Bỏ qua thẻ (hiện thông báo của BE), chuyển thẻ tiếp theo |
 
-**Tác dụng phụ:** tạo hoặc cập nhật `tien_do_the` (chiều của phiên), ghi `lich_su_on` (trước/sau, `SM2-VN-2`; lượt cũ `SM2-VN-1`), cộng `su_dung_hoc_ngay.so_luot_hop_le` (và `so_the_moi` nếu là thẻ mới thật, chỉ một lần cho cả hai chiều), cập nhật `phien_hoc_the`. Ngày địa phương tính theo `muiGio` của phiên. Retry cùng `clientEventId` trả 200 với kết quả đã lưu, không cộng lượt.
+**Tác dụng phụ:** tạo hoặc cập nhật `tien_do_the` (chiều của phiên), ghi `lich_su_on` (trước/sau, `SM2-VN-4`; lượt cũ `SM2-VN-2`, `SM2-VN-1`), cộng `su_dung_hoc_ngay.so_luot_hop_le` (và `so_the_moi` nếu là thẻ mới thật, chỉ một lần cho cả hai chiều), cập nhật `phien_hoc_the`. Ngày địa phương tính theo `muiGio` của phiên. Retry cùng `clientEventId` trả 200 với kết quả đã lưu, không cộng lượt.
 
 ### 5.5 B2.5 — kết thúc phiên, lịch sử, tiến độ theo bộ, tạm ngưng/đặt lại
 

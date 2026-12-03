@@ -161,6 +161,7 @@ public class AdminDeckService {
         fields.put("phienAm", card.phienAm());
         fields.put("viDuEn", card.viDuEn());
         fields.put("dichVi", card.dichVi());
+        fields.put("viDuThem", card.viDuThem());
         fields.put("doKho", card.doKho());
         fields.put("nguon", card.nguon());
         fields.put("nhanIds", card.nhanIds().stream().sorted().toList());

@@ -6,13 +6,6 @@ import { useCardCycle } from '@/hooks/useCardCycle';
 import { useMe } from '@/hooks/useMe';
 import styles from './page.module.css';
 
-const TESTIMONIALS = [
-  { name: 'Trần Minh Khang', role: 'Giảng viên luyện thi TOEIC', initials: 'MK', hue: '#3b5bdb', score: 'TOEIC 965', quote: 'Tôi giao bộ thẻ cho cả lớp, học viên tự ôn ở nhà. Lịch ôn hai chiều giúp các em nhớ cách viết chứ không chỉ nhận ra nghĩa.' },
-  { name: 'Nguyễn Hà My', role: 'Du học sinh thạc sĩ', initials: 'HM', hue: '#0c8599', score: 'IELTS 8.0', quote: 'Mỗi sáng 10 phút trên xe buýt là đủ. Từ nào hay quên thì app tự đưa lại sớm, mình không phải tự lập lịch nữa.' },
-  { name: 'Lê Quốc Bảo', role: 'Kỹ sư phần mềm', initials: 'QB', hue: '#ae3ec9', score: '1.200 từ / 3 tháng', quote: 'Xưởng thẻ AI tạo ví dụ đúng ngữ cảnh công việc. Phần thống kê nói thật: chưa đủ dữ liệu thì ghi là chưa đủ.' },
-  { name: 'Phạm Thu Trang', role: 'Nhân viên xuất nhập khẩu', initials: 'TT', hue: '#e8590c', score: 'Chuỗi 120 ngày', quote: 'Bộ TOEIC có sẵn nên bắt đầu được ngay. Phần phân biệt từ dễ nhầm như receipt và recipe là thứ mình cần nhất.' }
-];
-
 export default function HomePage() {
   const [quizState, setQuizState] = useState(null);
   const [hover, setHover] = useState(false);
@@ -64,7 +57,9 @@ export default function HomePage() {
 
                 <div className={styles.ctaRow}>
                   <Link href={me ? '/hom-nay' : '/dang-ky'} className="btn btn-primary btn-lg">{me ? 'Vào học ngay' : 'Bắt đầu học miễn phí'}</Link>
-                  <Link href="/thu-vien" className="btn btn-secondary btn-lg">Xem thư viện</Link>
+                  {me
+                    ? <Link href="/thu-vien" className="btn btn-secondary btn-lg">Xem thư viện</Link>
+                    : <Link href="/hoc-thu" className="btn btn-secondary btn-lg">Học thử 5 từ</Link>}
                 </div>
               </div>
 
@@ -118,11 +113,11 @@ export default function HomePage() {
       <section className={styles.section} style={{ background: 'var(--field)' }}>
         <div className={styles.wrap}>
           <h2>Một vòng học khép kín</h2>
-          <p className={styles.intro}>Mỗi bước dùng kết quả của bước trước. Lịch ôn, chấm bài và điểm do máy chủ tính theo quy tắc cố định, bạn xem được lý do.</p>
+          <p className={styles.intro}>Mỗi bước dùng kết quả của bước trước. Sai ở bài luyện thì từ đó quay lại sớm trong lịch ôn.</p>
           <ol className={styles.loop} role="list">
             <li><span className={styles.no}>1</span><h3>Chọn hoặc tạo bộ thẻ</h3><p>Sao chép bộ mẫu Giao tiếp, TOEIC, hoặc tự tạo và nhập từ tệp CSV.</p></li>
             <li><span className={styles.no}>2</span><h3>Học từ mới</h3><p>Lật thẻ, nghe phát âm, xem ví dụ. Số từ mới mỗi ngày do bạn đặt.</p></li>
-            <li><span className={styles.no}>3</span><h3>Ôn đúng lúc</h3><p>Tự đánh giá Quên, Khó, Nhớ, Dễ. Từ hay quên quay lại sớm, từ đã chắc giãn dần.</p></li>
+            <li><span className={styles.no}>3</span><h3>Ôn đúng lúc</h3><p>Chiều Việt → Anh bạn phải gõ từ, gõ sai thì không được tính là đã nhớ. Từ hay quên quay lại sớm, từ đã chắc giãn dần.</p></li>
             <li><span className={styles.no}>4</span><h3>Luyện kỹ năng</h3><p>Chọn nghĩa, nghe viết, điền chỗ trống, phân biệt từ dễ nhầm.</p></li>
             <li><span className={styles.no}>5</span><h3>Xem tiến độ</h3><p>Thống kê từ dữ liệu thật; chưa đủ dữ liệu thì hiện là chưa đủ, không đoán.</p></li>
           </ol>
@@ -132,7 +127,7 @@ export default function HomePage() {
       <section className={styles.section}>
         <div className={styles.wrap}>
           <h2>Mỗi mặt thẻ là một câu hỏi</h2>
-          <p className={styles.intro}>Ví dụ với từ <em>recipe</em>, nếu bạn học tốt mặt nghe (Anh → Việt) nhưng lại hay viết sai (Việt → Anh), mặt Việt → Anh sẽ hiển thị thường xuyên hơn để bạn tập trung luyện tập chỗ yếu.</p>
+          <p className={styles.intro}>Ví dụ với từ <em>recipe</em>, bạn có thể nhớ nghĩa rất chắc nhưng vẫn viết sai. Hai chiều có lịch riêng: trả lời sai ở bài luyện thì chiều đó được hỏi lại vào ngày mai, chiều kia giữ nguyên.</p>
           <div className={styles.schedGrid}>
             <div className={styles.sched}>
               <div className={styles.schedHead}>
@@ -140,9 +135,9 @@ export default function HomePage() {
                 <span className="badge badge-success">Nhớ chắc</span>
               </div>
               <table>
-                <caption>Bạn thường chọn đúng nghĩa ngay lập tức. Câu này sẽ giãn ra 2 tuần mới hỏi lại.</caption>
-                <thead><tr><th>Điểm máy chấm</th><th>Lần học trước</th><th>Lần ôn tới</th></tr></thead>
-                <tbody><tr><td>100/100</td><td>Hôm qua</td><td className={styles.when}>25/11</td></tr></tbody>
+                <caption>Ví dụ: bạn nhớ đúng nghĩa nhiều lần liền, lịch ôn giãn ra 2 tuần.</caption>
+                <thead><tr><th>Câu trả lời gần nhất</th><th>Lần học trước</th><th>Lần ôn tới</th></tr></thead>
+                <tbody><tr><td>Đúng</td><td>Hôm qua</td><td className={styles.when}>Sau 2 tuần</td></tr></tbody>
               </table>
             </div>
             <div className={styles.sched}>
@@ -151,33 +146,12 @@ export default function HomePage() {
                 <span className="badge badge-warning">Hay quên</span>
               </div>
               <table>
-                <caption>Bạn bị nhầm với receipt hoặc viết sai chính tả. Câu này sẽ hỏi lại vào ngày mai.</caption>
-                <thead><tr><th>Điểm máy chấm</th><th>Lần học trước</th><th>Lần ôn tới</th></tr></thead>
-                <tbody><tr><td>32/100</td><td>Hôm nay</td><td className={styles.when}>Ngày mai</td></tr></tbody>
+                <caption>Ví dụ: bạn nhầm với receipt khi gõ từ, lịch ôn kéo về ngày mai.</caption>
+                <thead><tr><th>Câu trả lời gần nhất</th><th>Lần học trước</th><th>Lần ôn tới</th></tr></thead>
+                <tbody><tr><td>Gõ “receipt”</td><td>Hôm nay</td><td className={styles.when}>Ngày mai</td></tr></tbody>
               </table>
             </div>
           </div>
-        </div>
-      </section>
-
-      <section className={`${styles.section} ${styles.voices}`} aria-labelledby="voices-title">
-        <div className={styles.wrap}>
-          <div className={styles.voicesHead}>
-            <h2 id="voices-title">Người học nói gì</h2>
-            <span className={styles.demoStamp}>Nhận xét minh hoạ · dữ liệu demo</span>
-          </div>
-          <ul className={styles.voiceGrid} role="list">
-            {TESTIMONIALS.map(item => (
-              <li key={item.name} className={styles.voice} style={{ '--hue': item.hue }}>
-                <span className={styles.voiceScore}>{item.score}</span>
-                <blockquote><p>{item.quote}</p></blockquote>
-                <div className={styles.voiceWho}>
-                  <span className={styles.voiceAvatar} aria-hidden="true">{item.initials}</span>
-                  <span><strong>{item.name}</strong><small>{item.role}</small></span>
-                </div>
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
 
@@ -185,7 +159,7 @@ export default function HomePage() {
         <div className={styles.wrap}>
           <h2>Bắt đầu từ số 0</h2>
           <p>Tạo tài khoản bằng email của bạn và xác thực qua liên kết trong thư để lưu thiết lập học và quản lý bộ thẻ.</p>
-          <div><Link href={me ? '/hom-nay' : '/dang-ky'} className={`btn btn-lg ${styles.btnOnDark}`}>{me ? 'Vào học ngay' : 'Tạo tài khoản học thử'}</Link></div>
+          <div><Link href={me ? '/hom-nay' : '/hoc-thu'} className={`btn btn-lg ${styles.btnOnDark}`}>{me ? 'Vào học ngay' : 'Học thử không cần tài khoản'}</Link></div>
         </div>
       </section>
     </>

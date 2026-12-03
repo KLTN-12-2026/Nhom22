@@ -21,7 +21,7 @@ import { EXPLAIN_PATH, explanationCard, explanationResult } from '@/components/a
 import styles from './CardEditor.module.css';
 
 const IPA = ['ə', 'ɪ', 'iː', 'æ', 'ʌ', 'ɑː', 'ɒ', 'ɔː', 'ʊ', 'uː', 'ɜː', 'eɪ', 'aɪ', 'ɔɪ', 'aʊ', 'oʊ', 'θ', 'ð', 'ʃ', 'ʒ', 'tʃ', 'dʒ', 'ŋ', 'ˈ', 'ˌ', 'ː'];
-const EMPTY = { tu: '', tuLoai: '', nghiaVi: '', phienAm: '', viDuEn: '', dichVi: '', doKho: 2, nguon: '', nhanIds: [], anhId: '', amTuId: '', amCauId: '' };
+const EMPTY = { tu: '', tuLoai: '', nghiaVi: '', phienAm: '', viDuEn: '', dichVi: '', doKho: 2, nguon: '', nhanIds: [], viDuThem: [], anhId: '', amTuId: '', amCauId: '' };
 
 export function CardEditor({ deckId, initial, onSaved, onCancel, modal = false, onPending, heading }) {
   const client = useQueryClient();
@@ -88,6 +88,18 @@ export function CardEditor({ deckId, initial, onSaved, onCancel, modal = false, 
         <div className="field"><label className="field-label" htmlFor="card-phienAm">Phiên âm IPA</label><input ref={ipa} id="card-phienAm" className="input en" maxLength={100} value={values.phienAm} onChange={event => change('phienAm', event.target.value)} /><div className={styles.ipaKeys} aria-label="Chèn ký hiệu IPA">{IPA.map(char => <button type="button" key={char} aria-label={`Chèn ${char}`} onClick={() => insertIpa(char)}>{char}</button>)}</div>{errorFor('phienAm') && <p className="field-error">{errorFor('phienAm')}</p>}</div>
         {field('nghiaVi', 'Nghĩa tiếng Việt', 500, true, true)}
         <div className={`${styles.two} ${styles.even}`}>{field('viDuEn', 'Câu ví dụ tiếng Anh', 300, true, false, true)}{field('dichVi', 'Bản dịch ví dụ', 300, true)}</div>
+        <div className={styles.examples}>
+          {values.viDuThem.map((item, index) => {
+            const set = (key, value) => change('viDuThem', values.viDuThem.map((row, at) => (at === index ? { ...row, [key]: value } : row)));
+            return <div key={index} className={`${styles.two} ${styles.even}`}>
+              <div className="field"><label className="field-label" htmlFor={`example-en-${index}`}>Ví dụ thêm {index + 1}</label><textarea id={`example-en-${index}`} className="textarea en" lang="en" rows={2} maxLength={300} value={item.viDuEn || ''} onChange={event => set('viDuEn', event.target.value)} /></div>
+              <div className="field"><label className="field-label" htmlFor={`example-vi-${index}`}>Bản dịch<span className="optional">Không bắt buộc</span></label><textarea id={`example-vi-${index}`} className="textarea" rows={2} maxLength={300} value={item.dichVi || ''} onChange={event => set('dichVi', event.target.value)} /></div>
+              <button type="button" className="btn btn-quiet btn-sm" onClick={() => change('viDuThem', values.viDuThem.filter((_, at) => at !== index))}><Icon name="x" />Bỏ ví dụ thêm {index + 1}</button>
+            </div>;
+          })}
+          {errorFor('viDuThem') && <p className="field-error" role="alert">{errorFor('viDuThem')}</p>}
+          {values.viDuThem.length < 2 && <button type="button" className="btn btn-secondary btn-sm" onClick={() => change('viDuThem', [...values.viDuThem, { viDuEn: '', dichVi: '' }])}><Icon name="plus" />Thêm câu ví dụ</button>}
+        </div>
         <fieldset className="fieldset field"><legend>Độ khó theo bạn</legend><div className="row">{['Dễ', 'Vừa', 'Khó', 'Rất khó', 'Thử thách'].map((label, index) => <label key={label} className="choice"><input type="radio" name="doKho" value={index + 1} checked={values.doKho === index + 1} onChange={() => change('doKho', index + 1)} /><span className="bubble" aria-hidden="true">{index + 1}</span><span>{label}</span></label>)}</div></fieldset>
         {field('nguon', 'Nguồn nội dung', 500, true)}
         <fieldset className="fieldset field"><legend>Nhãn</legend>{tags.isPending ? <p role="status">Đang tải nhãn…</p> : tags.error ? <ErrorState description={tags.error.message} onRetry={tags.refetch} /> : tags.data?.length === 0 ? <p className="muted">Chưa có nhãn để chọn.</p> : <div className="choice-grid cols-3">{tags.data?.map(tag => <label className="choice" key={tag.id}><input type="checkbox" checked={values.nhanIds.includes(tag.id)} onChange={event => change('nhanIds', event.target.checked ? [...values.nhanIds, tag.id] : values.nhanIds.filter(id => id !== tag.id))} /><span className="bubble box" aria-hidden="true"><Icon name="check" className="box-check" /></span><span>{tag.ten}</span></label>)}</div>}</fieldset>

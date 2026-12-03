@@ -23,8 +23,6 @@
   .rate-help ul { list-style: none; margin: 0 0 var(--sp-2); padding: 0; display: grid; gap: 4px; font-size: var(--fs-small); color: var(--ink-2); }
   .bar-stamps { display: flex; align-items: center; gap: var(--sp-2); }
   .sync-btn { min-height: 32px; padding: 0 10px; font-size: 0.875rem; }
-  .wait { display: grid; justify-items: center; gap: var(--sp-3); text-align: center; padding: var(--sp-7) var(--sp-3); }
-  .wait .tally-n { font-size: 2.5rem; }
   .key-help { margin-top: var(--sp-4); font-size: var(--fs-small); color: var(--ink-2); }
   .key-help summary { cursor: pointer; min-height: var(--tap); display: inline-flex; align-items: center; gap: var(--sp-2); color: var(--primary); font-weight: 600; }
   .key-help ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
@@ -94,13 +92,6 @@
             </div>
           </div>
         </article>
-
-        <section class="sheet wait" id="wait" hidden aria-labelledby="wait-title">
-          <h2 id="wait-title">Thẻ tiếp theo chưa đến giờ ôn</h2>
-          <p><span class="tally-n" id="wait-n">0</span><span id="wait-unit">giây</span></p>
-          <p class="muted" id="wait-text">Các thẻ vừa học lại cần nghỉ ngắn trước khi gặp lại. Bạn có thể đợi hoặc kết thúc phiên ngay.</p>
-          <button type="button" class="btn btn-primary" id="finish-now">Kết thúc phiên</button>
-        </section>
 
         <details class="key-help">
           <summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="1.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>Phím tắt</summary>
@@ -201,17 +192,15 @@
     $("flash-note").hidden = !timeUp;
     if (timeUp) $("flash-note-text").textContent = "Đã hết " + S.quyThoiGian + " phút. Chấm nốt thẻ này rồi phiên sẽ kết thúc.";
     const list = waiting();
-    cur = list.find(dueNow) || null;
+    const early = Date.parse(S.hetGioAt || "") <= Date.now() ? null : list.slice().sort((a, b) => Date.parse(a.tienDo.hanOnAt) - Date.parse(b.tienDo.hanOnAt))[0];
+    cur = list.find(dueNow) || early || null;
     progress();
     if (!cur) {
       $("card").hidden = true;
-      if (!list.length || timeUp) { if (pending.length) { $("wait").hidden = true; setSync("pending"); return; } finish(); return; }
-      const next = list.map((h) => Date.parse(h.tienDo.hanOnAt)).sort((a, b) => a - b)[0];
-      $("wait").hidden = false;
-      tickWait(next);
+      if (pending.length) { setSync("pending"); return; }
+      finish();
       return;
     }
-    $("wait").hidden = true;
     $("card").hidden = false;
     flipped = false;
     shownAt = performance.now();
@@ -224,19 +213,6 @@
     $("flip").hidden = false;
     $("rating").hidden = true;
     $("flip").focus({ preventScroll: true });
-  }
-
-  let waitTimer;
-  function tickWait(at) {
-    clearInterval(waitTimer);
-    const tick = () => {
-      const s = Math.max(0, Math.round((at - Date.now()) / 1000));
-      $("wait-n").textContent = s >= 60 ? Math.ceil(s / 60) : s;
-      $("wait-unit").textContent = s >= 60 ? " phút nữa" : " giây nữa";
-      if (s <= 0) { clearInterval(waitTimer); show(); }
-    };
-    tick();
-    waitTimer = setInterval(tick, 1000);
   }
 
   function flip() {
@@ -351,7 +327,6 @@
     const ok = await VL.confirm({ title: "Kết thúc phiên học?", message: "Các thẻ đã chấm vẫn được lưu. Thẻ chưa chấm sẽ quay lại ở phiên sau.", confirmText: "Kết thúc phiên" });
     if (ok) finish();
   });
-  $("finish-now").addEventListener("click", finish);
   $("flip").addEventListener("click", flip);
   document.querySelectorAll(".rate").forEach((b) => b.addEventListener("click", () => rate(b.dataset.rate)));
   document.getElementById("card").addEventListener("click", async (e) => {

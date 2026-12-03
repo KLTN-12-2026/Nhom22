@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
@@ -32,8 +33,13 @@ function rowText(key, p) {
 }
 
 export default function ThanhToanGoiPage() {
+  return <Suspense fallback={<p className="page" role="status">Đang tải gói…</p>}><ThanhToanGoiContent /></Suspense>;
+}
+
+function ThanhToanGoiContent() {
   const client = useQueryClient();
-  const [selected, setSelected] = useState(null);
+  const wanted = useSearchParams().get('goi');
+  const [selected, setSelected] = useState(wanted && wanted !== 'FREE' ? wanted : null);
   const [pick, setPick] = useState(null);
   const [cycle, setCycle] = useState('NAM');
   const [code, setCode] = useState('');
@@ -52,10 +58,6 @@ export default function ThanhToanGoiPage() {
     queryFn: () => apiFetch('/api/v1/billing/quotes', { method: 'POST', body: JSON.stringify({ goiMa: selected, chuKy: cycle, maKhuyenMai: appliedCode || null }) }),
   });
 
-  useEffect(() => {
-    const wanted = new URLSearchParams(window.location.search).get('goi');
-    if (wanted && wanted !== 'FREE') setSelected(wanted);
-  }, []);
 
   const plans = [...(plansQuery.data || [])].sort((a, b) => a.giaThang - b.giaThang);
   const current = currentQuery.data;
