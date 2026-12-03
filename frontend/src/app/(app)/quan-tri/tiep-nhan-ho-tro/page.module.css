@@ -21,7 +21,7 @@
 .chip { max-width: 100%; }
 .chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ticketCell { min-width: 11rem; overflow-wrap: anywhere; }
-.ticketTitle { padding: 0; border: 0; background: none; text-align: start; font-weight: 650; overflow-wrap: anywhere; }
+.ticketTitle { min-width: var(--tap); padding: 0; border: 0; background: none; text-align: start; font-weight: 650; overflow-wrap: anywhere; }
 .ticketMeta { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-2); margin-top: var(--sp-1); }
 .footer { display: flex; align-items: flex-start; gap: var(--sp-2); }
 

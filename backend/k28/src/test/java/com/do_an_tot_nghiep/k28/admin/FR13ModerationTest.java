@@ -204,8 +204,9 @@ class FR13ModerationTest extends AbstractIntegrationTest {
 
     private String deck(Actor owner, String quyenTruyCap) throws Exception {
         String deckId = id(send(owner, post("/api/v1/decks"), Map.of("ten", "Bộ báo cáo", "trinhDo", "CO_BAN",
-                "quyenTruyCap", quyenTruyCap)).andExpect(status().isCreated()));
+                "quyenTruyCap", "RIENG_TU")).andExpect(status().isCreated()));
         if ("CONG_KHAI".equals(quyenTruyCap)) {
+            jdbc.update("UPDATE bo_the SET quyen_truy_cap = 'CONG_KHAI' WHERE id = ?", Long.valueOf(deckId));
             card(owner, deckId, "receipt");
         }
         return deckId;

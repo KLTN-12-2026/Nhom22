@@ -1,0 +1,25 @@
+.page { max-width: 1000px; margin: 0 auto; }
+.head { display: grid; gap: var(--sp-2); margin-bottom: var(--sp-5); }
+.headTop { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.back { margin-left: calc(var(--sp-3) * -1); }
+.head h1 { margin: 0; font-size: var(--fs-h1); }
+.head p { margin: 0; color: var(--ink-2); }
+.count { color: var(--ink-2); font-size: var(--fs-small); }
+.filter { max-width: 20rem; margin-bottom: var(--sp-5); }
+.state { padding: var(--sp-7) var(--sp-4); text-align: center; }
+.list { display: grid; gap: var(--sp-3); margin: 0 0 var(--sp-4); padding: 0; list-style: none; }
+.item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--sp-3); padding: var(--sp-4); border: var(--rule) solid var(--line); border-radius: var(--radius-card); }
+.index { color: var(--ink-3); font-size: var(--fs-lead); font-weight: 700; }
+.body { min-width: 0; display: grid; gap: var(--sp-1); overflow-wrap: anywhere; }
+.type { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--primary-strong); font-size: var(--fs-lead); font-weight: 700; text-decoration: none; }
+.type:hover { text-decoration: underline; }
+.meta { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); color: var(--ink-2); font-size: var(--fs-small); }
+.badge { padding: 0 8px; border: var(--rule) solid var(--line); border-radius: 4px; background: var(--sunk); font-weight: 700; }
+.bad { color: var(--danger); }
+.good { display: inline-flex; align-items: center; gap: 4px; color: var(--secondary-text); font-weight: 700; }
+.score { display: grid; justify-items: end; align-content: start; font-variant-numeric: tabular-nums; }
+.score strong { font-size: 1.5rem; }
+.score span { color: var(--ink-2); font-size: var(--fs-small); font-weight: 600; }
+.empty { display: grid; justify-items: center; gap: var(--sp-3); padding: var(--sp-7) var(--sp-4); border-radius: var(--radius-card); background: var(--sunk); text-align: center; }
+.empty h2 { margin: 0; font-size: var(--fs-h3); }
+.empty p { margin: 0; color: var(--ink-2); }

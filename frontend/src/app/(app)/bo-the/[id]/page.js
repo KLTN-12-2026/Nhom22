@@ -143,6 +143,6 @@ export default function DeckDetailPage() {
       <h2 className="panel-title">Thông tin bộ thẻ</h2>
       <dl className="kv"><dt>Chủ đề</dt><dd>{topics.find(t => t.id === deck.chuDeId)?.ten || 'Chưa chọn'}</dd>
       <dt>Trình độ</dt><dd>{LEVEL[deck.trinhDo]}</dd><dt>Mục tiêu</dt><dd>{deck.mucTieu === 'TOEIC' ? 'TOEIC' : deck.mucTieu === 'GIAO_TIEP' ? 'Giao tiếp' : 'Chưa chọn'}</dd><dt>Cập nhật</dt><dd>{new Date(deck.updatedAt).toLocaleDateString('vi-VN')}</dd></dl>
-    </section>{deck.banSao && <PublishRequestPanel deck={deck} />}</aside>
+    </section>{(deck.banSao || deck.quyenTruyCap !== 'CONG_KHAI' || deck.yeuCauCongKhai) && <PublishRequestPanel deck={deck} isAdmin={!!me?.vaiTro?.includes('ADMIN')} />}</aside>
   </div>;
 }

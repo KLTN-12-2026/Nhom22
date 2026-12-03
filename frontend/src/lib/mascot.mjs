@@ -18,6 +18,10 @@ export function mucSuggest({ text, mood = 'wave', ttl = 12000, topic, priority =
   emit({ type: 'say', text, mood, ttl, topic, priority, actions, once });
 }
 
+export function mucOpen() {
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(MUC_EVENT, { detail: { type: 'open' } }));
+}
+
 export function mucMood(mood) {
   emit({ type: 'mood', mood });
 }
@@ -165,6 +169,10 @@ export function skinVoice(id) {
 
 export function skinLabel(id) {
   return MUC_SKINS.find(skin => skin.id === id)?.label || 'Mực gốc';
+}
+
+export function greetsOn(pathname) {
+  return pathname === '/hom-nay';
 }
 
 export function todayLine(plan, name = DEFAULT_NAME) {

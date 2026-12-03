@@ -183,7 +183,10 @@
 .app-menu-who > span:last-child { min-width: 0; display: grid; }
 .app-menu-who strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-small); }
 .app-menu-who small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-3); font-size: 12px; }
-.app-menu-out { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: var(--danger); font: inherit; font-weight: 600; cursor: pointer; }
+.app-menu-muc { display: flex; align-items: center; gap: 12px; min-height: var(--tap); padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+.app-menu-muc:hover { background: var(--primary-tint); }
+.app-menu-muc:focus-visible { outline: none; box-shadow: var(--focus); }
+.app-menu-out { display: flex; align-items: center; gap: 12px; min-height: var(--tap); padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: var(--danger); font: inherit; font-weight: 600; cursor: pointer; }
 .app-menu-out .icon { width: 20px; height: 20px; }
 .app-menu-out:hover { background: color-mix(in srgb, var(--danger) 8%, transparent); }
 .app-menu-out:focus-visible { outline: none; box-shadow: var(--focus); }
@@ -213,3 +216,8 @@
 
 .notice.study-error { flex-wrap: wrap; }
 .notice.study-error > .btn { flex: 0 0 auto; white-space: nowrap; }
+
+@media (max-width: 1023px) {
+  .cta-dock { position: sticky; bottom: calc(4.25rem + env(safe-area-inset-bottom)); z-index: 20; padding-block: var(--sp-3); background: var(--sheet); border-top: var(--rule) solid var(--line); }
+}
+input[type="file"] { min-height: var(--tap); }

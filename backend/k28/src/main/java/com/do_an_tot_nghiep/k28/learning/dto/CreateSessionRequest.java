@@ -1,5 +1,6 @@
 package com.do_an_tot_nghiep.k28.learning.dto;
 
+import com.do_an_tot_nghiep.k28.learning.entity.enums.ThuTuTuMoi;
 import com.do_an_tot_nghiep.k28.learning.entity.enums.CheDoPhien;
 import com.do_an_tot_nghiep.k28.learning.entity.enums.ChieuHoc;
 import jakarta.validation.constraints.DecimalMax;
@@ -21,11 +22,27 @@ public record CreateSessionRequest(
         @Pattern(regexp = "THUONG|CUU_LICH", message = "Chế độ học phải là THUONG hoặc CUU_LICH")
         String cheDo,
 
-        Boolean hocTuDo
+        Boolean hocTuDo,
+
+        @Pattern(regexp = "THEO_TRINH_DO|THEO_BO|KHO_TRUOC", message = "Thứ tự từ mới không hợp lệ")
+        String thuTuTuMoi
 ) {
 
     public CreateSessionRequest(String boTheId, ChieuHoc chieuHoc, Integer quyThoiGian, String cheDo) {
         this(boTheId, chieuHoc, quyThoiGian, cheDo, null);
+    }
+
+    public CreateSessionRequest(
+            String boTheId, ChieuHoc chieuHoc, Integer quyThoiGian, String cheDo, Boolean hocTuDo
+    ) {
+        this(boTheId, chieuHoc, quyThoiGian, cheDo, hocTuDo, null);
+    }
+
+    public ThuTuTuMoi newCardOrder() {
+        if (boTheId == null || thuTuTuMoi == null) {
+            return ThuTuTuMoi.THEO_TRINH_DO;
+        }
+        return ThuTuTuMoi.valueOf(thuTuTuMoi);
     }
 
     public CheDoPhien mode() {

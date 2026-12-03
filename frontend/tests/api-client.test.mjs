@@ -121,3 +121,8 @@ test('network failures become status 0 errors', async () => {
   globalThis.fetch = async () => { throw new TypeError('Failed to fetch'); };
   await assert.rejects(apiFetch('/api/v1/me'), error => error instanceof ApiError && error.status === 0 && error.code === undefined);
 });
+test('error message ends its sentence before the error code', () => {
+  assert.equal(new ApiError(400, { message: 'Liên kết đã hết hạn', traceId: 't1' }).message, 'Liên kết đã hết hạn. Mã lỗi: t1');
+  assert.equal(new ApiError(400, { message: 'Hết hạn.', traceId: 't2' }).message, 'Hết hạn. Mã lỗi: t2');
+  assert.equal(new ApiError(400, { message: 'Hết hạn' }).message, 'Hết hạn');
+});

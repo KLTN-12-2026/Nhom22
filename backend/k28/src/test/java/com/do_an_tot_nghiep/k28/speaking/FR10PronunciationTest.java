@@ -287,7 +287,8 @@ class FR10PronunciationTest extends AbstractIntegrationTest {
         MvcResult deck = send(session, "/api/v1/decks", Map.of(
                 "ten", "Speech deck " + UUID.randomUUID(),
                 "trinhDo", "CO_BAN",
-                "quyenTruyCap", quyenTruyCap)).andExpect(status().isCreated()).andReturn();
+                "quyenTruyCap", "RIENG_TU")).andExpect(status().isCreated()).andReturn();
+        jdbc.update("UPDATE bo_the SET quyen_truy_cap = ? WHERE id = ?", quyenTruyCap, Long.valueOf(idOf(deck)));
         return new Learner(userId, session, idOf(deck));
     }
 

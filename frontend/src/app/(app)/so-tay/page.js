@@ -155,9 +155,9 @@ function NotebookContent() {
 
         <div className={styles.toolbarRow}>
           <p className="small muted">{totalCount > 0 ? 'Bài luyện gồm 10 câu lấy từ các từ trong sổ.' : 'Sổ tay chưa có từ nào để luyện.'}</p>
-          <button type="button" className="btn btn-accent btn-lg" id="practice" onClick={startPracticeNotebook} disabled={!totalCount || practiceMutation.isPending} aria-busy={practiceMutation.isPending}>
+          {totalCount > 0 && <button type="button" className="btn btn-accent btn-lg" id="practice" onClick={startPracticeNotebook} disabled={!totalCount || practiceMutation.isPending} aria-busy={practiceMutation.isPending}>
             <Icon name="practice" />{practiceMutation.isPending ? 'Đang tạo bài…' : 'Luyện các từ trong sổ tay'}
-          </button>
+          </button>}
         </div>
 
         {actionError && <p className="notice notice-danger" role="alert">{actionError}</p>}

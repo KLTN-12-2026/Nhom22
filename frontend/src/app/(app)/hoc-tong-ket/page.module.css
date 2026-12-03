@@ -1,0 +1,40 @@
+.state { padding: var(--sp-7) var(--sp-4); text-align: center; }
+.head { display: grid; gap: var(--sp-2); margin-bottom: var(--sp-5); }
+.head h1 { margin: 0; font-size: var(--fs-h1); }
+.head p { margin: 0; color: var(--ink-2); }
+.kicker { display: flex; flex-wrap: wrap; gap: var(--sp-2); color: var(--ink-2); font-size: var(--fs-small); }
+.row { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+.error { margin-top: var(--sp-4); }
+.metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); margin: 0 0 var(--sp-6); }
+.metric { display: grid; align-content: start; gap: var(--sp-1); padding: var(--sp-4); border: var(--rule) solid var(--line); border-radius: var(--radius-card); }
+.metric dt { color: var(--ink-2); font-size: var(--fs-small); }
+.metric dd { margin: 0; font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.metric small { color: var(--ink-2); font-size: var(--fs-body); font-weight: 400; }
+.section { display: grid; gap: var(--sp-4); margin-bottom: var(--sp-6); }
+.section h2 { margin: 0; font-size: var(--fs-h3); }
+.rates { display: grid; gap: var(--sp-3); }
+.rate { display: grid; grid-template-columns: 4rem minmax(0, 1fr) 2rem; gap: var(--sp-3); align-items: center; font-weight: 700; }
+.rate > :last-child { text-align: right; }
+.bar { height: 8px; overflow: hidden; border-radius: 4px; background: var(--line); }
+.bar span { display: block; width: calc(var(--v) * 100%); height: 100%; background: var(--primary-fill); }
+.list { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.hard { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); padding: var(--sp-3); border: var(--rule) solid var(--line); border-radius: var(--radius-control); }
+.next { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3) var(--sp-1); border-bottom: var(--rule) dashed var(--line-2); }
+.no { color: var(--ink-3); font-weight: 700; }
+.word { flex: 1; min-width: 0; display: grid; overflow-wrap: anywhere; }
+.word strong { font-family: var(--font-word); font-size: 1.15rem; }
+.word span { color: var(--ink-2); font-size: var(--fs-small); }
+.next .word span { color: var(--primary); font-size: var(--fs-caption); }
+.when { font-size: var(--fs-small); font-weight: 700; }
+.marks { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
+.mark { padding: 4px 8px; border-radius: 4px; background: var(--sunk); font-size: var(--fs-caption); font-weight: 700; }
+.none { color: var(--ink-2); font-style: italic; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--sp-3); padding-top: var(--sp-4); border-top: var(--rule-strong) solid var(--line); }
+.side { display: grid; align-content: start; gap: var(--sp-5); }
+.panel { display: grid; gap: var(--sp-3); padding: var(--sp-5); border: var(--rule) solid var(--line); border-radius: var(--radius-card); background: var(--field); }
+.panel h2 { margin: 0; font-size: var(--fs-h3); }
+.panel p { margin: 0; color: var(--ink-2); font-size: var(--fs-small); }
+.streak { display: flex; align-items: baseline; gap: var(--sp-2); color: var(--primary-strong); font-weight: 600; }
+.streak span:first-child { display: inline-block; font-size: 2.5rem; font-weight: 700; }
+@media (max-width: 639px) { .actions > :global(.btn) { flex: 1 1 100%; } }
+@media (max-width: 639px) { .kicker { max-width: calc(100% - 9.5rem); } }

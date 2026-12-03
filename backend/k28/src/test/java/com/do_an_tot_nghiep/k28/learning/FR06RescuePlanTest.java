@@ -93,6 +93,8 @@ class FR06RescuePlanTest extends AbstractIntegrationTest {
     @Autowired
     StreakService streakService;
     @Autowired
+    com.do_an_tot_nghiep.k28.learning.service.LevelSuggestionService levelSuggestions;
+    @Autowired
     RealtimeService realtime;
 
     @Test
@@ -294,7 +296,7 @@ class FR06RescuePlanTest extends AbstractIntegrationTest {
     private TodayPlanResponse planAt(String instant, Learner learner, String phut, String giuTuMoi) {
         Clock fixed = Clock.fixed(Instant.parse(instant), ZoneOffset.UTC);
         return new LearningPlanService(fixed, accountService, settingsService, progress, usage,
-                sessions, queue, studyTime, streakService)
+                sessions, queue, studyTime, streakService, levelSuggestions)
                 .today(learner.id(), new TodayQuery(phut, giuTuMoi));
     }
 

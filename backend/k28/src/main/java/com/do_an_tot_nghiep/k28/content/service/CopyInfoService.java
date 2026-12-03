@@ -83,7 +83,7 @@ public class CopyInfoService {
     }
 
     public Map<Long, DeckPublishStatusResponse> statuses(Collection<BoThe> copies) {
-        List<Long> ids = copies.stream().filter(deck -> deck.getBoNguonId() != null).map(BoThe::getId).toList();
+        List<Long> ids = copies.stream().map(BoThe::getId).toList();
         if (ids.isEmpty()) {
             return Map.of();
         }

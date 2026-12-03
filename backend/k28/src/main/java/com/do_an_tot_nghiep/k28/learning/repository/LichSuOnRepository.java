@@ -1,5 +1,6 @@
 package com.do_an_tot_nghiep.k28.learning.repository;
 
+import com.do_an_tot_nghiep.k28.learning.entity.enums.DanhGia;
 import com.do_an_tot_nghiep.k28.learning.entity.LichSuOn;
 import com.do_an_tot_nghiep.k28.learning.entity.enums.ChieuHoc;
 import java.time.Instant;
@@ -117,5 +118,15 @@ public interface LichSuOnRepository extends JpaRepository<LichSuOn, Long> {
             @Param("cauTraLoi") String cauTraLoi,
             @Param("tuNhanDung") boolean tuNhanDung,
             @Param("now") Instant now
+    );
+
+    @Query("select count(l) from LichSuOn l where l.nguoiDungId = :userId and l.createdAt >= :since")
+    long countSince(@Param("userId") Long userId, @Param("since") Instant since);
+
+    @Query("select count(l) from LichSuOn l where l.nguoiDungId = :userId and l.createdAt >= :since and l.danhGia = :danhGia")
+    long countRatedSince(
+            @Param("userId") Long userId,
+            @Param("since") Instant since,
+            @Param("danhGia") DanhGia danhGia
     );
 }

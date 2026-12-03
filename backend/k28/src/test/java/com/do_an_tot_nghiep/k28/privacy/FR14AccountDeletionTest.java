@@ -48,8 +48,7 @@ class FR14AccountDeletionTest extends AbstractIntegrationTest {
         String privateCard = card(author, privateDeck, "invoice");
         String publicDeck = deck(author, "Bộ chia sẻ");
         card(author, publicDeck, "receipt");
-        send(author, patch("/api/v1/decks/" + publicDeck), Map.of("quyenTruyCap", "CONG_KHAI", "version", 0))
-                .andExpect(status().isOk());
+        jdbc.update("UPDATE bo_the SET quyen_truy_cap = 'CONG_KHAI' WHERE id = ?", Long.valueOf(publicDeck));
         String copy = body(mockMvc.perform(post("/api/v1/decks/" + publicDeck + "/copy").cookie(other.session())
                         .with(xsrf()).header("Idempotency-Key", UUID.randomUUID().toString()))
                 .andExpect(status().isCreated())).get("id").asString();

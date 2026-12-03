@@ -1,5 +1,8 @@
 package com.do_an_tot_nghiep.k28.account.service;
 
+import com.do_an_tot_nghiep.k28.account.entity.enums.TrinhDo;
+import com.do_an_tot_nghiep.k28.account.dto.LevelState;
+import java.time.Clock;
 import com.do_an_tot_nghiep.k28.account.dto.LearningSettingsRequest;
 import com.do_an_tot_nghiep.k28.account.dto.LearningSettingsResponse;
 import com.do_an_tot_nghiep.k28.account.dto.NotificationSettingsRequest;
@@ -39,6 +42,7 @@ public class SettingsService {
     private final SettingsMapper settingsMapper;
     private final AccountService accountService;
     private final TopicService topicService;
+    private final Clock clock;
 
     @Transactional
     public UserResponse updateProfile(Long userId, UpdateProfileRequest request) {
@@ -64,6 +68,7 @@ public class SettingsService {
         List<Long> topicIds =
                 topicService.validateSelectedTopics(request.chuDeIds());
 
+        hoSo.changeLevel(request.trinhDo(), clock.instant());
         hoSo.updateLearning(
                 request.trinhDo(),
                 request.mucTieu(),
@@ -73,6 +78,29 @@ public class SettingsService {
         hoSo.replaceTopics(topicIds);
 
         return settingsMapper.toResponse(profiles.saveAndFlush(hoSo));
+    }
+
+    @Transactional
+    public LevelState levelState(Long userId) {
+        return levelOf(profileOf(userId));
+    }
+
+    @Transactional
+    public LevelState changeLevel(Long userId, TrinhDo trinhDo) {
+        HoSoHocTap hoSo = profileOf(userId);
+        hoSo.changeLevel(trinhDo, clock.instant());
+        return levelOf(profiles.saveAndFlush(hoSo));
+    }
+
+    @Transactional
+    public LevelState declineLevelSuggestion(Long userId) {
+        HoSoHocTap hoSo = profileOf(userId);
+        hoSo.declineLevelSuggestion(clock.instant());
+        return levelOf(profiles.saveAndFlush(hoSo));
+    }
+
+    private static LevelState levelOf(HoSoHocTap hoSo) {
+        return new LevelState(hoSo.getTrinhDo(), hoSo.getTrinhDoDoiAt(), hoSo.getTuChoiDeXuatAt());
     }
 
     @Transactional

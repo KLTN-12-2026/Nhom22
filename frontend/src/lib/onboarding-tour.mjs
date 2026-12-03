@@ -62,7 +62,10 @@ export function tourCue(tour, pathname, { sessionRated = 0 } = {}) {
         id: 'start-session', code, mode: 'force',
         targets: ['[data-tour="resume-session"]', '[data-tour="start-session"]'],
         title: 'Học phiên đầu tiên',
-        body: 'Bộ “Khởi động — Một ngày của tôi” (8 từ) đã có sẵn trong Bộ của tôi. Bấm vào đây để học, chỉ khoảng 2 phút.'
+        body: 'Bộ “Khởi động — Một ngày của tôi” (8 từ) đã có sẵn trong Bộ của tôi. Bấm vào đây để học, chỉ khoảng 2 phút.',
+        steps: {
+          '[data-tour="resume-session"]': { title: 'Học tiếp phiên đang dở', body: 'Bạn còn một phiên chưa xong. Bấm vào đây để học tiếp từ đúng thẻ đã dừng.' }
+        }
       };
     }
     if (pathname === '/hoc-phien' && sessionRated < 1) {

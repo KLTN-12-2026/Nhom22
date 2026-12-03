@@ -32,7 +32,7 @@ function Tally({ title, note, value, unit, meter }) {
     <div className={hasMeter ? styles.withMeter : undefined}>
       <dt>{title}<small>{note}</small></dt>
       <dd><span className="tally-n">{value}</span>{unit}</dd>
-      {hasMeter && <Meter value={meter} label={`${title} ${Math.round(meter)}%`} />}
+      {hasMeter && <dd className={styles.meterRow}><Meter value={meter} label={`${title} ${Math.round(meter)}%`} /></dd>}
     </div>
   );
 }

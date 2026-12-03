@@ -22,6 +22,8 @@ public final class SrsCalculator {
     private static final BigDecimal HARD_FACTOR = new BigDecimal("1.2");
     private static final BigDecimal EASY_FACTOR = new BigDecimal("1.3");
     private static final int SECOND_REVIEW_DAYS = 6;
+    public static final int KNOWN_INTERVAL_DAYS = 30;
+    private static final int KNOWN_STREAK = 2;
     private static final Duration EARLY_TOLERANCE = Duration.ofHours(12);
     private static final Duration STEP_TOLERANCE = Duration.ofMinutes(9);
 
@@ -35,6 +37,13 @@ public final class SrsCalculator {
             case HOC_LAI -> isTooSoon(previous, rating, now) ? previous : relearn(previous, rating, now);
             case TAM_NGUNG -> throw new IllegalArgumentException("Không thể đánh giá thẻ đang tạm ngưng");
         };
+    }
+
+    public SrsState alreadyKnown(SrsState previous, Instant now) {
+        return new SrsState(
+                TrangThaiTienDo.ON_TAP, 0, previous.ef(), KNOWN_INTERVAL_DAYS,
+                Math.max(KNOWN_STREAK, previous.chuoiThanhCong()), previous.soLanQuen(),
+                now.plus(Duration.ofDays(KNOWN_INTERVAL_DAYS)));
     }
 
     public SrsState calculateSelfAccepted(SrsState previous, Instant now) {

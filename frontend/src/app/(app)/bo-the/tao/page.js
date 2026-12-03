@@ -1,4 +1,5 @@
 'use client';
+import { useMe } from '@/hooks/useMe';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -28,7 +29,10 @@ function DeckForm({ deck }) {
   const [level, setLevel] = useState(deck?.trinhDo || 'MOI_BAT_DAU');
   const [visibility, setVisibility] = useState(deck?.quyenTruyCap || 'RIENG_TU');
   const [goal, setGoal] = useState(deck?.mucTieu || '');
-  const copyLocked = !!deck?.boNguonId && deck.quyenTruyCap !== 'CONG_KHAI';
+  const { data: me } = useMe();
+  const isAdmin = !!me?.vaiTro?.includes('ADMIN');
+  const published = deck?.quyenTruyCap === 'CONG_KHAI';
+  const publicLocked = !published && (!!deck?.boNguonId || !isAdmin);
 
   const createMutation = useMutation({
     mutationFn: (data) => apiFetch(deck ? `/api/v1/decks/${deck.id}` : '/api/v1/decks', { method: deck ? 'PATCH' : 'POST', body: JSON.stringify(data) }),
@@ -155,8 +159,8 @@ function DeckForm({ deck }) {
                   <span className="choice-desc">Chỉ bạn thấy. Không xuất hiện trong thư viện.</span>
                 </span>
               </label>
-              <label className="choice choice-card" aria-disabled={copyLocked || undefined}>
-                <input type="radio" name="visibility" value="CONG_KHAI" checked={visibility === 'CONG_KHAI'} disabled={copyLocked} aria-describedby={copyLocked ? 'copy-lock-note' : undefined} onChange={() => setVisibility('CONG_KHAI')} />
+              <label className="choice choice-card" aria-disabled={publicLocked || undefined}>
+                <input type="radio" name="visibility" value="CONG_KHAI" checked={visibility === 'CONG_KHAI'} disabled={publicLocked} aria-describedby={publicLocked ? 'publish-lock-note' : undefined} onChange={() => setVisibility('CONG_KHAI')} />
                 <span className="bubble" aria-hidden="true">B</span>
                 <span className="choice-body">
                   <span className="choice-title">Công khai</span>
@@ -164,12 +168,14 @@ function DeckForm({ deck }) {
                 </span>
               </label>
             </div>
-            {copyLocked && <p className="notice notice-warning" id="copy-lock-note"><Icon name="info" /><span>Đây là bản sao. Muốn công khai, hãy gửi yêu cầu ở <Link href={`/bo-the/${deck.id}`}>trang bộ thẻ</Link> để tác giả bộ gốc duyệt.</span></p>}
+            {publicLocked && <p className="notice" id="publish-lock-note"><Icon name="info" /><span>{deck
+              ? <>Muốn công khai, hãy gửi yêu cầu ở <Link href={`/bo-the/${deck.id}`}>trang bộ thẻ</Link> để được duyệt.</>
+              : 'Lưu bộ ở chế độ riêng tư, thêm thẻ rồi gửi yêu cầu công khai ở trang bộ thẻ.'}</span></p>}
           </fieldset>
 
           {errorMsg && <p role="alert" className="notice notice-error">{errorMsg}</p>}
           {deck && createMutation.error?.code === 'VERSION_CONFLICT' && <button type="button" className="btn btn-secondary" onClick={() => queryClient.invalidateQueries({ queryKey: ['deck', deck.id] })}>Tải lại bộ thẻ</button>}
-          <div className={styles.formFoot}>
+          <div className={`${styles.formFoot} cta-dock`}>
             <div className={styles.row}>
               <Link className="btn btn-quiet" id="cancel" href="/bo-the">Hủy</Link>
               <button type="submit" className="btn btn-primary btn-lg" id="submit" disabled={createMutation.isPending}>

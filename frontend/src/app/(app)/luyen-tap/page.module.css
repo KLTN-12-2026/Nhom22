@@ -21,3 +21,4 @@
 .recentWords .word { font-weight: 650; overflow-wrap: anywhere; }
 .recentWords .meaning { grid-column: 1; font-size: var(--fs-small); color: var(--ink-2); overflow-wrap: anywhere; }
 .recentWords :global(.stamp) { grid-column: 2; grid-row: 1 / span 2; }
+@media (max-width: 639px) { .formFoot { flex-wrap: nowrap; gap: var(--sp-1); } .formFoot > :global(.btn-accent) { flex: 1 1 auto; } .formFoot > :global(.btn-quiet) { flex: 0 1 8.5rem; padding-inline: var(--sp-2); font-size: var(--fs-small); text-align: center; line-height: 1.25; } }

@@ -292,7 +292,7 @@ function PracticeForm() {
 
           <div data-form-error hidden={!errorMsg}>{errorMsg}</div>
 
-          <div className={styles.formFoot}>
+          <div className={`${styles.formFoot} cta-dock`}>
             {practiceExhausted ? <GuardedAction feature="LUYEN_TAP" className="btn btn-accent btn-lg">Làm bài</GuardedAction> : <button
               type="submit"
               className="btn btn-accent btn-lg"

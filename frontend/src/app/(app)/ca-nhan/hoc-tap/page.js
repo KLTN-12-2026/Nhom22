@@ -228,7 +228,7 @@ export default function LearningSettingsPage() {
           <p className="field-error"></p>
         </div>
 
-        <div className="settings-foot">
+        <div className="settings-foot cta-dock">
           <button type="submit" className="btn btn-primary btn-lg" id="save" disabled={updateMutation.isPending || !settings}>
             {updateMutation.isPending ? 'Đang lưu...' : 'Lưu thiết lập'}
           </button>

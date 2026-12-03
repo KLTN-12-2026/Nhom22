@@ -196,7 +196,7 @@ function ThanhToanGoiContent() {
             </tbody>
           </table>
         </div>
-        <div className={styles.pickFoot}>
+        <div className={`${styles.pickFoot} cta-dock`}>
           <p>{pickNote}</p>
           <button type="button" className="btn btn-primary" disabled={!pickPaid || current?.quanTri} onClick={() => { selectPlan(pickCode); requestAnimationFrame(() => document.getElementById('payment-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }}>{pickLabel}</button>
         </div>

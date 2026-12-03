@@ -236,6 +236,8 @@ Bản sao là bộ có `bo_nguon_id`. "Bộ nguồn" là bộ ghi trong `bo_nguo
 11. **Thư viện và tìm kiếm.** Bản sao công khai hiện cùng bộ khác, có huy hiệu, không có nút sao chép. Sửa 21/11/2026 khi triển khai: danh sách bộ không có điểm liên quan (sắp theo cập nhật/tên/số thẻ) nên không đổi thứ tự.
 12. **Dữ liệu cũ** (trước 21/11/2026): bản sao trùng và bản sao của bản sao giữ nguyên; bản sao đang công khai giữ công khai; migration tạo cho mỗi bản sao này một yêu cầu `DA_DUYET` (người gửi = chủ bản sao, `ly_do = 'Dữ liệu trước 21/11/2026'`) để người duyệt thu hồi được như bình thường. Luật 1–3 chỉ chặn thao tác mới.
 
+13. **Bộ tự tạo** (chốt 03/12/2026, B3.32): người dùng thường không tạo hay đổi bộ sang `CONG_KHAI` trực tiếp (422 `CAN_DUYET_CONG_KHAI`). Gửi `POST /decks/{id}/publish-requests` (bộ cần ít nhất một thẻ, 422 `BO_TRONG`), Admin duyệt ở hàng chờ; yêu cầu ghi `bo_nguon_id = bo_the_id`. Quản trị viên công khai trực tiếp. Bộ đang công khai giữ nguyên; sửa thẻ sau khi duyệt không phải duyệt lại.
+
 ### 6.3. Tạo thẻ bằng AI
 
 1. Nhập đoạn văn tiếng Anh, chọn bộ đích và số thẻ mong muốn trong giới hạn.
@@ -481,6 +483,27 @@ Phiên bản `SM2-VN-6` (03/12/2026, sau đánh giá toàn diện; thay các quy
 - Phút học của một ngày (**đề xuất**, B2.12): tổng `lich_su_on.thoi_gian` của các lượt ôn trong ngày địa phương (mỗi lượt đã cắt ở 120000 ms khi ghi), cộng `lan_lam_bai.thoi_gian` của bài luyện nộp trong ngày theo `nop_at` (B2.8, đã triển khai 03/11/2026; thời gian đã cắt ở `min(client, nộp − tạo bài, số đơn vị × 120000)`). `soPhut` làm tròn xuống phút; “đạt mục tiêu” so tổng mili giây với `phutMoiNgay × 60000`. `GET /learning/today` (`daHocHomNay`) và `GET /statistics/overview` (`theoNgay`, `tongPhut`; B2.10, đã triển khai 03/11/2026) dùng chung một cách tính (`StudyTimeService.days`); `tongPhut` là tổng `soPhut` các ngày. Ước tính 20 giây/lượt chỉ dùng cho khối lượng còn lại (`uocTinhPhut`), không dùng cho thời gian đã học.
 - Không thêm thẻ tạm ngưng, đã xóa hoặc không còn quyền truy cập.
 - Tự đánh giá có thể chủ quan; bài luyện kỹ năng được lưu riêng để bổ sung minh chứng.
+
+### 7.3a. Chọn thẻ mới theo trình độ [Đã triển khai, chốt 03/12/2026, B3.32]
+
+Chỉ áp cho thẻ mới; thẻ đến hạn và hạn mức từ mới mỗi ngày không đổi.
+
+| Trình độ | Đúng tầm (`doKho`) | Thử thách (20%) | Dễ hơn (10%) |
+|---|---|---|---|
+| MOI_BAT_DAU | 1–2 | 3 | không có, phần này dồn vào đúng tầm |
+| CO_BAN | 2 | 3 | 1 |
+| TRUNG_CAP | 3 | 4 | 2 |
+| NANG_CAO | 4–5 | không có, phần này dồn vào đúng tầm | 3 |
+
+- Chia suất theo phương pháp phần dư lớn nhất; thiếu thẻ ở mức nào thì bù mức gần nhất (cùng khoảng cách lấy mức thấp trước). Còn thẻ mới và còn suất thì phiên không rỗng.
+- Học riêng một bộ: `thuTuTuMoi` = `THEO_TRINH_DO` (mặc định) | `THEO_BO` | `KHO_TRUOC`. Chưa chọn trình độ thì theo thứ tự trong bộ.
+- `GET /learning/today` thêm `tuMoiTheoTrinhDo {trinhDo, soDungTam, soThuThach, soOnNhe, soBuMuc}` và `goiYTrinhDo`.
+- Gợi ý đổi trình độ: ít nhất 30 lượt ôn trong 14 ngày (tính từ lần đổi trình độ gần nhất nếu muộn hơn). Tỷ lệ khác Quên trên 90% gợi ý tăng một bậc, dưới 60% gợi ý giảm. Chỉ đổi khi người học đồng ý (`POST /learning/level-suggestion {trinhDoDeXuat, dongY}`); từ chối thì 14 ngày sau mới hỏi lại.
+- Kiểm tra nhanh (`GET|POST /learning/placement`): 10 từ lấy từ bộ mẫu, 2 từ mỗi mức; đúng 0–3 đề xuất Mới bắt đầu, 4–5 Cơ bản, 6–7 Trung cấp, 8–10 Nâng cao. Kết quả không tự lưu, bỏ qua được.
+- Bài luyện nguồn bộ thẻ ưu tiên thẻ theo cùng tỷ lệ; đáp án nhiễu ưu tiên cùng từ loại rồi độ khó gần nhất. Bộ "Dành cho bạn" xếp theo khoảng cách trình độ.
+- `doKho` của bộ mẫu gán theo tần suất (NGSL 1.2, TSL 1.2, NAWL 1.2 của Browne và cộng sự, CC BY-SA 4.0): hạng NGSL 1–700 → 1; 701–1700 → 2; còn lại của NGSL → 3; TSL → 4; NAWL → 5. Cụm từ lấy mức cao nhất của các từ thành phần. Từ ngoài danh sách giữ mức cũ, liệt kê ở `data/do_kho_ngoai_danh_sach.csv`. Công cụ `data/assign_difficulty.py`, áp bằng `R__library_zz_do_kho.sql`. Đây là mức theo tần suất, không phải mức CEFR.
+- "Tôi biết từ này rồi" (`POST /learning/sessions/{id}/known {theId}`, hoàn tác `DELETE .../known/{theId}`): chiều đang học chuyển `ON_TAP`, khoảng ôn 30 ngày, giữ EF; không ghi `lich_su_on`, không tính điểm, chuỗi, hạn mức từ mới.
+- Sổ tay và gợi ý `QUEN_NHIEU` đếm mọi lượt Quên trong 30 ngày (kể cả từ mới), ngưỡng 3. Lượt Quên ở bước học ngắn thôi được đếm khi sau đó thẻ đã được nhớ ở một lượt ôn `ON_TAP`. Câu bài luyện bỏ trống không tự đưa vào sổ tay. Thêm gợi ý `SAI_BAI_LUYEN`: từ trả lời sai (không tính bỏ trống) trong 7 ngày, tối đa 10 từ.
 
 ### 7.4. Đồng thời và chống ghi trùng
 

@@ -246,7 +246,8 @@ class FR13UserReportTest extends AbstractIntegrationTest {
 
     private String deck(Actor owner) throws Exception {
         String deckId = id(send(owner, post("/api/v1/decks"), Map.of("ten", "Bộ của " + owner.id(),
-                "trinhDo", "CO_BAN", "quyenTruyCap", "CONG_KHAI")).andExpect(status().isCreated()));
+                "trinhDo", "CO_BAN", "quyenTruyCap", "RIENG_TU")).andExpect(status().isCreated()));
+        jdbc.update("UPDATE bo_the SET quyen_truy_cap = 'CONG_KHAI' WHERE id = ?", Long.valueOf(deckId));
         send(owner, post("/api/v1/decks/" + deckId + "/cards"), Map.of("tu", "harass", "nghiaVi", "quấy rối",
                 "doKho", 2)).andExpect(status().isCreated());
         return deckId;

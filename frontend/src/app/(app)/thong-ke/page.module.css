@@ -50,7 +50,7 @@
 .rEasy { background: var(--success); }
 .ratingBox { margin-top: var(--sp-4); }
 .seg { display: inline-flex; border: var(--rule) solid var(--primary-line); }
-.seg button { font: inherit; font-size: var(--fs-small); padding: 4px var(--sp-3); background: var(--sheet); color: var(--ink-2); border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.seg button { min-height: var(--tap); font: inherit; font-size: var(--fs-small); padding: 4px var(--sp-3); background: var(--sheet); color: var(--ink-2); border: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
 .seg button + button { border-left: var(--rule) solid var(--primary-line); }
 .seg button[aria-pressed="true"] { background: var(--primary-fill); color: var(--on-primary); }
 .forecast { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; height: 140px; padding-bottom: 18px; border-bottom: var(--rule) solid var(--line); position: relative; }
@@ -61,3 +61,4 @@
 .lockedBox { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); border: 1px dashed var(--primary-line); background: var(--primary-tint); }
 .lockedBox p { margin: 0; }
 @media (prefers-reduced-motion: reduce) { .fcCol i { transition: none; } }
+.filters .choiceGrid :global(.choice-title) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1); }

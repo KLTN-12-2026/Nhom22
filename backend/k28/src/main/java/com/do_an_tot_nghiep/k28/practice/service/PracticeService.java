@@ -1,5 +1,12 @@
 package com.do_an_tot_nghiep.k28.practice.service;
 
+import java.util.Collections;
+import java.util.ArrayList;
+import com.do_an_tot_nghiep.k28.learning.service.NewCardSelector;
+import com.do_an_tot_nghiep.k28.learning.repository.NewCardRow;
+import com.do_an_tot_nghiep.k28.learning.entity.enums.ThuTuTuMoi;
+import com.do_an_tot_nghiep.k28.account.service.SettingsService;
+import com.do_an_tot_nghiep.k28.account.entity.enums.TrinhDo;
 import com.do_an_tot_nghiep.k28.billing.service.EntitlementService;
 import com.do_an_tot_nghiep.k28.ai.dto.AiRequestAcceptedResponse;
 import com.do_an_tot_nghiep.k28.ai.dto.MistakeExplanationInput;
@@ -76,6 +83,7 @@ public class PracticeService {
     private final QuotaService quota;
     private final EntitlementService entitlements;
     private final AiTaskService aiTasks;
+    private final SettingsService settingsService;
     private final JsonMapper json;
 
     @Transactional
@@ -153,12 +161,38 @@ public class PracticeService {
         List<PracticeGenerator.Pair> pairs = loaiBai == LoaiBai.PHAN_BIET_CAP || loaiBai == LoaiBai.TONG_HOP
                 ? pairsWithin(userId, pool)
                 : List.of();
-        List<PracticeGenerator.Draft> drafts = new PracticeGenerator(ThreadLocalRandom.current())
+        Map<Long, Integer> difficulties = cardService.difficulties(usableIds);
+        Set<String> uuTien = picked.isEmpty() && nguon == NguonBaiLuyen.BO_THE
+                ? byLevel(userId, pool, difficulties, request.soCau())
+                : Set.of();
+        Map<String, Integer> doKho = difficulties.entrySet().stream()
+                .collect(Collectors.toMap(entry -> String.valueOf(entry.getKey()), Map.Entry::getValue));
+        List<PracticeGenerator.Draft> drafts = new PracticeGenerator(ThreadLocalRandom.current(), uuTien, doKho)
                 .generate(loaiBai, request.soCau(), pool, distract, pairs);
         quota.xacNhan(userId, quota.giuCho(userId, LoaiDichVu.LUYEN_TAP));
 
         BaiLuyen practice = practices.save(BaiLuyen.create(userId, loaiBai, boTheId, nguon, request.soCau()));
         return toResponse(practice, boTheTen, saveQuestions(practice, drafts), null);
+    }
+
+    private Set<String> byLevel(
+            Long userId,
+            List<StudyCardResponse> pool,
+            Map<Long, Integer> difficulties,
+            int soCau
+    ) {
+        TrinhDo trinhDo = settingsService.learning(userId).trinhDo();
+        if (trinhDo == null) {
+            return Set.of();
+        }
+        List<NewCardRow> rows = pool.stream()
+                .map(card -> Long.valueOf(card.id()))
+                .map(id -> new NewCardRow(id, difficulties.getOrDefault(id, 1)))
+                .collect(Collectors.toCollection(ArrayList::new));
+        Collections.shuffle(rows, ThreadLocalRandom.current());
+        return NewCardSelector.select(rows, trinhDo, soCau, ThuTuTuMoi.THEO_TRINH_DO).stream()
+                .map(item -> String.valueOf(item.theId()))
+                .collect(Collectors.toSet());
     }
 
     @Transactional(readOnly = true)

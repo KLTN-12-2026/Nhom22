@@ -361,6 +361,8 @@ frontend/
 ### [x] F4.3 Mạng chậm / API lỗi: không mất kết quả đã lưu, thử lại rõ ràng — TC-18
 - **Tick 30/11/2026:** `apiFetch` hủy request sau 45 giây (tải tệp 120 giây) và báo `TIMEOUT` "Máy chủ phản hồi quá lâu…" thay vì treo ở "Đang lưu…" (2 test mới trong `tests/api-client.test.mjs`); thanh `NetworkStatus` báo mất mạng toàn app, tự ẩn khi có mạng lại; `/luyen-tap-lam-bai` dạng phiếu giữ câu trả lời trong `sessionStorage` (tải lại trang không mất, xóa khi nộp xong), báo lỗi nói rõ câu trả lời còn và bấm "Nộp bài" để thử lại; dạng trò chơi khi nộp lỗi có nút "Nộp lại bài" và khóa "Xem kết quả"/"Làm lại từ đầu" (trước đây bấm "Làm lại từ đầu" xóa mất kết quả chưa nộp). Phiên flashcard dùng hàng đợi chưa đồng bộ của F2.2. Kiểm trên trình duyệt với BE dev (`free.ui@test.local`): bài #82 chọn đáp án → tải lại còn → chặn `/submissions` báo lỗi, giữ đáp án → nộp lại vào trang kết quả; bài #83 (Điền chỗ trống) chặn nộp → "Nộp lại bài" → `daNop = true`.
 ### [ ] F4.4 Lighthouse, kích thước bundle, không lộ khóa dịch vụ trong bundle
+- **Đo 03/12/2026:** bản build, 5 trang công khai: 890–925 kB JS, 316–330 kB CSS (đã giải nén), 47–64 request. Chưa chạy Lighthouse, chưa dò khóa trong bundle.
+- **Quét giao diện 03/12/2026:** 78 route ở 360–1920 px, sáng/tối; chi tiết [bảng điểm](../docs/kiem-thu/CHAM_DIEM_GIAO_DIEN.md).
 
 ## GĐ5 — Triển khai & bàn giao (S11 · 07/12–14/12)
 

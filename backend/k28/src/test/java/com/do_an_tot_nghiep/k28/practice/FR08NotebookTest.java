@@ -121,7 +121,7 @@ class FR08NotebookTest extends AbstractIntegrationTest {
         assertThat(Instant.parse(first.get("lanGanNhatAt").asText())).isEqualTo(now.minusSeconds(100));
 
         JsonNode lapsed = item(all, cards.get(1));
-        assertThat(lapsed.get("soLanQuen").asInt()).isEqualTo(3);
+        assertThat(lapsed.get("soLanQuen").asInt()).isEqualTo(4);
         assertThat(lapsed.get("lyDo").toString()).isEqualTo("[\"QUEN_NHIEU\"]");
         assertThat(lapsed.get("bangChung")).isEmpty();
 

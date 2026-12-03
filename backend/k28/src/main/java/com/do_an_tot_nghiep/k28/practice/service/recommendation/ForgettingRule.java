@@ -1,7 +1,6 @@
 package com.do_an_tot_nghiep.k28.practice.service.recommendation;
 
 import com.do_an_tot_nghiep.k28.learning.entity.enums.DanhGia;
-import com.do_an_tot_nghiep.k28.learning.entity.enums.TrangThaiTienDo;
 import com.do_an_tot_nghiep.k28.practice.dto.RecommendationEvidenceResponse;
 import com.do_an_tot_nghiep.k28.practice.repository.LapseStatRow;
 import com.do_an_tot_nghiep.k28.practice.repository.NotebookCardRow;
@@ -32,7 +31,7 @@ public class ForgettingRule implements RecommendationRule {
     public List<RecommendationCandidate> evaluate(Long userId, Instant now) {
         Instant since = now.minus(Duration.ofDays(properties.quenNhieuNgay()));
         List<LapseStatRow> rows = notebook
-                .lapseStats(userId, since, DanhGia.QUEN, TrangThaiTienDo.ON_TAP.name())
+                .lapseStats(userId, since, DanhGia.QUEN)
                 .stream()
                 .filter(row -> row.soLan() >= properties.quenNhieu())
                 .sorted(Comparator.comparing(LapseStatRow::soLan, Comparator.reverseOrder())

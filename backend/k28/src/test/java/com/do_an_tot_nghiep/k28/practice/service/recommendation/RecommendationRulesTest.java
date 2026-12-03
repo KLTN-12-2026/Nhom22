@@ -41,7 +41,7 @@ class RecommendationRulesTest {
 
     @Test
     void forgettingKeepsCardsAtThresholdAndSortsByCount() {
-        when(notebook.lapseStats(eq(USER), eq(NOW.minus(Duration.ofDays(30))), eq(DanhGia.QUEN), eq("ON_TAP")))
+        when(notebook.lapseStats(eq(USER), eq(NOW.minus(Duration.ofDays(30))), eq(DanhGia.QUEN)))
                 .thenReturn(List.of(
                         new LapseStatRow(1L, 2L, NOW),
                         new LapseStatRow(2L, 3L, NOW),

@@ -6,5 +6,6 @@ public enum MaLyDoGoiY {
     CAP_DE_NHAM,
     PHAT_AM_THAP,
     QUA_HAN_NHIEU,
+    SAI_BAI_LUYEN,
     TIEN_BO
 }

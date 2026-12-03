@@ -144,3 +144,8 @@ export function errorRate(service) {
   const total = service.soLuotDung + failed;
   return total ? Math.round((failed / total) * 1000) / 10 : 0;
 }
+
+export function dayLabel(value) {
+  const [year, month, day] = String(value || '').split('-');
+  return day ? `${day}/${month}/${year}` : '';
+}

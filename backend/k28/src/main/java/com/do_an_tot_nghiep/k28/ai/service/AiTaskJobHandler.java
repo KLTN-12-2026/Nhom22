@@ -78,7 +78,7 @@ public class AiTaskJobHandler implements JobHandler {
         }
         int thoiLuong = elapsed(start);
         tx.executeWithoutResult(status -> requests.findForUpdate(yeuCauId).ifPresent(y -> y.ghiCuocGoi(
-                response.model(), response.providerRequestId(), thoiLuong, response.tokenVao(), response.tokenRa())));
+                client.nhaCungCap(), response.model(), response.providerRequestId(), thoiLuong, response.tokenVao(), response.tokenRa())));
         Object ketQua = switch (loai) {
             case NGU_CANH -> parser.nguCanh(response.noiDung());
             case GIAI_THICH_LOI -> parser.giaiThichLoi(response.noiDung());

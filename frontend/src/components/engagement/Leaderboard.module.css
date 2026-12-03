@@ -2,10 +2,10 @@
 
 .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--sp-3) var(--sp-5); padding-bottom: var(--sp-4); border-bottom: var(--rule-strong) solid var(--ink); }
 .kicker { min-height: 1.2em; margin: 0 0 4px; color: var(--ink-3); font-size: var(--fs-caption); font-weight: 600; font-variant-numeric: tabular-nums; }
-.title { margin: 0; font-family: var(--font-word); font-size: var(--fs-h1); line-height: var(--lh-tight); letter-spacing: 0; }
+.title { margin: 0; font-family: var(--font-form); font-size: var(--fs-h1); line-height: var(--lh-tight); letter-spacing: 0; }
 .controls { display: flex; flex-wrap: wrap; gap: var(--sp-2); max-width: 100%; }
 .segment { display: inline-flex; max-width: 100%; overflow-x: auto; border: var(--rule) solid var(--line-2); border-radius: var(--radius-btn); background: var(--field); }
-.segment button { min-height: 36px; padding: 0 var(--sp-3); border: 0; background: none; color: var(--ink-2); font: 600 var(--fs-small)/1 var(--font-form); white-space: nowrap; cursor: pointer; }
+.segment button { min-height: var(--tap); padding: 0 var(--sp-3); border: 0; background: none; color: var(--ink-2); font: 600 var(--fs-small)/1 var(--font-form); white-space: nowrap; cursor: pointer; }
 .segment button + button { border-left: var(--rule) solid var(--line); }
 .segment button[aria-checked="true"] { background: var(--ink); color: var(--sheet); }
 .segment button:focus-visible { outline: none; box-shadow: inset var(--focus); }
@@ -66,7 +66,7 @@
 .who small { color: var(--ink-3); font-size: 12.5px; }
 .name { display: inline-flex; align-items: center; gap: var(--sp-2); min-width: 0; color: var(--ink); font-weight: 700; }
 .nameText { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.table tr[data-top="1"] .nameText { font-family: var(--font-word); font-size: 1.15rem; }
+.table tr[data-top="1"] .nameText { font-family: var(--font-form); font-size: 1.15rem; }
 .you { flex: none; padding: 1px 6px; border-radius: 4px; background: var(--accent-bg); color: var(--accent-text); font-size: 11.5px; font-weight: 800; }
 .table tr[data-me] td { background: color-mix(in srgb, var(--accent) 12%, var(--sheet)); }
 

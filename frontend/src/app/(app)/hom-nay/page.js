@@ -13,6 +13,8 @@ import { TodayRoadmap } from '@/components/dashboard/TodayRoadmap';
 import { StudyCountdown } from '@/components/dashboard/StudyCountdown';
 import { ReviewSchedule } from '@/components/dashboard/ReviewSchedule';
 import { OnboardingChecklist } from '@/components/onboarding/OnboardingChecklist';
+import { LevelPanel } from '@/components/dashboard/LevelPanel';
+import { NEW_CARD_ORDERS } from '@/lib/level.mjs';
 import { TrialPanel } from '@/components/billing/TrialInvite';
 import { useUpsellMoment } from '@/components/billing/PlanAccess';
 import { startLaunch, launchTo, cancelLaunch } from '@/lib/launch';
@@ -312,6 +314,7 @@ export default function TodayPage() {
   const router = useRouter();
   const [pickedDirection, setChieuHoc] = useState(null);
   const [deckId, setDeckId] = useState('');
+  const [newCardOrder, setNewCardOrder] = useState('THEO_TRINH_DO');
   const [minutes, setMinutes] = useState(null);
   const [rescueMinutes, setRescueMinutes] = useState(null);
   const [pauseNew, setPauseNew] = useState(true);
@@ -352,7 +355,7 @@ export default function TodayPage() {
 
   const handleStart = (e) => {
     e.preventDefault();
-    sessionMutation.mutate({ boTheId: deckId || null, chieuHoc, quyThoiGian: Number(chosenMinutes) });
+    sessionMutation.mutate({ boTheId: deckId || null, chieuHoc, quyThoiGian: Number(chosenMinutes), ...(deckId ? { thuTuTuMoi: newCardOrder } : {}) });
   };
 
   const todayStr = plan?.ngay ? plan.ngay.split('-').reverse().join('/') : '';
@@ -500,6 +503,15 @@ export default function TodayPage() {
                         </div>
                       )}
 
+                      {deckId && (
+                        <div className="field">
+                          <label className="field-label" htmlFor="today-order">Từ mới lấy theo thứ tự nào?</label>
+                          <select id="today-order" className="select" value={newCardOrder} onChange={(e) => setNewCardOrder(e.target.value)}>
+                            {NEW_CARD_ORDERS.map((item) => <option key={item.v} value={item.v}>{item.t}</option>)}
+                          </select>
+                        </div>
+                      )}
+
                       <fieldset className="fieldset">
                         <legend>Chiều học</legend>
                         <div className="choice-grid cols-2">
@@ -527,11 +539,11 @@ export default function TodayPage() {
                   </form>
                 )}
 
-                <StudyCountdown soLuot={plan.daHocHomNay?.soLuot || 0} done={!!plan.homNayDaTinhChuoi} />
-                <AnnouncementBanner />
-                <OnboardingChecklist />
-
+                <LevelPanel plan={plan} />
                 <TodayRoadmap plan={plan} chieuHoc={chieuHoc} starting={sessionMutation.isPending} onStart={(body) => sessionMutation.mutate(body)} />
+                <StudyCountdown soLuot={plan.daHocHomNay?.soLuot || 0} done={!!plan.homNayDaTinhChuoi} />
+                <OnboardingChecklist />
+                <AnnouncementBanner />
                 <ReviewSchedule decks={plan.boThe || []} />
 
                 {totalCardsToday === 0 && (

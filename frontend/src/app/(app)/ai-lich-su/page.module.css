@@ -37,3 +37,4 @@
 .metric { display: grid; gap: var(--sp-1); padding: var(--sp-3) var(--sp-4); border: var(--rule) solid var(--line); border-radius: var(--radius-card); background: var(--field); }
 .metric strong { font-size: var(--fs-h3); font-variant-numeric: tabular-nums; }
 .metric span { color: var(--ink-2); font-size: var(--fs-small); }
+@media (max-width: 639px) { .table td[data-label=""] { display: flex; flex-wrap: wrap; gap: var(--sp-2); } }

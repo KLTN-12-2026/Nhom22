@@ -19,7 +19,7 @@
 .colHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-2); }
 .colHead h3 { margin: 0; font-size: var(--fs-h3); }
 .seg { display: inline-flex; border: var(--rule) solid var(--line-2); }
-.seg button { min-height: 36px; padding: 0 var(--sp-3); border: 0; background: transparent; color: var(--ink-2); font: inherit; font-size: var(--fs-small); font-weight: 650; white-space: nowrap; cursor: pointer; }
+.seg button { min-height: var(--tap); padding: 0 var(--sp-3); border: 0; background: transparent; color: var(--ink-2); font: inherit; font-size: var(--fs-small); font-weight: 650; white-space: nowrap; cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--primary-fill); color: var(--on-primary); }
 .seg button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 

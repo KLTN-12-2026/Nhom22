@@ -28,8 +28,8 @@ export default function AiHistoryPage() {
         <div className={styles.metrics}>
           {quota.data?.hanMuc.map(h => (
             <div className={styles.metric} key={h.loai}>
-              <strong>{h.conLai}/{h.gioiHan}</strong>
-              <span>{FEATURES[h.loai]?.label || h.loai} · đã dùng {h.soDung}{h.soGiu ? `, đang giữ ${h.soGiu}` : ''}</span>
+              <strong>{h.gioiHan ? `${h.conLai}/${h.gioiHan}` : '—'}</strong>
+              <span>{FEATURES[h.loai]?.label || h.loai} · {h.gioiHan ? `đã dùng ${h.soDung}${h.soGiu ? `, đang giữ ${h.soGiu}` : ''}` : 'không có trong gói của bạn'}</span>
             </div>
           ))}
         </div>
@@ -54,10 +54,10 @@ export default function AiHistoryPage() {
                 <tbody>
                   {history.data.items.map(r => (
                     <tr key={r.id}>
-                      <td><strong>{AI_TYPE[r.loai] || r.loai}</strong>{r.moPhong && <span className="small muted">Mô phỏng</span>}</td>
-                      <td>{AI_STATUS[r.trangThai]}{r.maLoi && ` · ${r.maLoi}`}</td>
-                      <td>{dateTime(r.createdAt)}</td>
-                      <td>
+                      <td data-label="Yêu cầu"><span><strong>{AI_TYPE[r.loai] || r.loai}</strong>{r.moPhong && <span className="small muted">Mô phỏng</span>}</span></td>
+                      <td data-label="Trạng thái">{AI_STATUS[r.trangThai]}{r.maLoi && ` · ${r.maLoi}`}</td>
+                      <td data-label="Thời gian">{dateTime(r.createdAt)}</td>
+                      <td data-label="">
                         <button type="button" className="btn btn-secondary btn-sm" onClick={() => setId(r.id)}>Chi tiết</button>
                         {OPEN[r.loai] && <Link className="btn btn-quiet btn-sm" href={OPEN[r.loai](r.id)}>{r.loai === 'TAO_THE' ? 'Mở bản nháp' : 'Mở kết quả'}</Link>}
                       </td>

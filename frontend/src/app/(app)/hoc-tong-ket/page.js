@@ -7,6 +7,7 @@ import { apiFetch } from '@/lib/api-client';
 import { Button } from '@/components/ui';
 import { fx } from '@/lib/fx';
 import { mucActivity, mucCelebrate, mucSay } from '@/lib/mascot.mjs';
+import styles from './page.module.css';
 
 const RATING = { QUEN: 'Quên', KHO: 'Khó', NHO: 'Nhớ', DE: 'Dễ' };
 const SRS_STATE = { MOI: 'Mới', DANG_HOC: 'Đang học', ON_TAP: 'Ôn tập', HOC_LAI: 'Học lại', TAM_NGUNG: 'Tạm ngưng' };
@@ -93,11 +94,11 @@ function SummaryContent() {
     onError: (err) => setPracticeError(err.message || 'Chưa tạo được bài luyện.')
   });
 
-  if (!id) return <div style={{ padding: 'var(--space-8)' }} role="alert">Thiếu mã phiên học. <Link href="/luyen-tap">Chọn bài học / luyện tập</Link></div>;
-  if (isLoading) return <div style={{ padding: 'var(--space-8)', textAlign: 'center' }}>Đang tải kết quả...</div>;
+  if (!id) return <div className={styles.state} role="alert">Thiếu mã phiên học. <Link href="/luyen-tap">Chọn bài học hoặc luyện tập</Link></div>;
+  if (isLoading) return <div className={styles.state} role="status">Đang tải kết quả…</div>;
   if (error) {
     return (
-      <div style={{ padding: 'var(--space-8)' }} role="alert">
+      <div className={styles.state} role="alert">
         {error.status === 404 ? 'Không tìm thấy phiên học.' : error.message} <Link href="/luyen-tap">Chọn bài học khác</Link>
       </div>
     );
@@ -107,20 +108,18 @@ function SummaryContent() {
     return (
       <div className="page page-grid">
         <section className="sheet">
-          <div style={{ marginBottom: 'var(--space-4)' }}>
-            <div style={{ display: 'flex', gap: 'var(--space-2)', fontSize: 'var(--font-size-sm)', color: 'var(--color-ink-2)', marginBottom: 'var(--space-2)' }}>
-              <span>Tổng kết phiên</span> <span>&bull;</span> <span>Đang học</span>
-            </div>
-            <h1 style={{ fontSize: 'var(--font-size-2xl)', marginBottom: 'var(--space-2)' }}>Phiên này chưa kết thúc</h1>
-            <p style={{ color: 'var(--color-ink-2)' }}>Học tiếp để chấm các thẻ còn lại, hoặc kết thúc ngay. Các thẻ đã chấm vẫn được lưu.</p>
+          <div className={styles.head}>
+            <div className={styles.kicker}><span>Tổng kết phiên</span><span>&bull;</span><span>Đang học</span></div>
+            <h1>Phiên này chưa kết thúc</h1>
+            <p>Học tiếp để chấm các thẻ còn lại, hoặc kết thúc ngay. Các thẻ đã chấm vẫn được lưu.</p>
           </div>
-          <div style={{ display: 'flex', gap: 'var(--space-3)' }}>
+          <div className={styles.row}>
             <Button variant="accent" onClick={() => router.push(`/hoc-phien?id=${id}`)}>Học tiếp</Button>
             <Button variant="secondary" onClick={() => finishMutation.mutate()} disabled={finishMutation.isPending}>
-              {finishMutation.isPending ? 'Đang kết thúc...' : 'Kết thúc phiên'}
+              {finishMutation.isPending ? 'Đang kết thúc…' : 'Kết thúc phiên'}
             </Button>
           </div>
-          {finishMutation.isError && <p className="notice notice-danger" role="alert" style={{ marginTop: 'var(--space-4)' }}>{finishMutation.error.message}</p>}
+          {finishMutation.isError && <p className={`notice notice-danger ${styles.error}`} role="alert">{finishMutation.error.message}</p>}
         </section>
       </div>
     );
@@ -129,12 +128,12 @@ function SummaryContent() {
   const t = summary;
   if (summaryError) {
     return (
-      <div style={{ padding: 'var(--space-8)' }} role="alert">
+      <div className={styles.state} role="alert">
         Chưa tải được tổng kết: {summaryError.message} <Button variant="secondary" onClick={() => refetchSummary()}>Thử lại</Button>
       </div>
     );
   }
-  if (!t) return <div style={{ padding: 'var(--space-8)', textAlign: 'center' }}>Đang tải tổng kết...</div>;
+  if (!t) return <div className={styles.state} role="status">Đang tải tổng kết…</div>;
 
   const giay = Math.round((t.thoiGian || 0) / 1000);
 
@@ -143,67 +142,42 @@ function SummaryContent() {
   return (
     <div className="page page-grid with-side">
       <section ref={sheetRef} className="sheet">
-        <div style={{ marginBottom: 'var(--space-6)' }}>
-          <div style={{ display: 'flex', gap: 'var(--space-2)', fontSize: 'var(--font-size-sm)', color: 'var(--color-ink-2)', marginBottom: 'var(--space-2)' }}>
-            <span>Tổng kết phiên</span> <span>&bull;</span> <span>{t.chieuHoc === 'EN_VI' ? 'Anh → Việt' : 'Việt → Anh'}</span>
-          </div>
-          <h1 style={{ fontSize: 'var(--font-size-2xl)', marginBottom: 'var(--space-2)' }}>
-            {t.soLuot ? `Bạn đã ôn ${t.soThe} thẻ` : 'Phiên kết thúc khi chưa chấm thẻ nào'}
-          </h1>
-          <p style={{ color: 'var(--color-ink-2)' }}>{t.boTheTen}{t.soChuaTraLoi ? ` · ${t.soChuaTraLoi} thẻ chưa chấm lần nào` : ''}</p>
+        <div className={styles.head}>
+          <div className={styles.kicker}><span>Tổng kết phiên</span><span>&bull;</span><span>{t.chieuHoc === 'EN_VI' ? 'Anh → Việt' : 'Việt → Anh'}</span></div>
+          <h1>{t.soLuot ? `Bạn đã ôn ${t.soThe} thẻ` : 'Phiên kết thúc khi chưa chấm thẻ nào'}</h1>
+          <p>{t.boTheTen}{t.soChuaTraLoi ? ` · ${t.soChuaTraLoi} thẻ chưa chấm lần nào` : ''}</p>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-4)', marginBottom: 'var(--space-6)' }}>
-          <div style={{ padding: 'var(--space-4)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-lg)' }}>
-            <div style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-ink-2)' }}>Lượt chấm</div>
-            <div style={{ fontSize: '2rem', fontWeight: 'bold' }}><span data-count={t.soLuot}>{t.soLuot}</span> <span style={{ fontSize: 'var(--font-size-base)', fontWeight: 'normal', color: 'var(--color-ink-2)' }}>lượt</span></div>
-          </div>
-          <div style={{ padding: 'var(--space-4)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-lg)' }}>
-            <div style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-ink-2)' }}>Thẻ khác nhau</div>
-            <div style={{ fontSize: '2rem', fontWeight: 'bold' }}><span data-count={t.soThe}>{t.soThe}</span> <span style={{ fontSize: 'var(--font-size-base)', fontWeight: 'normal', color: 'var(--color-ink-2)' }}>thẻ</span></div>
-          </div>
-          <div style={{ padding: 'var(--space-4)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-lg)' }}>
-            <div style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-ink-2)' }}>Từ mới</div>
-            <div style={{ fontSize: '2rem', fontWeight: 'bold' }}><span data-count={t.soTheMoi}>{t.soTheMoi}</span> <span style={{ fontSize: 'var(--font-size-base)', fontWeight: 'normal', color: 'var(--color-ink-2)' }}>từ</span></div>
-          </div>
-          <div style={{ padding: 'var(--space-4)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-lg)' }}>
-            <div style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-ink-2)' }}>Thời gian trả lời · quỹ {t.quyThoiGian} phút</div>
-            <div style={{ fontSize: '2rem', fontWeight: 'bold' }}><span data-count={Math.floor(giay / 60)}>{Math.floor(giay / 60)}</span> <span style={{ fontSize: 'var(--font-size-base)', fontWeight: 'normal', color: 'var(--color-ink-2)' }}>phút {giay % 60} giây</span></div>
-          </div>
-        </div>
+        <dl className={styles.metrics}>
+          <div className={styles.metric}><dt>Lượt chấm</dt><dd><span data-count={t.soLuot}>{t.soLuot}</span> <small>lượt</small></dd></div>
+          <div className={styles.metric}><dt>Thẻ khác nhau</dt><dd><span data-count={t.soThe}>{t.soThe}</span> <small>thẻ</small></dd></div>
+          <div className={styles.metric}><dt>Từ mới</dt><dd><span data-count={t.soTheMoi}>{t.soTheMoi}</span> <small>từ</small></dd></div>
+          <div className={styles.metric}><dt>Thời gian trả lời · quỹ {t.quyThoiGian} phút</dt><dd><span data-count={Math.floor(giay / 60)}>{Math.floor(giay / 60)}</span> <small>phút {giay % 60} giây</small></dd></div>
+        </dl>
 
-        <div style={{ marginBottom: 'var(--space-6)' }}>
-          <h2 style={{ fontSize: 'var(--font-size-lg)', marginBottom: 'var(--space-4)' }}>Mức bạn đã chọn</h2>
-          <div style={{ display: 'grid', gap: 'var(--space-3)' }}>
+        <div className={styles.section}>
+          <h2>Mức bạn đã chọn</h2>
+          <div className={styles.rates}>
             {['QUEN', 'KHO', 'NHO', 'DE'].map(r => (
-              <div key={r} style={{ display: 'grid', gridTemplateColumns: '4rem 1fr 2rem', gap: 'var(--space-3)', alignItems: 'center' }}>
-                <div style={{ fontWeight: 'bold', color: 'var(--color-primary)' }}>{RATING[r]}</div>
-                <div style={{ height: '8px', background: 'var(--color-border)', borderRadius: '4px', overflow: 'hidden' }}>
-                  <div style={{ height: '100%', background: 'var(--color-primary)', width: `${(t.theoDanhGia[r] / maxRate) * 100}%` }} />
-                </div>
-                <div style={{ textAlign: 'right', fontWeight: 'bold' }}>{t.theoDanhGia[r]}</div>
+              <div key={r} className={styles.rate}>
+                <span>{RATING[r]}</span>
+                <div className={styles.bar} aria-hidden="true"><span style={{ '--v': t.theoDanhGia[r] / maxRate }} /></div>
+                <span>{t.theoDanhGia[r]}</span>
               </div>
             ))}
           </div>
         </div>
 
         {t.tuCanLuyen?.length > 0 && (
-          <div style={{ marginBottom: 'var(--space-6)' }}>
-            <h2 style={{ fontSize: 'var(--font-size-lg)', marginBottom: 'var(--space-4)' }}>Từ cần luyện thêm</h2>
-            <ul style={{ listStyle: 'none', padding: 0, display: 'grid', gap: 'var(--space-2)' }}>
+          <div className={styles.section}>
+            <h2>Từ cần luyện thêm</h2>
+            <ul className={styles.list}>
               {t.tuCanLuyen.map((w, i) => (
-                <li key={w.theId} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', padding: 'var(--space-3)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-md)' }}>
-                  <div style={{ fontWeight: 'bold', color: 'var(--color-ink-3)' }}>{i + 1}</div>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontWeight: 'bold', fontSize: '1.1rem' }}>{w.tu}</div>
-                    <div style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-ink-2)' }}>{w.nghiaVi}</div>
-                  </div>
-                  <div>
-                    {w.danhGia.map((r, k) => (
-                      <span key={k} style={{ padding: '4px 8px', marginLeft: '4px', background: 'var(--color-border)', borderRadius: '4px', fontSize: '0.8rem', fontWeight: 'bold' }}>
-                        {RATING[r] || r}
-                      </span>
-                    ))}
+                <li key={w.theId} className={styles.hard}>
+                  <span className={styles.no}>{i + 1}</span>
+                  <div className={styles.word}><strong lang="en">{w.tu}</strong><span>{w.nghiaVi}</span></div>
+                  <div className={styles.marks}>
+                    {w.danhGia.map((r, k) => <span key={k} className={styles.mark}>{RATING[r] || r}</span>)}
                   </div>
                 </li>
               ))}
@@ -211,42 +185,33 @@ function SummaryContent() {
           </div>
         )}
 
-        <div data-tour="next-review" style={{ marginBottom: 'var(--space-6)' }}>
-          <h2 style={{ fontSize: 'var(--font-size-lg)', marginBottom: 'var(--space-4)' }}>Lần ôn tiếp theo</h2>
-          <ul style={{ listStyle: 'none', padding: 0, display: 'grid', gap: 'var(--space-2)' }}>
+        <div data-tour="next-review" className={styles.section}>
+          <h2>Lần ôn tiếp theo</h2>
+          <ul className={styles.list}>
             {t.lichTiepTheo?.length > 0 ? t.lichTiepTheo.map((w, i) => (
-              <li key={w.theId} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', padding: 'var(--space-3)', borderBottom: '1px dashed var(--color-border)' }}>
-                <div style={{ fontWeight: 'bold', color: 'var(--color-ink-3)' }}>{i + 1}</div>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontWeight: 'bold', fontSize: '1.1rem' }}>{w.tu}</div>
-                  <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-primary)' }}>
-                    {SRS_STATE[w.trangThai] || w.trangThai}{w.hanOnAt ? ` · ${new Date(w.hanOnAt).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })}` : ''}
-                  </div>
+              <li key={w.theId} className={styles.next}>
+                <span className={styles.no}>{i + 1}</span>
+                <div className={styles.word}>
+                  <strong lang="en">{w.tu}</strong>
+                  <span>{SRS_STATE[w.trangThai] || w.trangThai}{w.hanOnAt ? ` · ${new Date(w.hanOnAt).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })}` : ''}</span>
                 </div>
-                <div style={{ fontSize: 'var(--font-size-sm)', fontWeight: 'bold' }}>
-                  {until(w.hanOnAt)}
-                </div>
+                <div className={styles.when}>{until(w.hanOnAt)}</div>
               </li>
-            )) : (
-              <li style={{ color: 'var(--color-ink-2)', fontStyle: 'italic' }}>Chưa có thẻ nào được chấm.</li>
-            )}
+            )) : <li className={styles.none}>Chưa có thẻ nào được chấm.</li>}
           </ul>
         </div>
 
-        <div className="action-bar" style={{ paddingTop: 'var(--space-4)', borderTop: '2px solid var(--color-primary-tint)', display: 'flex', gap: 'var(--space-3)' }}>
-          <Button variant="primary" onClick={() => router.push('/luyen-tap')}>Học tiếp / Luyện tập</Button>
-          <Button variant="secondary" onClick={() => router.push('/hom-nay')}>Về trang Hôm nay</Button>
+        <div className={`${styles.actions} cta-dock`}>
+          <Button variant="primary" onClick={() => router.push('/hom-nay')}>Về trang Hôm nay</Button>
+          <Button variant="secondary" onClick={() => router.push('/luyen-tap')}>Làm bài luyện</Button>
         </div>
       </section>
 
-      <aside style={{ display: 'grid', gap: 'var(--space-5)' }}>
-        <section style={{ backgroundColor: 'var(--color-field)', padding: 'var(--space-5)', borderRadius: 'var(--radius-xl)', boxShadow: 'var(--shadow-sm)' }}>
-          <h2 style={{ fontSize: 'var(--font-size-lg)', marginBottom: 'var(--space-3)' }}>Chuỗi ngày học</h2>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', color: 'var(--color-primary-strong)' }}>
-            <span ref={streakRef} style={{ fontSize: '2.5rem', fontWeight: 'bold', display: 'inline-block' }}>{today?.chuoiNgay ?? '—'}</span>
-            <span style={{ fontWeight: '600' }}>ngày liên tiếp</span>
-          </div>
-          <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-ink-2)', marginTop: 'var(--space-2)' }}>
+      <aside className={styles.side}>
+        <section className={styles.panel}>
+          <h2>Chuỗi ngày học</h2>
+          <div className={styles.streak}><span ref={streakRef}>{today?.chuoiNgay ?? '—'}</span><span>ngày liên tiếp</span></div>
+          <p>
             {todayError
               ? 'Chưa tải được chuỗi ngày.'
               : !today
@@ -257,27 +222,22 @@ function SummaryContent() {
           </p>
         </section>
 
-        <section style={{ backgroundColor: 'var(--color-field)', padding: 'var(--space-5)', borderRadius: 'var(--radius-xl)', boxShadow: 'var(--shadow-sm)' }}>
-          <h2 style={{ fontSize: 'var(--font-size-lg)', marginBottom: 'var(--space-3)' }}>Gợi ý tiếp theo</h2>
+        <section className={styles.panel}>
+          <h2>Gợi ý tiếp theo</h2>
           {t.tuCanLuyen?.length > 0 ? (
-          <>
-            <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-ink-2)' }}>
-              Bạn chọn Quên hoặc Khó với {t.tuCanLuyen.length} từ. Gõ lại từ theo nghĩa giúp nhớ chắc hơn. Trả lời sai trong bài luyện thì từ đã ôn theo ngày được hỏi lại trong 24 giờ.
-            </p>
-            <Button
-              variant="primary"
-              style={{ marginTop: 'var(--space-3)', width: '100%' }}
-              disabled={practiceMutation.isPending}
-              onClick={() => { setPracticeError(''); practiceMutation.mutate(t.tuCanLuyen.map(w => w.theId)); }}
-            >
-              {practiceMutation.isPending ? 'Đang tạo bài luyện…' : `Luyện ${t.tuCanLuyen.length} từ này`}
-            </Button>
-            {practiceError && <p className="notice notice-danger" role="alert" style={{ marginTop: 'var(--space-3)' }}>{practiceError}</p>}
-          </>
+            <>
+              <p>Bạn chọn Quên hoặc Khó với {t.tuCanLuyen.length} từ. Gõ lại từ theo nghĩa giúp nhớ chắc hơn. Trả lời sai trong bài luyện thì từ đã ôn theo ngày được hỏi lại trong 24 giờ.</p>
+              <Button
+                variant="secondary"
+                disabled={practiceMutation.isPending}
+                onClick={() => { setPracticeError(''); practiceMutation.mutate(t.tuCanLuyen.map(w => w.theId)); }}
+              >
+                {practiceMutation.isPending ? 'Đang tạo bài luyện…' : `Luyện ${t.tuCanLuyen.length} từ này`}
+              </Button>
+              {practiceError && <p className="notice notice-danger" role="alert">{practiceError}</p>}
+            </>
           ) : (
-            <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-ink-2)' }}>
-              {t.soLuot ? 'Không có từ nào cần luyện thêm. Quay lại khi có thẻ đến hạn.' : 'Bắt đầu một phiên mới khi bạn sẵn sàng.'}
-            </p>
+            <p>{t.soLuot ? 'Không có từ nào cần luyện thêm. Quay lại khi có thẻ đến hạn.' : 'Bắt đầu một phiên mới khi bạn sẵn sàng.'}</p>
           )}
         </section>
       </aside>
@@ -287,7 +247,7 @@ function SummaryContent() {
 
 export default function SummaryPage() {
   return (
-    <Suspense fallback={<div style={{ padding: 'var(--space-8)', textAlign: 'center' }}>Đang tải...</div>}>
+    <Suspense fallback={<div className={styles.state} role="status">Đang tải…</div>}>
       <SummaryContent />
     </Suspense>
   );

@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
 import { fetchAllPages } from '@/lib/fetch-all-pages';
-import { Button, ErrorState, Icon, useToast } from '@/components/ui';
+import { Button, ErrorState, Icon, Modal, useToast } from '@/components/ui';
 import { AdminTable } from '@/components/admin/AdminTable';
 import { AdminPageHead, Pill } from '@/components/admin/AdminPageHead';
 import { useAdminConfirm } from '@/components/admin/AdminConfirm';
@@ -24,13 +24,15 @@ function DeckDialog({ deck, topics, onClose, onSave }) {
     trinhDo: deck?.trinhDo || ''
   });
   const [loading, setLoading] = useState(false);
+  const [problem, setProblem] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.ten || !formData.mucTieu || !formData.chuDeId || !formData.trinhDo) {
-      alert('Vui lòng điền đủ các trường bắt buộc');
+      setProblem('Điền đủ tên, mục tiêu, chủ đề và trình độ.');
       return;
     }
+    setProblem('');
     setLoading(true);
     try {
       const body = { ...formData };
@@ -41,59 +43,44 @@ function DeckDialog({ deck, topics, onClose, onSave }) {
       });
       onSave(res);
     } catch (err) {
-      alert(err.message || 'Lỗi');
+      setProblem(err.message || 'Chưa lưu được. Hãy thử lại.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: 'var(--space-4)' }}>
-      <form onSubmit={handleSubmit} style={{ background: 'var(--color-bg)', padding: 'var(--space-6)', borderRadius: 'var(--radius-xl)', width: '100%', maxWidth: '640px', maxHeight: '90vh', overflowY: 'auto' }}>
-        <h2 style={{ fontSize: '1.25rem', marginBottom: 'var(--space-4)' }}>{deck ? 'Sửa thông tin bộ' : 'Tạo bộ mẫu'}</h2>
-
-        <div style={{ marginBottom: 'var(--space-4)' }}>
-          <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>Tên bộ *</label>
-          <input required type="text" value={formData.ten} onChange={e => setFormData({ ...formData, ten: e.target.value })} maxLength={170} style={{ width: '100%', padding: '10px', border: '1px solid var(--color-border)', borderRadius: '4px' }} />
-        </div>
-
-        <div style={{ marginBottom: 'var(--space-4)' }}>
-          <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>Mô tả</label>
-          <textarea value={formData.moTa} onChange={e => setFormData({ ...formData, moTa: e.target.value })} rows={3} maxLength={1100} style={{ width: '100%', padding: '10px', border: '1px solid var(--color-border)', borderRadius: '4px' }} />
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 'var(--space-3)', marginBottom: 'var(--space-4)' }}>
-          <div>
-            <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>Mục tiêu *</label>
-            <select required value={formData.mucTieu} onChange={e => setFormData({ ...formData, mucTieu: e.target.value })} style={{ width: '100%', padding: '10px', border: '1px solid var(--color-border)', borderRadius: '4px' }}>
+    <Modal isOpen onClose={onClose} title={deck ? 'Sửa thông tin bộ' : 'Tạo bộ mẫu'} size="lg" loading={loading}>
+      <form onSubmit={handleSubmit} className="stack">
+        {problem && <p className="notice notice-danger" role="alert">{problem}</p>}
+        <label className="field">
+          <span className="field-label">Tên bộ</span>
+          <input className="input" required type="text" value={formData.ten} onChange={e => setFormData({ ...formData, ten: e.target.value })} maxLength={170} />
+        </label>
+        <label className="field">
+          <span className="field-label">Mô tả</span>
+          <textarea className="textarea" value={formData.moTa} onChange={e => setFormData({ ...formData, moTa: e.target.value })} rows={3} maxLength={1100} />
+        </label>
+        {[
+          { key: 'mucTieu', label: 'Mục tiêu', options: Object.entries(GOAL) },
+          { key: 'chuDeId', label: 'Chủ đề', options: (topics || []).map(t => [t.id, t.ten]) },
+          { key: 'trinhDo', label: 'Trình độ', options: Object.entries(LEVEL) }
+        ].map(f => (
+          <label key={f.key} className="field">
+            <span className="field-label">{f.label}</span>
+            <select className="select" required value={formData[f.key]} onChange={e => setFormData({ ...formData, [f.key]: e.target.value })}>
               <option value="">Chọn</option>
-              {Object.entries(GOAL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              {f.options.map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
-          </div>
-          <div>
-            <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>Chủ đề *</label>
-            <select required value={formData.chuDeId} onChange={e => setFormData({ ...formData, chuDeId: e.target.value })} style={{ width: '100%', padding: '10px', border: '1px solid var(--color-border)', borderRadius: '4px' }}>
-              <option value="">Chọn</option>
-              {topics?.map(t => <option key={t.id} value={t.id}>{t.ten}</option>)}
-            </select>
-          </div>
-          <div>
-            <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>Trình độ *</label>
-            <select required value={formData.trinhDo} onChange={e => setFormData({ ...formData, trinhDo: e.target.value })} style={{ width: '100%', padding: '10px', border: '1px solid var(--color-border)', borderRadius: '4px' }}>
-              <option value="">Chọn</option>
-              {Object.entries(LEVEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-            </select>
-          </div>
-        </div>
-
-        {!deck && <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-ink-2)', marginBottom: 'var(--space-4)' }}>Bộ mới ở trạng thái nháp. Thêm thẻ rồi xuất bản.</p>}
-
-        <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-          <Button type="button" variant="ghost" onClick={onClose}>Hủy</Button>
+          </label>
+        ))}
+        {!deck && <p className="muted small">Bộ mới ở trạng thái nháp. Thêm thẻ rồi xuất bản.</p>}
+        <div className="row">
           <Button type="submit" variant="primary" disabled={loading}>{deck ? 'Lưu thông tin' : 'Tạo bộ'}</Button>
+          <Button type="button" variant="ghost" onClick={onClose}>Hủy</Button>
         </div>
       </form>
-    </div>
+    </Modal>
   );
 }
 
@@ -107,13 +94,15 @@ function CardDialog({ card, deckId, onClose, onSave }) {
     dichVi: card?.dichVi || ''
   });
   const [loading, setLoading] = useState(false);
+  const [problem, setProblem] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.tu || !formData.nghiaVi) {
-      alert('Vui lòng nhập Từ và Nghĩa');
+      setProblem('Nhập từ và nghĩa tiếng Việt.');
       return;
     }
+    setProblem('');
     setLoading(true);
     try {
       const body = { ...formData };
@@ -125,39 +114,35 @@ function CardDialog({ card, deckId, onClose, onSave }) {
       });
       onSave(res);
     } catch (err) {
-      alert(err.message || 'Lỗi');
+      setProblem(err.message || 'Chưa lưu được. Hãy thử lại.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: 'var(--space-4)' }}>
-      <form onSubmit={handleSubmit} style={{ background: 'var(--color-bg)', padding: 'var(--space-6)', borderRadius: 'var(--radius-xl)', width: '100%', maxWidth: '640px', maxHeight: '90vh', overflowY: 'auto' }}>
-        <h2 style={{ fontSize: '1.25rem', marginBottom: 'var(--space-4)' }}>{card ? `Sửa thẻ ${card.tu}` : 'Thêm thẻ'}</h2>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 'var(--space-3)', marginBottom: 'var(--space-4)' }}>
-          {[
-            { key: 'tu', label: 'Từ hoặc cụm từ *', max: 120 },
-            { key: 'nghiaVi', label: 'Nghĩa tiếng Việt *', max: 520 },
-            { key: 'tuLoai', label: 'Từ loại', max: 40 },
-            { key: 'phienAm', label: 'Phiên âm', max: 120 },
-            { key: 'viDuEn', label: 'Ví dụ tiếng Anh', max: 320 },
-            { key: 'dichVi', label: 'Dịch ví dụ', max: 320 }
-          ].map(f => (
-            <div key={f.key}>
-              <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>{f.label}</label>
-              <input type="text" value={formData[f.key]} onChange={e => setFormData({ ...formData, [f.key]: e.target.value })} maxLength={f.max} style={{ width: '100%', padding: '10px', border: '1px solid var(--color-border)', borderRadius: '4px' }} />
-            </div>
-          ))}
-        </div>
-
-        <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-          <Button type="button" variant="ghost" onClick={onClose}>Hủy</Button>
+    <Modal isOpen onClose={onClose} title={card ? `Sửa thẻ ${card.tu}` : 'Thêm thẻ'} size="lg" loading={loading}>
+      <form onSubmit={handleSubmit} className="stack" noValidate>
+        {problem && <p className="notice notice-danger" role="alert">{problem}</p>}
+        {[
+          { key: 'tu', label: 'Từ hoặc cụm từ', max: 120 },
+          { key: 'nghiaVi', label: 'Nghĩa tiếng Việt', max: 520 },
+          { key: 'tuLoai', label: 'Từ loại', max: 40 },
+          { key: 'phienAm', label: 'Phiên âm', max: 120 },
+          { key: 'viDuEn', label: 'Ví dụ tiếng Anh', max: 320 },
+          { key: 'dichVi', label: 'Dịch ví dụ', max: 320 }
+        ].map(f => (
+          <label key={f.key} className="field">
+            <span className="field-label">{f.label}</span>
+            <input className="input" type="text" value={formData[f.key]} onChange={e => setFormData({ ...formData, [f.key]: e.target.value })} maxLength={f.max} />
+          </label>
+        ))}
+        <div className="row">
           <Button type="submit" variant="primary" disabled={loading}>{card ? 'Lưu thẻ' : 'Thêm thẻ'}</Button>
+          <Button type="button" variant="ghost" onClick={onClose}>Hủy</Button>
         </div>
       </form>
-    </div>
+    </Modal>
   );
 }
 

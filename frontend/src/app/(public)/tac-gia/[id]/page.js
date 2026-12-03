@@ -100,8 +100,8 @@ function AuthorContent() {
       >
         <MemberFields items={[
           { label: 'Tham gia', value: monthText(profile?.thamGiaAt) },
-          { label: 'Gói', value: TIERS[tier]?.label || 'Free' },
-          { label: 'Vai trò', value: tier === 'admin' ? 'Quản trị viên' : 'Tác giả' },
+          { label: 'Gói', value: profile ? TIERS[tier]?.label || 'Free' : '—' },
+          { label: 'Vai trò', value: profile ? (tier === 'admin' ? 'Quản trị viên' : 'Tác giả') : '—' },
         ]} />
         {(isMe || (me && profile)) && (
           <MemberActions>

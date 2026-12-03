@@ -7,11 +7,12 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
-import { Button, Icon } from '@/components/ui';
+import { Button, ConfirmDialog, Icon } from '@/components/ui';
+import { WaitReview } from '@/components/learning/WaitReview';
 import { fx, RATE_SOUND, nextReviewText, isScheduleKept } from '@/lib/fx';
 import { mucContext, mucReview } from '@/lib/mascot.mjs';
 import { useRealtimeEvent } from '@/hooks/useEventStream';
-import { nextOpenAt, pickStudyItem } from '@/lib/study-queue.mjs';
+import { nextOpenAt, pickStudyItem, reviewWhileWaiting, sessionProgress } from '@/lib/study-queue.mjs';
 import { allowedRatings, letterHint, dueLabel } from '@/lib/answer-check.mjs';
 import { hideQueued, keepForRetry, mergeReview, readOutbox, sendOutbox, writeOutbox } from '@/lib/review-outbox.mjs';
 import { useMe } from '@/hooks/useMe';
@@ -51,6 +52,8 @@ function FlashcardSessionContent() {
   const [outbox, setOutbox] = useState(() => (typeof window === 'undefined' || !id ? [] : readOutbox(id)));
   const [stopped, setStopped] = useState(false);
   const [sending, setSending] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const [known, setKnown] = useState(null);
   const flushing = useRef(false);
 
   const { data, isLoading, error, refetch } = useQuery({
@@ -64,6 +67,28 @@ function FlashcardSessionContent() {
 
   const reviewMutation = useMutation({
     mutationFn: (body) => apiFetch(`/api/v1/learning/sessions/${id}/reviews`, { method: 'POST', body: JSON.stringify(body) }),
+  });
+
+  const knownMutation = useMutation({
+    mutationFn: item => apiFetch(`/api/v1/learning/sessions/${id}/known`, { method: 'POST', body: JSON.stringify({ theId: item.theId }) }),
+    onSuccess: (res, item) => {
+      setKnown(item);
+      setQueue(current => (current ?? data?.hangDoi ?? []).map(q => (q.theId === item.theId ? { ...q, trangThai: 'DA_TRA_LOI', tienDo: res.tienDo } : q)));
+      setFlippedKey(null);
+      setPickedAt(currentTime());
+    },
+    onError: err => setNotice(err.message)
+  });
+
+  const undoMutation = useMutation({
+    mutationFn: item => apiFetch(`/api/v1/learning/sessions/${id}/known/${item.theId}`, { method: 'DELETE' }),
+    onSuccess: (res, item) => {
+      setKnown(null);
+      setQueue(current => (current ?? data?.hangDoi ?? []).map(q => (q.theId === item.theId ? { ...q, trangThai: 'CHUA_TRA_LOI', tienDo: res.tienDo } : q)));
+      setFlippedKey(null);
+      setPickedAt(currentTime());
+    },
+    onError: err => { setKnown(null); setNotice(err.message); }
   });
 
   const finishMutation = useMutation({
@@ -81,7 +106,7 @@ function FlashcardSessionContent() {
   useEffect(() => {
     function onKeyDown(event) {
       if (event.repeat || event.ctrlKey || event.metaKey || event.altKey ||
-        event.target.closest('input, textarea, select, button, a, [contenteditable="true"], dialog')) return;
+        event.target.closest('input, textarea, select, button, a, [contenteditable="true"], dialog') || document.querySelector('dialog[open]')) return;
       if (event.key.toLowerCase() === 'p') {
         const card = faceRef.current;
         const speak = card?.querySelector(card.dataset.flipped ? '.flipcard-back .flipcard-word button' : '.flipcard-front .flipcard-word button')
@@ -99,15 +124,12 @@ function FlashcardSessionContent() {
   const active = session?.trangThai === 'DANG_HOC';
   const pending = queue.filter(q => q.trangThai === 'CHUA_TRA_LOI' && q.the);
   const currentItem = stopped ? null : pickStudyItem(pending, pickedAt, session?.hetGioAt);
-  const cardIds = new Set(queue.filter(q => q.the).map(q => String(q.theId)));
-  const waitingIds = new Set(pending.map(q => String(q.theId)));
-  const cardCount = cardIds.size;
-  const doneCount = cardCount - waitingIds.size;
-  const progressPercent = cardCount ? (doneCount / cardCount) * 100 : 0;
+  const { total: cardCount, done: doneCount, learning: learningCount, percent: progressPercent } = sessionProgress(queue);
   const waitUntil = active && !stopped && !currentItem ? nextOpenAt(pending, pickedAt, session?.hetGioAt) : null;
   const waitSeconds = waitUntil ? Math.max(1, Math.ceil((waitUntil - now) / 1000)) : 0;
   const timeUp = !!session?.hetGioAt && Date.parse(session.hetGioAt) <= now;
-  const shouldFinish = active && !currentItem && !waitUntil && outbox.length === 0;
+  const holdingForUndo = !!known && !currentItem && !waitUntil;
+  const shouldFinish = active && !currentItem && !waitUntil && !holdingForUndo && !knownMutation.isPending && !undoMutation.isPending && outbox.length === 0;
   const currentKey = currentItem ? `${currentItem.theId}:${currentItem.thuTu}` : null;
   const flipped = flippedKey !== null && flippedKey === currentKey;
   const typing = session?.chieuHoc === 'VI_EN';
@@ -153,6 +175,7 @@ function FlashcardSessionContent() {
 
   const advance = () => {
     const at = currentTime();
+    setKnown(null);
     setFlippedKey(null);
     setNow(at);
     setPickedAt(at);
@@ -295,7 +318,7 @@ function FlashcardSessionContent() {
       setNotice('Còn kết quả chấm chưa gửi được. Hãy kết nối mạng và gửi lại trước khi kết thúc phiên để không mất kết quả.');
       return;
     }
-    if (window.confirm('Kết thúc phiên học? Các thẻ đã chấm vẫn được lưu. Thẻ chưa chấm sẽ quay lại ở phiên sau.')) startFinish();
+    setLeaving(true);
   };
 
   const the = currentItem?.the;
@@ -308,7 +331,7 @@ function FlashcardSessionContent() {
         <Button variant="ghost" className="btn-icon" aria-label="Kết thúc phiên học" onClick={handleExit} disabled={finishing}><Icon name="x" /></Button>
         <div className="grow">
           <p className="bar-title">{session.boTheTen || 'Tất cả bộ thẻ'}</p>
-          <p className="bar-sub">{englishFront ? 'Anh → Việt' : 'Việt → Anh'}<span>{doneCount} / {cardCount} thẻ</span></p>
+          <p className="bar-sub">{englishFront ? 'Anh → Việt' : 'Việt → Anh'}<span>{doneCount} / {cardCount} thẻ xong{learningCount ? ` · ${learningCount} đang nhớ dần` : ''}</span></p>
         </div>
         <span className="stamp" role="status">{reviewMutation.isPending ? 'Đang lưu…' : hasOutbox ? `Chờ gửi ${outbox.length}` : finishing ? 'Đang kết thúc…' : 'Đã lưu'}</span>
         <SoundToggle />
@@ -329,6 +352,12 @@ function FlashcardSessionContent() {
           {notice && <p className={`notice ${notice.startsWith('Hôm nay bạn đã học đủ') ? '' : 'notice-danger'} study-error`} role="alert">{notice}</p>}
           {finishMutation.isError && (
             <p className="notice notice-danger study-error" role="alert">{finishMutation.error.message || 'Chưa kết thúc được phiên. Hãy thử lại.'}</p>
+          )}
+          {known && !finishing && (
+            <div className="notice study-error" role="status">
+              <p>Đã hẹn ôn lại “{known.the?.tu}” sau 30 ngày. Lượt này không tính vào điểm, chuỗi hay số từ mới.</p>
+              <Button variant="secondary" className="btn-sm" onClick={() => undoMutation.mutate(known)} disabled={undoMutation.isPending}>{undoMutation.isPending ? 'Đang hoàn tác…' : 'Hoàn tác'}</Button>
+            </div>
           )}
           {currentItem && the && !finishing ? (
             <>
@@ -375,6 +404,11 @@ function FlashcardSessionContent() {
                 </div>
               </div>
               {flipped && the.viDuEn && <ExplainSentence key={`explain-${currentKey}`} tu={the.tu} cau={the.viDuEn} />}
+              {!hasOutbox && currentItem.tienDo?.trangThai !== 'TAM_NGUNG' && !(currentItem.tienDo?.khoangOnNgay >= 30) && (
+                <Button type="button" variant="quiet" className="session-known" onClick={() => knownMutation.mutate(currentItem)} disabled={knownMutation.isPending || reviewMutation.isPending}>
+                  <Icon name="check" />{knownMutation.isPending ? 'Đang lưu…' : 'Tôi biết từ này rồi'}
+                </Button>
+              )}
               <div className="actions">
                 {!flipped && typing ? (
                   <form className="type-answer" onSubmit={event => { event.preventDefault(); if (answer.trim()) handleFlip(); }}>
@@ -427,7 +461,13 @@ function FlashcardSessionContent() {
               <h2 style={{ fontSize: 'var(--font-size-xl)', marginBottom: 'var(--space-2)' }}>Nghỉ một chút trước khi hỏi lại</h2>
               <p role="status" className="sr-only">Phiên đang chờ đến lượt hỏi lại.</p>
               <p style={{ marginBottom: 'var(--space-4)' }}>Từ này vừa được chấm nên cần giãn ra một chút. Từ tiếp theo mở sau {waitSeconds} giây.</p>
+              <WaitReview items={reviewWhileWaiting(pending)} />
               <Button variant="secondary" onClick={startFinish}>Kết thúc phiên</Button>
+            </div>
+          ) : holdingForUndo && !finishing ? (
+            <div className="wait" style={{ textAlign: 'center', padding: 'var(--space-6) var(--space-4)' }}>
+              <h2>Hết thẻ trong phiên</h2>
+              <Button variant="primary" onClick={() => setKnown(null)}>Xem tổng kết</Button>
             </div>
           ) : (
             <div className="wait" role="status" style={{ textAlign: 'center', padding: 'var(--space-6) var(--space-4)' }}>
@@ -439,6 +479,9 @@ function FlashcardSessionContent() {
           )}
         </div>
       </main>
+      <ConfirmDialog isOpen={leaving} onClose={() => setLeaving(false)} onConfirm={() => { setLeaving(false); startFinish(); }}
+        title="Kết thúc phiên học?" description="Các thẻ đã chấm vẫn được lưu. Thẻ chưa chấm sẽ quay lại ở phiên sau."
+        confirmLabel="Kết thúc phiên" cancelLabel="Học tiếp" variant="primary" />
     </div>
   );
 }

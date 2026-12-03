@@ -44,6 +44,9 @@ public class PhienHocThe extends BaseEntity {
     @Column(nullable = false, length = 20)
     private TrangThaiPhienHocThe trangThai;
 
+    @Column(columnDefinition = "text")
+    private String truocDaBietJson;
+
     public static PhienHocThe queued(Long phienId, Long theId, ChieuHoc chieuHoc, int thuTu) {
         PhienHocThe item = new PhienHocThe();
         item.phienId = phienId;
@@ -56,6 +59,18 @@ public class PhienHocThe extends BaseEntity {
 
     public void markAnswered() {
         this.trangThai = TrangThaiPhienHocThe.DA_TRA_LOI;
+    }
+
+    public void markKnown(String truocDaBietJson) {
+        this.truocDaBietJson = truocDaBietJson;
+        markAnswered();
+    }
+
+    public void undoKnown(boolean backInQueue) {
+        this.truocDaBietJson = null;
+        if (backInQueue) {
+            this.trangThai = TrangThaiPhienHocThe.CHUA_TRA_LOI;
+        }
     }
 
     public void requeue(int thuTu) {

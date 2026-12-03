@@ -1,0 +1,35 @@
+.review {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0 auto var(--sp-4);
+  max-width: 32rem;
+  text-align: left;
+}
+
+.review ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: var(--rule) solid var(--line);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--sp-1) var(--sp-3);
+  width: 100%;
+  min-height: 48px;
+  padding: var(--sp-3) var(--sp-2);
+  border: 0;
+  border-bottom: var(--rule) solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.row span {
+  color: var(--ink-2);
+}

@@ -78,6 +78,8 @@ class FR06DashboardTest extends AbstractIntegrationTest {
 
     @Autowired
     StreakService streakService;
+    @Autowired
+    com.do_an_tot_nghiep.k28.learning.service.LevelSuggestionService levelSuggestions;
 
     @Test
     void fr06_openSessionIsLatestDangHocStartedTodayAndCountsAnswers() throws Exception {
@@ -269,7 +271,7 @@ class FR06DashboardTest extends AbstractIntegrationTest {
     private TodayPlanResponse planAt(String instant, Learner learner) {
         Clock fixed = Clock.fixed(Instant.parse(instant), ZoneOffset.UTC);
         return new LearningPlanService(fixed, accountService, settingsService, progress, usage,
-                sessions, queue, studyTime, streakService)
+                sessions, queue, studyTime, streakService, levelSuggestions)
                 .today(learner.id(), new TodayQuery(null, null));
     }
 

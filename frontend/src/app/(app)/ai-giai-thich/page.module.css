@@ -6,7 +6,7 @@
 .form > button { justify-self: start; }
 .entry { display: grid; gap: var(--sp-4); min-width: 0; padding: var(--sp-5); border: var(--rule) solid var(--primary-line); border-radius: var(--radius-btn); background: var(--field); }
 .entryEmpty { color: var(--ink-2); }
-.entryEmpty h2 { font-family: var(--font-word); font-size: var(--fs-h3); }
+.entryEmpty h2 { font-family: var(--font-form); font-size: var(--fs-h3); }
 .headword { display: flex; align-items: baseline; gap: var(--sp-3); flex-wrap: wrap; padding-bottom: var(--sp-3); border-bottom: var(--rule) solid var(--primary-line); }
 .word { font-family: var(--font-word); font-size: var(--fs-h2); font-weight: 600; color: var(--ink); }
 .meta { font-size: var(--fs-small); color: var(--ink-3); font-style: italic; }

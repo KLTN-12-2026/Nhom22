@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
 import { Button, ErrorState, Icon, Pagination } from '@/components/ui';
+import styles from './page.module.css';
 
 const TYPES = {
   CHON_NGHIA: 'Chọn nghĩa',
@@ -50,29 +51,22 @@ function PracticeHistoryContent() {
   };
 
   return (
-    <div className="page" style={{ padding: 'var(--space-5)', maxWidth: '1000px', margin: '0 auto' }}>
+    <div className={`page ${styles.page}`}>
       <section className="sheet">
-        <div style={{ marginBottom: 'var(--space-6)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--space-3)' }}>
-            <Button variant="ghost" onClick={() => router.push('/luyen-tap')} style={{ marginLeft: '-12px' }}>
+        <div className={styles.head}>
+          <div className={styles.headTop}>
+            <Button variant="ghost" className={styles.back} onClick={() => router.push('/luyen-tap')}>
               <Icon name="arrow-left" /> Chọn dạng bài
             </Button>
-            <div style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-ink-2)' }}>
-              {data?.totalElements !== undefined ? `${data.totalElements} bài` : '—'}
-            </div>
+            <div className={styles.count}>{data?.totalElements !== undefined ? `${data.totalElements} bài` : '—'}</div>
           </div>
-          <h1 style={{ fontSize: 'var(--font-size-2xl)', marginBottom: 'var(--space-2)' }}>Lịch sử bài luyện</h1>
-          <p style={{ color: 'var(--color-ink-2)' }}>Mở một bài để xem lại đáp án, giải thích và luyện lại câu sai.</p>
+          <h1>Lịch sử bài luyện</h1>
+          <p>Mở một bài để xem lại đáp án, giải thích và luyện lại câu sai.</p>
         </div>
 
-        <div style={{ marginBottom: 'var(--space-5)' }}>
-          <label htmlFor="history-type" style={{ display: 'block', fontWeight: 'bold', marginBottom: 'var(--space-2)' }}>Dạng bài</label>
-          <select 
-            id="history-type"
-            value={loaiBai} 
-            onChange={handleTypeChange}
-            style={{ width: '100%', maxWidth: '300px', padding: 'var(--space-3)', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }}
-          >
+        <div className={`field ${styles.filter}`}>
+          <label className="field-label" htmlFor="history-type">Dạng bài</label>
+          <select id="history-type" className="select" value={loaiBai} onChange={handleTypeChange}>
             <option value="">Tất cả dạng bài</option>
             {Object.keys(TYPES).map(k => (
               <option key={k} value={k}>{TYPES[k]}</option>
@@ -81,49 +75,43 @@ function PracticeHistoryContent() {
         </div>
 
         {isLoading ? (
-          <div style={{ padding: 'var(--space-8)', textAlign: 'center' }}>Đang tải...</div>
+          <div className={styles.state} role="status">Đang tải…</div>
         ) : isError ? (
           <ErrorState title="Chưa tải được lịch sử bài làm" description={error?.message} onRetry={() => refetch()} />
         ) : data?.items?.length > 0 ? (
           <>
-            <ol style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 'var(--space-4)' }}>
+            <ol className={styles.list}>
               {data.items.map((item, index) => (
-                <li key={item.baiLuyenId} style={{ display: 'flex', gap: 'var(--space-4)', padding: 'var(--space-4)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-lg)' }}>
-                  <div style={{ fontWeight: 'bold', color: 'var(--color-ink-3)', fontSize: '1.2rem', marginTop: '4px' }}>
-                    {data.page * data.size + index + 1}
-                  </div>
-                  <div style={{ flex: 1 }}>
-                    <Link href={`/luyen-tap-ket-qua?id=${item.baiLuyenId}`} style={{ fontSize: '1.2rem', fontWeight: 'bold', color: 'var(--color-primary-strong)', textDecoration: 'none', display: 'inline-block', marginBottom: 'var(--space-2)' }}>
+                <li key={item.baiLuyenId} className={styles.item}>
+                  <div className={styles.index}>{data.page * data.size + index + 1}</div>
+                  <div className={styles.body}>
+                    <Link href={`/luyen-tap-ket-qua?id=${item.baiLuyenId}`} className={styles.type}>
                       {TYPES[item.loaiBai] || item.loaiBai}
                     </Link>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-3)', fontSize: 'var(--font-size-sm)', color: 'var(--color-ink-2)' }}>
-                      {item.laLuyenLai && <span style={{ padding: '2px 8px', background: 'var(--color-border)', borderRadius: '4px', fontWeight: 'bold' }}>Luyện lại</span>}
+                    <div className={styles.meta}>
+                      {item.laLuyenLai && <span className={styles.badge}>Luyện lại</span>}
                       <span>{item.boTheTen}</span>
                       <span>{new Date(item.nopAt).toLocaleString('vi-VN')}</span>
                       <span>{Math.floor(item.thoiGian / 60000)}p {Math.floor((item.thoiGian % 60000) / 1000)}s</span>
-                      {item.soCauSai > 0 ? (
-                        <span style={{ color: 'var(--color-danger)' }}>{item.soCauSai} câu sai</span>
-                      ) : (
-                        <span style={{ color: 'var(--color-success-strong)', fontWeight: 'bold' }}><Icon name="check" size={14} /> Đúng hết</span>
-                      )}
+                      {item.soCauSai > 0
+                        ? <span className={styles.bad}>{item.soCauSai} câu sai</span>
+                        : <span className={styles.good}><Icon name="check" size={14} /> Đúng hết</span>}
                     </div>
                   </div>
-                  <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: '1.5rem', fontWeight: 'bold', color: 'var(--color-ink)' }}>{item.soCauDung}/{item.tongSoCau}</div>
-                    <div style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-ink-2)', fontWeight: 'bold' }}>{item.diem} điểm</div>
+                  <div className={styles.score}>
+                    <strong>{item.soCauDung}/{item.tongSoCau}</strong>
+                    <span>{item.diem} điểm</span>
                   </div>
                 </li>
               ))}
             </ol>
-            
+
             <Pagination page={page + 1} totalPages={data.totalPages} onPageChange={value => handlePageChange(value - 1)} />
           </>
         ) : (
-          <div style={{ padding: 'var(--space-8)', textAlign: 'center', background: 'var(--color-bg)', borderRadius: 'var(--radius-lg)' }}>
-            <h2 style={{ fontSize: 'var(--font-size-xl)', marginBottom: 'var(--space-3)' }}>
-              {loaiBai ? `Chưa có bài ${(TYPES[loaiBai] || loaiBai).toLowerCase()}` : 'Bạn chưa làm bài luyện nào'}
-            </h2>
-            <p style={{ color: 'var(--color-ink-2)', marginBottom: 'var(--space-4)' }}>Làm một bài ngắn 5 câu để biết mình hay sai ở đâu.</p>
+          <div className={styles.empty}>
+            <h2>{loaiBai ? `Chưa có bài ${(TYPES[loaiBai] || loaiBai).toLowerCase()}` : 'Bạn chưa làm bài luyện nào'}</h2>
+            <p>Làm một bài ngắn 5 câu để biết mình hay sai ở đâu.</p>
             <Button variant="primary" onClick={() => router.push('/luyen-tap')}>Chọn dạng bài</Button>
           </div>
         )}
@@ -134,7 +122,7 @@ function PracticeHistoryContent() {
 
 export default function PracticeHistoryPage() {
   return (
-    <Suspense fallback={<div style={{ padding: 'var(--space-8)', textAlign: 'center' }}>Đang tải...</div>}>
+    <Suspense fallback={<div className={styles.state} role="status">Đang tải…</div>}>
       <PracticeHistoryContent />
     </Suspense>
   );

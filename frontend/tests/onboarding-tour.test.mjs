@@ -76,3 +76,8 @@ test('no cue when the tour is finished or skipped', () => {
   assert.equal(tourCue(tour('HOAN_TAT'), '/hom-nay'), null);
   assert.equal(tourCue(tour('BO_QUA'), '/hom-nay'), null);
 });
+
+test('first mission explains the resume button separately from the start button', () => {
+  const today = tourCue(tour('HOC_BO_KHOI_DONG'), '/hom-nay');
+  assert.match(today.steps['[data-tour="resume-session"]'].title, /Học tiếp/);
+});

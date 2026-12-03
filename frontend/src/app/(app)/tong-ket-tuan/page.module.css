@@ -42,3 +42,4 @@
   .words li { grid-template-columns: 2rem minmax(0, 1fr); }
   .words li > :global(.btn) { grid-column: 2; justify-self: start; }
 }
+.withMeter dd.meterRow { grid-column: 1 / -1; margin: 0; display: block; }

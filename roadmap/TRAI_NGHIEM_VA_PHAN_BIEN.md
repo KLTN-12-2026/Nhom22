@@ -93,13 +93,14 @@
 
 | Việc | Vì sao | Cần |
 |---|---|---|
-| Dọn tài khoản, bộ, phiếu thử và tên đùa (E10) | Xóa dữ liệu không hoàn tác được | Bạn cho phép, hoặc demo trên DB sạch |
+| Dọn tài khoản, bộ, phiếu thử và tên đùa (E10); danh sách ở [DON_DU_LIEU_DEMO.md](DON_DU_LIEU_DEMO.md) | Xóa dữ liệu không hoàn tác được | Bạn cho phép, hoặc demo trên DB sạch |
 | Commit, push, CI xanh (E19) | Chưa được yêu cầu | Bạn đồng ý |
 | Đo hiệu quả người học (E20) | Cần người thật, 7 ngày trở lên | Bạn |
 | Azure, VNPay sandbox, DeepSeek thật | Thiếu khóa hoặc tốn tiền | Khóa |
 | Khóa đăng nhập theo email (E14) | Nới ra thì yếu trước dò mật khẩu | Quyết định |
-| Sổ tay và gợi ý cho từ mới hay quên; dòng CSV trùng chọn sẵn | Đổi quy tắc nghiệp vụ | Quyết định |
-| Nút chính nằm sâu (E25), bundle (E34), thư viện thừa và tệp `.docx` trùng (E35), nhãn model AI (E33), mã đơn lỗi (E37), nội dung seed trùng (E36) | Thấp; E36 mới sửa trong tệp seed, DB dev giữ chữ cũ | |
+| Bundle (E34): trang công khai 890–925 kB JS, 316–330 kB CSS đã giải nén, 47–64 request (bản build, 5 trang) | Chưa tách khung dùng chung | Việc riêng nếu cần |
+| Tệp `.docx` trùng trong Git (E35) | Xóa tệp cần bạn đồng ý | Quyết định |
+| Nội dung seed (E36): `breakfast`, `forecast` nằm ở hai bộ với ngữ cảnh khác nhau; `brush my teeth` giữ nguyên | Đổi headword trong seed lặp lại có thể tạo thẻ mới | Quyết định |
 
 ## 5. Kiểm chứng
 
@@ -110,3 +111,42 @@
 | E2E mock / thật | 6 đạt, 1 bỏ qua / 1 đạt |
 | Quét 67 trang ở 390, 768, 900, 1280 px | Hết tràn ngang; axe không còn lỗi serious/critical (lượt quét trước các sửa N1–N6) |
 | `graphify update .` | Không chạy được: máy không có lệnh `graphify` |
+
+## 6. Cập nhật 03/12/2026 (đợt sửa sau)
+
+### 6.1 Chín vai chạy trên localhost
+
+Vai đóng bằng kịch bản Playwright ở màn 390 px, không phải người thật.
+
+| Vai | Thấy khi chạy | Hay | Không ưng | Đã sửa |
+|---|---|---|---|---|
+| Mới bắt đầu | Phiên 10 thẻ mới: độ khó 1 có 3, 2 có 5, 3 có 2 | Từ vừa sức, nút học ở màn đầu | Không phát hiện thêm | Chọn thẻ theo trình độ |
+| Nâng cao | Phiên 10 thẻ mới: độ khó 3 có 1, 4 có 9 | Khác hẳn người mới | Không phát hiện thêm | Như trên |
+| Hay quên | Quên 3 lần một từ mới, sổ tay có 1 từ "Quên nhiều lần" | Có nút luyện sổ tay | Phải chờ bước học lại | Sổ tay đếm Quên ở từ mới |
+| Nhớ nhanh | "Tôi biết từ này rồi" hẹn 30 ngày, có Hoàn tác | Loại nhanh từ đã biết | Thống kê 30 ngày khóa Pro (quy tắc gói) | Thêm nút đã biết |
+| Không thích học | "Bỏ qua, cho tôi học luôn" tới thẻ đầu sau 2 lần bấm | Không phải qua 5 bước | Hướng dẫn nhiệm vụ phủ màn hình, có "Để sau" | Thêm nút bỏ qua |
+| Không trả tiền | Hội thoại AI khóa, ghi rõ gói; gói Free hiện đủ giới hạn | Không bấm nhầm vào ngõ cụt | Dùng thử đòi đủ 3 ngày học (quản trị chỉnh được) | Nhãn PRO không bị cắt |
+| Trả tiền | Chỉ tạo đơn; không mở cổng vì backend dev cấu hình VNPay sandbox. Màn gói Pro xem bằng tài khoản demo | Gia hạn ghim ở màn đầu | Nội dung AI mô phỏng không dùng được để học | Nhãn "mô phỏng"; chưa kiểm mua gói qua giao diện lần này |
+| Chỉ dùng điện thoại | Quét 360 và 390: không tràn ngang | Nút chính ghim đáy | 14 form dài có nút dưới màn đầu ở 360 | Linh vật ẩn, mở từ menu |
+| Mạng yếu | Mất mạng, chấm 1 thẻ: giữ trên máy, có mạng gửi lên, máy chủ ghi 1 lượt | Báo rõ, học tiếp được | Tải lại trang lúc mất mạng thì không học tiếp | Thông báo không che nút chấm |
+
+### 6.2 Mục "Không ưng" ở mục 2
+
+| Mục | Trạng thái |
+|---|---|
+| Tên "Người yêu cũ", bảng xếp hạng đầy tên thử, 18 phiếu thử | Dữ liệu: chờ bạn quyết ([DON_DU_LIEU_DEMO.md](DON_DU_LIEU_DEMO.md)) |
+| Nút chính trang chủ dưới màn đầu; bộ đếm đứng; hộp thoại thoát mặc định; linh vật và bảng tin chen; 5 bước thiết lập; mạng yếu không chấm được; dòng CSV trùng chọn sẵn; câu bỏ trống vào sổ tay; công khai không qua duyệt | Đã sửa |
+| Phải chờ tới 1 phút ở bước học lại | Giữ (quy tắc E01/E03), có đếm ngược |
+| Thống kê 30 ngày khóa Pro; dùng thử đòi 3 ngày; Free không có nghe viết, phân biệt cặp, hội thoại | Giữ theo quy tắc gói |
+| AI mô phỏng không sửa câu sai | Giữ vì chưa gọi dịch vụ thật; mọi nơi ghi "mô phỏng" |
+
+### 6.3 Kiểm chứng đợt sau
+
+| Phép kiểm | Kết quả |
+|---|---|
+| BE `./mvnw -B test` | 708/708 |
+| FE `npm test`, `npm run lint -- --quiet`, `next build` | 206/206, sạch, build được |
+| E2E mock | Lượt đầu 5 đạt, 1 lỗi (học thử trên mobile), 1 bỏ qua; chạy lại cả bộ 6 đạt, 1 bỏ qua |
+| E2E thật | 1/1 đạt (chạy lại sau khi hết giới hạn đăng ký; hai lượt trước hỏng do backend chưa sẵn sàng và do giới hạn 5 lần/giờ) |
+| Quét 78 route, 6 bề rộng, sáng/tối | 0 tràn ngang, 0 axe serious/critical; sau lượt quét cuối chỉ chụp lại các trang vừa sửa |
+| `graphify update .` | Không chạy: máy không có lệnh `graphify` |

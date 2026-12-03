@@ -286,13 +286,13 @@ body:has(.adm) .muc-companion { display: none; }
 .adm-btn-sm { min-height: 32px; padding: 0 var(--sp-3); font-size: var(--fs-caption); }
 
 .adm-seg { display: inline-flex; max-width: 100%; overflow-x: auto; border: var(--rule) solid var(--line-2); border-radius: var(--radius-btn); background: var(--field); }
-.adm-seg button { min-height: 36px; padding: 0 var(--sp-3); border: 0; background: none; color: var(--ink-2); font: 600 var(--fs-small) var(--font-body); cursor: pointer; white-space: nowrap; }
+.adm-seg button { min-height: var(--tap); padding: 0 var(--sp-3); border: 0; background: none; color: var(--ink-2); font: 600 var(--fs-small) var(--font-body); cursor: pointer; white-space: nowrap; }
 .adm-seg button + button { border-left: var(--rule) solid var(--line); }
 .adm-seg button[aria-checked="true"], .adm-seg button[aria-selected="true"] { background: var(--ink); color: var(--sheet); }
 .adm-seg button:focus-visible { outline: none; box-shadow: inset var(--focus); }
 
 .adm-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); padding: var(--sp-4) var(--adm-paper-padding) var(--sp-3); border-bottom: var(--rule) solid var(--line-2); }
-.adm-input, .adm-select, .adm-textarea { min-height: 40px; min-width: 0; padding: 0 var(--sp-3); border: var(--rule) solid var(--line-2); border-bottom-color: var(--control-line); border-radius: var(--radius-field); background: var(--field); color: var(--ink); font: var(--fs-small) var(--font-body); }
+.adm-input, .adm-select, .adm-textarea { min-height: var(--tap); min-width: 0; padding: 0 var(--sp-3); border: var(--rule) solid var(--line-2); border-bottom-color: var(--control-line); border-radius: var(--radius-field); background: var(--field); color: var(--ink); font: var(--fs-small) var(--font-body); }
 .adm-textarea { width: 100%; min-height: 88px; padding: var(--sp-2) var(--sp-3); line-height: 1.5; resize: vertical; }
 .adm-input:hover, .adm-select:hover, .adm-textarea:hover { border-color: var(--control-line); }
 .adm-input:focus-visible, .adm-select:focus-visible, .adm-textarea:focus-visible { outline: none; border-color: var(--primary); box-shadow: var(--focus); }
@@ -451,3 +451,11 @@ a.adm-who:hover b { color: var(--primary); }
 }
 
 @media (max-width: 767px) { .adm-btn.adm-btn, .adm-dt-sort.adm-dt-sort, .adm-dt-expand.adm-dt-expand { min-height: 44px; } .adm-dt-expand.adm-dt-expand { min-width: 44px; } .adm-a { display: inline-flex; align-items: center; min-height: 44px; } }
+
+@media (max-width: 1023px) {
+  .adm-btn-sm, .adm-dt-sort { min-height: var(--tap); }
+  .adm-btn-sm, .adm-dt-sort { min-width: var(--tap); }
+}
+.adm-table td:not(.adm-dt-check):not(.adm-num) { min-width: 9rem; }
+.adm-table td:first-child:not(.adm-dt-check), .adm-table td.adm-dt-check + td:not(.adm-dt-check) { min-width: 12rem; }
+.adm-table td.adm-dt-check:first-child:has(.adm-dt-expand) + td { min-width: 8rem; }

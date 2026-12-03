@@ -12,7 +12,7 @@
 .who { display: grid; gap: var(--sp-4); align-content: center; min-width: 0; }
 .top { display: flex; align-items: center; gap: var(--sp-4); min-width: 0; }
 .names { display: grid; gap: 4px; min-width: 0; }
-.name { margin: 0; font-family: var(--font-word); font-size: var(--fs-h1); font-weight: 700; line-height: var(--lh-tight); letter-spacing: 0; overflow-wrap: anywhere; }
+.name { margin: 0; font-family: var(--font-form); font-size: var(--fs-h1); font-weight: 700; line-height: var(--lh-tight); letter-spacing: 0; overflow-wrap: anywhere; }
 .sub { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-3); margin: 0; color: var(--ink-3); font-size: var(--fs-small); overflow-wrap: anywhere; }
 .sub :global(.tier-badge) { height: 26px; }
 
@@ -54,7 +54,7 @@
 
 .strip { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-4); padding: var(--sp-4) var(--sp-4) var(--sp-4) calc(var(--sp-4) + 18px); }
 :global(.sheet).strip::before { left: 10px; top: var(--sp-3); bottom: var(--sp-3); }
-.stripName { margin: 0; font-family: var(--font-word); font-size: var(--fs-h3); font-weight: 700; line-height: var(--lh-tight); overflow-wrap: anywhere; }
+.stripName { margin: 0; font-family: var(--font-form); font-size: var(--fs-h3); font-weight: 700; line-height: var(--lh-tight); overflow-wrap: anywhere; }
 .mini { display: flex; align-items: center; gap: var(--sp-3); width: 100%; min-height: var(--tap); padding: var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-2); border: var(--rule) solid var(--line); border-radius: var(--radius-control); color: var(--ink-3); font-size: var(--fs-caption); text-decoration: none; }
 .mini:hover { border-color: var(--line-2); background: var(--sunk); text-decoration: none; }
 .mini:focus-visible { outline: none; box-shadow: var(--focus); }

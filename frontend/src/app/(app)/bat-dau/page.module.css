@@ -32,3 +32,13 @@
 }
 
 .onbHeaderActions :global(.theme-track) { display: none; }
+
+.quickStart {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  margin-top: var(--sp-3);
+}
+.onbHeader :global(.brand) { flex: none; white-space: nowrap; }
+@media (max-width: 420px) { .onbHeaderInner { padding: 0 var(--sp-3); gap: var(--sp-2); } .onbHeaderActions { gap: 0; } .onbHeaderActions :global(.theme-toggle) { width: var(--tap); padding: 0; justify-content: center; overflow: hidden; } }

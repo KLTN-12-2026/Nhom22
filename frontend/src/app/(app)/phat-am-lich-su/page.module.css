@@ -6,6 +6,7 @@
 .compareBar { display: flex; align-items: center; gap: var(--sp-3); }
 .list { display: grid; gap: var(--sp-2); list-style: none; margin: 0 0 var(--sp-4); padding: 0; }
 .record { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: var(--sp-4); padding: var(--sp-3) var(--sp-4); border: var(--rule) solid var(--line); border-radius: var(--radius-card); background: var(--field); transition: border-color var(--dur-1), background var(--dur-1); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .record:hover { border-color: var(--line-2); }
 .selected { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 6%, var(--field)); }
 .pick { display: grid; place-items: center; width: var(--tap); height: var(--tap); margin: calc(var(--sp-2) * -1) 0; cursor: pointer; }
@@ -20,5 +21,5 @@
 .comparison { display: grid; gap: var(--sp-4); margin-top: var(--sp-6); }
 .comparison h2 { margin: 0; font-size: var(--fs-h3); }
 .compareGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); }
-@media (max-width: 719px) { .record { grid-template-columns: auto auto minmax(0, 1fr); } .record > button { grid-column: 1 / -1; justify-self: end; } .compareGrid { grid-template-columns: 1fr; } }
+@media (max-width: 719px) { .record { grid-template-columns: auto auto minmax(0, 1fr); } .actions { grid-column: 1 / -1; justify-content: flex-end; } .compareGrid { grid-template-columns: 1fr; } }
 @media (max-width: 539px) { .toolbar, .compareBar { align-items: stretch; flex-direction: column; } .filterField { max-width: none; } }

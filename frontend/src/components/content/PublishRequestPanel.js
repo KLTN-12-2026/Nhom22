@@ -44,7 +44,7 @@ function Steps({ status }) {
   );
 }
 
-export function PublishRequestPanel({ deck }) {
+export function PublishRequestPanel({ deck, isAdmin = false }) {
   const client = useQueryClient();
   const [loiNhan, setLoiNhan] = useState('');
   const [message, setMessage] = useState('');
@@ -58,7 +58,7 @@ export function PublishRequestPanel({ deck }) {
     mutationFn: () => submitPublishRequest(apiFetch, deck.id, loiNhan),
     onSuccess: response => {
       setLoiNhan('');
-      setMessage(response.trangThai === 'DA_DUYET' ? 'Đã công khai bản sao' : 'Đã gửi yêu cầu công khai');
+      setMessage(response.trangThai === 'DA_DUYET' ? 'Đã công khai bộ thẻ' : 'Đã gửi yêu cầu công khai');
       refresh();
     },
   });
@@ -70,25 +70,30 @@ export function PublishRequestPanel({ deck }) {
   const error = submit.error || withdraw.error;
   const isPublic = deck.quyenTruyCap === 'CONG_KHAI';
   const allowed = !isPublic && canResubmit(status);
-  const direct = !!deck.banSao?.tuCongKhai;
+  const copy = !!deck.banSao;
+  const direct = copy ? !!deck.banSao.tuCongKhai : isAdmin;
   const waiting = status?.trangThai === 'CHO_DUYET';
   const approver = deck.banSao?.boGocXemDuoc ? 'tác giả bộ gốc' : 'quản trị viên';
   const changes = useQuery({
     queryKey: ['deck-cards', deck.id, 'changes', deck.version],
     queryFn: () => copyChanges(apiFetch, deck.id),
-    enabled: !isPublic,
+    enabled: copy && !isPublic,
   });
   const summary = summarize(changes.data);
   const unchanged = changes.data && !changes.data.coThayDoi;
+  const ready = copy ? !!changes.data?.coThayDoi : deck.soThe > 0;
 
   return <section className={`panel ${styles.panel}`} aria-labelledby="publish-title">
     <div className={styles.head}>
-      <h2 id="publish-title" className="panel-title">Công khai bản sao</h2>
+      <h2 id="publish-title" className="panel-title">{copy ? 'Công khai bản sao' : 'Công khai bộ thẻ'}</h2>
       {status && <span className={`stamp ${PUBLISH_STAMP[status.trangThai]}`}>{PUBLISH_STATUS[status.trangThai]}</span>}
     </div>
     <p className={styles.lead}>{direct
-      ? 'Bạn có quyền duyệt bộ gốc nên công khai được ngay, không cần gửi yêu cầu.'
-      : `Bản sao chỉ hiện trong thư viện khi ${approver} duyệt. Bạn vẫn sửa bản sao tự do.`}</p>
+      ? 'Bạn có quyền duyệt nên công khai được ngay, không cần gửi yêu cầu.'
+      : copy
+        ? `Bản sao chỉ hiện trong thư viện khi ${approver} duyệt. Bạn vẫn sửa bản sao tự do.`
+        : 'Bộ chỉ hiện trong thư viện khi quản trị viên duyệt. Sửa thẻ sau khi được duyệt không cần duyệt lại.'}</p>
+    {!copy && !isPublic && !ready && <p className={styles.lead}>Thêm ít nhất một thẻ rồi mới gửi được.</p>}
 
     {status && <Steps status={status} />}
 
@@ -100,7 +105,7 @@ export function PublishRequestPanel({ deck }) {
     </dl>}
     {status?.lyDo && <blockquote className={styles.reason}><span>Lý do từ người duyệt</span>{status.lyDo}</blockquote>}
 
-    {!isPublic && <div className={`${styles.changes}${unchanged ? ` ${styles.changesNone}` : ''}`}>
+    {copy && !isPublic && <div className={`${styles.changes}${unchanged ? ` ${styles.changesNone}` : ''}`}>
       <div className={styles.changesHead}>
         <span className={styles.changesTitle}>So với bộ gốc</span>
         {changes.data && <button type="button" className={styles.linkBtn} onClick={() => setShowChanges(true)}>Xem chi tiết</button>}
@@ -120,12 +125,12 @@ export function PublishRequestPanel({ deck }) {
       : <ErrorState title="Chưa gửi được yêu cầu" description={error.message} onRetry={() => submit.reset()} />)}
 
     {waiting && <button type="button" className={`btn btn-secondary btn-sm ${styles.full}`} disabled={pending} aria-busy={withdraw.isPending} onClick={() => withdraw.mutate()}><Icon name="x" />{withdraw.isPending ? 'Đang rút…' : 'Rút yêu cầu'}</button>}
-    {allowed && <form className={styles.form} onSubmit={event => { event.preventDefault(); if (!pending && changes.data?.coThayDoi) submit.mutate(); }}>
+    {allowed && <form className={styles.form} onSubmit={event => { event.preventDefault(); if (!pending && ready) submit.mutate(); }}>
       {!direct && <div className="field">
         <label className="field-label" htmlFor="publish-note">Lời nhắn cho người duyệt<span className="optional">Không bắt buộc</span></label>
         <textarea className="textarea" id="publish-note" rows={3} maxLength={500} value={loiNhan} onChange={event => setLoiNhan(event.target.value)} placeholder="Ví dụ: mình đã bổ sung câu ví dụ và âm thanh" />
       </div>}
-      <button type="submit" className={`btn btn-primary ${styles.full}`} disabled={pending || !changes.data?.coThayDoi} aria-busy={submit.isPending}><Icon name="globe" />{submit.isPending ? 'Đang xử lý…' : direct ? 'Công khai ngay' : 'Xin công khai'}</button>
+      <button type="submit" className={`btn btn-primary ${styles.full}`} disabled={pending || !ready} aria-busy={submit.isPending}><Icon name="globe" />{submit.isPending ? 'Đang xử lý…' : direct ? 'Công khai ngay' : 'Xin công khai'}</button>
     </form>}
   </section>;
 }
