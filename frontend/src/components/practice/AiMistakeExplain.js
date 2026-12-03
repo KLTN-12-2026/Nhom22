@@ -18,7 +18,7 @@ export function AiMistakeExplain({ sessionId, questionId, existing }) {
   const ketQua = ai.data?.trangThai === 'HOAN_TAT' ? ai.data.ketQua : null;
   if (ketQua) {
     return <div className={styles.box} aria-live="polite">
-      <span className={styles.kicker}>Vì sao chưa đúng</span>
+      <span className={styles.kicker}>Vì sao chưa đúng{ai.data.moPhong ? ' · nội dung mô phỏng' : ''}</span>
       <p>{ketQua.giaiThich}</p>
       {ketQua.meoNho && <p className={styles.tip}><strong>Mẹo nhớ:</strong> {ketQua.meoNho}</p>}
       {ketQua.viDu && <p className={styles.example} lang="en">{ketQua.viDu}</p>}

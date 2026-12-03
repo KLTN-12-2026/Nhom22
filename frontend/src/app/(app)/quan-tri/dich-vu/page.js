@@ -7,7 +7,7 @@ import { apiFetch } from '@/lib/api-client';
 import { num } from '@/lib/admin-dashboard.mjs';
 import { vietnamDate } from '@/lib/revenue.mjs';
 import {
-  QUOTA_MAX, REASON_MAX, SERVICE_INFO, SERVICE_TYPES, errorRate, quotaChanges, quotaInputError, quotaKey, quotaPlans,
+  QUOTA_MAX, REASON_MAX, SERVICE_INFO, SERVICE_TYPES, dayLabel, errorRate, quotaChanges, quotaInputError, quotaKey, quotaPlans,
   rangeDates, reasonError, updateQuotas, usageUrl,
 } from '@/lib/admin-ops.mjs';
 
@@ -29,7 +29,7 @@ function UsageCard() {
     <section className="adm-card">
       <div className="adm-card-head">
         <h2>Sử dụng dịch vụ</h2>
-        <span className="adm-sub">{data ? `${data.tuNgay} → ${data.denNgay} · ${data.muiGio}` : ''}</span>
+        <span className="adm-sub">{data ? `${dayLabel(data.tuNgay)} – ${dayLabel(data.denNgay)} · ${data.muiGio}` : ''}</span>
         <div className="adm-card-actions">
           <div className="adm-seg" role="radiogroup" aria-label="Khoảng thời gian">
             {RANGES.map(value => <button key={value} type="button" role="radio" aria-checked={days === value} onClick={() => setDays(value)}>{rangeLabel(value)}</button>)}

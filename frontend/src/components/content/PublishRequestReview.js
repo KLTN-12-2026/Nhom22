@@ -61,8 +61,10 @@ export function PublishRequestReview({ admin = false }) {
               <span className="answer-title" style={{ overflowWrap: 'anywhere' }}>{item.tenBoThe}</span>
               <div className="answer-meta">
                 <span className={`stamp ${PUBLISH_STAMP[item.trangThai]}`}>{PUBLISH_STATUS[item.trangThai]}</span>
-                <span className="stamp stamp-accent"><Icon name="copy" />Bản sao</span>
-                <span className="small">Gốc: <Link href={`/thu-vien/${item.boNguonId}`}>{item.tenBoNguon}</Link></span>
+                {item.boNguonId === item.boTheId
+                  ? <span className="stamp stamp-accent"><Icon name="decks" />Bộ tự tạo</span>
+                  : <><span className="stamp stamp-accent"><Icon name="copy" />Bản sao</span>
+                    <span className="small">Gốc: <Link href={`/thu-vien/${item.boNguonId}`}>{item.tenBoNguon}</Link></span></>}
               </div>
               <p className="small muted">{item.tenNguoiGui} gửi lúc {formatTime(item.createdAt)}{item.trangThai === 'CHO_DUYET' && ` · hết hạn ${formatTime(item.hetHanAt)}`}</p>
               {item.loiNhan && <p className="small" style={{ overflowWrap: 'anywhere' }}>Lời nhắn: {item.loiNhan}</p>}
@@ -78,7 +80,7 @@ export function PublishRequestReview({ admin = false }) {
   </>;
   const rules = <>
         <ul className="small muted" style={{ paddingLeft: '1.1rem', display: 'grid', gap: 'var(--space-2)' }}>
-          <li>Duyệt thì bản sao hiện trong thư viện với nhãn “Bản sao” và liên kết về bộ gốc.</li>
+          <li>Duyệt thì bộ hiện trong thư viện. Bản sao có nhãn “Bản sao” và liên kết về bộ gốc.</li>
           <li>Từ chối hoặc thu hồi phải có lý do 10–500 ký tự; người gửi chờ 24 giờ mới gửi lại được.</li>
           <li>Yêu cầu không được xử lý trong 14 ngày sẽ tự hết hạn.</li>
           {admin && <li>Mọi quyết định được ghi vào nhật ký quản trị.</li>}
@@ -88,7 +90,7 @@ export function PublishRequestReview({ admin = false }) {
     onDone={done} onStale={() => { setSelected(null); refetch(); }} />;
 
   if (admin) return <div className="adm-page">
-    <AdminPageHead title="Duyệt công khai bản sao" description="Chỉ các yêu cầu có bộ gốc đã bị xóa, ẩn, không còn công khai hoặc tác giả không còn hoạt động. Bộ của bạn (kể cả bộ mẫu) được duyệt ở mục Yêu cầu công khai như người học." />
+    <AdminPageHead title="Duyệt công khai" description="Gồm bộ tự tạo của người học và các bản sao có bộ gốc đã bị xóa, ẩn hoặc tác giả không còn hoạt động. Bản sao của bộ do bạn làm chủ được duyệt ở mục Yêu cầu công khai." />
     {notices}
     <section className="adm-card adm-card-body" aria-label="Yêu cầu công khai">
       <div className="adm-seg" role="tablist" aria-label="Lọc theo trạng thái" style={{ marginBottom: 'var(--sp-4)' }}>
@@ -130,13 +132,15 @@ export function PublishRequestReview({ admin = false }) {
 
 function ReviewDialog({ item, admin, onClose, onDone, onStale }) {
   const dialogRef = useRef(null);
-  const [tab, setTab] = useState('changes');
+  const [tab, setTab] = useState(item.boNguonId === item.boTheId ? 'cards' : 'changes');
   const [page, setPage] = useState(0);
   const [lyDo, setLyDo] = useState('');
   const [choice, setChoice] = useState(null);
   useEffect(() => { if (dialogRef.current && !dialogRef.current.open) dialogRef.current.showModal(); }, []);
   const base = admin ? '/api/v1/admin/publish-requests' : '/api/v1/publish-requests';
+  const selfMade = item.boNguonId === item.boTheId;
   const changes = useQuery({
+    enabled: !selfMade,
     queryKey: ['publish-request-changes', admin, item.id],
     queryFn: () => requestChanges(apiFetch, item.id, admin),
   });

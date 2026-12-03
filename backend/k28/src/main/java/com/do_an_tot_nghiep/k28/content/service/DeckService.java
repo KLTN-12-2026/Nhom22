@@ -1,5 +1,6 @@
 package com.do_an_tot_nghiep.k28.content.service;
 
+import com.do_an_tot_nghiep.k28.account.service.AccountService;
 import com.do_an_tot_nghiep.k28.common.exception.ApiException;
 import com.do_an_tot_nghiep.k28.common.exception.ErrorCode;
 import com.do_an_tot_nghiep.k28.common.web.PageResponse;
@@ -33,6 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class DeckService {
 
+    private final AccountService accounts;
     private final BoTheRepository decks;
     private final ChuDeRepository topics;
     private final DeckFavoriteRepository favorites;
@@ -75,8 +77,21 @@ public class DeckService {
         return response(userId, ownedDeck(userId, id));
     }
 
+    private void requireDirectPublish(Long userId) {
+        if (!accounts.adminIds(List.of(userId)).contains(userId)) {
+            throw needsApproval("Bộ thẻ cần quản trị viên duyệt trước khi công khai, hãy lưu riêng tư rồi gửi yêu cầu");
+        }
+    }
+
+    private static ApiException needsApproval(String message) {
+        return new ApiException(ErrorCode.BUSINESS_RULE, message, Map.of("lyDo", "CAN_DUYET_CONG_KHAI"));
+    }
+
     @Transactional
     public DeckResponse create(Long userId, CreateDeckRequest request) {
+        if (request.quyenTruyCap() == QuyenTruyCap.CONG_KHAI) {
+            requireDirectPublish(userId);
+        }
         BoThe deck = BoThe.create(
                 userId,
                 validatedTopicId(request.chuDeId()),
@@ -97,12 +112,12 @@ public class DeckService {
     ) {
         BoThe deck = ownedDeck(userId, id);
         checkVersion(deck, request.version());
-        if (deck.getBoNguonId() != null
-                && request.quyenTruyCap() == QuyenTruyCap.CONG_KHAI
+        if (request.quyenTruyCap() == QuyenTruyCap.CONG_KHAI
                 && deck.getQuyenTruyCap() != QuyenTruyCap.CONG_KHAI) {
-            throw new ApiException(ErrorCode.BUSINESS_RULE,
-                    "Bản sao chỉ được công khai khi tác giả bộ gốc duyệt, hãy gửi yêu cầu công khai",
-                    Map.of("lyDo", "CAN_DUYET_CONG_KHAI"));
+            if (deck.getBoNguonId() != null) {
+                throw needsApproval("Bản sao chỉ được công khai khi tác giả bộ gốc duyệt, hãy gửi yêu cầu công khai");
+            }
+            requireDirectPublish(userId);
         }
 
         Long topicId = deck.getChuDeId();

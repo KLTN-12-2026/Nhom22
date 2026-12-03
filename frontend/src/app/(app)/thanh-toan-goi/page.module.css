@@ -71,3 +71,4 @@
   .price { font-size:1.05rem; }
   .pickFoot :global(.btn) { width:100%; }
 }
+@media (max-width: 639px) { .pickFoot p { flex-basis: 100%; font-size: var(--fs-caption); } .pickFoot { gap: var(--sp-2); } }

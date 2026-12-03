@@ -25,6 +25,8 @@ public record TodayPlanResponse(
         List<DuBaoNgayResponse> duBaoOn,
         boolean daDungNgayNghiTuanNay,
         LocalDate ngayNghiDaDung,
-        ChieuHoc chieuGoiY
+        ChieuHoc chieuGoiY,
+        TuMoiTheoTrinhDoResponse tuMoiTheoTrinhDo,
+        GoiYTrinhDoResponse goiYTrinhDo
 ) {
 }

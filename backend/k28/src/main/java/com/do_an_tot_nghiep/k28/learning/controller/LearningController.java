@@ -1,5 +1,15 @@
 package com.do_an_tot_nghiep.k28.learning.controller;
 
+import java.util.List;
+import com.do_an_tot_nghiep.k28.learning.service.PlacementService;
+import com.do_an_tot_nghiep.k28.learning.service.LevelSuggestionService;
+import com.do_an_tot_nghiep.k28.learning.service.KnownCardService;
+import com.do_an_tot_nghiep.k28.learning.dto.PlacementResultResponse;
+import com.do_an_tot_nghiep.k28.learning.dto.PlacementRequest;
+import com.do_an_tot_nghiep.k28.learning.dto.PlacementQuestionResponse;
+import com.do_an_tot_nghiep.k28.learning.dto.LevelDecisionRequest;
+import com.do_an_tot_nghiep.k28.learning.dto.KnownCardResponse;
+import com.do_an_tot_nghiep.k28.learning.dto.KnownCardRequest;
 import com.do_an_tot_nghiep.k28.common.security.CurrentUser;
 import com.do_an_tot_nghiep.k28.common.web.PageResponse;
 import com.do_an_tot_nghiep.k28.learning.dto.ChuoiNgayResponse;
@@ -36,6 +46,9 @@ public class LearningController {
     private final ReviewService reviewService;
     private final HistoryService historyService;
     private final StreakService streakService;
+    private final KnownCardService knownCards;
+    private final LevelSuggestionService levelSuggestions;
+    private final PlacementService placement;
 
     @GetMapping("/today")
     public TodayPlanResponse today(@Valid @ModelAttribute TodayQuery query) {
@@ -82,6 +95,32 @@ public class LearningController {
     @PostMapping("/sessions/{id}/finish")
     public SessionSummaryResponse finish(@PathVariable("id") Long id) {
         return sessionService.finish(currentUser.id(), id);
+    }
+
+    @PostMapping("/sessions/{id}/known")
+    public KnownCardResponse markKnown(@PathVariable("id") Long id, @Valid @RequestBody KnownCardRequest request) {
+        return knownCards.mark(currentUser.id(), id, Long.valueOf(request.theId()));
+    }
+
+    @DeleteMapping("/sessions/{id}/known/{theId}")
+    public KnownCardResponse undoKnown(@PathVariable("id") Long id, @PathVariable("theId") Long theId) {
+        return knownCards.undo(currentUser.id(), id, theId);
+    }
+
+    @PostMapping("/level-suggestion")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void decideLevel(@Valid @RequestBody LevelDecisionRequest request) {
+        levelSuggestions.decide(currentUser.id(), request);
+    }
+
+    @GetMapping("/placement")
+    public List<PlacementQuestionResponse> placementQuestions() {
+        return placement.questions();
+    }
+
+    @PostMapping("/placement")
+    public PlacementResultResponse gradePlacement(@Valid @RequestBody PlacementRequest request) {
+        return placement.grade(request);
     }
 
     @GetMapping("/history")

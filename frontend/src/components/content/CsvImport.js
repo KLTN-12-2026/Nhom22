@@ -1,5 +1,6 @@
 'use client';
 
+import { defaultRows, duplicateNote } from '@/lib/csv-duplicates.mjs';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -125,7 +126,7 @@ export function CsvImport({ deckId, availableDecks, onDeckChange }) {
       body.append('file', activeFile);
       body.append('mapping', new Blob([JSON.stringify(columns)], { type: 'application/json' }));
       const response = await apiFetch(`/api/v1/decks/${deckId}/imports/preview`, { method: 'POST', body });
-      const numbers = response.rows.filter(row => row.valid).map(row => row.rowNumber);
+      const numbers = defaultRows(response.rows);
       persist(response, numbers, null);
       setPreview(response);
       setSelected(numbers);
@@ -474,9 +475,7 @@ export function CsvImport({ deckId, availableDecks, onDeckChange }) {
                       const note = isError
                         ? (row.fieldErrors?.map(item => `${item.field}: ${item.message}`).join('; ') || 'Lỗi dữ liệu')
                         : isDup
-                          ? (row.dongTrungNumbers?.length
-                              ? `Có thể trùng dòng ${row.dongTrungNumbers.join(', ')}`
-                              : 'Có thể trùng')
+                          ? duplicateNote(row)
                           : 'Hợp lệ';
 
                       return (

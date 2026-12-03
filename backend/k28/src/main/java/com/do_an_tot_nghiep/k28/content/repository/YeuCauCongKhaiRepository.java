@@ -63,7 +63,8 @@ public interface YeuCauCongKhaiRepository extends JpaRepository<YeuCauCongKhai, 
             from YeuCauCongKhai y, BoThe s, NguoiDung u
             where s.id = y.boNguonId
               and u.id = s.chuSoHuuId
-              and (s.xoaAt is not null
+              and (y.boNguonId = y.boTheId
+                   or s.xoaAt is not null
                    or s.quyenTruyCap <> com.do_an_tot_nghiep.k28.content.entity.enums.QuyenTruyCap.CONG_KHAI
                    or s.trangThaiKiemDuyet <> com.do_an_tot_nghiep.k28.content.entity.enums.TrangThaiKiemDuyet.BINH_THUONG
                    or u.trangThai <> com.do_an_tot_nghiep.k28.account.entity.enums.TrangThaiNguoiDung.HOAT_DONG)

@@ -34,6 +34,13 @@ export default function HomePage() {
                 <h1>Học từ vựng tiếng Anh, ôn đúng lúc sắp quên.</h1>
                 <p className={styles.lead}>Chọn bộ Giao tiếp hoặc TOEIC, học vài phút mỗi ngày. Mỗi từ có hai lịch ôn riêng: Anh → Việt và Việt → Anh, để bạn vừa hiểu nghĩa vừa nhớ được cách dùng.</p>
 
+                <div className={styles.ctaRow}>
+                  <Link href={me ? '/hom-nay' : '/dang-ky'} className="btn btn-primary btn-lg">{me ? 'Vào học ngay' : 'Bắt đầu học miễn phí'}</Link>
+                  {me
+                    ? <Link href="/thu-vien" className="btn btn-secondary btn-lg">Xem thư viện</Link>
+                    : <Link href="/hoc-thu" className="btn btn-secondary btn-lg">Học thử 5 từ</Link>}
+                </div>
+
                 <form className={styles.fillGrid} id="plan" aria-label="Điền thử kế hoạch của bạn">
                   <div className={styles.fillRow}>
                     <span>Mục tiêu</span>
@@ -54,13 +61,6 @@ export default function HomePage() {
                   </div>
                 </form>
                 <p className="muted small" id="plan-note" aria-live="polite" style={{ marginTop: 'var(--sp-2)' }}>Tô thử hai ô trên. Bạn có thể lưu kế hoạch trong phần thiết lập học sau khi đăng nhập.</p>
-
-                <div className={styles.ctaRow}>
-                  <Link href={me ? '/hom-nay' : '/dang-ky'} className="btn btn-primary btn-lg">{me ? 'Vào học ngay' : 'Bắt đầu học miễn phí'}</Link>
-                  {me
-                    ? <Link href="/thu-vien" className="btn btn-secondary btn-lg">Xem thư viện</Link>
-                    : <Link href="/hoc-thu" className="btn btn-secondary btn-lg">Học thử 5 từ</Link>}
-                </div>
               </div>
 
               <section className={styles.quiz} aria-labelledby="quiz-title" aria-live="polite"

@@ -233,7 +233,7 @@ public interface TienDoTheRepository extends JpaRepository<TienDoThe, Long> {
     );
 
     @Query("""
-            select c.id
+            select new com.do_an_tot_nghiep.k28.learning.repository.NewCardRow(c.id, c.doKho)
             from TheTuVung c
             join BoThe b on b.id = c.boTheId
             where c.xoaAt is null
@@ -247,11 +247,10 @@ public interface TienDoTheRepository extends JpaRepository<TienDoThe, Long> {
                     and p.trangThai <> :moi)
             order by b.id, c.id
             """)
-    List<Long> physicallyNewCardIds(
+    List<NewCardRow> physicallyNewCards(
             @Param("userId") Long userId,
             @Param("boTheId") Long boTheId,
-            @Param("moi") TrangThaiTienDo moi,
-            Pageable pageable
+            @Param("moi") TrangThaiTienDo moi
     );
 
     @Query("""

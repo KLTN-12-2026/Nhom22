@@ -90,4 +90,6 @@ Mở file Markdown bằng trình xem có hỗ trợ ảnh SVG. Nếu trình xem 
 
 Sau khi sửa Mermaid, chạy `python docs/luong-backend/render-diagrams.py` từ thư mục gốc dự án. Cần Node.js, Mermaid CLI (`npm i -g @mermaid-js/mermaid-cli`) và trình duyệt cho Puppeteer (`npx puppeteer browsers install chrome-headless-shell`; thiếu bước này script báo `Could not find chrome-headless-shell`); công cụ chỉ cập nhật Markdown và SVG trong thư mục tài liệu này, kiểm tra mọi sơ đồ render thành công trước khi ghi Markdown.
 
-Danh sách hiện có 28 tài liệu giai đoạn và một tài liệu Redis. B0.6, B0.7 viết bổ sung 03/11/2026 (RS-020).
+[B3.32 Cá nhân hóa theo trình độ](B3.32-ca-nhan-hoa-trinh-do.md) thêm ngày 03/12/2026; sơ đồ chưa render SVG.
+
+Danh sách hiện có 29 tài liệu giai đoạn và một tài liệu Redis. B0.6, B0.7 viết bổ sung 03/11/2026 (RS-020).

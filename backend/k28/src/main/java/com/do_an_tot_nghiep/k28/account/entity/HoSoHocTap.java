@@ -1,5 +1,6 @@
 package com.do_an_tot_nghiep.k28.account.entity;
 
+import java.time.Instant;
 import com.do_an_tot_nghiep.k28.account.entity.enums.BuocHuongDan;
 import com.do_an_tot_nghiep.k28.account.entity.enums.MucTieu;
 import com.do_an_tot_nghiep.k28.account.entity.enums.TrinhDo;
@@ -45,6 +46,10 @@ public class HoSoHocTap extends BaseEntity {
 
     private Long boSaoChepId;
 
+    private Instant trinhDoDoiAt;
+
+    private Instant tuChoiDeXuatAt;
+
     @Version
     private Long version;
 
@@ -77,6 +82,18 @@ public class HoSoHocTap extends BaseEntity {
         this.phutMoiNgay = phutMoiNgay;
         this.tuMoiMoiNgay = tuMoiMoiNgay;
         this.daHoanTatKhoiDau = true;
+    }
+
+    public void changeLevel(TrinhDo trinhDo, Instant now) {
+        if (this.trinhDo != trinhDo) {
+            this.trinhDo = trinhDo;
+            this.trinhDoDoiAt = now;
+            this.tuChoiDeXuatAt = null;
+        }
+    }
+
+    public void declineLevelSuggestion(Instant now) {
+        this.tuChoiDeXuatAt = now;
     }
 
     public void startTour(Long boKhoiDongId) {

@@ -13,7 +13,7 @@
 .meta { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); margin: var(--sp-1) 0 0; font-size: var(--fs-caption); color: var(--ink-3); }
 .meta b { color: var(--ink); font-variant-numeric: tabular-nums; }
 .metrics { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
-.metric { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: var(--rule) solid var(--line); border-radius: 99px; background: var(--sheet); color: var(--ink-2); font: inherit; font-size: var(--fs-caption); font-weight: 500; cursor: pointer; transition: background var(--dur-1), border-color var(--dur-1), color var(--dur-1); }
+.metric { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); padding: 0 12px; border: var(--rule) solid var(--line); border-radius: 99px; background: var(--sheet); color: var(--ink-2); font: inherit; font-size: var(--fs-caption); font-weight: 500; cursor: pointer; transition: background var(--dur-1), border-color var(--dur-1), color var(--dur-1); }
 .metric:hover { border-color: var(--hue); color: var(--ink); }
 .metric[aria-checked="true"] { border-color: var(--hue); background: color-mix(in srgb, var(--hue) 14%, var(--sheet)); color: color-mix(in srgb, var(--hue) 62%, var(--ink)); font-weight: 600; }
 .metric:focus-visible { outline: none; box-shadow: var(--focus); }

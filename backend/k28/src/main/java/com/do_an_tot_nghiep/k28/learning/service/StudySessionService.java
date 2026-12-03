@@ -1,5 +1,8 @@
 package com.do_an_tot_nghiep.k28.learning.service;
 
+import com.do_an_tot_nghiep.k28.learning.repository.NewCardRow;
+import com.do_an_tot_nghiep.k28.learning.entity.enums.ThuTuTuMoi;
+import com.do_an_tot_nghiep.k28.account.entity.enums.TrinhDo;
 import com.do_an_tot_nghiep.k28.account.service.AccountService;
 import com.do_an_tot_nghiep.k28.account.service.SettingsService;
 import com.do_an_tot_nghiep.k28.common.exception.ApiException;
@@ -111,7 +114,7 @@ public class StudySessionService {
 
         boolean tuDo = request.isHocTuDo() || boTheId != null;
         List<Long> cardIds = pickCardIds(
-                userId, chieu, boTheId, now, homNay, cap, cheDo, tuDo
+                userId, chieu, boTheId, now, homNay, cap, cheDo, tuDo, request.newCardOrder()
         );
         if (cardIds.isEmpty()) {
             throw new ApiException(
@@ -264,7 +267,8 @@ public class StudySessionService {
             LocalDate homNay,
             int cap,
             CheDoPhien cheDo,
-            boolean tuDo
+            boolean tuDo,
+            ThuTuTuMoi thuTu
     ) {
         Pageable page = PageRequest.ofSize(cap);
         LinkedHashSet<Long> picked = new LinkedHashSet<>();
@@ -281,21 +285,23 @@ public class StudySessionService {
         progress.dueQueue(userId, chieu, TRANG_THAI_ON, now, boTheId, page)
                 .forEach(row -> picked.add(row.getTheId()));
 
-        int soMoiConLai = soMoiConLai(userId, homNay);
-        if (soMoiConLai > 0 && picked.size() < cap) {
-            picked.addAll(progress.physicallyNewCardIds(
-                    userId,
-                    boTheId,
-                    TrangThaiTienDo.MOI,
-                    PageRequest.ofSize(Math.min(cap - picked.size(), soMoiConLai))
-            ));
-        }
+        TrinhDo trinhDo = settingsService.learning(userId).trinhDo();
+        List<NewCardRow> moi = progress.physicallyNewCards(userId, boTheId, TrangThaiTienDo.MOI);
+        NewCardSelector.select(moi, trinhDo, Math.min(cap - picked.size(), soMoiConLai(userId, homNay)), thuTu)
+                .forEach(item -> picked.add(item.theId()));
 
         if (picked.size() < cap) {
             picked.addAll(progress.otherDirectionCardIds(
                     userId, chieu, boTheId, TrangThaiTienDo.MOI,
                     PageRequest.ofSize(cap - picked.size())
             ));
+        }
+
+        if (tuDo && picked.size() < cap) {
+            NewCardSelector.select(
+                            moi.stream().filter(row -> !picked.contains(row.theId())).toList(),
+                            trinhDo, cap - picked.size(), thuTu)
+                    .forEach(item -> picked.add(item.theId()));
         }
 
         if (tuDo && picked.size() < cap) {

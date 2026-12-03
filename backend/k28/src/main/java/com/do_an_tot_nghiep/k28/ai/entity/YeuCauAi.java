@@ -110,7 +110,9 @@ public class YeuCauAi extends BaseEntity {
         }
     }
 
-    public void ghiCuocGoi(String model, String providerRequestId, int thoiLuongMs, Integer tokenVao, Integer tokenRa) {
+    public void ghiCuocGoi(String nhaCungCap, String model, String providerRequestId, int thoiLuongMs,
+                           Integer tokenVao, Integer tokenRa) {
+        this.nhaCungCap = nhaCungCap;
         this.model = model;
         this.providerRequestId = providerRequestId;
         this.thoiLuongMs = thoiLuongMs;

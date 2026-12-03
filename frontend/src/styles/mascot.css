@@ -284,8 +284,11 @@ body.focus-mode .muc-chip, body.focus-mode .muc-pop { display:none !important; }
 .muc-ask-example { display:grid; gap:2px; padding-top:6px; border-top:var(--rule) dashed var(--line); }
 
 @media(max-width:1279px) { .muc-companion:not([data-positioned="true"]) .muc-toggle { width:48px; height:52px; } }
-@media(max-width:639px) {
-  .app-main { padding-bottom:calc(9rem + env(safe-area-inset-bottom)); }
-}
 
-@media (max-width:1023px) { .muc-companion .muc-say { display:none; } .muc-companion .muc-toggle { width:48px; height:52px; } }
+@media (max-width:1023px) {
+  .muc-companion, .muc-companion[data-positioned="true"] { left:var(--sp-3)!important; right:var(--sp-3)!important; top:auto!important; bottom:calc(4.5rem + env(safe-area-inset-bottom))!important; display:grid; max-width:none; }
+  .muc-companion[data-open="false"] { display:none; }
+  .muc-companion .muc-toggle, .muc-companion .muc-say { display:none; }
+  .muc-companion .muc-panel, .muc-companion[data-positioned="true"] .muc-panel { position:static; justify-self:end; max-height:min(560px, calc(100dvh - 160px))!important; left:auto!important; }
+  .muc-companion .muc-foot .muc-hide { display:none; }
+}

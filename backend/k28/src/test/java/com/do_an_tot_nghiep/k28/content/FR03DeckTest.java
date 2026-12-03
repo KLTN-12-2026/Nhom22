@@ -119,9 +119,7 @@ class FR03DeckTest extends AbstractIntegrationTest {
         long version = deck.get("version").asLong();
 
         if (access.equals("CONG_KHAI")) {
-            send(owner, patch(path), Map.of(
-                    "quyenTruyCap", access, "version", version
-            )).andExpect(status().isOk());
+            publish(deck.get("id").asText());
         }
 
         mockMvc.perform(get(path).cookie(other.session()))
@@ -264,14 +262,8 @@ class FR03DeckTest extends AbstractIntegrationTest {
 
         assertThat(favoriteCount(other, id)).isZero();
 
-        var published = send(owner, patch(path), Map.of(
-                "quyenTruyCap", "CONG_KHAI",
-                "version", deck.get("version").asLong()
-        )).andExpect(status().isOk()).andReturn();
-
-        long publicVersion = jsonMapper.readTree(
-                published.getResponse().getContentAsString()
-        ).get("version").asLong();
+        publish(id);
+        long publicVersion = deck.get("version").asLong();
 
         for (int attempt = 0; attempt < 2; attempt++) {
             mockMvc.perform(put(path + "/favorite")
@@ -305,9 +297,8 @@ class FR03DeckTest extends AbstractIntegrationTest {
         String deleted = createDeck().get("id").asText();
         JsonNode shared = createDeck();
         String sharedId = shared.get("id").asText();
-        long sharedVersion = jsonMapper.readTree(send(owner, patch(PATH + "/" + sharedId), Map.of(
-                "quyenTruyCap", "CONG_KHAI", "version", shared.get("version").asLong()
-        )).andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).get("version").asLong();
+        publish(sharedId);
+        long sharedVersion = shared.get("version").asLong();
         card(own, "one");
         card(own, "two");
         Long removed = card(own, "removed");
@@ -430,10 +421,7 @@ class FR03DeckTest extends AbstractIntegrationTest {
         String id = deck.get("id").asText();
         String path = PATH + "/" + id;
 
-        send(owner, patch(path), Map.of(
-                "quyenTruyCap", "CONG_KHAI",
-                "version", deck.get("version").asLong()
-        )).andExpect(status().isOk());
+        publish(id);
 
         assertThat(jdbc.update("""
             UPDATE bo_the
@@ -583,6 +571,10 @@ class FR03DeckTest extends AbstractIntegrationTest {
                 SELECT COUNT(*) FROM bo_yeu_thich
                 WHERE nguoi_dung_id = ? AND bo_the_id = ?
                 """, Long.class, actor.id(), Long.valueOf(deckId));
+    }
+
+    private void publish(String deckId) {
+        jdbc.update("UPDATE bo_the SET quyen_truy_cap = 'CONG_KHAI' WHERE id = ?", Long.valueOf(deckId));
     }
 
     private JsonNode createDeck() throws Exception {

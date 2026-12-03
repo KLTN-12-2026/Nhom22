@@ -144,9 +144,11 @@ public final class LibraryDeckSpecifications {
             if (query.getResultType() != null && !Long.class.equals(query.getResultType())) {
                 List<Order> orders = new ArrayList<>();
                 if (trinhDo != null) {
-                    orders.add(cb.asc(cb.selectCase()
-                            .when(cb.equal(root.get("trinhDo"), trinhDo), 0)
-                            .otherwise(1)));
+                    var khoangCach = cb.<Integer>selectCase();
+                    for (TrinhDo muc : TrinhDo.values()) {
+                        khoangCach.when(cb.equal(root.get("trinhDo"), muc), Math.abs(muc.ordinal() - trinhDo.ordinal()));
+                    }
+                    orders.add(cb.asc(khoangCach.otherwise(TrinhDo.values().length)));
                 }
                 orders.add(cb.desc(favoriteCount(root, query, cb, null)));
                 orders.add(cb.desc(root.get("updatedAt")));

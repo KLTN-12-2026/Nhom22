@@ -27,7 +27,7 @@
 .table td strong { display:block; font-weight:650; }
 .table td small { display:block; color:var(--ink-3); font-size:.75rem; margin-top:3px; }
 .table .money { white-space:nowrap; font-weight:650; }
-.table :global(.btn) { min-height:36px; padding:6px 10px; font-size:var(--fs-caption); }
+.table :global(.btn) { min-height:var(--tap); padding:6px 10px; font-size:var(--fs-caption); }
 .table tbody tr:hover { background:var(--sunk); }
 .table a { font-weight:650; }
 .badge { display:inline-flex; align-items:center; gap:6px; padding:4px 9px; border-radius:30px; background:var(--primary-tint); color:var(--primary-strong); font-size:.75rem; font-weight:600; white-space:nowrap; }

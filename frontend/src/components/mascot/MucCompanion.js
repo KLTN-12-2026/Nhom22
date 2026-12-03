@@ -8,7 +8,7 @@ import { MetalIcon } from '@/components/tier/MetalIcon';
 import { apiFetch } from '@/lib/api-client';
 import { useMe } from '@/hooks/useMe';
 import { cardFromSense } from '@/lib/dictionary.mjs';
-import { COLLAPSED_KEY, HIDDEN_ROUTES, MUC_EVENT, NO_LOOKUP_ROUTES, hardWords, lookupCandidate, mucAsk, skinVoice, mucCelebrate, mucContext, mucSuggest, readMucName, readMucSettings, routeIn, routeTip, todayLine, todoCount } from '@/lib/mascot.mjs';
+import { COLLAPSED_KEY, HIDDEN_ROUTES, MUC_EVENT, NO_LOOKUP_ROUTES, hardWords, lookupCandidate, mucAsk, skinVoice, mucCelebrate, mucContext, mucSuggest, readMucName, readMucSettings, routeIn, routeTip, todayLine, todoCount, greetsOn } from '@/lib/mascot.mjs';
 import { WordCombobox } from '@/components/dictionary/WordCombobox';
 import { AddToDeckDialog } from '@/components/dictionary/AddToDeckDialog';
 import { MucLookupResult } from './MucLookupResult';
@@ -30,6 +30,11 @@ function sessionList(key) {
 
 function sessionAdd(key, value) {
   try { sessionStorage.setItem(key, JSON.stringify([...sessionList(key), value].slice(-50))); } catch {}
+}
+
+function focusOpener(toggle) {
+  if (toggle?.offsetParent) toggle.focus();
+  else document.querySelector('.app-menu-button')?.focus();
 }
 
 export function MucCompanion() {
@@ -197,7 +202,10 @@ function Muc({ pathname }) {
       mucCelebrate(`Chuỗi ${plan.chuoiNgay} ngày! 🔥 Giữ lửa tiếp nhé.`, 6000);
       return;
     }
-    if (prev) return;
+  }, [plan]);
+
+  useEffect(() => {
+    if (!plan || !greetsOn(pathname)) return;
     const stamp = `${user?.id}|${plan.ngay}`;
     if (sessionList(GREET_KEY).includes(stamp)) return;
     sessionAdd(GREET_KEY, stamp);
@@ -206,10 +214,10 @@ function Muc({ pathname }) {
     const work = resume || (plan.soQuaHan || 0) + (plan.soDenHan || 0) > 0 || plan.soMoiConLai > 0;
     const actions = work ? [{ label: resume ? 'Học tiếp' : 'Học ngay', href: resume ? `/hoc-phien?id=${plan.phienDangDo.id}` : '/hom-nay' }, { label: 'Để sau', dismiss: true }] : [];
     if (line) mucSuggest({ text: line, ttl: 9000, topic: 'greet', actions });
-  }, [plan, user?.id]);
+  }, [plan, user?.id, pathname]);
 
   useEffect(() => {
-    if (!plan || !user || plan.homNayDaTinhChuoi) return;
+    if (!plan || !user || plan.homNayDaTinhChuoi || !greetsOn(pathname)) return;
     const hour = new Date().getHours();
     const habit = preferredHour();
     const due = (plan.soQuaHan || 0) + (plan.soDenHan || 0);
@@ -218,7 +226,7 @@ function Muc({ pathname }) {
     } else if (habit != null && hour === habit && (due > 0 || plan.soMoiConLai > 0)) {
       mucSuggest({ text: `Đến giờ bạn hay học rồi (${habit}h). ${due > 0 ? `Có ${due} thẻ đến hạn` : `Còn ${plan.soMoiConLai} từ mới`} đang chờ, vào luôn không?`, ttl: 14000, topic: 'habit-hour', once: true, actions: [{ label: 'Học ngay', href: '/hom-nay' }, { label: 'Để sau', dismiss: true }] });
     }
-  }, [plan, user]);
+  }, [plan, user, pathname]);
 
   useEffect(() => {
     const line = idleLine(pathname);
@@ -289,7 +297,7 @@ function Muc({ pathname }) {
 
   useEffect(() => {
     if (!open) return undefined;
-    const onKey = event => { if (event.key === 'Escape' && !event.defaultPrevented) { setOpen(false); toggleRef.current?.focus(); } };
+    const onKey = event => { if (event.key === 'Escape' && !event.defaultPrevented) { setOpen(false); focusOpener(toggleRef.current); } };
     const onDown = event => { if (hostRef.current && !hostRef.current.contains(event.target) && !event.target.closest('dialog')) setOpen(false); };
     document.addEventListener('keydown', onKey);
     document.addEventListener('pointerdown', onDown);
@@ -363,6 +371,12 @@ function Muc({ pathname }) {
 
   const wantPanel = useCallback(() => { setOpen(true); setUnread(0); requestAnimationFrame(() => restoreRef.current?.()); }, []);
 
+  useEffect(() => {
+    const onOpen = event => { if (event.detail?.type === 'open') wantPanel(); };
+    window.addEventListener(MUC_EVENT, onOpen);
+    return () => window.removeEventListener(MUC_EVENT, onOpen);
+  }, [wantPanel]);
+
   const holdBubble = () => clearTimeout(timers.current.bubble);
   const releaseBubble = () => { clearTimeout(timers.current.bubble); timers.current.bubble = setTimeout(() => setBubble(null), 4000); };
 
@@ -376,11 +390,11 @@ function Muc({ pathname }) {
   const studyHref = plan?.phienDangDo?.soChuaTraLoi > 0 ? `/hoc-phien?id=${plan.phienDangDo.id}` : '/hoc';
 
   return <>
-    <aside ref={hostRef} className="muc-companion" hidden={dialogOpen} data-muc-state={state} data-collapsed={String(collapsed)} aria-label={`${name}, bạn học từ vựng`}>
+    <aside ref={hostRef} className="muc-companion" hidden={dialogOpen} data-muc-state={state} data-collapsed={String(collapsed)} data-open={String(open)} aria-label={`${name}, bạn học từ vựng`}>
       <div ref={panelRef} className="muc-panel" id="muc-panel" hidden={!open}>
         <div className="muc-panel-head">
           <h2>{user ? `${name} · việc hôm nay` : `${name} · bạn học`}</h2>
-          <button className="btn btn-quiet btn-icon" type="button" aria-label={`Đóng bảng ${name}`} onClick={() => { setOpen(false); toggleRef.current?.focus(); }}>×</button>
+          <button className="btn btn-quiet btn-icon" type="button" aria-label={`Đóng bảng ${name}`} onClick={() => { setOpen(false); focusOpener(toggleRef.current); }}>×</button>
         </div>
 
         {user && <MucAsk name={name} open={open} onWant={wantPanel} />}

@@ -1,5 +1,7 @@
 package com.do_an_tot_nghiep.k28.content.repository;
 
+import com.do_an_tot_nghiep.k28.content.dto.CardDifficulty;
+import com.do_an_tot_nghiep.k28.content.dto.PlacementCard;
 import com.do_an_tot_nghiep.k28.content.entity.TheTuVung;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.Lock;
@@ -173,4 +175,30 @@ public interface TheTuVungRepository
             @Param("userId") Long userId,
             @Param("ids") Collection<Long> ids
     );
+
+    @Query("""
+            select new com.do_an_tot_nghiep.k28.content.dto.PlacementCard(c.id, c.tu, c.tuLoai, c.nghiaVi, c.doKho)
+            from TheTuVung c
+            join BoThe b on b.id = c.boTheId
+            where b.boMau = true
+              and b.xoaAt is null
+              and b.quyenTruyCap = com.do_an_tot_nghiep.k28.content.entity.enums.QuyenTruyCap.CONG_KHAI
+              and b.trangThaiKiemDuyet = com.do_an_tot_nghiep.k28.content.entity.enums.TrangThaiKiemDuyet.BINH_THUONG
+              and c.xoaAt is null
+              and c.anKiemDuyet = false
+              and c.doKho = :doKho
+            order by function('rand')
+            """)
+    List<PlacementCard> randomSampleCards(@Param("doKho") int doKho, Pageable pageable);
+
+    @Query("""
+            select new com.do_an_tot_nghiep.k28.content.dto.PlacementCard(c.id, c.tu, c.tuLoai, c.nghiaVi, c.doKho)
+            from TheTuVung c
+            join BoThe b on b.id = c.boTheId
+            where b.boMau = true and b.xoaAt is null and c.xoaAt is null and c.id in :ids
+            """)
+    List<PlacementCard> sampleCards(@Param("ids") Collection<Long> ids);
+
+    @Query("select new com.do_an_tot_nghiep.k28.content.dto.CardDifficulty(c.id, c.doKho) from TheTuVung c where c.id in :ids")
+    List<CardDifficulty> difficulties(@Param("ids") Collection<Long> ids);
 }

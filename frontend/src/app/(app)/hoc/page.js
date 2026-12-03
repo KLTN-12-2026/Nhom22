@@ -1,4 +1,5 @@
 'use client';
+import { NEW_CARD_ORDERS } from '@/lib/level.mjs';
 import { useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -17,6 +18,7 @@ function HocContent() {
   });
 
   const [boTheId, setBoTheId] = useState(defaultDeckId);
+  const [thuTuTuMoi, setThuTuTuMoi] = useState('THEO_TRINH_DO');
   const [chieuHoc, setChieuHoc] = useState('EN_VI');
   const [quyThoiGian, setQuyThoiGian] = useState('10');
   const [hocTuDo, setHocTuDo] = useState(searchParams.get('tuDo') === '1');
@@ -30,6 +32,7 @@ function HocContent() {
     try {
       const payload = {
         boTheId: boTheId || null,
+        ...(boTheId ? { thuTuTuMoi } : {}),
         chieuHoc,
         quyThoiGian: Number(quyThoiGian),
         hocTuDo: !boTheId && hocTuDo
@@ -86,6 +89,14 @@ function HocContent() {
           </Link>
           <h1 id="page-title">Chọn phiên học</h1>
           <p>Hệ thống xếp thẻ theo thứ tự: bước học lại đến hạn, thẻ ôn quá hạn và đến hạn, rồi mới đến từ mới trong hạn mức.</p>
+          {boTheId && (
+            <div className="field">
+              <label className="field-label" htmlFor="new-card-order">Từ mới lấy theo thứ tự nào?</label>
+              <select id="new-card-order" className="select" value={thuTuTuMoi} onChange={event => setThuTuTuMoi(event.target.value)}>
+                {NEW_CARD_ORDERS.map(item => <option key={item.v} value={item.v}>{item.t}</option>)}
+              </select>
+            </div>
+          )}
           {boTheId && <p className="notice" role="status">Học riêng một bộ không giới hạn số từ mới: phiên {quyThoiGian} phút có thể lấy tới {Number(quyThoiGian) * 3} thẻ. Muốn giữ đúng số từ mới mỗi ngày, chọn “Tất cả bộ của tôi”.</p>}
         </div>
 
@@ -246,7 +257,7 @@ function HocContent() {
               <p className="field-hint">Số lượt là ước tính theo 20 giây mỗi lượt. Khi hết giờ, bạn chấm nốt thẻ đang mở rồi phiên kết thúc.</p>
             </fieldset>
 
-            <div className="form-foot" style={{ marginTop: 'var(--space-6)' }}>
+            <div className="form-foot cta-dock" style={{ marginTop: 'var(--space-6)' }}>
               <Button type="submit" variant="accent" size="lg" disabled={isSubmitting}>
                 {isSubmitting ? 'Đang khởi tạo…' : 'Bắt đầu học'}
               </Button>

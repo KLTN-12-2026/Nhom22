@@ -96,7 +96,7 @@ class FR06QueueQueryTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void physicallyNewCardIds_excludesCardsWithAnyStartedDirectionAndDeleted() throws Exception {
+    void physicallyNewCards_excludesCardsWithAnyStartedDirectionAndDeleted() throws Exception {
         Learner learner = learner();
         long untouched = card(learner, learner.deckId());
         long startedEnVi = card(learner, learner.deckId());
@@ -108,12 +108,10 @@ class FR06QueueQueryTest extends AbstractIntegrationTest {
         addProgress(learner, placeholder, "EN_VI", "MOI", null);
         jdbc.update("UPDATE the_tu_vung SET xoa_at = ? WHERE id = ?", LocalDateTime.of(2026, 10, 1, 0, 0), deleted);
 
-        List<Long> ids = progress.physicallyNewCardIds(learner.id(), null, TrangThaiTienDo.MOI, PageRequest.of(0, 10));
-        List<Long> limited = progress.physicallyNewCardIds(learner.id(), Long.parseLong(learner.deckId()),
-                TrangThaiTienDo.MOI, PageRequest.of(0, 1));
+        List<Long> ids = progress.physicallyNewCards(learner.id(), null, TrangThaiTienDo.MOI)
+                .stream().map(com.do_an_tot_nghiep.k28.learning.repository.NewCardRow::theId).toList();
 
         assertThat(ids).containsExactly(untouched, placeholder);
-        assertThat(limited).containsExactly(untouched);
     }
 
     @Test

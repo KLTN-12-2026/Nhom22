@@ -89,6 +89,8 @@ class FR11StatisticsTest extends AbstractIntegrationTest {
     @Autowired
     StreakService streakService;
     @Autowired
+    com.do_an_tot_nghiep.k28.learning.service.LevelSuggestionService levelSuggestions;
+    @Autowired
     LearningPlanService learningPlanService;
     @Autowired
     StatisticsRepository statistics;
@@ -396,7 +398,7 @@ class FR11StatisticsTest extends AbstractIntegrationTest {
 
     private TodayPlanResponse planAt(Learner learner) {
         return new LearningPlanService(fixedClock(), accountService, settingsService, progress, usage,
-                sessions, queue, studyTime, streakService).today(learner.id(), new TodayQuery(null, null));
+                sessions, queue, studyTime, streakService, levelSuggestions).today(learner.id(), new TodayQuery(null, null));
     }
 
     private Clock fixedClock() {

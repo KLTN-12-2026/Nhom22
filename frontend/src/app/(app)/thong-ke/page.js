@@ -475,7 +475,7 @@ function StatsContent() {
               <Link className="btn btn-primary" href="/hom-nay">Về trang Hôm nay</Link>
             </div>
           </div>
-          <div data-when="error"><p className="notice notice-danger" role="alert">{overviewError?.message || 'Chưa tải được thống kê.'}</p></div>
+          <div data-when="error"><p className="notice notice-danger" role="alert">{overviewError?.message || 'Chưa tải được thống kê.'}</p><button type="button" className="btn btn-secondary" onClick={() => refetchOverview()}>Thử lại</button></div>
         </div>
 
         <h2 className={styles.secTitle}>Tiến độ thẻ</h2>

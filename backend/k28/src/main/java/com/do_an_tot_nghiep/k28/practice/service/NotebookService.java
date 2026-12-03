@@ -164,7 +164,7 @@ public class NotebookService {
 
         Instant since = clock.instant().minus(Duration.ofDays(quenNhieuNgay));
         Map<Long, Integer> lapses = new HashMap<>();
-        for (LapseStatRow stat : notebook.lapseStats(userId, since, DanhGia.QUEN, TrangThaiTienDo.ON_TAP.name())) {
+        for (LapseStatRow stat : notebook.lapseStats(userId, since, DanhGia.QUEN)) {
             lapses.put(stat.theId(), stat.soLan().intValue());
             latest.merge(stat.theId(), stat.lanCuoiAt(), NotebookService::later);
         }

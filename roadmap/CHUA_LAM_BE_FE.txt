@@ -1,5 +1,5 @@
 NHỮNG VIỆC CHƯA LÀM — BACKEND (BE) VÀ FRONTEND (FE)
-Cập nhật: 01/12/2026 (đổi AI sang DeepSeek, bỏ ảnh AI). Nguồn: các bước chưa tick trong roadmap/TienDoDuKien_backend.md và roadmap/TienDoDuKien_fronend.md, kết quả chạy test và kiểm thử trên trình duyệt ngày 30/11/2026.
+Cập nhật: 03/12/2026. Nguồn: các bước chưa tick trong roadmap/TienDoDuKien_backend.md và roadmap/TienDoDuKien_fronend.md, kết quả chạy test và kiểm thử trên trình duyệt ngày 30/11/2026.
 Quy ước: [CHẶN] = cần thứ bên ngoài (khóa dịch vụ, tài khoản, quyết định của bạn); [LỖI CÓ SẴN] = lỗi đã có trước đợt sửa này.
 Danh sách cải tiến xếp theo ưu tiên: roadmap/UU_TIEN_CAI_TIEN.md (03/12/2026).
 
@@ -28,7 +28,7 @@ A4. Phần chưa có API — ĐÃ LÀM 30/11/2026
   - Quản trị tác vụ nền: đã làm GET /admin/jobs, /admin/jobs/summary, /admin/jobs/{id} (chỉ đọc) + trang FE /quan-tri/tac-vu.
   - Xuất dữ liệu cá nhân: đã làm GET /me/data-export (gồm 4 bảng B3.29) + trang FE /ca-nhan/du-lieu (kèm xóa tài khoản UI44, F3.10).
   - Lỗi phát âm đã ghi vào loi_hoc_tap nhóm PHAT_AM (chỉ khi chấm thật, điểm < 60); bản ghi âm tự xóa sau 30 ngày.
-  - Còn lại: Postman chưa có 4 endpoint mới; mockup dot3/quan-tri-tac-vu.html và ca-nhan-du-lieu.html chưa thêm phần mới.
+  - Còn lại: Postman chưa có 4 endpoint mới.
 
 A5. Giai đoạn 5
   - B5.4 Diễn tập demo (TK §20.2) chưa làm.
@@ -39,19 +39,21 @@ B. FRONTEND
 ======================================================================
 
 B1. Bước roadmap chưa tick
-  - F3.26 Giới hạn gói Free: đã kiểm 390 px và UI59 (30/11); còn cập nhật mockup.
-  - F3.28 Điều chỉnh gói: còn popup mời nâng cấp sau chuỗi 7 ngày / tổng kết tuần chưa kiểm trên trình duyệt (cần tài khoản có chuỗi ≥ 7 ngày); mockup.
-  - F3.29 Trang cá nhân hóa: chưa có mockup; /on-tap-ca-nhan và /phat-am-am-vi mới chỉ thấy trạng thái trống (tài khoản thử chưa có lỗi luyện tập / lần chấm phát âm). 390 px đã kiểm 30/11.
+  - F3.28 Điều chỉnh gói: còn popup mời nâng cấp sau chuỗi 7 ngày / tổng kết tuần chưa kiểm trên trình duyệt (cần tài khoản có chuỗi ≥ 7 ngày);
+  - F3.29 Trang cá nhân hóa: /on-tap-ca-nhan và /phat-am-am-vi mới chỉ thấy trạng thái trống (tài khoản thử chưa có lỗi luyện tập / lần chấm phát âm).
   - F4.1 E2E Playwright: đã có học thử, học offline, đăng ký → học → tổng kết; còn luyện tập, thống kê, thanh toán, quản trị.
-  - F4.4 Lighthouse, kích thước bundle, không lộ khóa trong bundle.
+  - F4.4 Lighthouse và dò khóa trong bundle (kích thước đã đo 03/12); tách khung dùng chung nếu muốn giảm JS.
   - F5.1 Build production sau Nginx cùng domain với API.
   - F5.2 Kiểm tra mọi màn hình với dữ liệu demo.
   - F5.3 Hướng dẫn sử dụng có ảnh chụp trong huong-dan/.
   - F5.4 Diễn tập demo 8–10 phút.
 
-B2. Giao diện cần bạn xác nhận
-  - Ghép từ (GHEP_TU): lưới thẻ xáo trộn đã được người dùng xác nhận khớp ảnh tham khảo (30/11/2026); còn cập nhật mockup mockups/dot2/luyen-tap-lam-bai.html (đang dùng select).
-  - Mockup (mockups/) chưa cập nhật cho: /ai-giai-thich bản mới, /hoi-thoai-ai, /on-tap-ca-nhan, /muc-tieu-thi, /phat-am-am-vi, khung AiShell, lưới Ghép từ.
+B2. Cần bạn quyết định
+  - Dọn dữ liệu demo: roadmap/DON_DU_LIEU_DEMO.md.
+  - Xóa các tệp .docx trùng trong Git (E35).
+  - Nội dung seed (E36): giữ hay đổi headword "brush my teeth".
+  - Đo hiệu quả học 7 ngày với người thật: docs/kiem-thu/DO_HIEU_QUA_HOC_7_NGAY.md.
+  - Mua gói qua giao diện bằng cổng giả: backend dev đang cấu hình VNPay sandbox.
 
 ======================================================================
 C. GHI CHÚ MÔI TRƯỜNG

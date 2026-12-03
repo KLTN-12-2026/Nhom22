@@ -58,7 +58,7 @@ public class YeuCauCongKhai extends BaseEntity {
                                         String loiNhan, Instant hetHanAt) {
         YeuCauCongKhai request = new YeuCauCongKhai();
         request.boTheId = copy.getId();
-        request.boNguonId = copy.getBoNguonId();
+        request.boNguonId = copy.getBoNguonId() == null ? copy.getId() : copy.getBoNguonId();
         request.nguoiGuiId = nguoiGuiId;
         request.nguoiDuyet = nguoiDuyet;
         request.trangThai = TrangThaiYeuCauCongKhai.CHO_DUYET;

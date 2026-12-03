@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  contentLink, errorRate, quotaChanges, quotaInputError, quotaPlans, rangeDates, reasonError, reportsUrl,
+  contentLink, dayLabel, errorRate, quotaChanges, quotaInputError, quotaPlans, rangeDates, reasonError, reportsUrl,
   resolveReport, snapshotRows, updateQuotas, usageUrl,
 } from '../src/lib/admin-ops.mjs';
 
@@ -74,4 +74,9 @@ test('errorRate counts failed and unknown requests; services without error track
   assert.equal(errorRate({ soLuotDung: 18, soLoi: 1, soKhongXacDinh: 1 }), 10);
   assert.equal(errorRate({ soLuotDung: 0, soLoi: 0, soKhongXacDinh: 0 }), 0);
   assert.equal(errorRate({ soLuotDung: 5, soLoi: null, soKhongXacDinh: null }), null);
+});
+
+test('dayLabel shows ISO dates in Vietnamese order', () => {
+  assert.equal(dayLabel('2026-12-03'), '03/12/2026');
+  assert.equal(dayLabel(undefined), '');
 });

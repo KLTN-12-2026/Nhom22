@@ -71,17 +71,18 @@ public class PublishRequestService {
     public DeckPublishStatusResponse submit(Long userId, Long deckId, String loiNhan) {
         Instant now = clock.instant();
         BoThe copy = decks.findOwnedForUpdate(deckId, userId).orElseThrow(this::deckNotFound);
-        if (copy.getBoNguonId() == null) {
-            throw rule("Bộ của bạn không phải bản sao, hãy đổi quyền truy cập trực tiếp", "KHONG_PHAI_BAN_SAO");
-        }
+        boolean tuTao = copy.getBoNguonId() == null;
         if (copy.getQuyenTruyCap() == QuyenTruyCap.CONG_KHAI) {
-            throw rule("Bản sao đã được công khai", "DA_CONG_KHAI");
+            throw rule("Bộ đã được công khai", "DA_CONG_KHAI");
         }
         if (copy.getTrangThaiKiemDuyet() != TrangThaiKiemDuyet.BINH_THUONG) {
-            throw rule("Bản sao đang bị ẩn do kiểm duyệt", "DA_AN");
+            throw rule("Bộ đang bị ẩn do kiểm duyệt", "DA_AN");
         }
-        BoThe source = decks.findById(copy.getBoNguonId()).orElseThrow(this::deckNotFound);
-        if (!diffs.diff(copy, source).coThayDoi()) {
+        BoThe source = tuTao ? copy : decks.findById(copy.getBoNguonId()).orElseThrow(this::deckNotFound);
+        if (tuTao && cards.findByBoTheIdAndXoaAtIsNullOrderByIdAsc(copy.getId(), PageRequest.of(0, 1)).isEmpty()) {
+            throw rule("Bộ chưa có thẻ nào nên chưa xin công khai được", "BO_TRONG");
+        }
+        if (!tuTao && !diffs.diff(copy, source).coThayDoi()) {
             throw rule("Bản sao chưa có thay đổi nào so với bộ gốc nên chưa xin công khai được", "KHONG_CO_THAY_DOI");
         }
 
@@ -90,7 +91,7 @@ public class PublishRequestService {
             expire(latest, now);
         }
         if (latest != null && latest.isPending()) {
-            throw new ApiException(ErrorCode.CONFLICT, "Bản sao đang có yêu cầu chờ duyệt",
+            throw new ApiException(ErrorCode.CONFLICT, "Bộ này đang có yêu cầu chờ duyệt",
                     Map.of("yeuCauId", latest.getId().toString()));
         }
         Instant resubmitAt = latest == null ? null : CopyInfoService.resubmitAt(latest);
@@ -99,9 +100,11 @@ public class PublishRequestService {
                     Map.of("lyDo", "CHO_GUI_LAI", "guiLaiSauAt", resubmitAt.toString()));
         }
 
-        NguoiDuyetCongKhai approver = approver(source);
+        NguoiDuyetCongKhai approver = tuTao ? NguoiDuyetCongKhai.ADMIN : approver(source);
         YeuCauCongKhai request = YeuCauCongKhai.create(copy, userId, approver, loiNhan, now.plus(PENDING_TTL));
-        boolean selfApproved = copyInfo.selfPublishable(copy, source);
+        boolean selfApproved = tuTao
+                ? accounts.adminIds(List.of(userId)).contains(userId)
+                : copyInfo.selfPublishable(copy, source);
         if (selfApproved) {
             request.resolve(TrangThaiYeuCauCongKhai.DA_DUYET, userId, null, now);
             setVisibility(copy, QuyenTruyCap.CONG_KHAI);
@@ -198,7 +201,7 @@ public class PublishRequestService {
             case DUYET -> {
                 requirePending(request);
                 if (copy.getXoaAt() != null || copy.getTrangThaiKiemDuyet() != TrangThaiKiemDuyet.BINH_THUONG) {
-                    throw rule("Bản sao đã bị xóa hoặc đang bị ẩn", "BAN_SAO_KHONG_HOP_LE");
+                    throw rule("Bộ đã bị xóa hoặc đang bị ẩn", "BAN_SAO_KHONG_HOP_LE");
                 }
                 request.resolve(TrangThaiYeuCauCongKhai.DA_DUYET, actorId, body.lyDo(), now);
                 setVisibility(copy, QuyenTruyCap.CONG_KHAI);
@@ -269,7 +272,8 @@ public class PublishRequestService {
 
     private BoThe requireReviewer(Long actorId, YeuCauCongKhai request, boolean asAdmin) {
         BoThe source = decks.findById(request.getBoNguonId()).orElseThrow(this::requestNotFound);
-        boolean adminCase = approver(source) == NguoiDuyetCongKhai.ADMIN;
+        boolean adminCase = request.getBoTheId().equals(request.getBoNguonId())
+                || approver(source) == NguoiDuyetCongKhai.ADMIN;
         boolean allowed = asAdmin ? adminCase : !adminCase && actorId.equals(source.getChuSoHuuId());
         if (!allowed) {
             throw requestNotFound();
@@ -288,9 +292,9 @@ public class PublishRequestService {
 
     private void notifyResult(YeuCauCongKhai request, BoThe copy) {
         String noiDung = switch (request.getTrangThai()) {
-            case DA_DUYET -> "Bản sao \"" + copy.getTen() + "\" đã được duyệt và đang công khai.";
+            case DA_DUYET -> "Bộ \"" + copy.getTen() + "\" đã được duyệt và đang công khai.";
             case TU_CHOI -> "Yêu cầu công khai \"" + copy.getTen() + "\" bị từ chối: " + request.getLyDo();
-            case THU_HOI -> "Bản sao \"" + copy.getTen() + "\" bị thu hồi công khai: " + request.getLyDo();
+            case THU_HOI -> "Bộ \"" + copy.getTen() + "\" bị thu hồi công khai: " + request.getLyDo();
             case HET_HAN -> "Yêu cầu công khai \"" + copy.getTen() + "\" đã hết hạn vì chưa được duyệt.";
             default -> null;
         };

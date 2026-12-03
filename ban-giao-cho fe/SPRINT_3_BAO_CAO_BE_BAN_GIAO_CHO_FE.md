@@ -763,3 +763,18 @@ Mockup Đợt 3: xem `mockups/dot3/` (README và `ui.js`); đã đối chiếu v
 ## 11. Báo lỗi cho BE
 
 Gửi đường dẫn API + body + `requestId`; BE tra: `docker compose logs api | grep <requestId>`.
+
+## B3.32 Cá nhân hóa theo trình độ (03/12/2026)
+
+- Trạng thái: đã code BE và FE; chi tiết API ở [docs/luong-backend/B3.32](../docs/luong-backend/B3.32-ca-nhan-hoa-trinh-do.md).
+- FE đã nối: `LevelPanel` (Hôm nay), thứ tự từ mới (`/hoc`, Hôm nay), `PlacementTest` và "Bỏ qua, cho tôi học luôn" (`/bat-dau`), "Tôi biết từ này rồi" kèm hoàn tác (`/hoc-phien`), gợi ý `SAI_BAI_LUYEN` (`/goi-y`), yêu cầu công khai bộ tự tạo.
+- Đổi hành vi: người học không tự đặt `CONG_KHAI` (422 `CAN_DUYET_CONG_KHAI`); câu bỏ trống không vào sổ tay; mọi lượt Quên kể cả từ mới được đếm vào sổ tay.
+- Chưa: Postman; gọi AI, TTS, thanh toán thật.
+
+## Cập nhật sau quét giao diện (03/12/2026)
+
+- `GET /me/service-quota`: khi `gioiHan` = 0, FE hiện "—" và "không có trong gói của bạn".
+- `/phat-am-lich-su`: bỏ ô nhập mã thẻ; lọc bằng nút "Chỉ xem từ này" (vẫn dùng `theId`).
+- Lời nhắc của linh vật chỉ tự bật ở `/hom-nay`.
+- Postman: thêm `GET|POST /learning/placement`, `POST /learning/level-suggestion`, `POST /learning/sessions/{id}/known`, `DELETE /learning/sessions/{id}/known/{theId}`; chưa chạy thử trong Postman.
+- Kiểm: BE 708/708, FE 206/206, lint, build, e2e mock 6 đạt 1 bỏ qua, e2e thật 1/1.

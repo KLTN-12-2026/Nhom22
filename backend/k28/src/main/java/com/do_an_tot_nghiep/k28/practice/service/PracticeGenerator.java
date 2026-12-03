@@ -1,5 +1,6 @@
 package com.do_an_tot_nghiep.k28.practice.service;
 
+import java.util.Set;
 import com.do_an_tot_nghiep.k28.common.exception.ApiException;
 import com.do_an_tot_nghiep.k28.common.exception.ErrorCode;
 import com.do_an_tot_nghiep.k28.content.dto.StudyCardResponse;
@@ -51,9 +52,17 @@ final class PracticeGenerator {
     }
 
     private final Random random;
+    private final Set<String> uuTien;
+    private final Map<String, Integer> doKho;
 
     PracticeGenerator(Random random) {
+        this(random, Set.of(), Map.of());
+    }
+
+    PracticeGenerator(Random random, Set<String> uuTien, Map<String, Integer> doKho) {
         this.random = random;
+        this.uuTien = uuTien;
+        this.doKho = doKho;
     }
 
     List<Draft> generate(
@@ -149,7 +158,8 @@ final class PracticeGenerator {
             throw rule("Cần ít nhất 4 thẻ trong các bộ của bạn để tạo phương án nhiễu.");
         }
         List<LoaiCau> types = loaiBai == LoaiBai.TONG_HOP ? TONG_HOP : List.of(LoaiCau.valueOf(loaiBai.name()));
-        List<StudyCardResponse> order = shuffled(pool);
+        List<StudyCardResponse> order = new ArrayList<>(shuffled(pool));
+        order.sort(Comparator.comparing(card -> !uuTien.contains(card.id())));
         List<Draft> drafts = new ArrayList<>();
         for (int i = 0; i < order.size() && drafts.size() < soCau; i++) {
             for (int k = 0; k < types.size(); k++) {
@@ -311,10 +321,10 @@ final class PracticeGenerator {
     private List<StudyCardResponse> similarFirst(StudyCardResponse card, List<StudyCardResponse> distract) {
         String tuLoai = AnswerNormalizer.normalize(card.tuLoai());
         List<StudyCardResponse> order = new ArrayList<>(shuffled(distract));
-        if (!tuLoai.isEmpty()) {
-            order.sort(Comparator.comparing(
-                    option -> !tuLoai.equals(AnswerNormalizer.normalize(option.tuLoai()))));
-        }
+        Comparator<StudyCardResponse> sameType = Comparator.comparing(
+                option -> !tuLoai.isEmpty() && !tuLoai.equals(AnswerNormalizer.normalize(option.tuLoai())));
+        order.sort(sameType.thenComparingInt(option -> Math.abs(
+                doKho.getOrDefault(option.id(), 0) - doKho.getOrDefault(card.id(), 0))));
         return order;
     }
 

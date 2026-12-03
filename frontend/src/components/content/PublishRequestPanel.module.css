@@ -43,7 +43,7 @@
 .changesText :global(.icon) { flex: none; width: 16px; height: 16px; margin-top: 2px; }
 .changeList { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .changeList li { padding: 2px 10px; border-radius: 999px; background: var(--sheet); border: var(--rule) solid var(--line-2); font-size: var(--fs-caption); font-weight: 600; color: var(--ink); }
-.linkBtn { min-height: 32px; padding: 0 var(--sp-2); border: 0; border-radius: var(--radius-btn); background: none; color: var(--primary); font: inherit; font-size: var(--fs-small); font-weight: 700; cursor: pointer; }
+.linkBtn { min-height: var(--tap); padding: 0 var(--sp-2); border: 0; border-radius: var(--radius-btn); background: none; color: var(--primary); font: inherit; font-size: var(--fs-small); font-weight: 700; cursor: pointer; }
 .linkBtn:hover { background: var(--primary-tint); }
 .linkBtn:focus-visible { outline: none; box-shadow: var(--focus); }
 .changesModal { width: min(60rem, calc(100vw - 32px)); max-height: 92dvh; }

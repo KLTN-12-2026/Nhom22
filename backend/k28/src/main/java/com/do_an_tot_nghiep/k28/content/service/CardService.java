@@ -1,5 +1,7 @@
 package com.do_an_tot_nghiep.k28.content.service;
 
+import com.do_an_tot_nghiep.k28.content.dto.CardDifficulty;
+import com.do_an_tot_nghiep.k28.content.dto.PlacementCard;
 import com.do_an_tot_nghiep.k28.common.exception.ApiException;
 import com.do_an_tot_nghiep.k28.common.exception.ErrorCode;
 import com.do_an_tot_nghiep.k28.common.web.PageResponse;
@@ -311,6 +313,19 @@ public class CardService {
 
     public boolean isStudyable(Long userId, Long cardId) {
         return !cards.findOwnedActive(userId, List.of(cardId)).isEmpty();
+    }
+
+    public List<PlacementCard> randomSampleCards(int doKho, int limit) {
+        return cards.randomSampleCards(doKho, PageRequest.of(0, limit));
+    }
+
+    public List<PlacementCard> sampleCards(Collection<Long> cardIds) {
+        return cardIds.isEmpty() ? List.of() : cards.sampleCards(cardIds);
+    }
+
+    public Map<Long, Integer> difficulties(Collection<Long> cardIds) {
+        return cardIds.isEmpty() ? Map.of() : cards.difficulties(cardIds).stream()
+                .collect(Collectors.toMap(CardDifficulty::theId, CardDifficulty::doKho));
     }
 
     public Map<Long, StudyCardResponse> studyCards(

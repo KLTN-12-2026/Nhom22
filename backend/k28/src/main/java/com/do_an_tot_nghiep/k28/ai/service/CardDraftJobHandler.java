@@ -78,7 +78,7 @@ public class CardDraftJobHandler implements JobHandler {
             update(yeuCauId, yeuCau -> yeuCau.ghiThoiLuong(elapsed(start)));
             throw e;
         }
-        update(yeuCauId, yeuCau -> yeuCau.ghiCuocGoi(response.model(), response.providerRequestId(),
+        update(yeuCauId, yeuCau -> yeuCau.ghiCuocGoi(client.nhaCungCap(), response.model(), response.providerRequestId(),
                 elapsed(start), response.tokenVao(), response.tokenRa()));
         AiProperties.CardDraft limits = props.cardDraft();
         CardDraftParser.KetQua parsed = parser.parse(response.noiDung(), limits.maxThe(), limits.maxTuMoiThe());

@@ -770,6 +770,11 @@ ENTRYPOINT ["java", "-jar", "/app/app.jar"]
 
 ---
 
+### [ ] B3.32 Cá nhân hóa theo trình độ và sửa điểm người học không ưng — FR-02, FR-06, FR-07, FR-04, TC-25 (yêu cầu 03/12/2026)
+- **Đã làm 03/12/2026:** chọn thẻ mới theo `doKho` và trình độ (TK §7.3a), gợi ý đổi trình độ, kiểm tra nhanh 10 từ, "Tôi biết từ này rồi", sổ tay đếm Quên ở từ mới, gợi ý `SAI_BAI_LUYEN`, câu bỏ trống không vào sổ tay, bộ tự tạo cần duyệt; `V66__ca_nhan_hoa_trinh_do.sql`; gán lại `doKho` bộ mẫu theo NGSL/TSL/NAWL.
+- **Đã làm thêm 03/12/2026:** nhãn "mô phỏng" theo nhà cung cấp lúc chạy (E33, `YeuCauAiTest`); quét giao diện 78 route ([bảng điểm](../docs/kiem-thu/CHAM_DIEM_GIAO_DIEN.md)); kiểm 9 vai trên localhost ([báo cáo](TRAI_NGHIEM_VA_PHAN_BIEN.md) mục 6); gỡ `react-hook-form`, `@hookform/resolvers`; `R__library_zz_do_kho.sql` đã chạy trên DB dev; thêm 5 request Postman. BE `./mvnw -B test` 708/708.
+- **Còn:** thanh toán qua giao diện bằng cổng giả (backend dev đang cấu hình VNPay sandbox); chạy thử request Postman mới.
+
 ## GĐ5 — Triển khai & bàn giao (07/12–14/12)
 
 ### [x] B5.1 Compose production

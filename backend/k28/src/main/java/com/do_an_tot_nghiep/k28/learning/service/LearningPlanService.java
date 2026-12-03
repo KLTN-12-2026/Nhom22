@@ -1,5 +1,8 @@
 package com.do_an_tot_nghiep.k28.learning.service;
 
+import com.do_an_tot_nghiep.k28.learning.entity.enums.ThuTuTuMoi;
+import com.do_an_tot_nghiep.k28.learning.dto.TuMoiTheoTrinhDoResponse;
+import com.do_an_tot_nghiep.k28.account.entity.enums.TrinhDo;
 import com.do_an_tot_nghiep.k28.account.dto.LearningSettingsResponse;
 import com.do_an_tot_nghiep.k28.account.service.AccountService;
 import com.do_an_tot_nghiep.k28.account.service.SettingsService;
@@ -60,6 +63,7 @@ public class LearningPlanService {
     private final PhienHocTheRepository queue;
     private final StudyTimeService studyTime;
     private final StreakService streakService;
+    private final LevelSuggestionService levelSuggestions;
 
     @Transactional
     public TodayPlanResponse today(Long userId, TodayQuery query) {
@@ -131,8 +135,27 @@ public class LearningPlanService {
                 forecast(userId, homNay, zone, ketThuc),
                 chuoi.daDungNgayNghiTuanNay(),
                 chuoi.ngayNghiTuanNay(),
-                suggestedDirection(userId)
+                suggestedDirection(userId),
+                newCardsByLevel(userId, settings.trinhDo(), soMoiConLai),
+                levelSuggestions.suggest(userId).orElse(null)
         );
+    }
+
+    private TuMoiTheoTrinhDoResponse newCardsByLevel(Long userId, TrinhDo trinhDo, int soMoiConLai) {
+        if (trinhDo == null || soMoiConLai == 0) {
+            return null;
+        }
+        Map<NewCardSelector.Tam, Long> counts = NewCardSelector.select(
+                        progress.physicallyNewCards(userId, null, TrangThaiTienDo.MOI),
+                        trinhDo, soMoiConLai, ThuTuTuMoi.THEO_TRINH_DO)
+                .stream()
+                .collect(Collectors.groupingBy(NewCardSelector.Picked::tam, Collectors.counting()));
+        return new TuMoiTheoTrinhDoResponse(
+                trinhDo,
+                counts.getOrDefault(NewCardSelector.Tam.DUNG_TAM, 0L).intValue(),
+                counts.getOrDefault(NewCardSelector.Tam.THU_THACH, 0L).intValue(),
+                counts.getOrDefault(NewCardSelector.Tam.ON_NHE, 0L).intValue(),
+                counts.getOrDefault(NewCardSelector.Tam.BU_MUC, 0L).intValue());
     }
 
     @Transactional

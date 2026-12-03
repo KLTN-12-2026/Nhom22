@@ -92,3 +92,5 @@
 
 .heroGrid > * { min-width:0; }
 @media(max-width:639px) { .fillRow { grid-template-columns:minmax(0,1fr); } .fillRow > span { border-right:0; } .heroGrid h1 { font-size:var(--fs-home-title); } }
+.fillGrid { margin-top: var(--sp-5); }
+@media (max-width: 639px) { .ctaRow > :global(.btn-primary) { flex: 1 1 100%; } }

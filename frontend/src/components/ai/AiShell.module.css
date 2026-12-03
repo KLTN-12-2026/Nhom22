@@ -10,7 +10,7 @@
 .toolText { display: grid; }
 .main { min-width: 0; display: grid; gap: var(--sp-5); align-content: start; padding: var(--sp-5); background: var(--sheet); border: var(--rule) solid var(--primary-line); border-radius: var(--radius-btn); }
 .head { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--sp-4); flex-wrap: wrap; padding-bottom: var(--sp-4); border-bottom: var(--rule) solid var(--primary-line); }
-.title { margin: 0; font-family: var(--font-word); font-weight: 600; }
+.title { margin: 0; font-family: var(--font-form); font-weight: 600; }
 .lede { margin: var(--sp-1) 0 0; color: var(--ink-2); max-width: 56ch; }
 .quota { flex: 0 1 22rem; margin: 0; }
 .foot { margin: 0; font-size: var(--fs-caption); color: var(--ink-3); }

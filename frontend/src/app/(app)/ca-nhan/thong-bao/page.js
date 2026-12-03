@@ -193,7 +193,7 @@ export default function NotificationsPage() {
           <PushToggle />
         </fieldset>
 
-        <div className="settings-foot">
+        <div className="settings-foot cta-dock">
           <button type="submit" className="btn btn-primary btn-lg" id="save" disabled={updateMutation.isPending || !settings}>
             {updateMutation.isPending ? 'Đang lưu...' : 'Lưu cài đặt'}
           </button>

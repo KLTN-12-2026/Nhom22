@@ -32,6 +32,7 @@ public interface SoTayTuKhoRepository extends JpaRepository<SoTayTuKho, Long> {
                 l.theId, l.nhomLoi, count(l), max(l.createdAt))
             from LoiHocTap l
             where l.nguoiDungId = :userId
+              and coalesce(function('json_type', function('json_extract', l.bangChungJson, '$.traLoi')), '') <> 'NULL'
               and not exists (
                   select 1
                   from SoTayTuKho s
@@ -50,7 +51,14 @@ public interface SoTayTuKhoRepository extends JpaRepository<SoTayTuKho, Long> {
             where h.nguoiDungId = :userId
               and h.createdAt >= :since
               and h.danhGia = :quen
-              and function('json_unquote', function('json_extract', h.truocJson, '$.trangThai')) = :onTap
+              and (function('json_unquote', function('json_extract', h.truocJson, '$.trangThai')) = 'ON_TAP'
+                  or not exists (
+                      select 1
+                      from LichSuOn later
+                      where later.tienDoId = h.tienDoId
+                        and later.createdAt > h.createdAt
+                        and later.danhGia <> :quen
+                        and function('json_unquote', function('json_extract', later.truocJson, '$.trangThai')) = 'ON_TAP'))
               and not exists (
                   select 1
                   from SoTayTuKho s
@@ -62,8 +70,7 @@ public interface SoTayTuKhoRepository extends JpaRepository<SoTayTuKho, Long> {
     List<LapseStatRow> lapseStats(
             @Param("userId") Long userId,
             @Param("since") Instant since,
-            @Param("quen") DanhGia quen,
-            @Param("onTap") String onTap
+            @Param("quen") DanhGia quen
     );
 
     @Query(value = """
@@ -163,6 +170,20 @@ public interface SoTayTuKhoRepository extends JpaRepository<SoTayTuKho, Long> {
             @Param("moiTu") Instant moiTu,
             @Param("den") Instant den
     );
+
+    @Query(value = """
+            select l.the_id
+            from loi_hoc_tap l
+            left join so_tay_tu_kho s on s.nguoi_dung_id = l.nguoi_dung_id and s.the_id = l.the_id
+            where l.nguoi_dung_id = :userId
+              and l.nguon_su_kien = 'BAI_LUYEN'
+              and l.created_at >= :since
+              and coalesce(json_type(json_extract(l.bang_chung_json, '$.traLoi')), '') <> 'NULL'
+              and (s.an_tu_at is null or l.created_at > s.an_tu_at)
+            group by l.the_id
+            order by count(*) desc, max(l.created_at) desc, l.the_id desc
+            """, nativeQuery = true)
+    List<Long> recentWrongCardIds(@Param("userId") Long userId, @Param("since") Instant since);
 
     @Query(value = """
             select x.id

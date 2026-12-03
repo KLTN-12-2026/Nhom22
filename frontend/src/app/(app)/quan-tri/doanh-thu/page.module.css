@@ -5,7 +5,7 @@
 .toolbar :global(.field) { margin:0; font-size:var(--fs-caption); font-weight:600; min-width:7.5rem; }
 .toolbar select { background-color:var(--field); width:100%; }
 .period { display:flex; padding:4px; gap:4px; background:var(--sheet); border:1px solid var(--line); border-radius:var(--radius-control); }
-.period button { min-height:40px; padding:8px 18px; background:transparent; color:var(--ink-3); border:0; border-radius:8px; font-size:var(--fs-small); font-weight:650; cursor:pointer; }
+.period button { min-height:var(--tap); padding:8px 18px; background:transparent; color:var(--ink-3); border:0; border-radius:8px; font-size:var(--fs-small); font-weight:650; cursor:pointer; }
 .period button[aria-pressed="true"] { background:var(--primary-fill); color:var(--on-primary); box-shadow:var(--shadow-soft); }
 .period button:hover:not([aria-pressed="true"]) { background:var(--primary-tint); color:var(--primary); }
 .scope { font-size:var(--fs-caption); color:var(--ink-3); margin-bottom:var(--sp-4); }
@@ -64,7 +64,7 @@
 .table tfoot { background:var(--sunk); font-weight:700; }
 .table tfoot :is(th,td) { border-top:2px solid var(--line-2); border-bottom:0; }
 .table small { display:block; color:var(--ink-3); font-size:.7rem; font-weight:400; }
-.rowButton { border:0; padding:4px 0; background:transparent; color:var(--primary); font:inherit; font-weight:650; cursor:pointer; text-align:left; min-height:36px; }
+.rowButton { border:0; padding:4px 0; background:transparent; color:var(--primary); font:inherit; font-weight:650; cursor:pointer; text-align:left; min-height:var(--tap); min-width:var(--tap); }
 .rowButton:hover { text-decoration:underline; }
 .badge { display:inline-block; font-size:.7rem; padding:2px 7px; border-radius:20px; margin-left:5px; background:var(--accent-bg); color:var(--accent-text); white-space:nowrap; }
 .notes { margin-top:var(--sp-5); background:var(--sunk); padding:var(--sp-4); border-radius:var(--radius-control); font-size:var(--fs-caption); color:var(--ink-2); }
@@ -98,7 +98,7 @@
   .table :is(th,td) { display:grid; grid-template-columns:7.5rem minmax(0,1fr); gap:var(--sp-2); text-align:left; border:0; padding:var(--sp-2) 0; overflow-wrap:anywhere; }
   .table :is(th,td)::before { content:attr(data-label); color:var(--ink-2); font-weight:650; }
   .table .badge, .table small { grid-column:2; margin-left:0; justify-self:start; }
-  .table .rowButton { padding:0; min-height:24px; }
+  .table .rowButton { padding:0; min-height:var(--tap); }
   .metric strong { font-size:1.3rem; }
   .metric:first-child, .metric:last-child { grid-column:1/-1; }
   .toolbarActions { width:100%; }

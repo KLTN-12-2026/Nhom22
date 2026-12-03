@@ -7,15 +7,18 @@ import { useState, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { safeNext } from '@/lib/content-contract.mjs';
 import Link from 'next/link';
-import { ErrorState, Icon } from '@/components/ui';
+import { ErrorState, Icon, useToast } from '@/components/ui';
 import { useTopics } from '@/hooks/useTopics';
 import { useLibraryDecks } from '@/hooks/useLibraryDecks';
 import { apiFetch } from '@/lib/api-client';
 import { tourSignal } from '@/lib/onboarding-tour.mjs';
+import { PlacementTest } from '@/components/onboarding/PlacementTest';
+import { QUICK_START } from '@/lib/level.mjs';
 import styles from './page.module.css';
 
 export default function OnboardingPage() {
   const queryClient = useQueryClient();
+  const { toast } = useToast();
   const router = useRouter();
   const next = safeNext(useSearchParams().get('next'));
   const [step, setStep] = useState(1);
@@ -24,6 +27,7 @@ export default function OnboardingPage() {
   const [errorMsg, setErrorMsg] = useState('');
   const [goal, setGoal] = useState('');
   const [level, setLevel] = useState('');
+  const [testing, setTesting] = useState(false);
   const [topics, setTopics] = useState([]);
   const [muiGio, setMuiGio] = useState('Asia/Ho_Chi_Minh');
   const [gioNhac, setGioNhac] = useState('20:30');
@@ -77,6 +81,25 @@ export default function OnboardingPage() {
     } catch (error) { setErrorMsg(error.message); }
     finally { setSaving(false); }
   };
+  const quickStart = async () => {
+    if (saving) return;
+    setSaving(true);
+    setErrorMsg('');
+    try {
+      const current = await apiFetch('/api/v1/me/learning-settings');
+      await apiFetch('/api/v1/me', { method: 'PATCH', body: JSON.stringify({ muiGio }) });
+      await apiFetch('/api/v1/me/learning-settings', { method: 'PUT', body: JSON.stringify({ ...QUICK_START, mucTieu: goal || QUICK_START.mucTieu, trinhDo: level || QUICK_START.trinhDo, chuDeIds: topics, version: current.version }) });
+      try {
+        queryClient.setQueryData(['onboarding-tour'], await apiFetch('/api/v1/me/onboarding-tour/start', { method: 'POST' }));
+        tourSignal('restart');
+      } catch { queryClient.invalidateQueries({ queryKey: ['onboarding-tour'] }); }
+      await Promise.all(['learning-today', 'my-decks', 'me', 'learning-settings'].map(key => queryClient.invalidateQueries({ queryKey: [key] })));
+      router.push(next === '/bat-dau' ? '/hom-nay' : next);
+    } catch (error) {
+      setErrorMsg(error.message);
+      setSaving(false);
+    }
+  };
   const handleBack = () => {
     if (step > 1) setStep(step - 1);
   };
@@ -98,7 +121,7 @@ export default function OnboardingPage() {
             <span>Vocab<span className="brand-accent">Learning</span></span>
           </Link>
           <div className={styles.onbHeaderActions}><ThemeToggle />
-          <button type="button" className="btn btn-quiet" onClick={() => logout(queryClient).catch(error => alert(error.message))}>
+          <button type="button" className="btn btn-quiet" onClick={() => logout(queryClient).catch(error => toast(error.message, { variant: 'error' }))}>
             Đăng xuất
           </button></div>
         </div>
@@ -113,6 +136,12 @@ export default function OnboardingPage() {
             </div>
             <h1 id="onb-title">Thiết lập việc học của bạn</h1>
             <p>Mất khoảng một phút. Bạn có thể đổi mọi lựa chọn sau trong phần Thiết lập học.</p>
+            {step < 5 && (
+              <div className={styles.quickStart}>
+                <button type="button" className="btn btn-secondary" onClick={quickStart} disabled={saving}>Bỏ qua, cho tôi học luôn</button>
+                <span className="small muted">Mặc định: trình độ Cơ bản, giao tiếp, 10 phút và 5 từ mới mỗi ngày.</span>
+              </div>
+            )}
           </div>
 
           <ol className="steps" aria-label="Các bước" id="steps">
@@ -151,7 +180,10 @@ export default function OnboardingPage() {
 
             <fieldset className={`fieldset field ${styles.onbStep}`} data-step="2" data-field="level" hidden={step !== 2}>
               <legend><h2 tabIndex="-1">Bạn tự thấy mình đang ở mức nào?</h2></legend>
-              <p className="muted">Đây là bạn tự đánh giá, không phải kết quả kiểm tra. Hệ thống dùng nó để gợi ý bộ thẻ phù hợp.</p>
+              <p className="muted">Hệ thống dùng mức này để chọn từ mới và gợi ý bộ thẻ. Đây không phải chứng nhận trình độ.</p>
+              {testing
+                ? <PlacementTest onDone={setLevel} onClose={() => setTesting(false)} />
+                : <button type="button" className="btn btn-secondary" onClick={() => setTesting(true)}>Kiểm tra nhanh 10 từ</button>}
               <div className="choice-grid">
                 {[
                   { v: 'MOI_BAT_DAU', c: 'A', t: 'Mới bắt đầu', d: 'Biết chào hỏi, đọc được câu rất ngắn.' },

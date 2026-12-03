@@ -25,3 +25,26 @@ export function nextOpenAt(pending, pickedAt, endsAt) {
   const first = Math.min(...pending.map(opensAt));
   return timeIsUp(first, endsAt) ? null : first;
 }
+
+const STEP_SHARE = [0.4, 0.75];
+
+const LEARNING = ['DANG_HOC', 'HOC_LAI'];
+
+export function sessionProgress(queue) {
+  const cards = new Map();
+  queue.filter(item => item.the).forEach(item => {
+    const id = String(item.theId);
+    const waiting = item.trangThai === 'CHUA_TRA_LOI';
+    const learning = waiting && LEARNING.includes(item.tienDo?.trangThai);
+    cards.set(id, { done: !waiting, learning, share: waiting ? (learning ? STEP_SHARE[item.tienDo.buocHoc] ?? 0 : 0) : 1 });
+  });
+  const list = [...cards.values()];
+  return {
+    total: list.length,
+    done: list.filter(card => card.done).length,
+    learning: list.filter(card => card.learning).length,
+    percent: list.length ? (list.reduce((sum, card) => sum + card.share, 0) * 100) / list.length : 0
+  };
+}
+
+export const reviewWhileWaiting = pending => pending.filter(item => LEARNING.includes(item.tienDo?.trangThai));
