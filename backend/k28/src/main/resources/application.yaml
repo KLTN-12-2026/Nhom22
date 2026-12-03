@@ -127,6 +127,7 @@ app:
       do-tre: 0s
   billing:
     provider: ${PAYMENT_PROVIDER:fake}
+    allow-fake: ${PAYMENT_ALLOW_FAKE:false}
     enforce: ${BILLING_ENFORCE:true}
     business-zone: Asia/Ho_Chi_Minh
     order-ttl: 15m

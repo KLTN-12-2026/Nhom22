@@ -334,7 +334,18 @@ class FR07SubmissionTest extends AbstractIntegrationTest {
                 Map.of("cauHoiId", keys.get(1).id(), "noiDung", word(keys.get(1))))))
                 .andExpect(status().isCreated());
 
-        assertThat(interval(learner, keys.get(0).theId(), "VI_EN")).isEqualTo("20:1:1");
+        assertThat(interval(learner, keys.get(0).theId(), "VI_EN")).isEqualTo("10:1:1");
+        assertThat(jdbc.queryForObject("SELECT CONCAT(chuoi_thanh_cong, ':', "
+                + "(SELECT khoang_cu FROM keo_lich_on WHERE keo_lich_on.tien_do_id = tien_do_the.id)) "
+                + "FROM tien_do_the WHERE nguoi_dung_id = ? AND the_id = ? AND chieu_hoc = 'VI_EN'",
+                String.class, learner.id(), keys.get(0).theId())).isEqualTo("2:40");
+        String again = idOf(create(learner, Map.of("loaiBai", "NHAP_TU_THEO_NGHIA", "soCau", 5))
+                .andExpect(status().isCreated()));
+        Key repeated = keys(again).stream().filter(key -> key.theId() == keys.get(0).theId()).findFirst().orElseThrow();
+        submit(learner, again, Map.of("submitKey", "k-" + UUID.randomUUID(), "thoiGian", 1000, "traLoi", List.of(
+                Map.of("cauHoiId", repeated.id(), "noiDung", "zzzz"))))
+                .andExpect(status().isCreated());
+        assertThat(interval(learner, keys.get(0).theId(), "VI_EN")).isEqualTo("10:1:1");
         assertThat(interval(learner, keys.get(0).theId(), "EN_VI")).isEqualTo("40:30:0");
         assertThat(interval(learner, keys.get(1).theId(), "VI_EN")).isEqualTo("40:30:0");
         assertThat(interval(learner, keys.get(2).theId(), "VI_EN")).isEqualTo("40:30:0");

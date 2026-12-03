@@ -34,6 +34,9 @@ class AnswerNormalizerTest {
         assertThat(AnswerNormalizer.nearMiss("postpone", "postpon")).isTrue();
         assertThat(AnswerNormalizer.nearMiss("receipt", "recipe")).isFalse();
         assertThat(AnswerNormalizer.nearMiss("go", "")).isFalse();
+        assertThat(AnswerNormalizer.nearMiss("effect", "affect")).isFalse();
+        assertThat(AnswerNormalizer.nearMiss("cat", "car")).isFalse();
+        assertThat(AnswerNormalizer.nearMiss("cat", "cat")).isTrue();
         assertThat(AnswerNormalizer.matches("postpone", "  ")).isFalse();
         assertThat(AnswerNormalizer.matches("postpone", null)).isFalse();
     }

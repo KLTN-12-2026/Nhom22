@@ -57,6 +57,17 @@ Lập ngày 03/12/2026 sau đợt đánh giá UX và sản phẩm. Trạng thái
 | 34 | 1.000 từ TOEIC có người kiểm duyệt ghi tên | 👤 |
 | 35 | Hỏi ý kiến pháp lý về từ điển FVDP (GPL) trước khi bán gói | 👤 |
 
+## Đợt sửa sau đánh giá hội đồng (03/12/2026)
+
+| # | Hạng mục | Trạng thái |
+|---|---|---|
+| 39 | `SM2-VN-5`: từ mới được hỏi lại trong phiên, bước cách nhau 1 phút | ✅ 03/12 |
+| 40 | Hàng chờ offline gửi từ mọi trang, báo khi bị từ chối, giữ cả khi hết đăng nhập | ✅ 03/12 |
+| 41 | Sửa chữ sai về lịch ôn và "từ làm sai gần đây"; linh vật ẩn trong phiên, không nhắc tuần cho tài khoản mới | ✅ 03/12 |
+| 42 | `VI_EN` bắt buộc câu gõ; tự nhận đồng nghĩa tối đa Khó; siết lệch một chữ | ✅ 03/12 |
+| 43 | Bài luyện sai đưa khoảng ôn về 1 ngày, ghi `keo_lich_on` | ✅ 03/12 |
+| 44 | `viDuThem` vào CSV và xuất dữ liệu; nút học lên đầu `/hom-nay`; thư viện báo trước khi bộ vượt giới hạn Free (giữ 300) | ✅ 03/12 |
+
 ## P4 — Để sau cùng
 
 | # | Hạng mục | Trạng thái |

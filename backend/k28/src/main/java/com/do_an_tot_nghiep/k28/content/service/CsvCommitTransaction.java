@@ -82,6 +82,7 @@ public class CsvCommitTransaction {
                     .nghiaVi(data.nghiaVi()).phienAm(CardText.nullable(data.phienAm()))
                     .viDuEn(CardText.nullable(data.viDuEn())).dichVi(CardText.nullable(data.dichVi()))
                     .doKho(data.doKho()).nguon(CardText.nullable(data.nguon())).build());
+            card.updateExamples(data.viDuThem());
             links.replaceTags(card.getId(), data.nhanIds().stream().map(Long::valueOf).toList(), clock.instant());
             inserted.add(card.getId());
         }

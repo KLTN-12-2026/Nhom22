@@ -154,8 +154,10 @@ class FR04LibrarySearchTest extends AbstractIntegrationTest {
                 .andExpect(status().isBadRequest());
         Long lonely = user(UUID.randomUUID() + "@test.local", "Không có bộ");
         mockMvc.perform(get("/api/v1/library/authors/{id}", lonely))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/v1/library/search/authors").param("q", "Không có bộ"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.soBoThe").value(0));
+                .andExpect(jsonPath("$.items[?(@.id == '" + lonely + "')]").isEmpty());
         mockMvc.perform(get("/api/v1/library/authors/{id}", Long.MAX_VALUE))
                 .andExpect(status().isNotFound());
     }

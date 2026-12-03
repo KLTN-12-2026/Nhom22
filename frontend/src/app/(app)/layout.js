@@ -4,6 +4,7 @@ import { FeatureGate } from '@/components/layout/FeatureGate';
 import { AppShell, AdminShell } from '@/components/layout';
 import { RouteGuard } from '@/components/layout/RouteGuard';
 import { useMe } from '@/hooks/useMe';
+import { OutboxSync } from '@/components/learning/OutboxSync';
 
 export default function AppRouteLayout({ children }) {
   const { data: user } = useMe();
@@ -21,6 +22,7 @@ export default function AppRouteLayout({ children }) {
   return (
     <RouteGuard requireAuth={true}>
       <AppShell user={user} isAdmin={isAdmin}>
+        <OutboxSync />
         <FeatureGate>{children}</FeatureGate>
       </AppShell>
     </RouteGuard>

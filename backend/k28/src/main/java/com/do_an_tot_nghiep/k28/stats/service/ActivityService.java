@@ -6,6 +6,7 @@ import com.do_an_tot_nghiep.k28.account.service.AccountService;
 import com.do_an_tot_nghiep.k28.account.service.SettingsService;
 import com.do_an_tot_nghiep.k28.common.exception.ApiException;
 import com.do_an_tot_nghiep.k28.common.exception.ErrorCode;
+import com.do_an_tot_nghiep.k28.content.service.LibrarySearchService;
 import com.do_an_tot_nghiep.k28.learning.service.StudyTimeService;
 import com.do_an_tot_nghiep.k28.stats.dto.ActivityDayResponse;
 import com.do_an_tot_nghiep.k28.stats.dto.ActivityQuery;
@@ -40,13 +41,15 @@ public class ActivityService {
     private final StatisticsRepository statistics;
     private final SettingsService settingsService;
     private final NguoiDungRepository users;
+    private final LibrarySearchService library;
 
     @Transactional(readOnly = true)
-    public PublicActivityResponse publicActivity(Long userId) {
+    public PublicActivityResponse publicActivity(Long userId, Long viewerId) {
         if (userId == null || userId <= 0 || users.findById(userId)
                 .filter(user -> user.getTrangThai() == TrangThaiNguoiDung.HOAT_DONG).isEmpty()) {
             throw new ApiException(ErrorCode.NOT_FOUND, "Không tìm thấy người dùng");
         }
+        library.requirePublicProfile(userId, viewerId);
         if (!settingsService.publicActivity(userId)) {
             return new PublicActivityResponse(false, null, null, null, List.of());
         }

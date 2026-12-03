@@ -78,3 +78,5 @@
 @media (prefers-reduced-motion: reduce) {
   .lit .flame, .hero.lit .heroFlame, .alertRestore, .pop { animation: none; }
 }
+
+@media (max-width: 640px) { .chip { min-height: 44px; } }

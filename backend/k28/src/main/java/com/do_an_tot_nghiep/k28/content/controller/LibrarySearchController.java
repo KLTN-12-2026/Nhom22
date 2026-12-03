@@ -42,6 +42,6 @@ public class LibrarySearchController {
 
     @GetMapping("/authors/{id}")
     public AuthorProfileResponse author(@PathVariable("id") Long id) {
-        return service.author(id);
+        return service.author(id, currentUser.optionalId().orElse(null));
     }
 }

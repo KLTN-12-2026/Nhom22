@@ -287,3 +287,5 @@ body.focus-mode .muc-chip, body.focus-mode .muc-pop { display:none !important; }
 @media(max-width:639px) {
   .app-main { padding-bottom:calc(9rem + env(safe-area-inset-bottom)); }
 }
+
+@media (max-width:1023px) { .muc-companion .muc-say { display:none; } .muc-companion .muc-toggle { width:48px; height:52px; } }

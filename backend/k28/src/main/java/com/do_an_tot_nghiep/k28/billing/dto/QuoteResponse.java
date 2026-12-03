@@ -13,6 +13,7 @@ public record QuoteResponse(
         String maKhuyenMai,
         String tenKhuyenMai,
         boolean uuDaiHssv,
-        boolean nangCap
+        boolean nangCap,
+        boolean moPhong
 ) {
 }

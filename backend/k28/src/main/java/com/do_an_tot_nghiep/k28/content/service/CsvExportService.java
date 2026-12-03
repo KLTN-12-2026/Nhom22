@@ -1,5 +1,7 @@
 package com.do_an_tot_nghiep.k28.content.service;
 
+import com.do_an_tot_nghiep.k28.content.entity.TheTuVung;
+import com.do_an_tot_nghiep.k28.content.entity.ViDuThem;
 import com.do_an_tot_nghiep.k28.common.exception.ApiException;
 import com.do_an_tot_nghiep.k28.common.exception.ErrorCode;
 import com.do_an_tot_nghiep.k28.content.repository.BoTheRepository;
@@ -48,7 +50,9 @@ public class CsvExportService {
                     printer.printRecord(safeCell(card.getTu()), safeCell(card.getTuLoai()),
                             safeCell(card.getNghiaVi()), safeCell(card.getPhienAm()),
                             safeCell(card.getViDuEn()), safeCell(card.getDichVi()), card.getDoKho(),
-                            safeCell(card.getNguon()), String.join(";", tagIds.getOrDefault(card.getId(), List.of())));
+                            safeCell(card.getNguon()), String.join(";", tagIds.getOrDefault(card.getId(), List.of())),
+                            exampleCell(card, 0, true), exampleCell(card, 0, false),
+                            exampleCell(card, 1, true), exampleCell(card, 1, false));
                 }
                 if (!batch.hasNext()) {
                     break;
@@ -58,6 +62,14 @@ public class CsvExportService {
             throw new IllegalStateException("Cannot export CSV", ex);
         }
         return writer.toString().getBytes(StandardCharsets.UTF_8);
+    }
+
+    private static String exampleCell(TheTuVung card, int index, boolean english) {
+        if (index >= card.getViDuThem().size()) {
+            return "";
+        }
+        ViDuThem example = card.getViDuThem().get(index);
+        return safeCell(english ? example.viDuEn() : example.dichVi());
     }
 
     public static String safeCell(String value) {

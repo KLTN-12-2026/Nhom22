@@ -92,7 +92,7 @@ export default function AchievementsPage() {
             <div className={styles.withMeter}>
               <dt>Điểm hôm nay<small>tối đa {h?.diemToiDaNgay ?? 0} điểm mỗi ngày</small></dt>
               <dd><span className="tally-n">{h?.diemHomNay ?? 0}</span>/{h?.diemToiDaNgay ?? 0}</dd>
-              <Meter value={h?.diemHomNay || 0} max={h?.diemToiDaNgay || 0} label="Điểm hôm nay" />
+              <dd className={styles.meterRow}><Meter value={h?.diemHomNay || 0} max={h?.diemToiDaNgay || 0} label="Điểm hôm nay" /></dd>
             </div>
             <div>
               <dt>Chuỗi ngày hợp lệ<small>mỗi tuần được nghỉ 1 ngày không đứt chuỗi</small></dt>
@@ -101,7 +101,7 @@ export default function AchievementsPage() {
             <div className={styles.withMeter}>
               <dt>Thử thách tuần<small>{c ? c.ten : 'chưa có thử thách'}</small></dt>
               <dd><span className="tally-n">{c ? c.giaTri : '—'}</span>{c ? `/${c.mucTieu}` : ''}</dd>
-              {c && <Meter value={c.giaTri} max={c.mucTieu} label={c.ten} />}
+              {c && <dd className={styles.meterRow}><Meter value={c.giaTri} max={c.mucTieu} label={c.ten} /></dd>}
             </div>
           </dl>
 

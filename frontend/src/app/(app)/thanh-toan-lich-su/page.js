@@ -32,7 +32,7 @@ export default function ThanhToanLichSuPage() {
         <div className="form-head">
           <div className="form-code"><span>Tài khoản</span></div>
           <h1 id="page-title">Lịch sử thanh toán</h1>
-          <p>Xem gói đang dùng, các giao dịch qua VNPay và biên nhận.</p>
+          <p>Xem gói đang dùng, các giao dịch và biên nhận.</p>
         </div>
 
         <section className={styles.subOverview} aria-label="Gói đang hiệu lực">
@@ -54,7 +54,7 @@ export default function ThanhToanLichSuPage() {
         {TRANSACTIONS.length === 0 ? (
           <div className={styles.stateBlock}>
             <h3>Chưa có giao dịch nào</h3>
-            <p>Giao dịch qua VNPay và biên nhận sẽ hiển thị tại đây.</p>
+            <p>Giao dịch và biên nhận sẽ hiển thị tại đây.</p>
           </div>
         ) : (
           <div className={styles.txList} role="table" aria-label="Danh sách giao dịch">
@@ -70,7 +70,7 @@ export default function ThanhToanLichSuPage() {
               return (
                 <div key={tx.maDon} className={styles.txItem} role="row">
                   <span className={styles.txDate} role="cell">{tx.thoiGian}</span>
-                  <span className={styles.txDesc} role="cell">{tx.moTa}<small>{tx.maDon}</small></span>
+                  <span className={styles.txDesc} role="cell">{tx.moTa}<small>{tx.maDon}{tx.cong === 'MO_PHONG' ? ' · Mô phỏng, không trừ tiền thật' : ''}</small></span>
                   <span className={styles.txAmount} role="cell">{formatPrice(tx.soTien)}</span>
                   <span role="cell">
                     <span className={`${styles.txStatus} ${styles[tone]}`}>

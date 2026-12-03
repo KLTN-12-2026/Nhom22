@@ -123,7 +123,7 @@ function Ledger({ data, soNgay, setSoNgay }) {
         </div>
       }
     >
-      <div className="adm-table-wrap">
+      <div role="region" aria-label="Bảng dữ liệu, cuộn ngang để xem đủ" tabIndex={0} className="adm-table-wrap">
         <table className={`adm-table ${styles.ledger}`}>
           <caption className="sr-only">Số liệu {soNgay} ngày so với kỳ trước</caption>
           <thead>
@@ -307,7 +307,7 @@ export default function AdminDashboardPage() {
           </Card>
           <Card id="top-h" title="Bộ mẫu được học nhiều" note={`${soNgay} ngày, tính cả bản sao`} action={<Link href="/quan-tri/bo-mau" className="adm-a">Quản lý bộ mẫu</Link>}>
             {data.boMauNoiBat.length ? (
-              <div className="adm-table-wrap">
+              <div role="region" aria-label="Bảng dữ liệu, cuộn ngang để xem đủ" tabIndex={0} className="adm-table-wrap">
                 <table className="adm-table">
                   <thead><tr><th scope="col">Bộ mẫu</th><th scope="col" className="adm-num">Người học</th><th scope="col" className="adm-num">Lượt ôn</th><th scope="col" className="adm-num">Tỷ lệ nhớ</th></tr></thead>
                   <tbody>{data.boMauNoiBat.map(d => (

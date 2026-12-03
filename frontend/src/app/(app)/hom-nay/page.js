@@ -427,10 +427,6 @@ export default function TodayPage() {
               </p>
             </div>
 
-            <StudyCountdown soLuot={plan.daHocHomNay?.soLuot || 0} done={!!plan.homNayDaTinhChuoi} />
-            <AnnouncementBanner />
-            <OnboardingChecklist />
-
             <ResumeBlock
               session={plan.phienDangDo}
               onFinish={(id) => finishMutation.mutate(id)}
@@ -464,7 +460,7 @@ export default function TodayPage() {
                       <Button type="submit" data-tour="start-session" variant={resumeOpen ? 'secondary' : 'accent'} size="lg" disabled={sessionMutation.isPending}>
                         <Icon name="play" />{sessionMutation.isPending ? 'Đang tạo phiên…' : `Học ${chosenMinutes} phút`}
                       </Button>
-                      <p className="small muted">{deckId ? 'Học riêng bộ đã chọn' : 'Trộn thẻ đến hạn, từ làm sai gần đây và từ mới'} · {DIR[chieuHoc]}</p>
+                      <p className="small muted">{deckId ? 'Học riêng bộ đã chọn' : 'Trộn thẻ đến hạn và từ mới'} · {DIR[chieuHoc]}</p>
                     </div>
                     <details className={styles.options}>
                       <summary>Đổi thời gian, chiều học hoặc bộ thẻ</summary>
@@ -531,6 +527,10 @@ export default function TodayPage() {
                   </form>
                 )}
 
+                <StudyCountdown soLuot={plan.daHocHomNay?.soLuot || 0} done={!!plan.homNayDaTinhChuoi} />
+                <AnnouncementBanner />
+                <OnboardingChecklist />
+
                 <TodayRoadmap plan={plan} chieuHoc={chieuHoc} starting={sessionMutation.isPending} onStart={(body) => sessionMutation.mutate(body)} />
                 <ReviewSchedule decks={plan.boThe || []} />
 
@@ -545,6 +545,14 @@ export default function TodayPage() {
                   </div>
                 )}
               </div>
+            )}
+
+            {rescue && (
+              <>
+                <StudyCountdown soLuot={plan.daHocHomNay?.soLuot || 0} done={!!plan.homNayDaTinhChuoi} />
+                <AnnouncementBanner />
+                <OnboardingChecklist />
+              </>
             )}
 
             <WeekBlock plan={plan} activity={activity} />

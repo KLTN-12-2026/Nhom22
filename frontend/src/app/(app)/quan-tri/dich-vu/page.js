@@ -39,7 +39,7 @@ function UsageCard() {
       {isLoading ? <div className="adm-empty" role="status">Đang tải lượt dùng…</div> : isError ? (
         <ErrorState title="Chưa tải được lượt dùng" description={error?.message} onRetry={() => refetch()} />
       ) : (
-        <div className="adm-table-wrap" style={{ marginTop: 12 }}>
+        <div role="region" aria-label="Bảng dữ liệu, cuộn ngang để xem đủ" tabIndex={0} className="adm-table-wrap" style={{ marginTop: 12 }}>
           <table className="adm-table">
             <thead><tr><th>Dịch vụ</th><th className="adm-num">Lượt dùng</th><th style={{ width: '22%' }}><span className="sr-only">Tỷ trọng</span></th><th className="adm-num">Đang giữ</th><th className="adm-num">Người dùng</th><th className="adm-num">Lỗi</th><th className="adm-num">Chưa rõ</th><th className="adm-num">Tỷ lệ lỗi</th></tr></thead>
             <tbody>
@@ -123,7 +123,7 @@ function QuotaCard() {
         <ErrorState title="Chưa tải được hạn mức" description={error?.message} onRetry={() => refetch()} />
       ) : (
         <form onSubmit={save} noValidate>
-          <div className="adm-table-wrap" style={{ marginTop: 12 }}>
+          <div role="region" aria-label="Bảng dữ liệu, cuộn ngang để xem đủ" tabIndex={0} className="adm-table-wrap" style={{ marginTop: 12 }}>
             <table className="adm-table">
               <thead><tr><th>Dịch vụ</th>{plans.map(plan => <th key={plan} className="adm-num">Gói {plan}</th>)}</tr></thead>
               <tbody>

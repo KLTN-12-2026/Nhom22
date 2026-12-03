@@ -11,9 +11,10 @@ import { Button, Icon } from '@/components/ui';
 import { fx, RATE_SOUND, nextReviewText, isScheduleKept } from '@/lib/fx';
 import { mucContext, mucReview } from '@/lib/mascot.mjs';
 import { useRealtimeEvent } from '@/hooks/useEventStream';
-import { pickStudyItem } from '@/lib/study-queue.mjs';
+import { nextOpenAt, pickStudyItem } from '@/lib/study-queue.mjs';
 import { allowedRatings, letterHint, dueLabel } from '@/lib/answer-check.mjs';
-import { hideQueued, keepForRetry, mergeReview, readOutbox, writeOutbox } from '@/lib/review-outbox.mjs';
+import { hideQueued, keepForRetry, mergeReview, readOutbox, sendOutbox, writeOutbox } from '@/lib/review-outbox.mjs';
+import { useMe } from '@/hooks/useMe';
 import { CardMedia } from '@/components/content/CardMedia';
 import { ExplainSentence } from '@/components/ai/ExplainSentence';
 
@@ -30,6 +31,7 @@ function FlashcardSessionContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const id = searchParams.get('id');
+  const { data: me } = useMe();
   const flipButton = useRef(null);
   const rateButtons = useRef([]);
   const faceRef = useRef(null);
@@ -97,18 +99,24 @@ function FlashcardSessionContent() {
   const active = session?.trangThai === 'DANG_HOC';
   const pending = queue.filter(q => q.trangThai === 'CHUA_TRA_LOI' && q.the);
   const currentItem = stopped ? null : pickStudyItem(pending, pickedAt, session?.hetGioAt);
-  const realItems = queue.filter(q => q.the);
-  const doneCount = realItems.filter(q => q.trangThai !== 'CHUA_TRA_LOI').length;
-  const progressPercent = realItems.length ? (doneCount / realItems.length) * 100 : 0;
+  const cardIds = new Set(queue.filter(q => q.the).map(q => String(q.theId)));
+  const waitingIds = new Set(pending.map(q => String(q.theId)));
+  const cardCount = cardIds.size;
+  const doneCount = cardCount - waitingIds.size;
+  const progressPercent = cardCount ? (doneCount / cardCount) * 100 : 0;
+  const waitUntil = active && !stopped && !currentItem ? nextOpenAt(pending, pickedAt, session?.hetGioAt) : null;
+  const waitSeconds = waitUntil ? Math.max(1, Math.ceil((waitUntil - now) / 1000)) : 0;
   const timeUp = !!session?.hetGioAt && Date.parse(session.hetGioAt) <= now;
-  const shouldFinish = active && !currentItem && outbox.length === 0;
+  const shouldFinish = active && !currentItem && !waitUntil && outbox.length === 0;
   const currentKey = currentItem ? `${currentItem.theId}:${currentItem.thuTu}` : null;
   const flipped = flippedKey !== null && flippedKey === currentKey;
   const typing = session?.chieuHoc === 'VI_EN';
   const answer = typed.key === currentKey ? typed.text : '';
-  const allowed = typing ? allowedRatings(currentItem?.the?.tu, answer) : ['QUEN', 'KHO', 'NHO', 'DE'];
-  const stepWait = ['DANG_HOC', 'HOC_LAI'].includes(currentItem?.tienDo?.trangThai) ? Date.parse(currentItem.tienDo.hanOnAt) - pickedAt : 0;
-  const previewSeconds = rate => (stepWait > 480000 && rate !== 'QUEN' ? Math.round(stepWait / 1000) : currentItem?.duKien?.[rate]);
+  const checkedRatings = typing ? allowedRatings(currentItem?.the?.tu, answer) : ['QUEN', 'KHO', 'NHO', 'DE'];
+  const selfAccepted = typing && typed.key === currentKey && !!typed.self && !!answer.trim() && !checkedRatings.includes('KHO');
+  const allowed = selfAccepted ? ['QUEN', 'KHO'] : checkedRatings;
+  const keepsInterval = selfAccepted && currentItem?.tienDo?.trangThai === 'ON_TAP' && Date.parse(currentItem.tienDo.hanOnAt) <= pickedAt + 43200000;
+  const previewSeconds = rate => (keepsInterval && rate === 'KHO' ? currentItem.tienDo.khoangOnNgay * 86400 : currentItem?.duKien?.[rate]);
   const answerRight = allowed.includes('NHO');
 
   useEffect(() => {
@@ -121,6 +129,12 @@ function FlashcardSessionContent() {
     const timer = setInterval(() => setNow(currentTime()), 1000);
     return () => clearInterval(timer);
   }, [active]);
+
+  useEffect(() => {
+    if (!waitUntil) return undefined;
+    const timer = setTimeout(() => { const at = currentTime(); setNow(at); setPickedAt(at); }, Math.max(0, waitUntil - currentTime()));
+    return () => clearTimeout(timer);
+  }, [waitUntil]);
 
   useEffect(() => {
     if (session?.trangThai === 'KET_THUC') router.replace(`/hoc-tong-ket?id=${id}`);
@@ -161,7 +175,7 @@ function FlashcardSessionContent() {
   };
 
   const keepOffline = (item, rate, body) => {
-    changeOutbox([...readOutbox(id), { rate, body }]);
+    changeOutbox([...readOutbox(id), { rate, body, userId: me?.id }]);
     celebrate(item, rate, null);
     advance();
   };
@@ -175,7 +189,7 @@ function FlashcardSessionContent() {
       advance();
     } catch (err) {
       const queueNow = queueDraft ?? data?.hangDoi ?? [];
-      if (!err.status) {
+      if (keepForRetry(err.status)) {
         keepOffline(item, rate, body);
       } else if (err.code === 'VERSION_CONFLICT') {
         setQueue(null);
@@ -216,7 +230,8 @@ function FlashcardSessionContent() {
       danhGia: rate,
       expectedVersion: item.tienDo?.version ?? 0,
       thoiGianTraLoiMs: Math.min(120000, Math.max(100, currentTime() - cardStartTimeRef.current)),
-      ...(typing ? { cauTraLoi: answer.trim() } : {})
+      ...(typing ? { cauTraLoi: answer.trim() } : {}),
+      ...(selfAccepted && rate === 'KHO' ? { tuNhanDung: true } : {})
     };
     if (outbox.length || !navigator.onLine) keepOffline(item, rate, body);
     else await submitReview(item, rate, body);
@@ -226,27 +241,24 @@ function FlashcardSessionContent() {
     if (flushing.current) return;
     flushing.current = true;
     setSending(true);
-    let rejected = 0;
     try {
-      for (let entries = readOutbox(id); entries.length; entries = readOutbox(id)) {
-        const { body } = entries[0];
-        try {
-          const res = await apiFetch(`/api/v1/learning/sessions/${id}/reviews`, { method: 'POST', body: JSON.stringify(body) });
+      const { rejected } = await sendOutbox(id, {
+        userId: me?.id,
+        send: (sessionId, body) => apiFetch(`/api/v1/learning/sessions/${sessionId}/reviews`, { method: 'POST', body: JSON.stringify(body) }),
+        onSent: (body, res) => {
           mergeResult(body.theId, res);
-        } catch (err) {
-          if (keepForRetry(err.status)) return;
-          rejected += 1;
+          setOutbox(current => current.filter(entry => entry.body.clientEventId !== body.clientEventId));
         }
-        changeOutbox(readOutbox(id).filter(entry => entry.body.clientEventId !== body.clientEventId));
-      }
-    } finally {
-      flushing.current = false;
-      setSending(false);
+      });
+      setOutbox(readOutbox(id));
       if (rejected) {
         setQueue(null);
         refetch();
         setNotice(`${rejected} kết quả chấm lúc mất mạng không còn hợp lệ (thẻ đã chấm ở nơi khác, hết suất từ mới hoặc phiên đã kết thúc). Đã tải lại phiên.`);
       }
+    } finally {
+      flushing.current = false;
+      setSending(false);
     }
   };
 
@@ -296,7 +308,7 @@ function FlashcardSessionContent() {
         <Button variant="ghost" className="btn-icon" aria-label="Kết thúc phiên học" onClick={handleExit} disabled={finishing}><Icon name="x" /></Button>
         <div className="grow">
           <p className="bar-title">{session.boTheTen || 'Tất cả bộ thẻ'}</p>
-          <p className="bar-sub">{englishFront ? 'Anh → Việt' : 'Việt → Anh'}<span>{doneCount} / {realItems.length} thẻ</span></p>
+          <p className="bar-sub">{englishFront ? 'Anh → Việt' : 'Việt → Anh'}<span>{doneCount} / {cardCount} thẻ</span></p>
         </div>
         <span className="stamp" role="status">{reviewMutation.isPending ? 'Đang lưu…' : hasOutbox ? `Chờ gửi ${outbox.length}` : finishing ? 'Đang kết thúc…' : 'Đã lưu'}</span>
         <SoundToggle />
@@ -310,7 +322,7 @@ function FlashcardSessionContent() {
           {otherSession && <p className="notice notice-warning study-error" role="status">Bạn vừa mở một phiên học khác ở tab hoặc thiết bị khác. Phiên này vẫn lưu từng thẻ đã chấm, nhưng nên học tiếp ở một nơi để tránh chấm trùng.</p>}
           {hasOutbox && (
             <div className="notice notice-warning study-error" role="status">
-              <p>Đang mất kết nối. {outbox.length} kết quả chấm được giữ trên máy và tự gửi khi có mạng. Bạn cứ học tiếp; thẻ chọn Quên sẽ quay lại sau khi gửi xong. Đừng tải lại trang khi chưa có mạng.</p>
+              <p>Chưa gửi được lên máy chủ. {outbox.length} kết quả chấm được giữ trên máy và tự gửi khi kết nối lại. Bạn cứ học tiếp; thẻ cần học lại sẽ quay lại sau khi gửi xong. Đừng tải lại trang khi chưa có mạng.</p>
               <Button variant="secondary" className="btn-sm" onClick={flushOutbox} disabled={sending}>{sending ? 'Đang gửi lại…' : 'Gửi lại ngay'}</Button>
             </div>
           )}
@@ -368,7 +380,7 @@ function FlashcardSessionContent() {
                   <form className="type-answer" onSubmit={event => { event.preventDefault(); if (answer.trim()) handleFlip(); }}>
                     <label className="field-label" htmlFor="type-answer">Từ tiếng Anh</label>
                     <input key={currentKey} id="type-answer" className="input" lang="en" autoFocus autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={255}
-                      value={answer} onChange={event => setTyped({ key: currentKey, text: event.target.value, hint: typed.key === currentKey && typed.hint })} />
+                      value={answer} onChange={event => setTyped({ key: currentKey, text: event.target.value, hint: typed.key === currentKey && typed.hint, self: false })} />
                     {typed.key === currentKey && typed.hint && <p className="type-hint" lang="en" role="status">{letterHint(the.tu)}</p>}
                     <div className="type-actions">
                       <Button type="submit" variant="primary" disabled={!answer.trim()}>Kiểm tra</Button>
@@ -384,8 +396,11 @@ function FlashcardSessionContent() {
                   <div>
                     {typing && (
                       <p className={`notice ${answerRight ? 'notice-success' : 'notice-warning'} study-error`} role="status">
-                        {answerRight ? 'Bạn gõ đúng.' : !answer.trim() ? 'Bạn chưa nhớ ra từ này. Chọn Quên để gặp lại sớm.' : allowed.includes('KHO') ? `Bạn gõ “${answer.trim()}”, lệch một chữ. Chọn Quên hoặc Khó.` : `Bạn gõ “${answer.trim()}”, chưa đúng. Chọn Quên để gặp lại sớm.`}
+                        {answerRight ? 'Bạn gõ đúng.' : !answer.trim() ? 'Bạn chưa nhớ ra từ này. Chọn Quên để gặp lại sớm.' : selfAccepted ? 'Bạn tự nhận từ vừa gõ cũng đúng nghĩa: mức cao nhất là Khó và khoảng ôn không dài thêm.' : allowed.includes('KHO') ? `Bạn gõ “${answer.trim()}”, lệch một chữ. Chọn Quên hoặc Khó.` : `Bạn gõ “${answer.trim()}”, chưa đúng. Chọn Quên để gặp lại sớm.`}
                       </p>
+                    )}
+                    {typing && !!answer.trim() && !checkedRatings.includes('KHO') && !selfAccepted && (
+                      <Button type="button" variant="quiet" className="btn-sm" onClick={() => setTyped(current => ({ ...current, self: true }))}>Từ tôi gõ cũng đúng nghĩa</Button>
                     )}
                     <p className="rate-caption">Đánh giá khả năng nhớ</p>
                     <div className="rates" data-tour="rates" role="group" aria-label="Bạn nhớ từ này thế nào?">
@@ -407,6 +422,13 @@ function FlashcardSessionContent() {
                 )}
               </div>
             </>
+          ) : waitUntil && !finishing ? (
+            <div className="wait" style={{ textAlign: 'center', padding: 'var(--space-6) var(--space-4)' }}>
+              <h2 style={{ fontSize: 'var(--font-size-xl)', marginBottom: 'var(--space-2)' }}>Nghỉ một chút trước khi hỏi lại</h2>
+              <p role="status" className="sr-only">Phiên đang chờ đến lượt hỏi lại.</p>
+              <p style={{ marginBottom: 'var(--space-4)' }}>Từ này vừa được chấm nên cần giãn ra một chút. Từ tiếp theo mở sau {waitSeconds} giây.</p>
+              <Button variant="secondary" onClick={startFinish}>Kết thúc phiên</Button>
+            </div>
           ) : (
             <div className="wait" role="status" style={{ textAlign: 'center', padding: 'var(--space-6) var(--space-4)' }}>
               <h2 style={{ fontSize: 'var(--font-size-xl)', marginBottom: 'var(--space-2)' }}>

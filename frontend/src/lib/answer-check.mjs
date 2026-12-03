@@ -30,7 +30,8 @@ export function matchesAnswer(expected, given) {
 export function allowedRatings(expected, given) {
   const got = normalize(given);
   if (matchesAnswer(expected, given)) return ['QUEN', 'KHO', 'NHO', 'DE'];
-  return got && variants(expected).some(value => withinOneEdit(got, value)) ? ['QUEN', 'KHO'] : ['QUEN'];
+  const typo = value => value.length >= 5 && value[0] === got[0] && withinOneEdit(got, value);
+  return got && variants(expected).some(typo) ? ['QUEN', 'KHO'] : ['QUEN'];
 }
 
 export function letterHint(word) {

@@ -52,7 +52,7 @@ public class AccountDataExporter {
                     FROM bo_the WHERE chu_so_huu_id = :u AND xoa_at IS NULL ORDER BY id
                     """),
             new Section("theTuVung", """
-                    SELECT c.id, c.bo_the_id, c.tu, c.tu_loai, c.nghia_vi, c.phien_am, c.vi_du_en, c.dich_vi, c.do_kho,
+                    SELECT c.id, c.bo_the_id, c.tu, c.tu_loai, c.nghia_vi, c.phien_am, c.vi_du_en, c.dich_vi, c.vi_du_them, c.do_kho,
                            c.nguon, c.created_at, c.updated_at
                     FROM the_tu_vung c JOIN bo_the b ON b.id = c.bo_the_id
                     WHERE b.chu_so_huu_id = :u AND b.xoa_at IS NULL AND c.xoa_at IS NULL ORDER BY c.id
@@ -63,9 +63,15 @@ public class AccountDataExporter {
                     FROM tien_do_the WHERE nguoi_dung_id = :u ORDER BY id
                     """),
             new Section("lichSuOn", """
-                    SELECT h.id, t.the_id, t.chieu_hoc, h.phien_id, h.danh_gia, h.thoi_gian, h.created_at
+                    SELECT h.id, t.the_id, t.chieu_hoc, h.phien_id, h.danh_gia, h.thoi_gian, h.cau_tra_loi, h.tu_nhan_dung,
+                           h.created_at
                     FROM lich_su_on h JOIN tien_do_the t ON t.id = h.tien_do_id
                     WHERE h.nguoi_dung_id = :u ORDER BY h.id
+                    """),
+            new Section("keoLichOn", """
+                    SELECT t.the_id, t.chieu_hoc, k.han_cu, k.han_moi, k.khoang_cu, k.created_at
+                    FROM keo_lich_on k JOIN tien_do_the t ON t.id = k.tien_do_id
+                    WHERE k.nguoi_dung_id = :u ORDER BY k.id
                     """),
             new Section("phienHoc", """
                     SELECT id, bo_the_id, chieu_hoc, che_do, trang_thai, bat_dau_at, ket_thuc_at
@@ -164,6 +170,22 @@ public class AccountDataExporter {
             new Section("phieuHoTro", """
                     SELECT id, tieu_de, mo_ta, loai_van_de, do_uu_tien, trang_thai, created_at, updated_at
                     FROM phieu_ho_tro WHERE nguoi_dung_id = :u ORDER BY id
+                    """),
+            new Section("phanHoiPhieuHoTro", """
+                    SELECT r.phieu_id, r.noi_dung, r.hanh_dong, r.created_at
+                    FROM phan_hoi_phieu_ho_tro r JOIN phieu_ho_tro p ON p.id = r.phieu_id
+                    WHERE p.nguoi_dung_id = :u ORDER BY r.id
+                    """),
+            new Section("baoCaoDaGui", """
+                    SELECT loai_doi_tuong, doi_tuong_id, ly_do, mo_ta, trang_thai, created_at
+                    FROM bao_cao_noi_dung WHERE nguoi_bao_cao_id = :u ORDER BY id
+                    """),
+            new Section("yeuCauCongKhai", """
+                    SELECT bo_the_id, bo_nguon_id, trang_thai, loi_nhan, ly_do, created_at, xu_ly_at
+                    FROM yeu_cau_cong_khai WHERE nguoi_gui_id = :u ORDER BY id
+                    """),
+            new Section("thietBiNhanNhac", """
+                    SELECT endpoint, created_at FROM dang_ky_day WHERE nguoi_dung_id = :u ORDER BY id
                     """),
             new Section("tepTin", """
                     SELECT id, mime_type, kich_thuoc, loai, trang_thai_xoa, created_at

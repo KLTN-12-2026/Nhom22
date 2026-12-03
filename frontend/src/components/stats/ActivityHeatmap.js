@@ -97,7 +97,7 @@ export function ActivityHeatmap({ source = OWN, title = 'Hoạt động trong n�
         <div className={`${styles.skeleton} sk`} aria-hidden="true" />
       ) : (
         <div className={styles.wrap} ref={wrapRef} onMouseLeave={() => setTip(null)}>
-          <div className={styles.scroll} ref={scrollRef}>
+          <div className={styles.scroll} ref={scrollRef} role="region" aria-label="Lịch hoạt động, cuộn ngang để xem đủ" tabIndex={0}>
             <div className={styles.grid} style={{ '--weeks': weeks.length }} role="img" aria-label={`${number(summary.total)} ${metric.unit} trong ${days.length} ngày, ${summary.active} ngày có hoạt động`}>
               {months.map(m => <span key={`${m.index}-${m.text}`} className={styles.month} style={{ gridColumn: m.index + 2 }} aria-hidden="true">{m.text}</span>)}
               {ROW_LABELS.map((label, i) => label && <span key={label} className={styles.row} style={{ gridRow: i + 2 }} aria-hidden="true">{label}</span>)}

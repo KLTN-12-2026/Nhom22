@@ -28,3 +28,9 @@ test('due labels use minutes, hours and days', () => {
   assert.equal(dueLabel(86400), '1 ngày');
   assert.equal(dueLabel(undefined), '');
 });
+
+test('a one letter slip only counts for longer words with the same first letter', () => {
+  assert.deepEqual(allowedRatings('effect', 'affect'), ['QUEN']);
+  assert.deepEqual(allowedRatings('cat', 'car'), ['QUEN']);
+  assert.deepEqual(allowedRatings('postpone', 'postpon'), ['QUEN', 'KHO']);
+});

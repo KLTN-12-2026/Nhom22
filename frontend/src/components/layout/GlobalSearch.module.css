@@ -335,3 +335,19 @@
     display: none;
   }
 }
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .root {
+    flex-basis: 0;
+    min-width: 0;
+  }
+
+  .root[data-expanded] .kbd,
+  .kbd {
+    display: none;
+  }
+
+  .box input {
+    min-width: 0;
+  }
+}

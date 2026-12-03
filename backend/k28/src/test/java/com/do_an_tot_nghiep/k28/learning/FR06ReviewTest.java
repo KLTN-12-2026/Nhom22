@@ -65,10 +65,12 @@ class FR06ReviewTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.tienDo.trangThai").value("DANG_HOC"))
                 .andExpect(jsonPath("$.tienDo.buocHoc").value(1))
                 .andExpect(jsonPath("$.tienDo.version").value(1))
-                .andExpect(jsonPath("$.laiTrongPhien").value(false));
+                .andExpect(jsonPath("$.laiTrongPhien").value(true));
 
         String viEn = createSession(learner, "VI_EN");
-        review(learner, viEn, "evt-" + uuid(), card, "VI_EN", "DE", 0)
+        Map<String, Object> typed = body("evt-" + uuid(), card, "VI_EN", "DE", 0, 4200);
+        typed.put("cauTraLoi", jdbc.queryForObject("SELECT tu FROM the_tu_vung WHERE id = ?", String.class, card));
+        submit(learner, viEn, typed)
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.tienDo.trangThai").value("ON_TAP"))
                 .andExpect(jsonPath("$.tienDo.khoangOnNgay").value(4))
@@ -124,10 +126,8 @@ class FR06ReviewTest extends AbstractIntegrationTest {
         assertThat(progressStatus(learner, card, "EN_VI")).isEqualTo("DANG_HOC");
 
         review(learner, tabB, "evt-" + uuid(), card, "EN_VI", "NHO", 1)
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.tienDo.trangThai").value("DANG_HOC"))
-                .andExpect(jsonPath("$.laiTrongPhien").value(false))
-                .andExpect(jsonPath("$.tienDo.version").value(1));
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.code").value("BUSINESS_RULE"));
 
         jdbc.update("UPDATE tien_do_the SET han_on_at = DATE_SUB(han_on_at, INTERVAL 10 MINUTE) WHERE the_id = ?", card);
         review(learner, createSession(learner, "EN_VI"), "evt-" + uuid(), card, "EN_VI", "NHO", 1)
@@ -343,6 +343,87 @@ class FR06ReviewTest extends AbstractIntegrationTest {
         submit(learner, session, right)
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.duKien.NHO").value(86400));
+    }
+
+    @Test
+    void tc06_newCardIsAskedAgainInTheSameShortSession() throws Exception {
+        Learner learner = learner();
+        setNewPerDay(learner, 10);
+        long first = card(learner, "again");
+        long second = card(learner, "other");
+        String session = createSession(learner, "EN_VI");
+
+        review(learner, session, "evt-" + uuid(), first, "EN_VI", "NHO", 0)
+                .andExpect(jsonPath("$.laiTrongPhien").value(true));
+        review(learner, session, "evt-" + uuid(), second, "EN_VI", "NHO", 0)
+                .andExpect(jsonPath("$.laiTrongPhien").value(true));
+        for (int i = 0; i < 5; i++) {
+            review(learner, session, "evt-" + uuid(), first, "EN_VI", "DE", 1)
+                    .andExpect(status().isUnprocessableContent());
+        }
+        assertThat(count("lich_su_on", learner)).isEqualTo(2);
+        assertThat(usageSum(learner, "so_luot_hop_le")).isEqualTo(2);
+        jdbc.update("UPDATE tien_do_the SET han_on_at = TIMESTAMPADD(SECOND, -61, han_on_at) WHERE nguoi_dung_id = ?",
+                learner.id());
+        review(learner, session, "evt-" + uuid(), second, "EN_VI", "NHO", 1)
+                .andExpect(jsonPath("$.tienDo.trangThai").value("ON_TAP"))
+                .andExpect(jsonPath("$.laiTrongPhien").value(false));
+        review(learner, session, "evt-" + uuid(), first, "EN_VI", "NHO", 1)
+                .andExpect(jsonPath("$.tienDo.trangThai").value("ON_TAP"));
+    }
+
+    @Test
+    void fr06_selfAcceptedWordIsRecordedAndNeverLengthensTheInterval() throws Exception {
+        Learner learner = learner();
+        long card = card(learner, "claimed");
+        review(learner, createSession(learner, "EN_VI"), "evt-" + uuid(), card, "EN_VI", "DE", 0)
+                .andExpect(status().isCreated());
+        jdbc.update("UPDATE tien_do_the SET chieu_hoc = 'VI_EN', han_on_at = UTC_TIMESTAMP(3) WHERE nguoi_dung_id = ?",
+                learner.id());
+        Map<String, Object> claimed = body("evt-" + uuid(), card, "VI_EN", "KHO", 1, 1000);
+        claimed.put("cauTraLoi", "zzz");
+        claimed.put("tuNhanDung", true);
+
+        submit(learner, createSession(learner, "VI_EN"), claimed)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.tienDo.khoangOnNgay").value(4))
+                .andExpect(jsonPath("$.tienDo.chuoiThanhCong").value(1));
+
+        assertThat(jdbc.queryForObject("SELECT CONCAT(cau_tra_loi, ':', tu_nhan_dung) FROM lich_su_on "
+                + "WHERE nguoi_dung_id = ? ORDER BY id DESC LIMIT 1", String.class, learner.id())).isEqualTo("zzz:1");
+    }
+
+    @Test
+    void fr06_summaryDoesNotCallAReviewedCardUnanswered() throws Exception {
+        Learner learner = learner();
+        setNewPerDay(learner, 10);
+        long first = card(learner, "seen");
+        card(learner, "unseen");
+        String session = createSession(learner, "EN_VI");
+        review(learner, session, "evt-" + uuid(), first, "EN_VI", "NHO", 0)
+                .andExpect(jsonPath("$.laiTrongPhien").value(true));
+
+        send(learner.session(), "/api/v1/learning/sessions/" + session + "/finish", Map.of())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.soThe").value(1))
+                .andExpect(jsonPath("$.soChuaTraLoi").value(1));
+    }
+
+    @Test
+    void fr06_typedDirectionNeedsTheTypedWordUnlessForgotten() throws Exception {
+        Learner learner = learner();
+        long card = card(learner, "required");
+        String session = createSession(learner, "VI_EN");
+
+        submit(learner, session, body("evt-" + uuid(), card, "VI_EN", "DE", 0, 1000))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("cauTraLoi"));
+        Map<String, Object> synonym = body("evt-" + uuid(), card, "VI_EN", "NHO", 0, 1000);
+        synonym.put("cauTraLoi", "synonym");
+        synonym.put("tuNhanDung", true);
+        submit(learner, session, synonym).andExpect(status().isBadRequest());
+        synonym.put("danhGia", "KHO");
+        submit(learner, session, synonym).andExpect(status().isCreated());
     }
 
     @Test

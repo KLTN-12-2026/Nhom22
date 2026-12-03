@@ -127,7 +127,7 @@ export default function HomePage() {
       <section className={styles.section}>
         <div className={styles.wrap}>
           <h2>Mỗi mặt thẻ là một câu hỏi</h2>
-          <p className={styles.intro}>Ví dụ với từ <em>recipe</em>, bạn có thể nhớ nghĩa rất chắc nhưng vẫn viết sai. Hai chiều có lịch riêng: trả lời sai ở bài luyện thì chiều đó được hỏi lại vào ngày mai, chiều kia giữ nguyên.</p>
+          <p className={styles.intro}>Ví dụ với từ <em>recipe</em>, bạn có thể nhớ nghĩa rất chắc nhưng vẫn viết sai. Hai chiều có lịch riêng: từ đã ôn theo ngày mà trả lời sai ở bài luyện thì chiều đó được hỏi lại trong 24 giờ, chiều kia giữ nguyên.</p>
           <div className={styles.schedGrid}>
             <div className={styles.sched}>
               <div className={styles.schedHead}>
@@ -146,7 +146,7 @@ export default function HomePage() {
                 <span className="badge badge-warning">Hay quên</span>
               </div>
               <table>
-                <caption>Ví dụ: bạn nhầm với receipt khi gõ từ, lịch ôn kéo về ngày mai.</caption>
+                <caption>Ví dụ: bạn nhầm với receipt khi gõ từ, lịch ôn kéo về trong 24 giờ.</caption>
                 <thead><tr><th>Câu trả lời gần nhất</th><th>Lần học trước</th><th>Lần ôn tới</th></tr></thead>
                 <tbody><tr><td>Gõ “receipt”</td><td>Hôm nay</td><td className={styles.when}>Ngày mai</td></tr></tbody>
               </table>

@@ -131,7 +131,7 @@ function PracticeForm() {
             <span>Chấm và giải thích từng câu</span>
           </div>
           <h1 id="page-title">Chọn dạng bài</h1>
-          <p>Làm xong là có kết quả và giải thích từng câu. Từ trả lời sai vào sổ tay và được hỏi lại trong lịch ôn ngày mai. Muốn lật thẻ theo lịch, vào <Link href="/hoc">Học flashcard</Link>.</p>
+          <p>Làm xong là có kết quả và giải thích từng câu. Từ trả lời sai vào sổ tay; từ đã ôn theo ngày được hỏi lại trong 24 giờ. Muốn lật thẻ theo lịch, vào <Link href="/hoc">Học flashcard</Link>.</p>
         </div>
 
         <form id="form" className="stack-lg" noValidate onSubmit={handleSubmit}>

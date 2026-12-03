@@ -1,0 +1,3 @@
+ALTER TABLE lich_su_on
+    ADD COLUMN cau_tra_loi  VARCHAR(255) NULL,
+    ADD COLUMN tu_nhan_dung BOOLEAN      NOT NULL DEFAULT FALSE;

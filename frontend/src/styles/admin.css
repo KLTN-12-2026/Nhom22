@@ -449,3 +449,5 @@ a.adm-who:hover b { color: var(--primary); }
   .adm-heat { grid-template-columns: repeat(15, minmax(0, 1fr)); }
   .adm-ud-stat + .adm-ud-stat { border-left: 0; padding-left: 0; }
 }
+
+@media (max-width: 767px) { .adm-btn.adm-btn, .adm-dt-sort.adm-dt-sort, .adm-dt-expand.adm-dt-expand { min-height: 44px; } .adm-dt-expand.adm-dt-expand { min-width: 44px; } .adm-a { display: inline-flex; align-items: center; min-height: 44px; } }

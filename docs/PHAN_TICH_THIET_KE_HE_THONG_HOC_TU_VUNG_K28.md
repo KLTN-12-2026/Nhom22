@@ -454,12 +454,27 @@ Phiên bản `SM2-VN-4` (03/12/2026, khoảng cách bước ngắn): thẻ `DANG
 
 Bằng chứng từ câu trả lời (03/12/2026): (1) `POST /learning/sessions/{id}/reviews` nhận thêm `cauTraLoi` tùy chọn; ở chiều `VI_EN`, có `cauTraLoi` mà gõ sai thì chỉ nhận `QUEN`, lệch một ký tự nhận thêm `KHO`, mức khác trả 400 `danhGia`. (2) Nộp bài luyện có câu trả lời sai (không tính câu bỏ trống): thẻ `ON_TAP` còn hơn một ngày mới đến hạn được kéo về `now + 24 giờ`, khoảng ôn còn một nửa (tối thiểu 1), EF và chuỗi giữ nguyên; `CHON_NGHIA`, `GHEP_TU` tác động chiều `EN_VI`, các dạng khác tác động `VI_EN`. Không ghi `lich_su_on`. (3) `hangDoi[].duKien` và `duKien` trong kết quả chấm là số giây tới hạn mới của từng mức.
 
+Phiên bản `SM2-VN-5` (03/12/2026, đã chốt; thay quy tắc 8 phút của `SM2-VN-4` và phần phạt, `cauTraLoi` ở đoạn trên):
+
+- Bước `DANG_HOC`/`HOC_LAI` chấm Khó/Nhớ/Dễ khi còn hơn 9 phút mới đến hạn (cách lượt trước dưới 1 phút sau bước 10 phút) thì giữ nguyên.
+- Thẻ còn ở bước học được xếp lại cuối hàng đợi khi phiên còn giờ, kể cả khi hạn nằm sau giờ kết thúc; lượt bị giữ nguyên chỉ xếp lại khi còn thẻ khác đang chờ.
+- Ở `VI_EN`, mức khác `QUEN` bắt buộc có `cauTraLoi` (thiếu: 400 `cauTraLoi`). Lệch một ký tự chỉ tính khi từ dài từ 5 ký tự và đúng chữ đầu. `tuNhanDung=true` cho phép tự nhận từ đồng nghĩa, tối đa `KHO`.
+- Trả lời sai bài luyện: thẻ `ON_TAP` có hạn xa hơn 24 giờ hoặc khoảng ôn lớn hơn 1 được đặt hạn `min(hạn cũ, now + 24 giờ)`, khoảng ôn 1, chuỗi thành công 2 (lần Nhớ kế tiếp khoảng 3 ngày), EF giữ nguyên; mỗi lần ghi một dòng `keo_lich_on` (V63).
+- CSV thẻ thêm bốn cột tùy chọn `viDu2En`, `viDu2Dich`, `viDu3En`, `viDu3Dich`.
+
+Phiên bản `SM2-VN-6` (03/12/2026, sau đánh giá toàn diện; thay các quy tắc tương ứng của `SM2-VN-5`):
+
+- Bước `DANG_HOC`/`HOC_LAI` chấm Khó/Nhớ/Dễ khi còn hơn 9 phút mới đến hạn bị từ chối 422 `BUSINESS_RULE`: không ghi `lich_su_on`, không tính lượt, thẻ giữ trong hàng đợi. Giao diện chờ đến lúc được chấm.
+- `tuNhanDung=true` với từ gõ không khớp: tối đa `KHO`; ở `ON_TAP` đến hạn thì giữ nguyên khoảng ôn, EF, chuỗi (hạn mới = `now + khoảng ôn`). `lich_su_on` lưu `cau_tra_loi`, `tu_nhan_dung` (V64).
+- Trả lời sai bài luyện: thẻ `ON_TAP` (hạn xa hơn 24 giờ hoặc khoảng ôn lớn hơn 1) được đặt hạn `min(hạn cũ, now + 24 giờ)`, khoảng ôn `max(1, round(I×0,25))`, chuỗi 2, mỗi thẻ mỗi chiều tối đa một lần trong 24 giờ.
+- Hồ sơ tác giả công khai chỉ mở khi người đó có bộ công khai (chủ tài khoản luôn xem được của mình); hoạt động học công khai mặc định tắt (V65).
+
 **Ví dụ:** thẻ mới chọn Nhớ → 10 phút; tại bước 1 chọn Nhớ → 1 ngày; lần ôn kế tiếp chọn Nhớ → 6 ngày; sau đó chọn Nhớ với EF=2,5 → 15 ngày. Chiều Việt–Anh không thay đổi nếu chỉ học chiều Anh–Việt.
 
 ### 7.3. Quy tắc hàng đợi và thời gian
 
 - Lưu thời điểm dưới dạng UTC; quy đổi hiển thị/mục tiêu theo múi giờ IANA của User, ví dụ `Asia/Ho_Chi_Minh`.
-- Bước phút tính từ thời điểm máy chủ nhận kết quả; bước ngày hiện tính `now + N×24 giờ` (phiên bản thuật toán `SM2-VN-4`, xem §7.2), không trộn với bước phút. Ngày lịch theo múi giờ của phiên và giờ ôn là phương án chờ duyệt; chỉ áp dụng khi nhóm chốt, khi đó nâng phiên bản thuật toán và thêm nơi lưu giờ ôn.
+- Bước phút tính từ thời điểm máy chủ nhận kết quả; bước ngày hiện tính `now + N×24 giờ` (phiên bản thuật toán `SM2-VN-6`, xem §7.2), không trộn với bước phút. Ngày lịch theo múi giờ của phiên và giờ ôn là phương án chờ duyệt; chỉ áp dụng khi nhóm chốt, khi đó nâng phiên bản thuật toán và thêm nơi lưu giờ ôn.
 - Giới hạn từ mới tính theo thẻ vật lý lần đầu học trong ngày, không tính hai lần vì học cả hai chiều; hai chiều vẫn có tiến độ riêng.
 - Thẻ đến hạn không bị mất chỉ vì hết hạn mức từ mới.
 - Khối lượng phiên dựa trên quỹ thời gian và thời gian trung bình của các lượt gần đây; chưa có dữ liệu thì dùng giá trị mặc định và ghi là ước tính.

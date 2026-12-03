@@ -4,6 +4,7 @@ import com.do_an_tot_nghiep.k28.learning.entity.enums.ChieuHoc;
 import com.do_an_tot_nghiep.k28.learning.repository.TienDoTheRepository;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Collection;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -23,6 +24,9 @@ public class PracticeEvidenceService {
         if (theIds.isEmpty()) {
             return 0;
         }
-        return progress.bringForward(userId, chieuHoc.name(), theIds, now.plus(HOI_LAI_SAU), now);
+        Instant luc = now.truncatedTo(ChronoUnit.MILLIS);
+        Instant hanMoi = luc.plus(HOI_LAI_SAU);
+        progress.logBringForward(userId, chieuHoc.name(), theIds, hanMoi, luc.minus(HOI_LAI_SAU), luc);
+        return progress.bringForward(userId, chieuHoc.name(), theIds, hanMoi, luc);
     }
 }

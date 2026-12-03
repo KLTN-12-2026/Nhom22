@@ -20,7 +20,10 @@ public class RequiredSettingsConfig {
 
     @Bean
     static BeanFactoryPostProcessor requiredSettings(Environment environment) {
-        return beanFactory -> check(environment);
+        return beanFactory -> {
+            check(environment);
+            checkProductionPayment(environment);
+        };
     }
 
     static void check(Environment environment) {
@@ -34,6 +37,16 @@ public class RequiredSettingsConfig {
             if (value == null || value.isBlank()) {
                 throw missing(key);
             }
+        }
+    }
+
+    static void checkProductionPayment(Environment environment) {
+        if (environment.matchesProfiles("prod")
+                && "fake".equalsIgnoreCase(environment.getProperty("app.billing.provider"))
+                && !environment.getProperty("app.billing.allow-fake", Boolean.class, false)) {
+            throw new IllegalStateException(
+                    "Production is configured with the fake payment gateway: set PAYMENT_PROVIDER=vnpay, "
+                            + "or PAYMENT_ALLOW_FAKE=true for a demo deployment");
         }
     }
 

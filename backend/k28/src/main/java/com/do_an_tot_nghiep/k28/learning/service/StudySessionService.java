@@ -236,6 +236,8 @@ public class StudySessionService {
                 soTheMoi,
                 queue.countByPhienIdAndTrangThai(
                         session.getId(), TrangThaiPhienHocThe.CHUA_TRA_LOI
+                ) - queue.countByPhienIdAndTrangThaiAndTheIdIn(
+                        session.getId(), TrangThaiPhienHocThe.CHUA_TRA_LOI, byCard.keySet()
                 ),
                 events.stream().mapToLong(HistoryRow::thoiGian).sum(),
                 theoDanhGia,

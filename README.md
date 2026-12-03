@@ -6,6 +6,11 @@ VocabLearning giúp người học tổ chức từ vựng thành các bộ th�
 
 ## Tính năng
 
+- **Ôn tập ngắt quãng:** thuật toán `SM2-VN` hai chiều Anh–Việt và Việt–Anh, lịch riêng từng chiều, chiều Việt–Anh phải gõ từ.
+- **Luyện tập:** chọn nghĩa, ghép từ, nghe–viết và các dạng khác; trả lời sai thì từ đã ôn theo ngày được hỏi lại sớm và rút ngắn khoảng ôn.
+- **AI hỗ trợ:** tạo thẻ, giải thích theo ngữ cảnh, sửa câu, hội thoại; không có khóa thật thì chạy bằng nhà cung cấp mô phỏng và có ghi nhãn.
+- **Gói dịch vụ:** Free, Pro, Premium; thanh toán VNPay hoặc cổng mô phỏng khi chạy thử.
+- **Thống kê, thành tích, nhập/xuất CSV, phiếu hỗ trợ và khu quản trị.**
 - **Tài khoản cá nhân:** đăng ký, đăng nhập, xác thực email, khôi phục mật khẩu và đăng nhập bằng Google khi đã cấu hình OAuth.
 - **Bộ thẻ từ vựng:** tạo, chỉnh sửa, xóa và đánh dấu yêu thích các bộ thẻ; tổ chức nội dung theo chủ đề.
 - **Hồ sơ người học:** cập nhật thông tin cá nhân và ảnh đại diện.

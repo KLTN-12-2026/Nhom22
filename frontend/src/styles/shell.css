@@ -205,3 +205,11 @@
 .network-status { position: fixed; left: 50%; bottom: calc(var(--sp-4) + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 1000; display: flex; align-items: center; gap: var(--sp-2); width: min(560px, calc(100% - 2 * var(--sp-4))); padding: var(--sp-3) var(--sp-4); border: var(--rule) solid var(--warning); border-radius: var(--radius-btn); background: var(--sheet); color: var(--ink); box-shadow: 0 8px 24px rgb(0 0 0 / 0.18); font-size: var(--fs-small); }
 .network-status .icon { flex: none; width: 18px; height: 18px; color: var(--warning); }
 @media (max-width: 767px) { .network-status { bottom: calc(72px + env(safe-area-inset-bottom)); } }
+
+.network-status { pointer-events: none; }
+@media (max-width: 1023px) {
+  body:has(.session) .network-status { top: calc(var(--sp-2) + env(safe-area-inset-top)); bottom: auto; }
+}
+
+.notice.study-error { flex-wrap: wrap; }
+.notice.study-error > .btn { flex: 0 0 auto; white-space: nowrap; }

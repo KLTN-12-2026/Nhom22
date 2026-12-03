@@ -34,7 +34,7 @@ function MoreToStudy({ plan, onStart, starting, chieuHoc, emphasize }) {
         <li>
           <Link className={styles.moreItem} href="/luyen-tap">
             <Icon name="practice" />
-            <span><b>Luyện tập</b><small>Chọn nghĩa, nghe viết, điền từ. Không ảnh hưởng lịch ôn.</small></span>
+            <span><b>Luyện tập</b><small>Chọn nghĩa, nghe viết, điền từ. Trả lời sai thì từ đã ôn theo ngày được kéo lịch sớm lại.</small></span>
           </Link>
         </li>
         <li>

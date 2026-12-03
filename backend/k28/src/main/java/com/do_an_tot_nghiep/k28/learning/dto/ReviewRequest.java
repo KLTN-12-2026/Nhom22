@@ -36,6 +36,8 @@ public record ReviewRequest(
         Long thoiGianTraLoiMs,
 
         @Size(max = 255, message = "Câu trả lời tối đa 255 ký tự")
-        String cauTraLoi
+        String cauTraLoi,
+
+        Boolean tuNhanDung
 ) {
 }

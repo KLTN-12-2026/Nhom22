@@ -108,7 +108,7 @@ export function AdminTable({
       {error ? (
         <ErrorState title="Chưa tải được dữ liệu" description={error.message} onRetry={onRetry} />
       ) : (
-        <div className="adm-table-wrap">
+        <div role="region" aria-label="Bảng dữ liệu, cuộn ngang để xem đủ" tabIndex={0} className="adm-table-wrap">
           <table className="adm-table adm-dt-table" aria-busy={loading || undefined}>
             {caption && <caption className="sr-only">{caption}</caption>}
             <thead>

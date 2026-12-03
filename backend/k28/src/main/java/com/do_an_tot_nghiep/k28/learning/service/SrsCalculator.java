@@ -14,7 +14,7 @@ import java.util.Objects;
 
 public final class SrsCalculator {
 
-    public static final String VERSION = "SM2-VN-4";
+    public static final String VERSION = "SM2-VN-6";
 
     private static final BigDecimal EF_BONUS = new BigDecimal("0.10");
     private static final BigDecimal EF_BASE = new BigDecimal("0.08");
@@ -23,18 +23,38 @@ public final class SrsCalculator {
     private static final BigDecimal EASY_FACTOR = new BigDecimal("1.3");
     private static final int SECOND_REVIEW_DAYS = 6;
     private static final Duration EARLY_TOLERANCE = Duration.ofHours(12);
-    private static final Duration STEP_TOLERANCE = Duration.ofMinutes(8);
+    private static final Duration STEP_TOLERANCE = Duration.ofMinutes(9);
 
     public SrsState calculate(SrsState previous, DanhGia rating, Instant now) {
         Objects.requireNonNull(previous, "Trạng thái tiến độ cũ không được null");
         Objects.requireNonNull(rating, "Mức đánh giá không được null");
         Objects.requireNonNull(now, "Thời điểm trả lời không được null");
         return switch (previous.trangThai()) {
-            case MOI, DANG_HOC -> isEarlyStep(previous, rating, now) ? previous : learn(previous, rating, now);
+            case MOI, DANG_HOC -> isTooSoon(previous, rating, now) ? previous : learn(previous, rating, now);
             case ON_TAP -> review(previous, rating, now);
-            case HOC_LAI -> isEarlyStep(previous, rating, now) ? previous : relearn(previous, rating, now);
+            case HOC_LAI -> isTooSoon(previous, rating, now) ? previous : relearn(previous, rating, now);
             case TAM_NGUNG -> throw new IllegalArgumentException("Không thể đánh giá thẻ đang tạm ngưng");
         };
+    }
+
+    public SrsState calculateSelfAccepted(SrsState previous, Instant now) {
+        if (previous.trangThai() != TrangThaiTienDo.ON_TAP || isEarly(previous, now)) {
+            return calculate(previous, DanhGia.KHO, now);
+        }
+        return new SrsState(
+                TrangThaiTienDo.ON_TAP, 0, previous.ef(), previous.khoangOnNgay(), previous.chuoiThanhCong(),
+                previous.soLanQuen(), afterDays(now, previous.khoangOnNgay()));
+    }
+
+    public boolean isTooSoon(SrsState previous, DanhGia rating, Instant now) {
+        return (previous.trangThai() == TrangThaiTienDo.DANG_HOC || previous.trangThai() == TrangThaiTienDo.HOC_LAI)
+                && rating != DanhGia.QUEN
+                && previous.hanOnAt() != null
+                && now.isBefore(stepOpensAt(previous.hanOnAt()));
+    }
+
+    public Instant stepOpensAt(Instant hanOnAt) {
+        return hanOnAt.minus(STEP_TOLERANCE);
     }
 
     public Map<DanhGia, Long> preview(SrsState state, Instant now) {
@@ -87,12 +107,6 @@ public final class SrsCalculator {
 
     private boolean isEarly(SrsState previous, Instant now) {
         return now.plus(EARLY_TOLERANCE).isBefore(previous.hanOnAt());
-    }
-
-    private boolean isEarlyStep(SrsState previous, DanhGia rating, Instant now) {
-        return rating != DanhGia.QUEN
-                && previous.hanOnAt() != null
-                && now.plus(STEP_TOLERANCE).isBefore(previous.hanOnAt());
     }
 
     private SrsState relearn(SrsState previous, DanhGia rating, Instant now) {

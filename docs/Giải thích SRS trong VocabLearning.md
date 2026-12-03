@@ -1,5 +1,7 @@
 **SRS là cơ chế giúp ứng dụng quyết định: “Từ này cần xuất hiện lại khi nào?”** Mỗi lần bạn học một thẻ và chọn **Quên / Khó / Nhớ / Dễ**, hệ thống dùng kết quả đó cùng tiến độ trước đây để tính lịch ôn tiếp theo.
 
+> Cập nhật 03/12/2026: phiên bản đang chạy là `SM2-VN-6`. Các chỗ ghi `SM2-VN-1` bên dưới là mô tả gốc; quy tắc mới (ôn sớm, bước ngắn, tự nhận đúng, phạt bài luyện) nằm ở TK §7.2.
+
 Trong VocabLearning, SRS là phần lõi của vòng học:
 
 ```mermaid

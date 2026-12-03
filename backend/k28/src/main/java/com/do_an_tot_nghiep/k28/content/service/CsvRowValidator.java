@@ -3,6 +3,7 @@ package com.do_an_tot_nghiep.k28.content.service;
 import com.do_an_tot_nghiep.k28.common.exception.ErrorResponse.FieldErrorItem;
 import com.do_an_tot_nghiep.k28.content.dto.CreateCardRequest;
 import com.do_an_tot_nghiep.k28.content.dto.CsvPreviewResponse.Row;
+import com.do_an_tot_nghiep.k28.content.entity.ViDuThem;
 import com.do_an_tot_nghiep.k28.content.mapper.CsvMapper;
 import com.do_an_tot_nghiep.k28.content.service.CsvImportParser.ParsedRow;
 import jakarta.validation.Validator;
@@ -15,6 +16,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 @Component
 @RequiredArgsConstructor
@@ -51,7 +53,8 @@ public class CsvRowValidator {
                 tagIds,
                 null,
                 null,
-                null
+                null,
+                parseExamples(raw)
         );
 
         validator.validate(request).forEach(violation -> {
@@ -81,6 +84,19 @@ public class CsvRowValidator {
                 List.of(),
                 List.of()
         );
+    }
+
+    private List<ViDuThem> parseExamples(Map<String, String> raw) {
+        return Stream.of("viDu2", "viDu3")
+                .map(prefix -> new ViDuThem(
+                        raw.getOrDefault(prefix + "En", ""),
+                        raw.getOrDefault(prefix + "Dich", "")))
+                .filter(example -> !blank(example.viDuEn()) || !blank(example.dichVi()))
+                .toList();
+    }
+
+    private static boolean blank(String value) {
+        return value == null || value.isBlank();
     }
 
     private Integer parseDifficulty(

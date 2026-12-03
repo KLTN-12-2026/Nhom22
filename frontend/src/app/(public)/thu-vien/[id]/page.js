@@ -9,6 +9,7 @@ import { cardListParams, parseCardSort } from '@/lib/card-list.mjs';
 import { CardSearchBar } from '@/components/content/CardSearchBar';
 import { clearDeckCopyKey, copyDeck, deckCopyKey } from '@/lib/deck-copy.mjs';
 import { useMe } from '@/hooks/useMe';
+import { useCardUsage } from '@/hooks/usePlanAccess';
 import { ErrorState, Icon, Pagination, useToast } from '@/components/ui';
 import { CardEntry } from '@/components/content/CardEntry';
 import { AuthorTag } from '@/components/content/AuthorTag';
@@ -53,6 +54,7 @@ function LibraryDetail({ id }) {
     placeholderData: previous => previous,
     queryFn: () => apiFetch(`/api/v1/library/decks/${encodeURIComponent(id)}?${cardListParams({ page: requestedPage, search: searchText, sort: sortCards, focusId })}`),
   });
+  const usage = useCardUsage(!!me).data;
   const deckName = data?.boThe?.ten;
   useEffect(() => {
     if (!deckName) return;
@@ -122,6 +124,7 @@ function LibraryDetail({ id }) {
 
   const existingCopyId = copy.error?.status === 409 ? copy.error.data?.details?.boTheId : null;
   const ownDeck = !!me && boThe.chuSoHuuId === me.id;
+  const overLimit = !!me && !ownDeck && !boThe.banSao && usage?.gioiHanThe != null && usage.soThe + boThe.soThe > usage.gioiHanThe;
   const changeList = ({ search: nextSearch, sort }) => {
     const next = new URLSearchParams();
     if (nextSearch) next.set('q', nextSearch);
@@ -150,11 +153,12 @@ function LibraryDetail({ id }) {
             ? <Link className="btn btn-primary btn-lg" href={`/bo-the/${id}`}><Icon name="edit" />Mở trong Bộ của tôi</Link>
             : boThe.banSao
             ? (boThe.banSao.boGocXemDuoc && <Link className="btn btn-primary btn-lg" href={`/thu-vien/${boThe.banSao.boGocId}`}><Icon name="arrow-left" />Xem bộ gốc</Link>)
-            : <button type="button" data-tour="copy-deck" className="btn btn-primary btn-lg" disabled={loadingUser || copy.isPending || copy.isSuccess || !!existingCopyId || (!!userError && userError.status !== 401)} aria-busy={copy.isPending} onClick={handleCopy}>{copy.isSuccess ? 'Đã sao chép' : copy.isPending ? 'Đang sao chép…' : 'Sao chép để học'}</button>}
+            : <button type="button" data-tour="copy-deck" className="btn btn-primary btn-lg" disabled={overLimit || loadingUser || copy.isPending || copy.isSuccess || !!existingCopyId || (!!userError && userError.status !== 401)} aria-busy={copy.isPending} onClick={handleCopy}>{copy.isSuccess ? 'Đã sao chép' : copy.isPending ? 'Đang sao chép…' : 'Sao chép để học'}</button>}
             <button type="button" className="btn btn-secondary btn-lg" onClick={shareDeck}><Icon name="share" />Chia sẻ</button>
           <button type="button" className="btn btn-quiet btn-lg" onClick={copyLink}><Icon name="link" />Sao chép liên kết</button>
           {!ownDeck && <button type="button" className="btn btn-quiet btn-lg" onClick={() => openReport({ loaiDoiTuong: 'BO_THE', doiTuongId: id, name: boThe.ten })}><Icon name="flag" />Báo cáo</button>}
         </div>
+        {overLimit && !existingCopyId && <div className="notice notice-warning" role="status"><Icon name="info" /><div className="stack-sm"><p className="notice-title">Bộ này vượt giới hạn thẻ của gói hiện tại</p><p className="small">Bộ có {boThe.soThe} thẻ, bạn đang dùng {usage.soThe}/{usage.gioiHanThe}. Chọn bộ nhỏ hơn hoặc xem các gói.</p><div className="row"><Link className={`btn btn-secondary btn-sm ${styles.successLink}`} href="/thu-vien">Chọn bộ khác</Link><Link className="btn btn-quiet btn-sm" href="/thanh-toan-goi">Xem gói</Link></div></div></div>}
         {copy.isSuccess && <div className="notice notice-success" role="status"><Icon name="check" /><div className="stack-sm"><p className="notice-title">Đã sao chép bộ thẻ vào Bộ của tôi</p><Link data-tour="open-copy" data-deck-id={copy.data.id} className={`btn btn-secondary btn-sm ${styles.successLink}`} href={`/bo-the/${copy.data.id}`}>Mở bộ vừa sao chép</Link></div></div>}
         {ownDeck && <p className="muted small">Đây là bộ do bạn soạn nên không cần sao chép. Người khác sao chép bộ này sẽ gửi yêu cầu công khai cho bạn duyệt.</p>}
         {!ownDeck && boThe.banSao && <p className="muted small">Bộ này là bản sao nên không sao chép tiếp được. Hãy sao chép từ bộ gốc.</p>}

@@ -60,3 +60,40 @@ test('a whole session can be graded offline and is sent in order', async ({ page
   await expect.poll(() => finished, { timeout: 20000 }).toBe(true);
   expect(sent.map(body => [body.theId, body.danhGia, body.cauTraLoi])).toEqual([['1', 'QUEN', 'appel'], ['2', 'NHO', 'bridge'], ['3', 'DE', 'candle']]);
 });
+
+test('results left behind are sent from another page and a refusal is shown', async ({ page }) => {
+  const sent = [];
+  let down = true;
+  const session = {
+    id: '9', boTheTen: 'Bộ thử', chieuHoc: 'VI_EN', quyThoiGian: 10, trangThai: 'DANG_HOC',
+    hetGioAt: new Date(Date.now() + 600000).toISOString(),
+    hangDoi: [card('1', 'apple', 'quả táo'), card('2', 'bridge', 'cây cầu')],
+  };
+  await page.route('**/api/v1/**', async route => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname;
+    if (path.endsWith('/me')) return route.fulfill({ json: { id: '1', tenHienThi: 'Người thử', email: 'e2e@test.local', vaiTro: ['USER'], daHoanTatKhoiDau: true, muiGio: 'Asia/Ho_Chi_Minh' } });
+    if (path.endsWith('/csrf')) return route.fulfill({ json: { headerName: 'X-XSRF-TOKEN', token: 't' } });
+    if (path.endsWith('/sessions/9/reviews')) {
+      if (down) return route.abort('internetdisconnected');
+      sent.push(request.postDataJSON());
+      return route.fulfill({ status: 409, json: { code: 'CONFLICT', message: 'Phiên học đã kết thúc' } });
+    }
+    if (path.endsWith('/sessions/9')) return route.fulfill({ json: session });
+    return route.fulfill({ status: 404, json: { code: 'NOT_FOUND', message: 'Không có' } });
+  });
+
+  await page.goto('/hoc-phien?id=9');
+  await page.getByLabel('Từ tiếng Anh').fill('apple');
+  await page.getByRole('button', { name: 'Kiểm tra' }).click();
+  await page.getByRole('button', { name: /Nhớ/ }).click();
+  await expect(page.getByText('cây cầu', { exact: true })).toBeVisible();
+
+  await page.goto('/so-tay');
+  await expect(page.getByText('1 kết quả chấm đang giữ trên máy')).toBeVisible();
+  down = false;
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect(page.getByText('1 kết quả chấm lúc mất mạng không được máy chủ nhận')).toBeVisible();
+  expect(sent.map(body => body.theId)).toEqual(['1']);
+  expect(await page.evaluate(() => localStorage.getItem('vl-pending-review-9'))).toBe(null);
+});

@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { hideQueued, keepForRetry, mergeReview, readOutbox, writeOutbox } from '../src/lib/review-outbox.mjs';
+import { hideQueued, keepForRetry, mergeReview, pendingSessions, readOutbox, sendOutbox, writeOutbox } from '../src/lib/review-outbox.mjs';
 
 const memory = () => {
   const data = new Map();
-  return { getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v), removeItem: k => data.delete(k) };
+  return { getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v), removeItem: k => data.delete(k), key: i => [...data.keys()][i] ?? null, get length() { return data.size; } };
 };
 const entry = theId => ({ rate: 'NHO', body: { clientEventId: `e${theId}`, theId } });
 
@@ -37,4 +37,27 @@ test('a synced lapse comes back at the end of the session once', () => {
 test('only temporary failures stay in the outbox', () => {
   assert.deepEqual([0, 401, 429, 503].map(keepForRetry), [true, true, true, true]);
   assert.deepEqual([400, 404, 409, 422].map(keepForRetry), [false, false, false, false]);
+});
+
+test('leftover results are sent from any page, only for their owner, and rejections are counted', async () => {
+  const storage = memory();
+  writeOutbox('8', [{ ...entry('1'), userId: 'a' }, { ...entry('2'), userId: 'a' }, { ...entry('3'), userId: 'a' }], storage);
+  assert.deepEqual(pendingSessions('b', storage), []);
+  assert.deepEqual(pendingSessions('a', storage), ['8']);
+  const sent = [];
+  const failures = { 2: 409, 3: 401 };
+  const result = await sendOutbox('8', { userId: 'a', storage, send: async (_, body) => {
+    sent.push(body.theId);
+    if (failures[body.theId]) throw Object.assign(new Error(), { status: failures[body.theId] });
+  } });
+  assert.deepEqual(sent, ['1', '2', '3']);
+  assert.deepEqual(result, { rejected: 1, waiting: 1 });
+});
+
+test('a result that keeps failing on the server stops blocking the ones behind it', async () => {
+  const storage = memory();
+  writeOutbox('7', [{ ...entry('1'), userId: '1', tries: 29 }, { ...entry('2'), userId: '1' }], storage);
+  const sent = [];
+  const result = await sendOutbox('7', { userId: '1', storage, send: async (id, body) => { if (body.theId === '1') throw Object.assign(new Error('boom'), { status: 500 }); sent.push(body.theId); return {}; } });
+  assert.deepEqual([result.rejected, result.waiting, sent], [1, 0, ['2']]);
 });
