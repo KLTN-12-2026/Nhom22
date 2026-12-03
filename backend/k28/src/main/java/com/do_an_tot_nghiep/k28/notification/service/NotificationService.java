@@ -52,6 +52,7 @@ public class NotificationService {
     private final DailyUsageService dailyUsage;
     private final MailService mail;
     private final RealtimeService realtime;
+    private final PushService push;
 
     @Value("${app.frontend-url}")
     private String frontendUrl;
@@ -137,6 +138,7 @@ public class NotificationService {
                 target.nhanTrongUngDung(), guiEmail);
         if (created && target.nhanTrongUngDung()) {
             notifications.markOlderRemindersRead(target.id(), LoaiThongBao.NHAC_HOC.name(), ngay, moc, now);
+            push.requestReminder(target.id());
         }
         if (created && guiEmail) {
             mail.send(target.email(), tieuDe, reminderHtml(target.tenHienThi(), noiDung));

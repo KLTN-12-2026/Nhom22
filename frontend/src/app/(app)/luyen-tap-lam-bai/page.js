@@ -1,5 +1,5 @@
 'use client';
-import { useState, Suspense, useEffect, useRef, useMemo } from 'react';
+import { useState, Suspense, useEffect, useEffectEvent, useRef, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery, useMutation } from '@tanstack/react-query';
@@ -215,38 +215,14 @@ function HiniGameView({ session, id }) {
   const currentAnswer = currentQ ? answers[currentQ.id] : null;
   const currentFb = currentQ ? feedback[currentQ.id] : null;
 
-  useEffect(() => {
-    if (questions.length === 0 || isFinished) return;
-    const q = questions[currentIndex];
-    if (!q) return;
-
-    if (!answers[q.id]) {
-      setTimeLeft(HINI_TIME_LIMIT);
-      setIsTimerActive(true);
-    } else {
-      setIsTimerActive(false);
-    }
-  }, [currentIndex, isFinished, questions, answers]);
-
-  useEffect(() => {
-    if (!isTimerActive || isFinished) return;
-    const interval = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(interval);
-          setIsTimerActive(false);
-          handleTimeout();
-          return 0;
-        }
-        if (prev <= 6) {
-          SFX.tick();
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [isTimerActive, isFinished, currentIndex]);
+  const questionOpen = !!questions[currentIndex] && !isFinished && !currentAnswer;
+  const timerKey = questionOpen ? `${isRetryMode}:${currentIndex}:${currentQ.id}` : null;
+  const [shownTimerKey, setShownTimerKey] = useState(timerKey);
+  if (shownTimerKey !== timerKey) {
+    setShownTimerKey(timerKey);
+    if (timerKey) setTimeLeft(HINI_TIME_LIMIT);
+    setIsTimerActive(!!timerKey);
+  }
 
   const handleTimeout = async () => {
     if (!currentQ || answers[currentQ.id]) return;
@@ -271,6 +247,23 @@ function HiniGameView({ session, id }) {
       }
     }));
   };
+
+  const onTick = useEffectEvent(() => {
+    const left = timeLeft - 1;
+    setTimeLeft(Math.max(0, left));
+    if (left <= 0) {
+      setIsTimerActive(false);
+      handleTimeout();
+    } else if (left <= 5) {
+      SFX.tick();
+    }
+  });
+
+  useEffect(() => {
+    if (!isTimerActive || isFinished) return undefined;
+    const interval = setInterval(() => onTick(), 1000);
+    return () => clearInterval(interval);
+  }, [isTimerActive, isFinished, currentIndex]);
 
   const handleSelectOption = async (questionId, opt) => {
     if (answers[questionId] || !isTimerActive) return;

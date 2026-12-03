@@ -19,6 +19,7 @@ function HocContent() {
   const [boTheId, setBoTheId] = useState(defaultDeckId);
   const [chieuHoc, setChieuHoc] = useState('EN_VI');
   const [quyThoiGian, setQuyThoiGian] = useState('10');
+  const [hocTuDo, setHocTuDo] = useState(searchParams.get('tuDo') === '1');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
@@ -30,7 +31,8 @@ function HocContent() {
       const payload = {
         boTheId: boTheId || null,
         chieuHoc,
-        quyThoiGian: Number(quyThoiGian)
+        quyThoiGian: Number(quyThoiGian),
+        hocTuDo: !boTheId && hocTuDo
       };
       const res = await apiFetch('/api/v1/learning/sessions', {
         method: 'POST',
@@ -84,6 +86,7 @@ function HocContent() {
           </Link>
           <h1 id="page-title">Chọn phiên học</h1>
           <p>Hệ thống xếp thẻ theo thứ tự: bước học lại đến hạn, thẻ ôn quá hạn và đến hạn, rồi mới đến từ mới trong hạn mức.</p>
+          {boTheId && <p className="notice" role="status">Học riêng một bộ không giới hạn số từ mới: phiên {quyThoiGian} phút có thể lấy tới {Number(quyThoiGian) * 3} thẻ. Muốn giữ đúng số từ mới mỗi ngày, chọn “Tất cả bộ của tôi”.</p>}
         </div>
 
         {errorMessage && (
@@ -147,6 +150,17 @@ function HocContent() {
                 ))}
               </div>
             </fieldset>
+
+            {!boTheId && (
+              <label className="choice">
+                <input type="checkbox" name="hocTuDo" checked={hocTuDo} onChange={event => setHocTuDo(event.target.checked)} />
+                <span className="bubble box" aria-hidden="true"><Icon name="check" className="box-check" /></span>
+                <span className="choice-body">
+                  <span className="choice-title">Học thêm ngoài lịch</span>
+                  <span className="choice-desc">Lấy thêm thẻ chưa đến hạn khi đã hết thẻ cần ôn. Thẻ ôn sớm giữ nguyên lịch cũ.</span>
+                </span>
+              </label>
+            )}
 
             <fieldset className="fieldset field" data-field="chieuHoc">
               <legend>Chiều học</legend>

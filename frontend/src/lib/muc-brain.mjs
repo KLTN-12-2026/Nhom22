@@ -147,8 +147,9 @@ export function preferredHour(now = new Date()) {
   return counts[best] >= 3 ? best : null;
 }
 
-export function weeklyLine(summary, skillLabel) {
+export function weeklyLine(summary, skillLabel, joinedAt) {
   if (!summary) return null;
+  if (!summary.soNgayCoHoc && !(joinedAt && joinedAt.slice(0, 10) <= summary.tuNgay)) return null;
   if (!summary.soNgayCoHoc) return { text: 'Tuần trước bạn chưa học buổi nào. Tuần này mình làm lại từ 5 phút mỗi ngày nhé?', skill: null };
   const parts = [`Tuần trước bạn học ${summary.soNgayCoHoc} ngày, ${summary.tongPhut} phút`];
   if (summary.tyLeNho != null) parts.push(`nhớ ${summary.tyLeNho}% số lượt ôn`);

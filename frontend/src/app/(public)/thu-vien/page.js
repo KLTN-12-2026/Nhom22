@@ -1,5 +1,5 @@
 'use client';
-import { Suspense, useEffect, useRef } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
@@ -47,6 +47,8 @@ function LibraryContent() {
   const level = search.get('trinhDo') || '';
   const source = search.get('nguon') || '';
   const sort = search.get('sort') || 'trending';
+  const [showFilters, setShowFilters] = useState(false);
+  const activeFilters = [goal, topicId, level, source].filter(Boolean).length;
   const page = libraryPage(search.get('page'));
   const requestedSize = Number(search.get('size') || 8);
   const size = Number.isInteger(requestedSize) && requestedSize >= 1 && requestedSize <= 100 ? requestedSize : 8;
@@ -113,7 +115,7 @@ function LibraryContent() {
           <p>Sao chép một bộ về tài khoản để học. Bộ mẫu do nhóm biên soạn kiểm tra nội dung; bộ chia sẻ do người học đăng công khai.</p>
         </div>
 
-        <form className={styles.filters} id="filters" role="search" aria-label="Lọc thư viện" onSubmit={(e) => { e.preventDefault(); applySearch(); }}>
+        <form className={styles.filters} id="filters" data-open={showFilters || undefined} role="search" aria-label="Lọc thư viện" onSubmit={(e) => { e.preventDefault(); applySearch(); }}>
           <div className={`field ${styles.search}`}>
             <label className="field-label" htmlFor="q">Tìm tên hoặc mô tả bộ thẻ</label>
             <div className="input-with-icon">
@@ -136,6 +138,10 @@ function LibraryContent() {
             </div>
           </div>
           
+          <button type="button" className={`btn btn-secondary ${styles.filterToggle}`} aria-expanded={showFilters} aria-controls="filters" onClick={() => setShowFilters(open => !open)}>
+            {showFilters ? 'Ẩn bộ lọc' : `Bộ lọc${activeFilters ? ` (${activeFilters})` : ''}`}
+          </button>
+
           <div className="field">
             <label className="field-label" htmlFor="goal">Mục tiêu</label>
             <select className="select" id="goal" name="goal" value={goal} onChange={e => setGoal(e.target.value)}>

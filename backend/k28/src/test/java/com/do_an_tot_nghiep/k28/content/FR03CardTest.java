@@ -250,6 +250,27 @@ class FR03CardTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void fr03_extraExamplesAreStoredKeptAndCleared() throws Exception {
+        Map<String, Object> request = new LinkedHashMap<>(fullCard());
+        request.put("viDuThem", List.of(Map.of("viDuEn", " She ate an apple. ", "dichVi", "Cô ấy ăn một quả táo."),
+                Map.of("viDuEn", "An apple a day.")));
+        JsonNode card = create(request);
+        assertThat(card.get("viDuThem").size()).isEqualTo(2);
+        assertThat(card.get("viDuThem").get(0).get("viDuEn").asText()).isEqualTo("She ate an apple.");
+        assertThat(card.get("viDuThem").get(1).get("dichVi").isNull()).isTrue();
+
+        JsonNode renamed = update(card, Map.of("nghiaVi", "táo tây"));
+        assertThat(renamed.get("viDuThem")).isEqualTo(card.get("viDuThem"));
+        assertThat(update(renamed, Map.of("viDuThem", List.of())).get("viDuThem").size()).isZero();
+
+        Map<String, Object> tooMany = new LinkedHashMap<>(fullCard());
+        tooMany.put("viDuThem", List.of(Map.of("viDuEn", "a"), Map.of("viDuEn", "b"), Map.of("viDuEn", "c")));
+        send(owner, post(cardsPath()), tooMany).andExpect(status().isBadRequest());
+        tooMany.put("viDuThem", List.of(Map.of("viDuEn", " ")));
+        send(owner, post(cardsPath()), tooMany).andExpect(status().isBadRequest());
+    }
+
+    @Test
     void fr03_patchPreservesNullAndClearsEmptyOptionalFields() throws Exception {
         JsonNode card = create(fullCard());
         Map<String, Object> request = new LinkedHashMap<>();

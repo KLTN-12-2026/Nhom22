@@ -282,3 +282,10 @@ body.focus-mode .muc-chip, body.focus-mode .muc-pop { display:none !important; }
 .muc-quiz-next { margin-left:auto; border:0; background:none; color:var(--primary); font:inherit; font-weight:650; cursor:pointer; text-decoration:underline; }
 .muc-quiz.is-launch { position:absolute; left:0; right:0; margin:0 auto; bottom:clamp(24px, 10vh, 80px); width:min(22rem, calc(100vw - 2rem)); box-shadow:0 12px 30px rgba(0,0,0,.14); animation:muc-say-in .3s cubic-bezier(.2,.8,.2,1.2) both; }
 .muc-ask-example { display:grid; gap:2px; padding-top:6px; border-top:var(--rule) dashed var(--line); }
+
+@media(max-width:1279px) { .muc-companion:not([data-positioned="true"]) .muc-toggle { width:48px; height:52px; } }
+@media(max-width:639px) {
+  .app-main { padding-bottom:calc(9rem + env(safe-area-inset-bottom)); }
+}
+
+@media (max-width:1023px) { .muc-companion .muc-say { display:none; } .muc-companion .muc-toggle { width:48px; height:52px; } }

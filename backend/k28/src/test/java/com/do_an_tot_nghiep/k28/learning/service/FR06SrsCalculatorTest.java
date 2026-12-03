@@ -107,8 +107,61 @@ class FR06SrsCalculatorTest {
     }
 
     @Test
-    void versionIsSm2Vn2() {
-        assertThat(SrsCalculator.VERSION).isEqualTo("SM2-VN-2");
+    void versionIsSm2Vn6() {
+        assertThat(SrsCalculator.VERSION).isEqualTo("SM2-VN-6");
+    }
+
+    @ParameterizedTest
+    @CsvSource({"KHO", "NHO", "DE"})
+    void tc06_earlyReviewKeepsSchedule(String rating) {
+        SrsState scheduled = calculator.calculate(onTap(6, "2.50", 2), DanhGia.NHO, NOW);
+
+        SrsState result = scheduled;
+        for (int i = 1; i <= 5; i++) {
+            result = calculator.calculate(result, DanhGia.valueOf(rating), NOW.plus(Duration.ofMinutes(i)));
+        }
+
+        assertThat(result).isEqualTo(scheduled);
+    }
+
+    @Test
+    void tc06_reviewWithinTwelveHoursOfDueCountsAsDue() {
+        SrsState scheduled = onTap(6, "2.50", 2);
+
+        SrsState onEdge = calculator.calculate(scheduled, DanhGia.NHO, NOW.minus(Duration.ofHours(12)));
+        SrsState beforeEdge = calculator.calculate(
+                scheduled, DanhGia.NHO, NOW.minus(Duration.ofHours(12)).minusMillis(1));
+
+        assertThat(onEdge.khoangOnNgay()).isEqualTo(15);
+        assertThat(beforeEdge).isEqualTo(scheduled);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"DANG_HOC,KHO", "DANG_HOC,NHO", "DANG_HOC,DE", "HOC_LAI,KHO", "HOC_LAI,NHO", "HOC_LAI,DE"})
+    void tc06_shortStepAnsweredWithinOneMinuteIsKept(String status, String rating) {
+        SrsState waiting = new SrsState(TrangThaiTienDo.valueOf(status), status.equals("DANG_HOC") ? 1 : 0,
+                SrsState.INITIAL_EF, 0, 0, 0, NOW.plus(Duration.ofMinutes(10)));
+
+        assertThat(calculator.calculate(waiting, DanhGia.valueOf(rating), NOW.plusSeconds(59))).isEqualTo(waiting);
+        assertThat(calculator.calculate(waiting, DanhGia.NHO, NOW.plusSeconds(60)).trangThai())
+                .isEqualTo(TrangThaiTienDo.ON_TAP);
+        assertThat(calculator.calculate(waiting, DanhGia.QUEN, NOW.plusSeconds(10)).hanOnAt())
+                .isEqualTo(NOW.plusSeconds(70));
+    }
+
+    @Test
+    void tc07_cardPulledForwardByPracticeGrowsFromOneDay() {
+        assertThat(calculator.calculate(onTap(1, "2.50", 2), DanhGia.NHO, NOW).khoangOnNgay()).isEqualTo(3);
+        assertThat(calculator.calculate(onTap(1, "2.50", 2), DanhGia.DE, NOW).khoangOnNgay()).isEqualTo(3);
+    }
+
+    @Test
+    void tc07_quenBeforeDueStillGoesToRelearning() {
+        SrsState result = calculator.calculate(
+                onTap(6, "2.50", 2), DanhGia.QUEN, NOW.minus(5, ChronoUnit.DAYS));
+
+        assertThat(result.trangThai()).isEqualTo(TrangThaiTienDo.HOC_LAI);
+        assertThat(result.soLanQuen()).isEqualTo(1);
     }
 
     @Test
@@ -134,15 +187,15 @@ class FR06SrsCalculatorTest {
         assertThat(hard2.soLanQuen()).isEqualTo(1);
         assertThat(hard2.hanOnAt()).isEqualTo(NOW.plus(Duration.ofMinutes(10)));
 
-        SrsState back = calculator.calculate(hard2, DanhGia.NHO, NOW);
+        SrsState back = calculator.calculate(hard2, DanhGia.NHO, hard2.hanOnAt());
         assertThat(back.trangThai()).isEqualTo(TrangThaiTienDo.ON_TAP);
         assertThat(back.khoangOnNgay()).isEqualTo(1);
         assertThat(back.chuoiThanhCong()).isEqualTo(1);
 
-        SrsState sixDays = calculator.calculate(back, DanhGia.NHO, NOW);
+        SrsState sixDays = calculator.calculate(back, DanhGia.NHO, back.hanOnAt());
         assertThat(sixDays.khoangOnNgay()).isEqualTo(6);
 
-        SrsState twelveDays = calculator.calculate(sixDays, DanhGia.NHO, NOW);
+        SrsState twelveDays = calculator.calculate(sixDays, DanhGia.NHO, sixDays.hanOnAt());
         assertThat(twelveDays.khoangOnNgay()).isEqualTo(12);
         assertThat(twelveDays.ef()).isEqualByComparingTo("1.96");
     }

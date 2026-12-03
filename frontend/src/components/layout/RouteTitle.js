@@ -24,6 +24,7 @@ const TITLES = [
   ['/goi-y', 'Gợi ý từ vựng'],
   ['/hoc-phien', 'Phiên học'],
   ['/hoc-tong-ket', 'Tổng kết phiên học'],
+  ['/hoc-thu', 'Học thử'],
   ['/hoc', 'Học từ vựng'],
   ['/hoi-thoai-ai', 'Hội thoại AI'],
   ['/hom-nay', 'Hôm nay'],

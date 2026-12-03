@@ -30,7 +30,7 @@ Code đã xong và chạy bằng bản mô phỏng (`fake`). Mỗi mục cần �
 
 ## 3. Hoãn (chỉ làm khi dư thời gian)
 
-1. Web push + PWA cho nhắc học.
+1. PWA cài đặt được (web push nhắc học đã có từ 03/12/2026, chưa gửi thật vì chưa có khóa VAPID).
 2. `POST /ai/exercise-drafts` (AI soạn bài luyện).
 3. Kế hoạch theo ngày thi TOEIC.
 4. Gợi ý `PHAT_AM_THAP` (chỉ bật khi B3.4b dùng dịch vụ thật), nhóm lỗi `PHAT_AM` trong `loi_hoc_tap`, tự xóa bản ghi âm theo thời hạn.

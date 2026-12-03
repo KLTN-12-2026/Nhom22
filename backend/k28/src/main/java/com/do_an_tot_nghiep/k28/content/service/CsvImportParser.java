@@ -30,7 +30,8 @@ public class CsvImportParser {
 
     public static final List<String> FIELDS = List.of(
             "tu", "tuLoai", "nghiaVi", "phienAm",
-            "viDuEn", "dichVi", "doKho", "nguon", "nhanIds"
+            "viDuEn", "dichVi", "doKho", "nguon", "nhanIds",
+            "viDu2En", "viDu2Dich", "viDu3En", "viDu3Dich"
     );
 
     private static final CSVFormat FORMAT = CSVFormat.RFC4180.builder()
@@ -68,7 +69,7 @@ public class CsvImportParser {
                     String value = index == null || index >= record.size()
                             ? ""
                             : record.get(index);
-                    values.put(field, value);
+                    values.put(field, unescapeFormula(value));
                 }
 
                 List<FieldErrorItem> errors = record.size() == headers.size()
@@ -94,6 +95,12 @@ public class CsvImportParser {
         } catch (IOException | UncheckedIOException ex) {
             throw invalid("file", "CSV sai cấu trúc, hãy kiểm tra dấu ngoặc kép và xuống dòng");
         }
+    }
+
+    private static String unescapeFormula(String value) {
+        return value.startsWith("'") && CsvExportService.safeCell(value.substring(1)).equals(value)
+                ? value.substring(1)
+                : value;
     }
 
     private String readUtf8(MultipartFile file) {
@@ -162,7 +169,7 @@ public class CsvImportParser {
             if (mapping.columns() == null
                     || mapping.columns().size() < 2
                     || mapping.columns().size() > FIELDS.size()) {
-                throw invalid("mapping", "Ánh xạ từ 2 đến 9 cột");
+                throw invalid("mapping", "Ánh xạ từ 2 đến " + FIELDS.size() + " cột");
             }
 
             for (var entry : mapping.columns().entrySet()) {

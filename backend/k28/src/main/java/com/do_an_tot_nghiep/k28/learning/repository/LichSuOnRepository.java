@@ -98,11 +98,11 @@ public interface LichSuOnRepository extends JpaRepository<LichSuOn, Long> {
             insert into lich_su_on
                 (nguoi_dung_id, client_event_id, phien_id, tien_do_id,
                  danh_gia, thoi_gian, truoc_json, sau_json,
-                 phien_ban_thuat_toan, created_at, updated_at)
+                 phien_ban_thuat_toan, cau_tra_loi, tu_nhan_dung, created_at, updated_at)
             values
                 (:userId, :clientEventId, :phienId, :tienDoId,
                  :danhGia, :thoiGian, cast(:truocJson as json),
-                 cast(:sauJson as json), :phienBan, :now, :now)
+                 cast(:sauJson as json), :phienBan, :cauTraLoi, :tuNhanDung, :now, :now)
             """, nativeQuery = true)
     int insertEvent(
             @Param("userId") Long userId,
@@ -114,6 +114,8 @@ public interface LichSuOnRepository extends JpaRepository<LichSuOn, Long> {
             @Param("truocJson") String truocJson,
             @Param("sauJson") String sauJson,
             @Param("phienBan") String phienBan,
+            @Param("cauTraLoi") String cauTraLoi,
+            @Param("tuNhanDung") boolean tuNhanDung,
             @Param("now") Instant now
     );
 }

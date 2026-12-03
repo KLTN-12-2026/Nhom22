@@ -30,3 +30,5 @@
   .onbActions { left: 50%; transform: translateX(-50%); width: min(1120px, 100%); justify-content: flex-end; border: var(--rule) solid var(--primary-line); border-bottom: 0; }
   .onbActions button { flex: 0 0 auto; min-width: 160px; }
 }
+
+.onbHeaderActions :global(.theme-track) { display: none; }

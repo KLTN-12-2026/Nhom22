@@ -1,6 +1,8 @@
 package com.do_an_tot_nghiep.k28.content.dto;
 
+import com.do_an_tot_nghiep.k28.content.entity.ViDuThem;
 import com.do_an_tot_nghiep.k28.content.service.CardText;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.Max;
@@ -94,6 +96,10 @@ public record UpdateCardRequest(
         String amCauId,
 
         Boolean boAmCau,
+
+        @Valid
+        @Size(max = 2, message = "Thêm tối đa 2 câu ví dụ")
+        List<@NotNull(message = "Câu ví dụ không được null") ViDuThem> viDuThem,
 
         @NotNull(message = "Thiếu phiên bản, vui lòng tải lại")
         @PositiveOrZero(message = "Phiên bản không hợp lệ")

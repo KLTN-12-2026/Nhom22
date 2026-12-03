@@ -106,6 +106,7 @@ export default function LoginPage() {
       {googleError === 'OAUTH_LINK_REQUIRED' && loginMutation.error?.code === 'EMAIL_NOT_VERIFIED' && <p className="notice notice-warning" role="alert">Hãy xác thực email trước, rồi đăng nhập để liên kết Google.</p>}
       {loginMutation.error?.code === 'EMAIL_NOT_VERIFIED' && <Link className="btn btn-secondary" href="/xac-thuc-email" onClick={() => writePendingEmail(email)}>Gửi lại thư xác thực</Link>}
       {errorMsg && <p className="notice notice-error" role="alert">{errorMsg}</p>}
+      {loginMutation.error?.status === 429 && <p className="notice notice-warning" role="status">Nếu bạn không phải người nhập sai nhiều lần, hãy <Link href="/quen-mat-khau">đặt lại mật khẩu</Link> để mở khóa ngay.</p>}
       <form id="form" noValidate onSubmit={handleLogin}>
         <div className="field">
           <label className="field-label" htmlFor="email">Email</label>

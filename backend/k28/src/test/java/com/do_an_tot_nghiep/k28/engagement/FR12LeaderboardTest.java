@@ -39,11 +39,11 @@ class FR12LeaderboardTest extends AbstractIntegrationTest {
     @Autowired WeeklyHonorService weeklyHonors;
 
     @Test
-    void privacySettingsDefaultOnAndCanBeChanged() throws Exception {
+    void privacySettingsDefaultActivityOffAndCanBeChanged() throws Exception {
         Learner learner = learner(false);
         mockMvc.perform(get("/api/v1/me/privacy-settings").cookie(learner.session()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.congKhaiHoatDong").value(true))
+                .andExpect(jsonPath("$.congKhaiHoatDong").value(false))
                 .andExpect(jsonPath("$.thamGiaXepHang").value(true))
                 .andExpect(jsonPath("$.version").value(0));
         privacy(learner, false, false, 0L)
@@ -57,6 +57,14 @@ class FR12LeaderboardTest extends AbstractIntegrationTest {
     @Test
     void publicActivityHidesPrivateMetricsAndRespectsSetting() throws Exception {
         Learner learner = learner(false);
+        mockMvc.perform(get("/api/v1/library/authors/{id}/activity", learner.id()))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/v1/library/authors/{id}/activity", learner.id()).cookie(learner.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.congKhai").value(false));
+        jdbc.update("INSERT INTO bo_the (chu_so_huu_id, ten, trinh_do, quyen_truy_cap) VALUES (?, 'Bộ mở', 'CO_BAN', 'CONG_KHAI')",
+                learner.id());
+        privacy(learner, true, true, 0L).andExpect(status().isOk());
         JsonNode open = json(mockMvc.perform(get("/api/v1/library/authors/{id}/activity", learner.id()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.congKhai").value(true))
@@ -67,7 +75,7 @@ class FR12LeaderboardTest extends AbstractIntegrationTest {
             assertThat(day.get("soCauLuyen").asInt()).isZero();
         });
 
-        privacy(learner, false, true, 0L).andExpect(status().isOk());
+        privacy(learner, false, true, 1L).andExpect(status().isOk());
         mockMvc.perform(get("/api/v1/library/authors/{id}/activity", learner.id()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.congKhai").value(false))

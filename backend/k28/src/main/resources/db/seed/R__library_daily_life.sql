@@ -46,7 +46,7 @@ SET @daily_catalog = '[
     {"tu":"fry","loai":"verb","ipa":"/fraɪ/","nghia":"chiên; rán","viDu":"Fry the eggs in a little oil.","dich":"Chiên trứng với một chút dầu."},
     {"tu":"salty","loai":"adjective","ipa":"/ˈsɔlti/","nghia":"mặn","viDu":"The soup is a little salty.","dich":"Món canh hơi mặn."},
     {"tu":"spicy","loai":"adjective","ipa":"/ˈspaɪsi/","nghia":"cay","viDu":"Do you like spicy food?","dich":"Bạn có thích đồ ăn cay không?"},
-    {"tu":"set the table","loai":"phrase","ipa":"/ˌsɛt ðə ˈteɪbəl/","nghia":"dọn bàn ăn","viDu":"Please set the table for four people.","dich":"Làm ơn dọn bàn cho bốn người."}
+    {"tu":"set the table","loai":"phrase","ipa":"/ˌsɛt ðə ˈteɪbəl/","nghia":"bày bàn ăn","viDu":"Please set the table for four people.","dich":"Làm ơn bày bàn ăn cho bốn người."}
   ]},
   {"ten":"Đời sống — Đi lại trong thành phố","chuDe":"Giao thông & đi lại","mucTieu":"GIAO_TIEP","trinhDo":"CO_BAN",
    "moTa":"Đi xe buýt, gọi xe, hỏi đường và xử lý khi tắc đường trong thành phố.","the":[

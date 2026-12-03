@@ -2,12 +2,14 @@ package com.do_an_tot_nghiep.k28.content.entity;
 
 import com.do_an_tot_nghiep.k28.common.entity.BaseEntity;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Version;
 import java.time.Instant;
+import java.util.List;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -48,6 +50,10 @@ public class TheTuVung extends BaseEntity {
 
     @Column(length = 500)
     private String nguon;
+
+    @Column(columnDefinition = "text")
+    @Convert(converter = ViDuThemConverter.class)
+    private List<ViDuThem> viDuThem = List.of();
 
     private Instant xoaAt;
 
@@ -98,6 +104,10 @@ public class TheTuVung extends BaseEntity {
         this.nguon = nguon;
     }
 
+    public void updateExamples(List<ViDuThem> viDuThem) {
+        this.viDuThem = viDuThem == null ? List.of() : List.copyOf(viDuThem);
+    }
+
     public void hideByModeration() {
         this.anKiemDuyet = true;
     }
@@ -109,7 +119,7 @@ public class TheTuVung extends BaseEntity {
     }
 
     public static TheTuVung createCopy(Long deckId, TheTuVung source) {
-        return create(
+        TheTuVung copy = create(
                 deckId,
                 source.getTu(),
                 source.getTuLoai(),
@@ -120,5 +130,7 @@ public class TheTuVung extends BaseEntity {
                 source.getDoKho(),
                 source.getNguon()
         );
+        copy.updateExamples(source.getViDuThem());
+        return copy;
     }
 }

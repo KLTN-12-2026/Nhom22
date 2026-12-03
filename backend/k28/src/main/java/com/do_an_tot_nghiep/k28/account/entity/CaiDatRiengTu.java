@@ -29,7 +29,7 @@ public class CaiDatRiengTu extends BaseEntity {
     public static CaiDatRiengTu defaultFor(Long nguoiDungId) {
         CaiDatRiengTu settings = new CaiDatRiengTu();
         settings.nguoiDungId = nguoiDungId;
-        settings.congKhaiHoatDong = true;
+        settings.congKhaiHoatDong = false;
         settings.thamGiaXepHang = true;
         return settings;
     }

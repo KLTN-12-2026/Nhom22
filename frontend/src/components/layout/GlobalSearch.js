@@ -86,7 +86,10 @@ export function GlobalSearch({ pages = [], className = '', placeholder = 'Tra tá
     return () => clearTimeout(timer);
   }, [value]);
 
-  useEffect(() => { setOpen(false); setExpanded(false); }, [pathname]);
+  const [shownPath, setShownPath] = useState(pathname);
+  if (shownPath !== pathname) { setShownPath(pathname); setOpen(false); setExpanded(false); }
+  const [shownTerm, setShownTerm] = useState(term);
+  if (shownTerm !== term) { setShownTerm(term); setActive(-1); }
 
   useEffect(() => {
     const onKey = (event) => {
@@ -128,8 +131,6 @@ export function GlobalSearch({ pages = [], className = '', placeholder = 'Tra tá
   const flat = useMemo(() => groups.flatMap(group => group.items), [groups]);
   const typed = value.trim();
   const settled = typed === term;
-
-  useEffect(() => { setActive(-1); }, [term]);
 
   const close = () => { setOpen(false); setExpanded(false); inputRef.current?.blur(); };
 

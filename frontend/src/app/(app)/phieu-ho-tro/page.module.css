@@ -95,3 +95,7 @@
   .dialogActions > button { flex: 1 1 auto; }
   .pagination { justify-content: center; }
 }
+
+@media (max-width: 480px) {
+  .headingActions.headingActions > * { flex: 1 0 auto; max-width: 100%; justify-content: center; white-space: nowrap; }
+}

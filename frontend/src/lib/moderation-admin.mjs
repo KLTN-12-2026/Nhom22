@@ -7,7 +7,7 @@ export const REPORT_STATES = {
 };
 export const SNAPSHOT_LABELS = {
   moTa: 'Mô tả', boMau: 'Bộ mẫu', tu: 'Từ', tuLoai: 'Từ loại', nghiaVi: 'Nghĩa tiếng Việt', phienAm: 'Phiên âm',
-  viDuEn: 'Ví dụ tiếng Anh', dichVi: 'Dịch ví dụ', loai: 'Loại AI', inputRef: 'Đầu vào', nhaCungCap: 'Nhà cung cấp',
+  viDuEn: 'Ví dụ tiếng Anh', dichVi: 'Dịch ví dụ', viDuThem: 'Ví dụ thêm', loai: 'Loại AI', inputRef: 'Đầu vào', nhaCungCap: 'Nhà cung cấp',
   model: 'Model', phienBanPrompt: 'Phiên bản prompt', ketQua: 'Kết quả', banNhap: 'Thẻ nháp', ten: 'Tên',
   giaiThich: 'Giải thích', doanLienQuan: 'Đoạn liên quan', meoNho: 'Mẹo nhớ', cauGoc: 'Câu gốc', cauSua: 'Câu sửa',
   nhanXet: 'Nhận xét', dungTuMucTieu: 'Đã dùng từ mục tiêu', cachDungTu: 'Cách dùng từ', loi: 'Lỗi',
@@ -34,7 +34,7 @@ export function resolutionPayload(quyetDinh, reason) {
 export function snapshotEntries(snapshot = {}) {
   return Object.entries(snapshot || {})
     .filter(([key, value]) => !['ten', 'chuSoHuuId', 'boTheId', 'anhDaiDienId'].includes(key) && value != null)
-    .map(([key, value]) => (key === 'thamGiaAt' ? [key, new Date(value).toLocaleDateString('vi-VN')] : [key, value]));
+    .map(([key, value]) => (key === 'thamGiaAt' ? [key, new Date(value).toLocaleDateString('vi-VN')] : [key, key === 'viDuThem' ? value.map(item => item.viDuEn).join(' · ') : value]));
 }
 
 export function reportTitle(report) {

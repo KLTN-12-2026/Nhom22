@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore } from 'react';
 import { REMINDER_STEPS, chosenSteps, emailSteps, toggleStep, browserNotifyPermission, requestBrowserNotify, showBrowserNotify, stepTime } from '@/lib/browser-notify.mjs';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
+import { PushToggle } from '@/components/notifications/PushToggle';
 import styles from './page.module.css';
 import { ErrorState, Icon } from '@/components/ui';
 
@@ -189,6 +190,7 @@ export default function NotificationsPage() {
           {permission === 'default' && (
             <button type="button" className="btn btn-secondary" onClick={askPermission}><Icon name="bell" />Bật thông báo trình duyệt</button>
           )}
+          <PushToggle />
         </fieldset>
 
         <div className="settings-foot">

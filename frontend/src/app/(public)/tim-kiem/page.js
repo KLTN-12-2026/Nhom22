@@ -30,8 +30,10 @@ function SearchContent() {
   const tab = TABS.some(item => item.id === search.get('tab')) ? search.get('tab') : 'tat-ca';
   const page = libraryPage(search.get('page'));
   const [draft, setDraft] = useState(q);
+  const [shownQuery, setShownQuery] = useState(q);
+  if (shownQuery !== q) { setShownQuery(q); setDraft(q); }
 
-  useEffect(() => { setDraft(q); if (q) saveRecent(q); }, [q]);
+  useEffect(() => { if (q) saveRecent(q); }, [q]);
 
   const navigate = (next) => {
     const params = new URLSearchParams({ q, tab, ...next });

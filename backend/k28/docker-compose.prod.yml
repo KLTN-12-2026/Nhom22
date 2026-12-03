@@ -73,6 +73,7 @@ services:
       COOKIE_SECURE: "true"
       SWAGGER_ENABLED: "false"
       BILLING_DEMO_TOOLS: "false"
+      PAYMENT_ALLOW_FAKE: ${PAYMENT_ALLOW_FAKE:-false}
       JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=75
     depends_on:
       mysql: { condition: service_healthy }

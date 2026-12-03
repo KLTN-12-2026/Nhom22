@@ -448,12 +448,33 @@ EF_moi = max(1.3, EF_cu + 0.1 - (5-q) * (0.08 + (5-q)*0.02))
 
 Phiên bản `SM2-VN-2` (chốt 03/11/2026, RS-005): ở `ON_TAP` với chuỗi thành công = 1, mức Dễ lấy mốc 6 ngày của Nhớ rồi nhân 1,3 (8 ngày). Ở `SM2-VN-1`, mức này cho `max(I+1, round(I×EF×1,3))`, ra 3 ngày khi I = 1, ngắn hơn Nhớ. Các lượt cũ trong `lich_su_on` giữ nhãn `SM2-VN-1`. Quy ước triển khai từ B2.1 (**đề xuất**, giữ nguyên ở `SM2-VN-2`): `round` là làm tròn gần nhất, đúng `.5` làm tròn lên (HALF_UP); mỗi "ngày" của khoảng ôn được quy đổi thành `now + N×24 giờ` qua một hàm duy nhất, chưa dùng ngày lịch địa phương/giờ ôn. Hai quy ước này chưa được duyệt như quy tắc cố định; đổi chúng chỉ cần sửa `SrsCalculator` và nâng phiên bản thuật toán.
 
+Phiên bản `SM2-VN-3` (03/12/2026, ôn sớm): thẻ `ON_TAP` được chấm khi còn hơn 12 giờ mới đến `han_on_at` (ví dụ học riêng một bộ) là ôn sớm. Khó/Nhớ/Dễ giữ nguyên EF, khoảng ôn, chuỗi thành công và hạn; lượt ôn vẫn ghi `lich_su_on` và vẫn tính lượt hợp lệ. Quên vẫn chuyển `HOC_LAI` như bảng trên. Còn từ 12 giờ trở xuống thì tính như đến hạn. Trước đó, chấm Nhớ liên tiếp trong một buổi làm khoảng ôn tăng tới 238 ngày.
+
+Phiên bản `SM2-VN-4` (03/12/2026, khoảng cách bước ngắn): thẻ `DANG_HOC`/`HOC_LAI` được chấm Khó/Nhớ/Dễ khi còn hơn 8 phút mới đến hạn (tức là gặp lại chưa tới 2 phút sau bước 10 phút) thì giữ nguyên trạng thái và hạn, `laiTrongPhien=false`, thẻ chờ phiên sau. Quên vẫn tính như thường. `duKien` của bước ngắn tính tại thời điểm đến hạn.
+
+Bằng chứng từ câu trả lời (03/12/2026): (1) `POST /learning/sessions/{id}/reviews` nhận thêm `cauTraLoi` tùy chọn; ở chiều `VI_EN`, có `cauTraLoi` mà gõ sai thì chỉ nhận `QUEN`, lệch một ký tự nhận thêm `KHO`, mức khác trả 400 `danhGia`. (2) Nộp bài luyện có câu trả lời sai (không tính câu bỏ trống): thẻ `ON_TAP` còn hơn một ngày mới đến hạn được kéo về `now + 24 giờ`, khoảng ôn còn một nửa (tối thiểu 1), EF và chuỗi giữ nguyên; `CHON_NGHIA`, `GHEP_TU` tác động chiều `EN_VI`, các dạng khác tác động `VI_EN`. Không ghi `lich_su_on`. (3) `hangDoi[].duKien` và `duKien` trong kết quả chấm là số giây tới hạn mới của từng mức.
+
+Phiên bản `SM2-VN-5` (03/12/2026, đã chốt; thay quy tắc 8 phút của `SM2-VN-4` và phần phạt, `cauTraLoi` ở đoạn trên):
+
+- Bước `DANG_HOC`/`HOC_LAI` chấm Khó/Nhớ/Dễ khi còn hơn 9 phút mới đến hạn (cách lượt trước dưới 1 phút sau bước 10 phút) thì giữ nguyên.
+- Thẻ còn ở bước học được xếp lại cuối hàng đợi khi phiên còn giờ, kể cả khi hạn nằm sau giờ kết thúc; lượt bị giữ nguyên chỉ xếp lại khi còn thẻ khác đang chờ.
+- Ở `VI_EN`, mức khác `QUEN` bắt buộc có `cauTraLoi` (thiếu: 400 `cauTraLoi`). Lệch một ký tự chỉ tính khi từ dài từ 5 ký tự và đúng chữ đầu. `tuNhanDung=true` cho phép tự nhận từ đồng nghĩa, tối đa `KHO`.
+- Trả lời sai bài luyện: thẻ `ON_TAP` có hạn xa hơn 24 giờ hoặc khoảng ôn lớn hơn 1 được đặt hạn `min(hạn cũ, now + 24 giờ)`, khoảng ôn 1, chuỗi thành công 2 (lần Nhớ kế tiếp khoảng 3 ngày), EF giữ nguyên; mỗi lần ghi một dòng `keo_lich_on` (V63).
+- CSV thẻ thêm bốn cột tùy chọn `viDu2En`, `viDu2Dich`, `viDu3En`, `viDu3Dich`.
+
+Phiên bản `SM2-VN-6` (03/12/2026, sau đánh giá toàn diện; thay các quy tắc tương ứng của `SM2-VN-5`):
+
+- Bước `DANG_HOC`/`HOC_LAI` chấm Khó/Nhớ/Dễ khi còn hơn 9 phút mới đến hạn bị từ chối 422 `BUSINESS_RULE`: không ghi `lich_su_on`, không tính lượt, thẻ giữ trong hàng đợi. Giao diện chờ đến lúc được chấm.
+- `tuNhanDung=true` với từ gõ không khớp: tối đa `KHO`; ở `ON_TAP` đến hạn thì giữ nguyên khoảng ôn, EF, chuỗi (hạn mới = `now + khoảng ôn`). `lich_su_on` lưu `cau_tra_loi`, `tu_nhan_dung` (V64).
+- Trả lời sai bài luyện: thẻ `ON_TAP` (hạn xa hơn 24 giờ hoặc khoảng ôn lớn hơn 1) được đặt hạn `min(hạn cũ, now + 24 giờ)`, khoảng ôn `max(1, round(I×0,25))`, chuỗi 2, mỗi thẻ mỗi chiều tối đa một lần trong 24 giờ.
+- Hồ sơ tác giả công khai chỉ mở khi người đó có bộ công khai (chủ tài khoản luôn xem được của mình); hoạt động học công khai mặc định tắt (V65).
+
 **Ví dụ:** thẻ mới chọn Nhớ → 10 phút; tại bước 1 chọn Nhớ → 1 ngày; lần ôn kế tiếp chọn Nhớ → 6 ngày; sau đó chọn Nhớ với EF=2,5 → 15 ngày. Chiều Việt–Anh không thay đổi nếu chỉ học chiều Anh–Việt.
 
 ### 7.3. Quy tắc hàng đợi và thời gian
 
 - Lưu thời điểm dưới dạng UTC; quy đổi hiển thị/mục tiêu theo múi giờ IANA của User, ví dụ `Asia/Ho_Chi_Minh`.
-- Bước phút tính từ thời điểm máy chủ nhận kết quả; bước ngày hiện tính `now + N×24 giờ` (phiên bản thuật toán `SM2-VN-2`, xem §7.2), không trộn với bước phút. Ngày lịch theo múi giờ của phiên và giờ ôn là phương án chờ duyệt; chỉ áp dụng khi nhóm chốt, khi đó nâng phiên bản lên `SM2-VN-3` và thêm nơi lưu giờ ôn.
+- Bước phút tính từ thời điểm máy chủ nhận kết quả; bước ngày hiện tính `now + N×24 giờ` (phiên bản thuật toán `SM2-VN-6`, xem §7.2), không trộn với bước phút. Ngày lịch theo múi giờ của phiên và giờ ôn là phương án chờ duyệt; chỉ áp dụng khi nhóm chốt, khi đó nâng phiên bản thuật toán và thêm nơi lưu giờ ôn.
 - Giới hạn từ mới tính theo thẻ vật lý lần đầu học trong ngày, không tính hai lần vì học cả hai chiều; hai chiều vẫn có tiến độ riêng.
 - Thẻ đến hạn không bị mất chỉ vì hết hạn mức từ mới.
 - Khối lượng phiên dựa trên quỹ thời gian và thời gian trung bình của các lượt gần đây; chưa có dữ liệu thì dùng giá trị mặc định và ghi là ước tính.
@@ -679,7 +700,7 @@ Mỗi module có lớp API, nghiệp vụ và truy cập dữ liệu. Không đ�
 | `ho_so_hoc_tap` | trình độ tự đánh giá, mục tiêu, phút/ngày, từ mới/ngày, cờ hoàn tất khởi đầu; giờ nhắc lưu ở cai_dat_thong_bao |
 | `chu_de`, `nhan` | Danh mục chủ đề và nhãn |
 | `bo_the` | chu_so_huu_id, chu_de_id, ten, mo_ta, trinh_do, muc_tieu nullable, bo_mau, quyen_truy_cap, trang_thai_kiem_duyet, bo_nguon_id, xoa_at, version; muc_tieu/bo_mau theo V5 hiện có |
-| `the_tu_vung` | bo_the_id, tu, tu_loai, nghia_vi, phien_am, vi_du_en, dich_vi, do_kho, nguon, an_kiem_duyet (V25, B3.8: ẩn khỏi thư viện/bản sao mới, chủ vẫn thấy), version |
+| `the_tu_vung` | bo_the_id, tu, tu_loai, nghia_vi, phien_am, vi_du_en, dich_vi, vi_du_them (V61: JSON tối đa 2 phần tử `{viDuEn, dichVi}`), do_kho, nguon, an_kiem_duyet (V25, B3.8: ẩn khỏi thư viện/bản sao mới, chủ vẫn thấy), version |
 | `the_nhan` | Gắn nhiều nhãn cho thẻ |
 | `tep_tin` | chu_so_huu_id (V19 B3.4a: nullable; `NULL` = tệp hệ thống TTS, người dùng không đọc/xóa được qua `/files/{id}` và không tính vào dung lượng của ai), object_key unique, mime_type (V18: `VARCHAR(100)` để chứa MIME `.docx`), kich_thuoc, checksum, loai (`ANH`/`AM_THANH`/`TAI_LIEU`; `TAI_LIEU` thêm ở V18 cho X-01, chỉ `.docx` ≤ 1 MB), trang_thai_xoa, hoan_tat_at, xoa_at, da_xoa_object_at (tombstone cho job dọn S3 và retry) |
 | `yeu_cau_luu_the_ai` | V18 B3.2: nguoi_dung_id, idempotency_key ascii_bin, yeu_cau_ai_id, bo_the_id nullable (bộ đích, có khi hoàn tất; bộ mới tạo trong cùng giao dịch), request_hash SHA-256, response_json, hoan_tat_at; unique (người dùng, key); kết quả cùng null hoặc cùng hoàn tất |
@@ -715,6 +736,7 @@ Mỗi module có lớp API, nghiệp vụ và truy cập dữ liệu. Không đ�
 | `thu_thach`, `tien_do_thu_thach` | ma, loai_dieu_kien (`LUOT_ON`), chu_ky (`TUAN`), muc_tieu; tiến độ theo tuan_bat_dau (thứ Hai), gia_tri, hoan_thanh_at, version; unique người/thử thách/tuần (V16, 1 thử thách seed) |
 | `so_diem_thuong` | nguoi_dung_id, loai_su_kien (`ON_THE`/`BAI_LUYEN`), su_kien_id VARCHAR(64) (`tienDoId:ngày` cho lượt ôn, `lanLamBaiId` cho bài luyện), diem_goc, so_diem (sau trần), ngay_dia_phuong; unique (nguoi_dung_id, loai_su_kien, su_kien_id). `su_dung_hoc_ngay.diem` là tổng điểm của ngày, dùng để áp trần và tái tạo được từ sổ (V16) |
 | `thong_bao` | nguoi_dung_id, loai (`NHAC_HOC`, `GOI_SAP_HET_HAN`, `GOI_DA_HET_HAN`), ngay_dia_phuong, tieu_de, noi_dung, lien_ket, hien_thi (false khi User tắt kênh trong ứng dụng, dòng vẫn giữ để chống trùng), gui_email, da_doc_at (V17, B3.7); unique `(nguoi_dung_id, loai, ngay_dia_phuong)` để mỗi loại tối đa một lần/ngày |
+| `dang_ky_day` | V62: nguoi_dung_id, endpoint (≤1000), endpoint_hash unique (SHA-256). Đăng ký Web Push theo thiết bị; xóa khi máy chủ đẩy trả 404/410, khi đăng xuất hoặc xóa tài khoản |
 | `cai_dat_thong_bao` | nguoi_dung_id, nhan_trong_ung_dung, nhan_email, nhac_hoc, gio_nhac nullable, moc_nhac (chuỗi phút, mặc định `-60,-30,-10,0,10,60`, V58), version (V1) |
 | `bao_cao_noi_dung` | V25 (B3.8): nguoi_bao_cao_id, loai_doi_tuong (`BO_THE`/`THE_TU_VUNG`/`YEU_CAU_AI`), doi_tuong_id, ly_do (`SAI_NOI_DUNG`/`KHONG_PHU_HOP`/`KHAC`), mo_ta (10–500), noi_dung_json (bản chụp nội dung lúc báo cáo), trang_thai (`CHO_XU_LY`/`DA_GIU`/`DA_AN`), nguoi_xu_ly_id, ly_do_xu_ly, xu_ly_at; unique một báo cáo đang chờ cho mỗi (người, loại, đối tượng) qua cột sinh `khoa_cho_xu_ly`. Ẩn thẻ/đầu ra AI dùng cờ `an_kiem_duyet` trên `the_tu_vung`, `yeu_cau_ai` |
 | `phieu_ho_tro`, `phan_hoi_phieu_ho_tro` | V46 (B3.25): nguoi_dung_id, tieu_de (≤150), mo_ta (≤5000), loai_van_de (`KY_THUAT`/`HOC_VU`/`THANH_TOAN`/`KHAC`), do_uu_tien (`THAP`/`TRUNG_BINH`/`CAO`/`NGHIEM_TRONG`), trang_thai (`DANG_MO`/`DA_GIAI_QUYET`), version; index (nguoi_dung_id, created_at), (trang_thai, created_at). Phản hồi: phieu_id (xóa theo phiếu), nguoi_xu_ly_id, noi_dung (≤2000, có thể rỗng khi chỉ đổi trạng thái/ưu tiên), hanh_dong (≤200). V48 thêm loại `thong_bao` `PHAN_HOI_HO_TRO` |

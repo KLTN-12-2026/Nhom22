@@ -139,3 +139,14 @@
   :global(:root:not([data-theme="light"])) .tag,
   :global(:root:not([data-theme="light"])) .ticket { background: color-mix(in srgb, var(--plan-ink) 22%, var(--sheet)); }
 }
+
+:global(:root[data-theme="dark"]) .target { background: color-mix(in srgb, var(--plan-ink) 16%, var(--sheet)); }
+:global(:root[data-theme="dark"]) .target .sideHead { color: var(--ink-2); }
+.lockedAction .tag { color: color-mix(in srgb, var(--plan-ink) 85%, #000000); }
+:global(:root[data-theme="dark"]) .lockedAction .tag { color: color-mix(in srgb, var(--plan-ink) 50%, #ffffff); }
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme="light"])) .target { background: color-mix(in srgb, var(--plan-ink) 16%, var(--sheet)); }
+  :global(:root:not([data-theme="light"])) .target .sideHead { color: var(--ink-2); }
+  :global(:root:not([data-theme="light"])) .lockedAction .tag { color: color-mix(in srgb, var(--plan-ink) 50%, #ffffff); }
+}
+@media (max-width: 767px) { .more { min-height: 44px; } }

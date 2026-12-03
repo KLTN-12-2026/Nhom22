@@ -85,6 +85,14 @@ export function applyServerErrors(setError, errors) {
   fields.forEach(({ field, message }) => setError(field, { type: 'server', message }));
 }
 export async function logout(queryClient) {
+  try {
+    const { currentSubscription } = await import('@/lib/web-push.mjs');
+    const subscription = await currentSubscription();
+    if (subscription) {
+      await apiFetch('/api/v1/me/push-subscription/remove', { method: 'POST', body: JSON.stringify({ endpoint: subscription.endpoint }), timeoutMs: 5000 });
+      await subscription.unsubscribe();
+    }
+  } catch {}
   await apiFetch('/api/v1/auth/logout', { method: 'POST' });
   queryClient.clear();
   window.location.assign('/dang-nhap?loggedOut=1');

@@ -116,6 +116,7 @@ public class LibrarySearchRepository {
                                COUNT(b.id) AS so_bo_the,
                                COALESCE(SUM(%s), 0) AS so_the
                         %s
+                          AND b.id IS NOT NULL
                           AND u.ten_hien_thi LIKE :pattern ESCAPE '!'
                         GROUP BY u.id, u.ten_hien_thi
                         ORDER BY CASE WHEN u.ten_hien_thi LIKE :prefix ESCAPE '!' THEN 0 ELSE 1 END,
@@ -131,6 +132,7 @@ public class LibrarySearchRepository {
         Long total = jdbc.queryForObject("""
                         SELECT COUNT(DISTINCT u.id)
                         %s
+                          AND b.id IS NOT NULL
                           AND u.ten_hien_thi LIKE :pattern ESCAPE '!'
                         """.formatted(AUTHORS),
                 params(escaped, 0, 0),

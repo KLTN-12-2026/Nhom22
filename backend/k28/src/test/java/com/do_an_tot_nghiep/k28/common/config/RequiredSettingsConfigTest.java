@@ -9,6 +9,18 @@ import org.springframework.mock.env.MockEnvironment;
 class RequiredSettingsConfigTest {
 
     @Test
+    void productionRefusesTheFakePaymentGatewayUnlessAllowed() {
+        var environment = new org.springframework.mock.env.MockEnvironment()
+                .withProperty("app.billing.provider", "fake");
+        environment.setActiveProfiles("prod");
+        assertThatThrownBy(() -> RequiredSettingsConfig.checkProductionPayment(environment))
+                .isInstanceOf(IllegalStateException.class);
+        environment.setProperty("app.billing.allow-fake", "true");
+        assertThatCode(() -> RequiredSettingsConfig.checkProductionPayment(environment)).doesNotThrowAnyException();
+    }
+
+
+    @Test
     void acceptsEverySettingWhenPresent() {
         assertThatCode(() -> RequiredSettingsConfig.check(complete())).doesNotThrowAnyException();
     }

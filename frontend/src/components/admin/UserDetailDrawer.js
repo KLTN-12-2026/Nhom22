@@ -96,7 +96,7 @@ function Learning({ detail }) {
       <p className="adm-hint">Ít <span className="adm-heat-key" data-level="1" /><span className="adm-heat-key" data-level="2" /><span className="adm-heat-key" data-level="3" /><span className="adm-heat-key" data-level="4" /> nhiều · tỉ lệ nhớ {h.tyLeNho == null ? '—' : `${h.tyLeNho}%`}</p>
       <h3 className="adm-section-title">Bộ thẻ cập nhật gần đây</h3>
       {detail.boThe.length ? (
-        <div className="adm-table-wrap">
+        <div role="region" aria-label="Bảng dữ liệu, cuộn ngang để xem đủ" tabIndex={0} className="adm-table-wrap">
           <table className="adm-table">
             <thead><tr><th>Tên bộ</th><th>Quyền</th><th className="adm-num">Thẻ</th><th>Cập nhật</th></tr></thead>
             <tbody>
@@ -133,7 +133,7 @@ function Billing({ detail }) {
       </div>
       <h3 className="adm-section-title">Giao dịch gần đây</h3>
       {t.ganDay.length ? (
-        <div className="adm-table-wrap">
+        <div role="region" aria-label="Bảng dữ liệu, cuộn ngang để xem đủ" tabIndex={0} className="adm-table-wrap">
           <table className="adm-table">
             <thead><tr><th>Mã đơn</th><th>Gói</th><th className="adm-num">Số tiền</th><th>Trạng thái</th><th>Tạo lúc</th></tr></thead>
             <tbody>
@@ -152,7 +152,7 @@ function Billing({ detail }) {
       ) : <p className="adm-muted">Chưa có giao dịch nào.</p>}
       <h3 className="adm-section-title">Lịch sử gói</h3>
       {detail.lichSuGoi.length ? (
-        <div className="adm-table-wrap">
+        <div role="region" aria-label="Bảng dữ liệu, cuộn ngang để xem đủ" tabIndex={0} className="adm-table-wrap">
           <table className="adm-table">
             <thead><tr><th>Gói</th><th>Trạng thái</th><th>Bắt đầu</th><th>Hết hạn</th></tr></thead>
             <tbody>

@@ -54,6 +54,10 @@ Không có mã lỗi mới.
 
 **Sửa lỗi 03/11/2026 (lô 3 rà soát; không đổi tên field, không thêm mã lỗi):**
 - SRS `SM2-VN-2`: ở `ON_TAP`, chuỗi thành công = 1, mức Dễ cho 8 ngày (trước đây có thể chỉ 3 ngày, ngắn hơn Nhớ 6 ngày).
+- SRS `SM2-VN-3` (03/12/2026): ôn sớm thẻ `ON_TAP` còn hơn 12 giờ mới đến hạn mà chấm Khó/Nhớ/Dễ thì `tienDo` bằng `truoc` (cùng `hanOnAt`, `version`); hợp đồng không đổi. FE hiện "Ôn sớm, giữ lịch cũ".
+- **03/12/2026, trường mới (không đổi trường cũ):** `POST .../reviews` nhận `cauTraLoi` (tùy chọn, tối đa 255); `VI_EN` gõ sai mà chọn mức không được phép → 400 `VALIDATION_FAILED` field `danhGia`. `hangDoi[].duKien` và `duKien` của response review: `{QUEN,KHO,NHO,DE}` = số giây tới hạn. Nộp bài luyện có câu sai thì thẻ tương ứng được kéo hạn về ngày mai (`tienDo.version` tăng, phiên đang mở có thể gặp 409 `VERSION_CONFLICT`).
+- **03/12/2026, đợt 2:** SRS `SM2-VN-4`: bước ngắn chấm Khó/Nhớ/Dễ khi còn hơn 8 phút mới đến hạn thì `tienDo` bằng `truoc`, `laiTrongPhien=false`. `GET /learning/today` thêm `chieuGoiY` (`EN_VI`/`VI_EN`, chiều có nhiều thẻ đến hạn hơn). Thẻ thêm `viDuThem: [{viDuEn, dichVi}]` (tối đa 2; PATCH không gửi = giữ, `[]` = xóa) ở `CardResponse`, `LibraryCardResponse`, `hangDoi[].the`. `GET/PUT /me/push-subscription`, `POST /me/push-subscription/remove` (body `{endpoint}`); thiếu khóa VAPID thì `batDay=false`, PUT trả 422.
+- **03/12/2026, đợt 3 (`SM2-VN-5`):** `POST .../reviews`: `VI_EN` mức khác `QUEN` thiếu `cauTraLoi` → 400 field `cauTraLoi`; thêm `tuNhanDung` (boolean, tùy chọn, chỉ mở `KHO`). Thẻ bước học trả `laiTrongPhien=true` khi phiên còn giờ. Bài luyện sai đặt khoảng ôn 1 ngày, chuỗi 2. CSV thêm `viDu2En`…`viDu3Dich`; `/me/data-export` thêm `vi_du_them`, `keoLichOn`. Migration V63. Test: xem roadmap.
 - Mọi thời điểm trả về (`hanOnAt`, `ketThucAt`, `createdAt`…) có độ chính xác mili giây, nên response review khớp với `GET /learning/sessions/{id}`.
 - Hai tab ghi đồng thời trên hai thẻ khác nhau không còn trả 500; cùng một thẻ thì một bên nhận 409 `VERSION_CONFLICT`.
 - `phienDangDo.soChuaTraLoi` chỉ đếm thẻ còn trả lời được (bỏ thẻ/bộ đã xóa, thẻ tạm ngưng). Bằng 0 thì hiện "Xem tổng kết".
@@ -307,7 +311,7 @@ Response cùng dạng mục 5.2 (200), kể cả `cheDo`. `hangDoi` đọc từ 
 | 409 | `CONFLICT` | Phiên đã `KET_THUC`; hoặc `clientEventId` đã dùng cho lượt khác | Phiên đã kết thúc: về `/hoc`. Mã sự kiện trùng: sinh `clientEventId` mới |
 | 422 | `BUSINESS_RULE` | Thẻ không thuộc hàng đợi / đã trả lời; thẻ đã xóa hoặc tạm ngưng; hết suất từ mới hôm nay | Bỏ qua thẻ (hiện thông báo của BE), chuyển thẻ tiếp theo |
 
-**Tác dụng phụ:** tạo hoặc cập nhật `tien_do_the` (chiều của phiên), ghi `lich_su_on` (trước/sau, `SM2-VN-2`; lượt cũ `SM2-VN-1`), cộng `su_dung_hoc_ngay.so_luot_hop_le` (và `so_the_moi` nếu là thẻ mới thật, chỉ một lần cho cả hai chiều), cập nhật `phien_hoc_the`. Ngày địa phương tính theo `muiGio` của phiên. Retry cùng `clientEventId` trả 200 với kết quả đã lưu, không cộng lượt.
+**Tác dụng phụ:** tạo hoặc cập nhật `tien_do_the` (chiều của phiên), ghi `lich_su_on` (trước/sau, `SM2-VN-4`; lượt cũ `SM2-VN-2`, `SM2-VN-1`), cộng `su_dung_hoc_ngay.so_luot_hop_le` (và `so_the_moi` nếu là thẻ mới thật, chỉ một lần cho cả hai chiều), cập nhật `phien_hoc_the`. Ngày địa phương tính theo `muiGio` của phiên. Retry cùng `clientEventId` trả 200 với kết quả đã lưu, không cộng lượt.
 
 ### 5.5 B2.5 — kết thúc phiên, lịch sử, tiến độ theo bộ, tạm ngưng/đặt lại
 
@@ -948,3 +952,14 @@ Lỗi phát hiện và đã sửa (FE-18): "Xóa bộ" ở UI49 gửi `DELETE /a
 ## 11. Báo lỗi cho BE
 
 Gửi đường dẫn API + body + `requestId`; BE tra log theo `requestId`.
+
+## Bàn giao 03/12/2026: SM2-VN-6 và quyền riêng tư
+
+| Hợp đồng | Thay đổi | FE đã làm |
+|---|---|---|
+| `POST /learning/sessions/{id}/reviews` | Bước ngắn chấm quá sớm trả 422 `BUSINESS_RULE`, không ghi gì | `study-queue.mjs` chờ đến giờ, màn nghỉ có đếm ngược |
+| `tuNhanDung` | Không giãn khoảng ôn; câu gõ được lưu và có trong tệp xuất | Sửa lời nhắc, nhãn nút Khó |
+| `GET /library/authors/{id}`, `/activity` | 404 khi người đó không có bộ công khai (trừ chính chủ); `congKhaiHoatDong` mặc định `false` | Không đổi trang |
+| `GET /library/search`, `/search/authors` | Chỉ trả tác giả có bộ công khai | Không đổi |
+| `POST /billing/quotes` | Thêm `moPhong` | Ghi nhãn mô phỏng ở gói, lịch sử, kết quả |
+| `POST /learning/sessions/{id}/finish` | `soChuaTraLoi` chỉ đếm thẻ chưa chấm lần nào trong phiên (thẻ đã chấm rồi xếp lại không tính) | Đổi chữ ở tổng kết |

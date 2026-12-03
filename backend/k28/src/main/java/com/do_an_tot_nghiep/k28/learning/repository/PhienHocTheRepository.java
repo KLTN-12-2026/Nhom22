@@ -4,6 +4,7 @@ import com.do_an_tot_nghiep.k28.learning.entity.PhienHocThe;
 import com.do_an_tot_nghiep.k28.learning.entity.enums.ChieuHoc;
 import com.do_an_tot_nghiep.k28.learning.entity.enums.TrangThaiPhienHocThe;
 import com.do_an_tot_nghiep.k28.learning.entity.enums.TrangThaiTienDo;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -22,6 +23,8 @@ public interface PhienHocTheRepository extends JpaRepository<PhienHocThe, Long> 
     int maxThuTu(@Param("phienId") Long phienId);
 
     long countByPhienIdAndTrangThai(Long phienId, TrangThaiPhienHocThe trangThai);
+
+    long countByPhienIdAndTrangThaiAndTheIdIn(Long phienId, TrangThaiPhienHocThe trangThai, Collection<Long> theIds);
 
     @Query("""
             select count(q)

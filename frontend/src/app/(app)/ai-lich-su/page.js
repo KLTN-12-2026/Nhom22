@@ -25,9 +25,9 @@ export default function AiHistoryPage() {
   return (
     <AiShell title="Lịch sử AI và hạn mức" description="Mọi yêu cầu AI của bạn và số lượt còn lại hôm nay." wide>
       <RemoteState queries={[quota]}>
-        <div className="d3-metrics">
+        <div className={styles.metrics}>
           {quota.data?.hanMuc.map(h => (
-            <div className="d3-metric" key={h.loai}>
+            <div className={styles.metric} key={h.loai}>
               <strong>{h.conLai}/{h.gioiHan}</strong>
               <span>{FEATURES[h.loai]?.label || h.loai} · đã dùng {h.soDung}{h.soGiu ? `, đang giữ ${h.soGiu}` : ''}</span>
             </div>

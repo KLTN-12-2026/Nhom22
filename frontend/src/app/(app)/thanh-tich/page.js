@@ -58,7 +58,7 @@ export default function AchievementsPage() {
         <div className="form-head">
           <div className="form-code"><span>Học và mở rộng</span><span>Điểm · Huy hiệu · Thử thách</span></div>
           <h1 id="page-title">Thành tích của bạn</h1>
-          <p>Điểm và điều kiện được máy chủ xác nhận từ việc học. Mỗi huy hiệu mở khóa một lần, không mất đi.</p>
+          <p>Điểm và điều kiện tính từ việc học thật của bạn. Mỗi huy hiệu mở khóa một lần, không mất đi.</p>
         </div>
 
         {failed && <ErrorState title="Chưa tải được thành tích" description={failed.error.message} onRetry={() => queries.forEach(q => q.refetch())} />}
@@ -92,7 +92,7 @@ export default function AchievementsPage() {
             <div className={styles.withMeter}>
               <dt>Điểm hôm nay<small>tối đa {h?.diemToiDaNgay ?? 0} điểm mỗi ngày</small></dt>
               <dd><span className="tally-n">{h?.diemHomNay ?? 0}</span>/{h?.diemToiDaNgay ?? 0}</dd>
-              <Meter value={h?.diemHomNay || 0} max={h?.diemToiDaNgay || 0} label="Điểm hôm nay" />
+              <dd className={styles.meterRow}><Meter value={h?.diemHomNay || 0} max={h?.diemToiDaNgay || 0} label="Điểm hôm nay" /></dd>
             </div>
             <div>
               <dt>Chuỗi ngày hợp lệ<small>mỗi tuần được nghỉ 1 ngày không đứt chuỗi</small></dt>
@@ -101,7 +101,7 @@ export default function AchievementsPage() {
             <div className={styles.withMeter}>
               <dt>Thử thách tuần<small>{c ? c.ten : 'chưa có thử thách'}</small></dt>
               <dd><span className="tally-n">{c ? c.giaTri : '—'}</span>{c ? `/${c.mucTieu}` : ''}</dd>
-              {c && <Meter value={c.giaTri} max={c.mucTieu} label={c.ten} />}
+              {c && <dd className={styles.meterRow}><Meter value={c.giaTri} max={c.mucTieu} label={c.ten} /></dd>}
             </div>
           </dl>
 
@@ -148,7 +148,7 @@ export default function AchievementsPage() {
                 </div>
                 <p className={styles.challengeNum}><strong>{x.giaTri}</strong>/{x.mucTieu} lượt ôn hợp lệ · {fmtDay(x.tuanBatDau)} – {fmtDay(x.tuanKetThuc)}</p>
                 <Meter value={x.giaTri} max={x.mucTieu} label={x.ten} />
-                <p className="small muted">{x.moTa}. Điểm và điều kiện do máy chủ xác nhận.</p>
+                <p className="small muted">{x.moTa}.</p>
                 {!x.hoanThanhAt && <Link className="btn btn-accent" href="/hoc">Bắt đầu học</Link>}
               </article>
             )) : <p className="notice">Tuần này chưa có thử thách.</p>}

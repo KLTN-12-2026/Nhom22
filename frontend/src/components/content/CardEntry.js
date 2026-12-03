@@ -33,6 +33,12 @@ export function CardEntry({ card, number, deckId, publicDeck = false, showImages
             {card.dichVi && <p className={styles.exampleVi}>{card.dichVi}</p>}
           </div>
         )}
+        {card.viDuThem?.map(item => (
+          <div className={styles.example} key={item.viDuEn}>
+            <p className={styles.exampleEn} lang="en"><span>{item.viDuEn}</span></p>
+            {item.dichVi && <p className={styles.exampleVi}>{item.dichVi}</p>}
+          </div>
+        ))}
 
         <div className={styles.meta}>
           <span className={styles.level} title={`Độ khó ${level}/5`}>

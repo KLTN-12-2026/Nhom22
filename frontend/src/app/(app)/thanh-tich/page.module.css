@@ -9,7 +9,8 @@
 .collect strong { font-family: var(--font-form); font-stretch: 80%; font-size: 1.25rem; color: var(--ink); }
 
 .tally > .withMeter { flex-wrap: wrap; }
-.withMeter > :global(.meter) { flex: 1 0 100%; margin-top: 4px; }
+.withMeter > .meterRow { display: block; flex: 1 0 100%; margin: 4px 0 0; }
+.meterRow > :global(.meter) { width: 100%; }
 
 .section { display: grid; gap: var(--sp-3); margin-top: var(--sp-6); }
 .section h2 { margin: 0; font-family: var(--font-form); font-stretch: var(--stretch-form); font-size: 1.125rem; font-weight: 700; }

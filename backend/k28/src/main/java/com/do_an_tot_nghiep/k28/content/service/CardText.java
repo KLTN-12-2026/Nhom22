@@ -16,6 +16,8 @@ public final class CardText {
             Pattern.UNICODE_CHARACTER_CLASS
     );
 
+    private static final Pattern INVISIBLE = Pattern.compile("[\\s\\p{Z}\\p{Cf}\\p{Cc}]*");
+
     private CardText() {
     }
 
@@ -28,7 +30,8 @@ public final class CardText {
                 value, Normalizer.Form.NFC
         ).strip();
 
-        return EDGE_WHITESPACE.matcher(normalized).replaceAll("");
+        String trimmed = EDGE_WHITESPACE.matcher(normalized).replaceAll("");
+        return INVISIBLE.matcher(trimmed).matches() ? "" : trimmed;
     }
 
     public static String term(String value) {

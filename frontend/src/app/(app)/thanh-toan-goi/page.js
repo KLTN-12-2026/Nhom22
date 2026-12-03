@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
@@ -32,8 +33,13 @@ function rowText(key, p) {
 }
 
 export default function ThanhToanGoiPage() {
+  return <Suspense fallback={<p className="page" role="status">Đang tải gói…</p>}><ThanhToanGoiContent /></Suspense>;
+}
+
+function ThanhToanGoiContent() {
   const client = useQueryClient();
-  const [selected, setSelected] = useState(null);
+  const wanted = useSearchParams().get('goi');
+  const [selected, setSelected] = useState(wanted && wanted !== 'FREE' ? wanted : null);
   const [pick, setPick] = useState(null);
   const [cycle, setCycle] = useState('NAM');
   const [code, setCode] = useState('');
@@ -52,10 +58,6 @@ export default function ThanhToanGoiPage() {
     queryFn: () => apiFetch('/api/v1/billing/quotes', { method: 'POST', body: JSON.stringify({ goiMa: selected, chuKy: cycle, maKhuyenMai: appliedCode || null }) }),
   });
 
-  useEffect(() => {
-    const wanted = new URLSearchParams(window.location.search).get('goi');
-    if (wanted && wanted !== 'FREE') setSelected(wanted);
-  }, []);
 
   const plans = [...(plansQuery.data || [])].sort((a, b) => a.giaThang - b.giaThang);
   const current = currentQuery.data;
@@ -235,10 +237,10 @@ export default function ThanhToanGoiPage() {
 
                 <h3 className={styles.sectionHeading}>Phương thức thanh toán</h3>
                 <div className={styles.vnpay}>
-                  <strong>VNPay</strong>
-                  <span>Thẻ ATM nội địa, VISA, Mastercard hoặc VNPAY-QR</span>
+                  <strong>{quote?.moPhong ? 'Cổng mô phỏng' : 'VNPay'}</strong>
+                  <span>{quote?.moPhong ? 'Thay cho VNPay trong bản chạy thử' : 'Thẻ ATM nội địa, VISA, Mastercard hoặc VNPAY-QR'}</span>
                 </div>
-                <p className={styles.planNote}>Bạn nhập thông tin thẻ hoặc quét mã trên trang của VNPay. VocabLearning không nhận và không lưu số thẻ.</p>
+                <p className={styles.planNote}>{quote?.moPhong ? 'Đây là thanh toán mô phỏng: không trừ tiền thật và không cần thẻ.' : 'Bạn nhập thông tin thẻ hoặc quét mã trên trang của VNPay. VocabLearning không nhận và không lưu số thẻ.'}</p>
               </div>
 
               <aside className={styles.summary} aria-label="Tóm tắt đơn hàng">
@@ -254,7 +256,7 @@ export default function ThanhToanGoiPage() {
                 </div>
                 <p className={styles.summaryNote}>{quote?.nangCap ? 'Nâng cấp có hiệu lực ngay sau khi thanh toán, gói cũ kết thúc và phần còn lại đã được trừ vào giá.' : 'Gói không tự gia hạn. Gia hạn cùng gói khi còn hạn sẽ cộng dồn thêm thời gian; không hoàn tiền.'}</p>
                 <button type="button" className="btn btn-primary" onClick={confirmPayment} disabled={pending || !quote}>
-                  {pending ? 'Đang chuyển sang VNPay...' : 'Thanh toán qua VNPay'}
+                  {pending ? 'Đang chuyển sang cổng thanh toán...' : quote?.moPhong ? 'Thanh toán mô phỏng' : 'Thanh toán qua VNPay'}
                 </button>
               </aside>
             </div>

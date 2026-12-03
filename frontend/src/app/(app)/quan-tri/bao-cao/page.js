@@ -1,5 +1,5 @@
 'use client';
-import { Fragment, Suspense, useRef, useState } from 'react';
+import { Fragment, Suspense, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -9,7 +9,6 @@ import { apiFetch } from '@/lib/api-client';
 import { relativeTime } from '@/lib/admin-dashboard.mjs';
 import { handledId } from '@/lib/realtime.mjs';
 import { useRealtimeEvent } from '@/hooks/useEventStream';
-import { useCooldown } from '@/hooks/useCooldown';
 import { SNAPSHOT_LABELS, snapshotEntries } from '@/lib/moderation-admin.mjs';
 import {
   REASON_MAX, REPORT_REASON, REPORT_STATUS, REPORT_TABS, TARGET_TYPE, contentLink, listReports, reasonError,

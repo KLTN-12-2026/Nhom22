@@ -57,7 +57,7 @@ public class CardDraftService {
         Long tepId = request.tepId() == null ? null : Long.valueOf(request.tepId());
         if ((doanVan == null) == (tepId == null)) {
             throw new ApiException(ErrorCode.VALIDATION_FAILED, "doanVan",
-                    "Gửi đoạn văn hoặc tệp Word, không gửi cả hai");
+                    doanVan == null ? "Nhập đoạn văn hoặc chọn tệp Word" : "Gửi đoạn văn hoặc tệp Word, không gửi cả hai");
         }
         if (doanVan != null && doanVan.codePointCount(0, doanVan.length()) > limits.maxKyTu()) {
             throw new ApiException(ErrorCode.VALIDATION_FAILED, "doanVan",

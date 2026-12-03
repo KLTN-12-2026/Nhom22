@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "node --test tests/*.test.mjs",
+    "test:e2e": "playwright test",
     "ui:sync": "node scripts/sync-ui.mjs",
     "ui:check": "node scripts/sync-ui.mjs --check"
   },
@@ -21,6 +22,7 @@
     "zod": "^4.6.5"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "eslint": "^9",
     "eslint-config-next": "16.3.7",
     "msw": "^3.0.0"

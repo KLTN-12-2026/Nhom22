@@ -1,5 +1,6 @@
 package com.do_an_tot_nghiep.k28.content.dto;
 
+import com.do_an_tot_nghiep.k28.content.entity.ViDuThem;
 import java.util.List;
 
 public record CsvCardData(
@@ -11,6 +12,7 @@ public record CsvCardData(
         String dichVi,
         Integer doKho,
         String nguon,
-        List<String> nhanIds
+        List<String> nhanIds,
+        List<ViDuThem> viDuThem
 ) {
 }

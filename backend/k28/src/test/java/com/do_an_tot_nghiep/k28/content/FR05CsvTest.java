@@ -184,7 +184,7 @@ class FR05CsvTest extends AbstractIntegrationTest {
                 .andExpect(header().string("Content-Disposition","attachment; filename=\"deck-"+deckId+".csv\""))
                 .andReturn().getResponse();
         String csv=new String(response.getContentAsByteArray(),StandardCharsets.UTF_8);
-        assertThat(csv).startsWith("\uFEFFtu,tuLoai,nghiaVi,phienAm,viDuEn,dichVi,doKho,nguon,nhanIds\r\n")
+        assertThat(csv).startsWith("\uFEFFtu,tuLoai,nghiaVi,phienAm,viDuEn,dichVi,doKho,nguon,nhanIds,viDu2En,viDu2Dich,viDu3En,viDu3Dich\r\n")
                 .contains("'=1+1","' @SUM(1)","\"\"kép\"\"").doesNotContain("deleted","chuSoHuuId","anhId","version");
     }
 
@@ -229,6 +229,18 @@ class FR05CsvTest extends AbstractIntegrationTest {
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
         assertThat(new String(bytes,StandardCharsets.UTF_8).lines().count()).isEqualTo(1002);
         assertThat(preview("tu,nghiaVi\na,b\n").get("validRows").asInt()).isEqualTo(1);
+    }
+    @Test
+    void tc04_extraExamplesSurviveExportAndImport() throws Exception {
+        var snapshot = preview("tu,nghiaVi,viDuEn,viDu2En,viDu2Dich,viDu3En\nlamp,đèn,A lamp.,Second.,Hai.,Third.\n");
+        commit(snapshot.get("importId").asText(), "examples", List.of(1), 200);
+        String csv = new String(mockMvc.perform(get("/api/v1/decks/" + deckId + "/export").cookie(session))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray(), StandardCharsets.UTF_8);
+        assertThat(csv).contains("Second.,Hai.,Third.,");
+        var again = preview(csv).get("rows").get(0).get("data").get("viDuThem");
+        assertThat(again.size()).isEqualTo(2);
+        assertThat(again.get(0).get("dichVi").asText()).isEqualTo("Hai.");
+        assertThat(preview("tu,nghiaVi,viDu2Dich\na,b,mồ côi\n").get("invalidRows").asInt()).isEqualTo(1);
     }
     private JsonNode preview(String csv)throws Exception {
         return body(mockMvc.perform(multipart(path()).file(new MockMultipartFile("file","a.csv","text/csv",csv.getBytes(StandardCharsets.UTF_8)))

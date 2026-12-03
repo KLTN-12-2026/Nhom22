@@ -47,6 +47,9 @@ public class ContentModerationService {
         snapshot.put("phienAm", card.getPhienAm());
         snapshot.put("viDuEn", card.getViDuEn());
         snapshot.put("dichVi", card.getDichVi());
+        if (!card.getViDuThem().isEmpty()) {
+            snapshot.put("viDuThem", card.getViDuThem());
+        }
         snapshot.put("boTheId", String.valueOf(deck.getId()));
         snapshot.put("chuSoHuuId", String.valueOf(deck.getChuSoHuuId()));
         return snapshot;

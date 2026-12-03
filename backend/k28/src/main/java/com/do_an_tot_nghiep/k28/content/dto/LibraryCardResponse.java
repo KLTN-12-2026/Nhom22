@@ -1,5 +1,6 @@
 package com.do_an_tot_nghiep.k28.content.dto;
 
+import com.do_an_tot_nghiep.k28.content.entity.ViDuThem;
 import java.util.List;
 
 public record LibraryCardResponse(
@@ -16,6 +17,7 @@ public record LibraryCardResponse(
         List<String> nhanIds,
         String anhId,
         String amTuId,
-        String amCauId
+        String amCauId,
+        List<ViDuThem> viDuThem
 ) {
 }

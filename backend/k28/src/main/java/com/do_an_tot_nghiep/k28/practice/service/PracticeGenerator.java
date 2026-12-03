@@ -6,6 +6,7 @@ import com.do_an_tot_nghiep.k28.content.dto.StudyCardResponse;
 import com.do_an_tot_nghiep.k28.practice.entity.enums.LoaiBai;
 import com.do_an_tot_nghiep.k28.practice.entity.enums.LoaiCau;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -191,7 +192,7 @@ final class PracticeGenerator {
     }
 
     private Draft choiceQuestion(LoaiCau type, StudyCardResponse card, List<StudyCardResponse> distract) {
-        List<StudyCardResponse> options = distinctCards(shuffled(distract), List.of(card), SO_PHUONG_AN);
+        List<StudyCardResponse> options = distinctCards(similarFirst(card, distract), List.of(card), SO_PHUONG_AN);
         if (options.size() < SO_PHUONG_AN) {
             return null;
         }
@@ -226,7 +227,7 @@ final class PracticeGenerator {
         if (blank == null) {
             return null;
         }
-        List<String> luaChon = shuffled(distinctCards(shuffled(distract), List.of(card), SO_PHUONG_AN)).stream()
+        List<String> luaChon = shuffled(distinctCards(similarFirst(card, distract), List.of(card), SO_PHUONG_AN)).stream()
                 .map(option -> option.id().equals(card.id()) ? blank.dapAn() : option.tu())
                 .toList();
         return new Draft(
@@ -305,6 +306,16 @@ final class PracticeGenerator {
         }
         String dapAn = matcher.group(1);
         return new Blank(matcher.replaceAll("_____"), dapAn);
+    }
+
+    private List<StudyCardResponse> similarFirst(StudyCardResponse card, List<StudyCardResponse> distract) {
+        String tuLoai = AnswerNormalizer.normalize(card.tuLoai());
+        List<StudyCardResponse> order = new ArrayList<>(shuffled(distract));
+        if (!tuLoai.isEmpty()) {
+            order.sort(Comparator.comparing(
+                    option -> !tuLoai.equals(AnswerNormalizer.normalize(option.tuLoai()))));
+        }
+        return order;
     }
 
     private List<StudyCardResponse> distinctCards(

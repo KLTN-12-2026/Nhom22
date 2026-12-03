@@ -150,7 +150,7 @@ function SummaryContent() {
           <h1 style={{ fontSize: 'var(--font-size-2xl)', marginBottom: 'var(--space-2)' }}>
             {t.soLuot ? `Bạn đã ôn ${t.soThe} thẻ` : 'Phiên kết thúc khi chưa chấm thẻ nào'}
           </h1>
-          <p style={{ color: 'var(--color-ink-2)' }}>{t.boTheTen}{t.soChuaTraLoi ? ` · ${t.soChuaTraLoi} thẻ chưa chấm khi kết thúc` : ''}</p>
+          <p style={{ color: 'var(--color-ink-2)' }}>{t.boTheTen}{t.soChuaTraLoi ? ` · ${t.soChuaTraLoi} thẻ chưa chấm lần nào` : ''}</p>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-4)', marginBottom: 'var(--space-6)' }}>
@@ -262,7 +262,7 @@ function SummaryContent() {
           {t.tuCanLuyen?.length > 0 ? (
           <>
             <p style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-ink-2)' }}>
-              Bạn chọn Quên hoặc Khó với {t.tuCanLuyen.length} từ. Gõ lại từ theo nghĩa giúp nhớ chắc hơn. Bài luyện được lưu riêng, không đổi lịch ôn thẻ.
+              Bạn chọn Quên hoặc Khó với {t.tuCanLuyen.length} từ. Gõ lại từ theo nghĩa giúp nhớ chắc hơn. Trả lời sai trong bài luyện thì từ đã ôn theo ngày được hỏi lại trong 24 giờ.
             </p>
             <Button
               variant="primary"

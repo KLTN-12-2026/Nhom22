@@ -169,7 +169,18 @@ export function OnboardingTour() {
 
   useEffect(() => {
     if (!found) return undefined;
-    const onKey = event => { if (event.key === 'Escape') pause(); };
+    const onKey = event => {
+      if (event.key === 'Escape') pause();
+      if (event.key !== 'Tab' || !forcing) return;
+      const inside = active.lockTarget || !target.current ? [] : [target.current, ...target.current.querySelectorAll('a, button, input, select, textarea, [tabindex]')];
+      const stops = [...inside, ...(bubble.current?.querySelectorAll('button') || [])]
+        .filter(element => element.matches('a, button, input, select, textarea, [tabindex]') && !element.disabled);
+      if (!stops.length) return;
+      event.preventDefault();
+      const at = stops.indexOf(document.activeElement);
+      const next = at < 0 ? 0 : (at + (event.shiftKey ? stops.length - 1 : 1)) % stops.length;
+      stops[next].focus({ preventScroll: true });
+    };
     const onFocus = event => {
       if (!forcing) return;
       const inBubble = bubble.current?.contains(event.target);

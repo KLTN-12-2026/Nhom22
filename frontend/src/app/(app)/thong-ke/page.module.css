@@ -21,7 +21,8 @@
 .legend i.ok { background: var(--secondary); }
 .legend i.goal { height: 0; border-top: 1.5px dashed var(--accent-text); background: none; vertical-align: 3px; }
 .tally > .tallyMeter { flex-wrap: wrap; }
-.tallyMeter > :global(.meter) { flex: 1 0 100%; margin-top: var(--sp-1, 4px); }
+.tallyMeter > .meterRow { display: block; flex: 1 0 100%; margin: var(--sp-1, 4px) 0 0; }
+.meterRow > :global(.meter) { width: 100%; }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
 .skillCell { min-width: 9rem; }
 .skillCell .meter { margin-top: 6px; }

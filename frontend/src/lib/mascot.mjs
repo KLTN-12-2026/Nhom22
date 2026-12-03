@@ -203,7 +203,7 @@ export function lookupCandidate(text) {
 }
 
 export const NO_LOOKUP_ROUTES = ['/hoc-phien', '/luyen-tap-lam-bai', '/phat-am'];
-export const HIDDEN_ROUTES = ['/quan-tri', '/dang-nhap', '/dang-ky', '/quen-mat-khau', '/dat-lai-mat-khau', '/xac-thuc-email', '/chon-khu-vuc', '/bat-dau'];
+export const HIDDEN_ROUTES = ['/quan-tri', '/dang-nhap', '/dang-ky', '/quen-mat-khau', '/dat-lai-mat-khau', '/xac-thuc-email', '/chon-khu-vuc', '/bat-dau', '/hoc-phien'];
 
 export const ROUTE_TIPS = [
   ['/tu-dien', 'Mẹo: bôi đen một từ tiếng Anh ở bất kỳ trang nào, {ten} sẽ tra nghĩa giúp bạn.'],

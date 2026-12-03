@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.do_an_tot_nghiep.k28.common.exception.ApiException;
 import com.do_an_tot_nghiep.k28.content.dto.StudyCardResponse;
 import com.do_an_tot_nghiep.k28.practice.entity.enums.LoaiBai;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import org.junit.jupiter.api.Test;
@@ -43,6 +44,27 @@ class PracticeGeneratorTest {
         assertThatThrownBy(() -> generator.generate(
                 LoaiBai.DIEN_CHO_TRONG, 5, List.of(card), List.of(card), List.of()))
                 .isInstanceOf(ApiException.class);
+    }
+
+    @Test
+    void fr07_distractorsPreferSamePartOfSpeech() {
+        List<StudyCardResponse> distract = new ArrayList<>();
+        for (int i = 1; i <= 4; i++) {
+            distract.add(typed(String.valueOf(i), "verb" + i, "verb"));
+        }
+        for (int i = 5; i <= 24; i++) {
+            distract.add(typed(String.valueOf(i), "noun" + i, "noun"));
+        }
+
+        PracticeGenerator.Draft draft = generator.generate(
+                LoaiBai.CHON_TU, 5, List.of(distract.getFirst()), distract, List.of()).getFirst();
+
+        assertThat(draft.phuongAn()).extracting(option -> option.get("noiDung"))
+                .containsExactlyInAnyOrder("verb1", "verb2", "verb3", "verb4");
+    }
+
+    private StudyCardResponse typed(String id, String tu, String tuLoai) {
+        return new StudyCardResponse(id, "10", tu, tuLoai, null, "nghĩa " + id, null, null, null, null, null, 0L);
     }
 
     private StudyCardResponse card(String id, String tu, String viDuEn) {

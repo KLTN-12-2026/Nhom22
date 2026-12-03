@@ -65,3 +65,8 @@
   .mascot { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .route, .route:hover, .member, .member:hover { transition: none; transform: none; } }
+
+:global(:root[data-theme="dark"]) .member:not([data-lead="true"]) .memberAvatar { color: color-mix(in srgb, var(--tone) 40%, #ffffff); }
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme="light"])) .member:not([data-lead="true"]) .memberAvatar { color: color-mix(in srgb, var(--tone) 40%, #ffffff); }
+}

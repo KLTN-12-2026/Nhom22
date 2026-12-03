@@ -110,3 +110,5 @@
   .yearRange :global(.field) { flex:1; min-width:0; }
   .chartHelp { max-width:32ch; }
 }
+
+@media (max-width: 767px) { .rowButton { min-height: 44px; } }

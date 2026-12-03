@@ -65,10 +65,12 @@ class FR06ReviewTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.tienDo.trangThai").value("DANG_HOC"))
                 .andExpect(jsonPath("$.tienDo.buocHoc").value(1))
                 .andExpect(jsonPath("$.tienDo.version").value(1))
-                .andExpect(jsonPath("$.laiTrongPhien").value(false));
+                .andExpect(jsonPath("$.laiTrongPhien").value(true));
 
         String viEn = createSession(learner, "VI_EN");
-        review(learner, viEn, "evt-" + uuid(), card, "VI_EN", "DE", 0)
+        Map<String, Object> typed = body("evt-" + uuid(), card, "VI_EN", "DE", 0, 4200);
+        typed.put("cauTraLoi", jdbc.queryForObject("SELECT tu FROM the_tu_vung WHERE id = ?", String.class, card));
+        submit(learner, viEn, typed)
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.tienDo.trangThai").value("ON_TAP"))
                 .andExpect(jsonPath("$.tienDo.khoangOnNgay").value(4))
@@ -124,6 +126,11 @@ class FR06ReviewTest extends AbstractIntegrationTest {
         assertThat(progressStatus(learner, card, "EN_VI")).isEqualTo("DANG_HOC");
 
         review(learner, tabB, "evt-" + uuid(), card, "EN_VI", "NHO", 1)
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.code").value("BUSINESS_RULE"));
+
+        jdbc.update("UPDATE tien_do_the SET han_on_at = DATE_SUB(han_on_at, INTERVAL 10 MINUTE) WHERE the_id = ?", card);
+        review(learner, createSession(learner, "EN_VI"), "evt-" + uuid(), card, "EN_VI", "NHO", 1)
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.truoc.version").value(1))
                 .andExpect(jsonPath("$.tienDo.trangThai").value("ON_TAP"))
@@ -281,6 +288,142 @@ class FR06ReviewTest extends AbstractIntegrationTest {
         assertThat(usageSum(learner, "so_the_moi")).isEqualTo(3);
         assertThat(jdbc.queryForObject("SELECT hoc_tu_do FROM phien_hoc WHERE id = ?",
                 Boolean.class, Long.valueOf(deckSession))).isTrue();
+    }
+
+    @Test
+    void tc06_earlyReviewInDeckSessionIsRecordedButKeepsSchedule() throws Exception {
+        Learner learner = learner();
+        long card = card(learner, "early");
+        review(learner, createSession(learner, "EN_VI"), "evt-" + uuid(), card, "EN_VI", "DE", 0)
+                .andExpect(status().isCreated());
+        Instant due = jdbc.queryForObject("SELECT han_on_at FROM tien_do_the WHERE nguoi_dung_id = ?",
+                java.sql.Timestamp.class, learner.id()).toInstant();
+
+        for (int i = 0; i < 3; i++) {
+            String deckSession = idOf(send(learner.session(), "/api/v1/learning/sessions",
+                    Map.of("boTheId", learner.deckId(), "chieuHoc", "EN_VI", "quyThoiGian", 5))
+                    .andExpect(status().isCreated()).andReturn());
+            review(learner, deckSession, "evt-" + uuid(), card, "EN_VI", "DE", 1)
+                    .andExpect(status().isCreated())
+                    .andExpect(jsonPath("$.tienDo.khoangOnNgay").value(4))
+                    .andExpect(jsonPath("$.tienDo.chuoiThanhCong").value(1))
+                    .andExpect(jsonPath("$.tienDo.version").value(1))
+                    .andExpect(jsonPath("$.laiTrongPhien").value(false));
+        }
+
+        assertThat(jdbc.queryForObject("SELECT han_on_at FROM tien_do_the WHERE nguoi_dung_id = ?",
+                java.sql.Timestamp.class, learner.id()).toInstant()).isEqualTo(due);
+        assertThat(count("lich_su_on", learner)).isEqualTo(4);
+        assertThat(usageSum(learner, "so_luot_hop_le")).isEqualTo(4);
+    }
+
+    @Test
+    void fr06_typedAnswerLimitsRatingAndPreviewIsReturned() throws Exception {
+        Learner learner = learner();
+        long card = card(learner, "typed");
+        String session = createSession(learner, "VI_EN");
+        mockMvc.perform(get("/api/v1/learning/sessions/" + session).cookie(learner.session()))
+                .andExpect(jsonPath("$.hangDoi[0].duKien.QUEN").value(60))
+                .andExpect(jsonPath("$.hangDoi[0].duKien.NHO").value(600))
+                .andExpect(jsonPath("$.hangDoi[0].duKien.DE").value(345600));
+
+        Map<String, Object> wrong = body("evt-" + uuid(), card, "VI_EN", "DE", 0, 1000);
+        wrong.put("cauTraLoi", "tiped");
+        submit(learner, session, wrong)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("danhGia"));
+        wrong.put("danhGia", "KHO");
+        wrong.put("cauTraLoi", "");
+        submit(learner, session, wrong).andExpect(status().isBadRequest());
+        assertThat(count("lich_su_on", learner)).isZero();
+
+        Map<String, Object> right = body("evt-" + uuid(), card, "VI_EN", "NHO", 0, 1000);
+        right.put("cauTraLoi", " " + jdbc.queryForObject("SELECT tu FROM the_tu_vung WHERE id = ?",
+                String.class, card).toUpperCase() + " ");
+        submit(learner, session, right)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.duKien.NHO").value(86400));
+    }
+
+    @Test
+    void tc06_newCardIsAskedAgainInTheSameShortSession() throws Exception {
+        Learner learner = learner();
+        setNewPerDay(learner, 10);
+        long first = card(learner, "again");
+        long second = card(learner, "other");
+        String session = createSession(learner, "EN_VI");
+
+        review(learner, session, "evt-" + uuid(), first, "EN_VI", "NHO", 0)
+                .andExpect(jsonPath("$.laiTrongPhien").value(true));
+        review(learner, session, "evt-" + uuid(), second, "EN_VI", "NHO", 0)
+                .andExpect(jsonPath("$.laiTrongPhien").value(true));
+        for (int i = 0; i < 5; i++) {
+            review(learner, session, "evt-" + uuid(), first, "EN_VI", "DE", 1)
+                    .andExpect(status().isUnprocessableContent());
+        }
+        assertThat(count("lich_su_on", learner)).isEqualTo(2);
+        assertThat(usageSum(learner, "so_luot_hop_le")).isEqualTo(2);
+        jdbc.update("UPDATE tien_do_the SET han_on_at = TIMESTAMPADD(SECOND, -61, han_on_at) WHERE nguoi_dung_id = ?",
+                learner.id());
+        review(learner, session, "evt-" + uuid(), second, "EN_VI", "NHO", 1)
+                .andExpect(jsonPath("$.tienDo.trangThai").value("ON_TAP"))
+                .andExpect(jsonPath("$.laiTrongPhien").value(false));
+        review(learner, session, "evt-" + uuid(), first, "EN_VI", "NHO", 1)
+                .andExpect(jsonPath("$.tienDo.trangThai").value("ON_TAP"));
+    }
+
+    @Test
+    void fr06_selfAcceptedWordIsRecordedAndNeverLengthensTheInterval() throws Exception {
+        Learner learner = learner();
+        long card = card(learner, "claimed");
+        review(learner, createSession(learner, "EN_VI"), "evt-" + uuid(), card, "EN_VI", "DE", 0)
+                .andExpect(status().isCreated());
+        jdbc.update("UPDATE tien_do_the SET chieu_hoc = 'VI_EN', han_on_at = UTC_TIMESTAMP(3) WHERE nguoi_dung_id = ?",
+                learner.id());
+        Map<String, Object> claimed = body("evt-" + uuid(), card, "VI_EN", "KHO", 1, 1000);
+        claimed.put("cauTraLoi", "zzz");
+        claimed.put("tuNhanDung", true);
+
+        submit(learner, createSession(learner, "VI_EN"), claimed)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.tienDo.khoangOnNgay").value(4))
+                .andExpect(jsonPath("$.tienDo.chuoiThanhCong").value(1));
+
+        assertThat(jdbc.queryForObject("SELECT CONCAT(cau_tra_loi, ':', tu_nhan_dung) FROM lich_su_on "
+                + "WHERE nguoi_dung_id = ? ORDER BY id DESC LIMIT 1", String.class, learner.id())).isEqualTo("zzz:1");
+    }
+
+    @Test
+    void fr06_summaryDoesNotCallAReviewedCardUnanswered() throws Exception {
+        Learner learner = learner();
+        setNewPerDay(learner, 10);
+        long first = card(learner, "seen");
+        card(learner, "unseen");
+        String session = createSession(learner, "EN_VI");
+        review(learner, session, "evt-" + uuid(), first, "EN_VI", "NHO", 0)
+                .andExpect(jsonPath("$.laiTrongPhien").value(true));
+
+        send(learner.session(), "/api/v1/learning/sessions/" + session + "/finish", Map.of())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.soThe").value(1))
+                .andExpect(jsonPath("$.soChuaTraLoi").value(1));
+    }
+
+    @Test
+    void fr06_typedDirectionNeedsTheTypedWordUnlessForgotten() throws Exception {
+        Learner learner = learner();
+        long card = card(learner, "required");
+        String session = createSession(learner, "VI_EN");
+
+        submit(learner, session, body("evt-" + uuid(), card, "VI_EN", "DE", 0, 1000))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("cauTraLoi"));
+        Map<String, Object> synonym = body("evt-" + uuid(), card, "VI_EN", "NHO", 0, 1000);
+        synonym.put("cauTraLoi", "synonym");
+        synonym.put("tuNhanDung", true);
+        submit(learner, session, synonym).andExpect(status().isBadRequest());
+        synonym.put("danhGia", "KHO");
+        submit(learner, session, synonym).andExpect(status().isCreated());
     }
 
     @Test

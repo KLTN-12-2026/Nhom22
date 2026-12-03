@@ -1,5 +1,6 @@
 package com.do_an_tot_nghiep.k28.content.dto;
 
+import com.do_an_tot_nghiep.k28.content.entity.ViDuThem;
 import java.time.Instant;
 import java.util.List;
 
@@ -22,6 +23,7 @@ public record CardResponse(
         List<String> theTrungIds,
         Instant createdAt,
         Instant updatedAt,
-        Long version
+        Long version,
+        List<ViDuThem> viDuThem
 ) {
 }

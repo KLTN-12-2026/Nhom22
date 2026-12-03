@@ -4,6 +4,8 @@ import com.do_an_tot_nghiep.k28.account.service.AccountService;
 import com.do_an_tot_nghiep.k28.common.exception.ApiException;
 import com.do_an_tot_nghiep.k28.engagement.service.RewardService;
 import com.do_an_tot_nghiep.k28.common.exception.ErrorCode;
+import com.do_an_tot_nghiep.k28.learning.entity.enums.ChieuHoc;
+import com.do_an_tot_nghiep.k28.learning.service.PracticeEvidenceService;
 import com.do_an_tot_nghiep.k28.practice.dto.PracticeAnswerRequest;
 import com.do_an_tot_nghiep.k28.practice.dto.PracticeCheckRequest;
 import com.do_an_tot_nghiep.k28.practice.dto.PracticeCheckResponse;
@@ -29,6 +31,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -60,6 +63,7 @@ public class PracticeSubmissionService {
     private final Clock clock;
     private final AccountService accountService;
     private final RewardService rewardService;
+    private final PracticeEvidenceService evidence;
 
     public record Outcome(boolean replayed, PracticeResultResponse body) {
     }
@@ -106,6 +110,7 @@ public class PracticeSubmissionService {
                 thoiGian(request.thoiGian(), practice, nopAt, keys.values()),
                 nopAt));
         save(userId, practice, attempt, rows, graded);
+        bringWrongCardsForward(userId, rows, graded, nopAt);
         rewardService.practiced(
                 userId,
                 attempt.getId(),
@@ -207,6 +212,25 @@ public class PracticeSubmissionService {
         answers.saveAll(saved);
         mistakes.saveAll(loi);
         nham.forEach(pair -> practices.addConfusion(userId, pair.the1Id(), pair.the2Id(), attempt.getNopAt()));
+    }
+
+    private void bringWrongCardsForward(
+            Long userId,
+            List<CauHoiBaiLuyen> rows,
+            List<PracticeGrader.Graded> graded,
+            Instant nopAt
+    ) {
+        Map<ChieuHoc, Set<Long>> sai = new EnumMap<>(ChieuHoc.class);
+        for (int i = 0; i < rows.size(); i++) {
+            ChieuHoc chieu = switch (rows.get(i).getLoaiCau()) {
+                case CHON_NGHIA, GHEP_TU -> ChieuHoc.EN_VI;
+                default -> ChieuHoc.VI_EN;
+            };
+            graded.get(i).loi().stream()
+                    .filter(mistake -> mistake.traLoi() != null)
+                    .forEach(mistake -> sai.computeIfAbsent(chieu, key -> new TreeSet<>()).add(mistake.theId()));
+        }
+        sai.forEach((chieu, theIds) -> evidence.answeredWrong(userId, chieu, theIds, nopAt));
     }
 
     private int thoiGian(long requested, BaiLuyen practice, Instant nopAt, Collection<PracticeGrader.Question> keys) {

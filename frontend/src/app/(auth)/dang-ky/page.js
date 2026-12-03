@@ -118,7 +118,7 @@ export default function RegisterPage() {
         </div>
 
         <div className="field"><label className="field-label" htmlFor="confirm">Nhập lại mật khẩu</label><input className="input" id="confirm" name="confirm" type="password" autoComplete="new-password" required maxLength={72} /></div>
-        <label className="choice"><input name="acceptTerms" type="checkbox" required /><span className="bubble box" aria-hidden="true"><Icon name="check" className="box-check" /></span><span>Tôi đồng ý với <Link href="/chinh-sach">Điều khoản sử dụng</Link></span></label>
+        <label className="choice"><input name="acceptTerms" type="checkbox" required /><span className="bubble box" aria-hidden="true"><Icon name="check" className="box-check" /></span><span>Tôi đồng ý với <Link href="/chinh-sach" target="_blank">Điều khoản sử dụng</Link> (mở thẻ mới)</span></label>
         <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={registerMutation.isPending || cooldown > 0}>
           {cooldown > 0 ? `Thử lại sau ${cooldown} giây` : registerMutation.isPending ? 'Đang tạo...' : 'Tạo tài khoản'}
         </button>

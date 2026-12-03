@@ -66,8 +66,9 @@ function PracticeHistoryContent() {
         </div>
 
         <div style={{ marginBottom: 'var(--space-5)' }}>
-          <label style={{ display: 'block', fontWeight: 'bold', marginBottom: 'var(--space-2)' }}>Dạng bài</label>
+          <label htmlFor="history-type" style={{ display: 'block', fontWeight: 'bold', marginBottom: 'var(--space-2)' }}>Dạng bài</label>
           <select 
+            id="history-type"
             value={loaiBai} 
             onChange={handleTypeChange}
             style={{ width: '100%', maxWidth: '300px', padding: 'var(--space-3)', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }}

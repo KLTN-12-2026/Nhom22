@@ -101,7 +101,7 @@ public class LibrarySearchService {
     }
 
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
-    public AuthorProfileResponse author(Long id) {
+    public AuthorProfileResponse author(Long id, Long viewerId) {
         if (id == null || id <= 0) {
             throw new ApiException(
                     ErrorCode.VALIDATION_FAILED,
@@ -110,9 +110,7 @@ public class LibrarySearchService {
             );
         }
 
-        LibraryAuthorResponse author = search.author(id).orElseThrow(() -> accountService.isUnavailable(id)
-                ? UnavailableUser.error()
-                : new ApiException(ErrorCode.NOT_FOUND, "Không tìm thấy tác giả"));
+        LibraryAuthorResponse author = visibleAuthor(id, viewerId);
         FileResponse avatar = fileService.publicAvatar(id);
         List<PublicBadgeResponse> huyHieu = engagementService.badges(id).stream()
                 .filter(BadgeResponse::daNhan)
@@ -128,6 +126,18 @@ public class LibrarySearchService {
                 huyHieu,
                 Optional.ofNullable(plans.goiMa(id)).orElse("FREE")
         );
+    }
+
+    public void requirePublicProfile(Long id, Long viewerId) {
+        visibleAuthor(id, viewerId);
+    }
+
+    private LibraryAuthorResponse visibleAuthor(Long id, Long viewerId) {
+        return search.author(id)
+                .filter(author -> author.soBoThe() > 0 || id.equals(viewerId))
+                .orElseThrow(() -> accountService.isUnavailable(id)
+                        ? UnavailableUser.error()
+                        : new ApiException(ErrorCode.NOT_FOUND, "Không tìm thấy tác giả"));
     }
 
     private PageResponse<LibraryDeckResponse> publicDecks(String q, int limit) {

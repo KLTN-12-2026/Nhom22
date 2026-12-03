@@ -113,7 +113,7 @@ public class SettingsService {
 
     @Transactional(readOnly = true)
     public boolean publicActivity(Long userId) {
-        return privacySettings.findById(userId).map(CaiDatRiengTu::isCongKhaiHoatDong).orElse(true);
+        return privacySettings.findById(userId).map(CaiDatRiengTu::isCongKhaiHoatDong).orElse(false);
     }
 
     @Transactional(readOnly = true)

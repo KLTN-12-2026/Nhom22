@@ -51,7 +51,7 @@ function Tally({ title, note, value, unit, meter }) {
     <div className={hasMeter ? styles.tallyMeter : undefined}>
       <dt>{title}<small>{note}</small></dt>
       <dd><span className="tally-n">{value}</span>{unit}</dd>
-      {hasMeter && <Meter value={meter} label={`${title} ${Math.round(meter)}%`} />}
+      {hasMeter && <dd className={styles.meterRow}><Meter value={meter} label={`${title} ${Math.round(meter)}%`} /></dd>}
     </div>
   );
 }
@@ -173,7 +173,7 @@ function CardsPanel({ deckId, basic, lockedTag }) {
       ) : data.tuHayQuen.length === 0 ? (
         <p className="small muted">Chưa có từ nào bị chấm Quên.</p>
       ) : (
-        <div className="table-wrap">
+        <div className="table-wrap" role="region" aria-label="Bảng số liệu, cuộn ngang để xem đủ" tabIndex={0}>
           <table className="data-table">
             <caption className="sr-only">Từ hay quên</caption>
             <thead>
@@ -297,7 +297,7 @@ function StatsContent() {
             <span>{Math.round(maxGrid / 2)}</span>
             <span>0</span>
           </div>
-          <div className={styles.chartPlot} role="img">
+          <div className={styles.chartPlot} role="img" aria-label="Biểu đồ số phút học từng ngày, số liệu chi tiết ở bảng bên dưới">
             {overview.theoNgay.map((d, i) => {
               const active = d.soLuotOn || d.soCauLuyen || d.thoiGian > 0;
               const h = Math.max(d.soPhut / maxGrid, active ? 0.02 : 0);
@@ -339,7 +339,7 @@ function StatsContent() {
     if (!overview || !overview.theoNgay) return null;
     return (
       <div id="table-box">
-        <div className="table-wrap">
+        <div className="table-wrap" role="region" aria-label="Bảng số liệu, cuộn ngang để xem đủ" tabIndex={0}>
           <table className="data-table">
             <caption className="sr-only">Số liệu từng ngày</caption>
             <thead>
@@ -488,7 +488,7 @@ function StatsContent() {
             <div className="skeleton"><div className="sk sk-row"></div><div className="sk sk-row"></div></div>
           </div>
           <div data-when="ready">
-            <div className="table-wrap">
+            <div className="table-wrap" role="region" aria-label="Bảng số liệu, cuộn ngang để xem đủ" tabIndex={0}>
               <table className="data-table">
                 <caption className="sr-only">Mức làm chủ theo kỹ năng</caption>
                 <thead>

@@ -53,6 +53,7 @@ public class AccountDataEraser {
         ketQua.put("baiLuyen", run(u, "DELETE FROM bai_luyen WHERE nguoi_dung_id = :u"));
 
         run(u, "DELETE FROM lich_su_on WHERE nguoi_dung_id = :u");
+        run(u, "DELETE FROM keo_lich_on WHERE nguoi_dung_id = :u");
         run(u, "DELETE pt FROM phien_hoc_the pt JOIN phien_hoc p ON p.id = pt.phien_id WHERE p.nguoi_dung_id = :u");
         run(u, "DELETE FROM phien_hoc WHERE nguoi_dung_id = :u");
         ketQua.put("tienDoThe", run(u, "DELETE FROM tien_do_the WHERE nguoi_dung_id = :u"));
@@ -63,6 +64,7 @@ public class AccountDataEraser {
         run(u, "DELETE FROM so_diem_thuong WHERE nguoi_dung_id = :u");
         run(u, "DELETE FROM nguoi_dung_huy_hieu WHERE nguoi_dung_id = :u");
         run(u, "DELETE FROM tien_do_thu_thach WHERE nguoi_dung_id = :u");
+        run(u, "DELETE FROM dang_ky_day WHERE nguoi_dung_id = :u");
         run(u, "DELETE FROM thong_bao WHERE nguoi_dung_id = :u");
         run(u, "DELETE FROM su_dung_dich_vu WHERE nguoi_dung_id = :u");
         run(u, "DELETE FROM bo_yeu_thich WHERE nguoi_dung_id = :u");
@@ -83,6 +85,7 @@ public class AccountDataEraser {
         run(u, "DELETE FROM cai_dat_rieng_tu WHERE nguoi_dung_id = :u");
         run(u, "DELETE FROM vinh_danh_tuan WHERE nguoi_dung_id = :u");
         run(u, "DELETE FROM khoi_phuc_chuoi WHERE nguoi_dung_id = :u");
+        run(u, "UPDATE xac_minh_hssv SET ten_truong = NULL WHERE nguoi_dung_id = :u");
         run(u, "DELETE FROM phieu_ho_tro WHERE nguoi_dung_id = :u");
         run(u, "DELETE FROM nguoi_dung_vai_tro WHERE nguoi_dung_id = :u");
 

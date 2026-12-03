@@ -92,7 +92,8 @@ public class EntitlementService {
             }
             Optional<GoiDichVu> nangCap = upgrade(goi, g -> g.getGioiHanThe() == null || g.getGioiHanThe() >= canCo);
             String loiKhuyen = nangCap
-                    .map(g -> " Xóa bớt thẻ hoặc mua gói " + g.getTen() + " sau khi gói hiện tại hết hạn.")
+                    .map(g -> " Xóa bớt thẻ hoặc mua gói " + g.getTen()
+                            + (goi.getGiaThang() > 0 ? " sau khi gói hiện tại hết hạn." : "."))
                     .orElse(" Xóa bớt thẻ để thêm thẻ mới.");
             throw denied("GIOI_HAN_THE", nangCap, "Gói " + goi.getTen() + " cho phép tối đa " + number(gioiHan)
                     + " thẻ, bạn đang có " + number(hienCo) + " thẻ nên không thêm được " + number(soTheThem)

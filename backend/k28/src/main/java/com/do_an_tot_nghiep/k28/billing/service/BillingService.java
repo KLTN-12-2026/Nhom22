@@ -157,7 +157,8 @@ public class BillingService {
         return new QuoteResponse(quote.goi().getMa(), quote.goi().getTen(), quote.chuKy(), quote.giaGoc(),
                 quote.giamGia(), quote.khauTru(), quote.soTien(),
                 quote.khuyenMai() == null ? null : quote.khuyenMai().getMa(),
-                quote.khuyenMai() == null ? null : quote.khuyenMai().getTen(), quote.uuDaiHssv(), quote.nangCap());
+                quote.khuyenMai() == null ? null : quote.khuyenMai().getTen(), quote.uuDaiHssv(), quote.nangCap(),
+                gateway.cong() == CongThanhToan.MO_PHONG);
     }
 
     @Transactional

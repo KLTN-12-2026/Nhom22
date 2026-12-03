@@ -1,6 +1,8 @@
 package com.do_an_tot_nghiep.k28.content.dto;
 
+import com.do_an_tot_nghiep.k28.content.entity.ViDuThem;
 import com.do_an_tot_nghiep.k28.content.service.CardText;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -80,7 +82,11 @@ public record CreateCardRequest(
                 value = "9223372036854775807",
                 message = "ID âm câu không hợp lệ"
         )
-        String amCauId
+        String amCauId,
+
+        @Valid
+        @Size(max = 2, message = "Thêm tối đa 2 câu ví dụ")
+        List<@NotNull(message = "Câu ví dụ không được null") ViDuThem> viDuThem
 ) {
 
     public CreateCardRequest {
@@ -93,5 +99,23 @@ public record CreateCardRequest(
         nguon = CardText.text(nguon);
         doKho = doKho == null ? 1 : doKho;
         nhanIds = nhanIds == null ? List.of() : nhanIds;
+        viDuThem = viDuThem == null ? List.of() : viDuThem;
+    }
+
+    public CreateCardRequest(
+            String tu,
+            String tuLoai,
+            String nghiaVi,
+            String phienAm,
+            String viDuEn,
+            String dichVi,
+            Integer doKho,
+            String nguon,
+            List<String> nhanIds,
+            String anhId,
+            String amTuId,
+            String amCauId
+    ) {
+        this(tu, tuLoai, nghiaVi, phienAm, viDuEn, dichVi, doKho, nguon, nhanIds, anhId, amTuId, amCauId, List.of());
     }
 }

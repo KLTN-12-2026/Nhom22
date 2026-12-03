@@ -22,10 +22,13 @@ import com.do_an_tot_nghiep.k28.learning.repository.PhienHocTheRepository;
 import com.do_an_tot_nghiep.k28.learning.repository.ReviewEventRow;
 import com.do_an_tot_nghiep.k28.learning.repository.SuDungHocNgayRepository;
 import com.do_an_tot_nghiep.k28.learning.repository.TienDoTheRepository;
+import com.do_an_tot_nghiep.k28.practice.service.AnswerNormalizer;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.List;
 import java.util.Optional;
 import com.do_an_tot_nghiep.k28.engagement.service.RewardService;
 import lombok.RequiredArgsConstructor;
@@ -103,6 +106,7 @@ public class ReviewService {
                     "Thẻ này không còn khả dụng để học"
             );
         }
+        boolean tuNhanDung = requireHonestRating(userId, theId, request);
 
         Instant now = clock.instant();
         LocalDate homNay = LocalDate.ofInstant(now, ZoneId.of(session.getMuiGio()));
@@ -137,12 +141,21 @@ public class ReviewService {
         if (request.expectedVersion() != versionNow) {
             throw new ApiException(
                     ErrorCode.VERSION_CONFLICT,
-                    "Thẻ này vừa được chấm ở nơi khác, hãy tải lại phiên học"
+                    "Lịch của thẻ này vừa đổi (chấm ở nơi khác hoặc trả lời sai bài luyện), hãy tải lại phiên học"
             );
         }
 
         SrsState before = current.map(TienDoThe::toState).orElseGet(SrsState::newCard);
-        SrsState after = calculator.calculate(before, request.danhGia(), now);
+        if (calculator.isTooSoon(before, request.danhGia(), now)) {
+            long giay = Duration.between(now, calculator.stepOpensAt(before.hanOnAt())).toSeconds() + 1;
+            throw new ApiException(
+                    ErrorCode.BUSINESS_RULE,
+                    "Chưa đến giờ hỏi lại từ này, còn " + giay + " giây"
+            );
+        }
+        SrsState after = tuNhanDung
+                ? calculator.calculateSelfAccepted(before, now)
+                : calculator.calculate(before, request.danhGia(), now);
 
         TienDoThe row = current.orElseGet(() -> progress.saveAndFlush(
                 TienDoThe.create(userId, theId, session.getChieuHoc())
@@ -163,6 +176,8 @@ public class ReviewService {
                 json(truoc),
                 json(sau),
                 SrsCalculator.VERSION,
+                request.cauTraLoi() == null || request.cauTraLoi().isBlank() ? null : request.cauTraLoi().strip(),
+                tuNhanDung,
                 now
         );
 
@@ -170,7 +185,7 @@ public class ReviewService {
         usage.saveAndFlush(dayUsage);
         rewardService.reviewed(userId, row.getId(), homNay);
 
-        boolean lai = backInSession(after.trangThai(), after.hanOnAt(), hetGioAt);
+        boolean lai = backInSession(after.trangThai(), now, hetGioAt);
         if (lai) {
             item.requeue(queue.maxThuTu(sessionId) + 1);
         } else {
@@ -186,7 +201,8 @@ public class ReviewService {
                         request.danhGia(),
                         truoc,
                         sau,
-                        lai
+                        lai,
+                        calculator.preview(after, now)
                 ),
                 false
         );
@@ -218,18 +234,25 @@ public class ReviewService {
                 danhGia,
                 truoc,
                 sau,
-                backInSession(sau.trangThai(), sau.hanOnAt(), hetGioAt)
+                backInSession(sau.trangThai(), clock.instant(), hetGioAt) && stillQueued(sessionId, stored.getTheId(), chieu),
+                calculator.preview(toState(sau), clock.instant())
         );
     }
 
     private boolean backInSession(
             TrangThaiTienDo trangThai,
-            Instant hanOnAt,
+            Instant now,
             Instant hetGioAt
     ) {
         return (trangThai == TrangThaiTienDo.DANG_HOC
                 || trangThai == TrangThaiTienDo.HOC_LAI)
-                && !hanOnAt.isAfter(hetGioAt);
+                && now.isBefore(hetGioAt);
+    }
+
+    private boolean stillQueued(Long sessionId, Long theId, ChieuHoc chieu) {
+        return queue.findByPhienIdAndTheIdAndChieuHoc(sessionId, theId, chieu)
+                .map(item -> item.getTrangThai() == TrangThaiPhienHocThe.CHUA_TRA_LOI)
+                .orElse(false);
     }
 
     private TienDoResponse toResponse(SrsState state, long version) {
@@ -243,6 +266,46 @@ public class ReviewService {
                 state.hanOnAt(),
                 version
         );
+    }
+
+    private SrsState toState(TienDoResponse tienDo) {
+        return new SrsState(
+                tienDo.trangThai(),
+                tienDo.buocHoc(),
+                tienDo.ef(),
+                tienDo.khoangOnNgay(),
+                tienDo.chuoiThanhCong(),
+                tienDo.soLanQuen(),
+                tienDo.hanOnAt()
+        );
+    }
+
+    private boolean requireHonestRating(Long userId, Long theId, ReviewRequest request) {
+        if (request.chieuHoc() != ChieuHoc.VI_EN || request.danhGia() == DanhGia.QUEN) {
+            return false;
+        }
+        if (request.cauTraLoi() == null || request.cauTraLoi().isBlank()) {
+            throw new ApiException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "cauTraLoi",
+                    "Gõ từ tiếng Anh trước khi chọn mức này"
+            );
+        }
+        String tu = cardService.studyCards(userId, List.of(theId)).get(theId).tu();
+        boolean hopLe = request.danhGia() == DanhGia.KHO
+                ? AnswerNormalizer.nearMiss(tu, request.cauTraLoi())
+                : AnswerNormalizer.matches(tu, request.cauTraLoi());
+        if (!hopLe && request.danhGia() == DanhGia.KHO && Boolean.TRUE.equals(request.tuNhanDung())) {
+            return true;
+        }
+        if (!hopLe) {
+            throw new ApiException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "danhGia",
+                    "Từ bạn gõ chưa đúng nên chưa chọn được mức này"
+            );
+        }
+        return false;
     }
 
     private String json(TienDoResponse value) {

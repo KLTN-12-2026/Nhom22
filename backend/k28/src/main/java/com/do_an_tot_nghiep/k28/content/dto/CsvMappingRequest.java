@@ -9,7 +9,7 @@ import java.util.Map;
 
 public record CsvMappingRequest(
         @NotNull
-        @Size(min = 2, max = 9)
+        @Size(min = 2, max = 13)
         Map<@NotBlank String, @NotBlank @Size(max = 200) String> columns
 ) {
 

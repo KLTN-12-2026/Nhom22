@@ -12,6 +12,7 @@ import com.do_an_tot_nghiep.k28.learning.dto.PhienDangDoResponse;
 import com.do_an_tot_nghiep.k28.learning.dto.TodayPlanResponse;
 import com.do_an_tot_nghiep.k28.learning.dto.TodayQuery;
 import com.do_an_tot_nghiep.k28.learning.entity.SuDungHocNgay;
+import com.do_an_tot_nghiep.k28.learning.entity.enums.ChieuHoc;
 import com.do_an_tot_nghiep.k28.learning.entity.enums.TrangThaiPhienHoc;
 import com.do_an_tot_nghiep.k28.learning.entity.enums.TrangThaiPhienHocThe;
 import com.do_an_tot_nghiep.k28.learning.entity.enums.TrangThaiTienDo;
@@ -129,7 +130,8 @@ public class LearningPlanService {
                 openSession(userId, batDau),
                 forecast(userId, homNay, zone, ketThuc),
                 chuoi.daDungNgayNghiTuanNay(),
-                chuoi.ngayNghiTuanNay()
+                chuoi.ngayNghiTuanNay(),
+                suggestedDirection(userId)
         );
     }
 
@@ -156,6 +158,13 @@ public class LearningPlanService {
     @Transactional(readOnly = true)
     public int streak(Long userId, LocalDate homNay) {
         return streakService.of(userId, homNay).chuoiNgay();
+    }
+
+    private ChieuHoc suggestedDirection(Long userId) {
+        Instant now = clock.instant();
+        long enVi = progress.dueNow(userId, ChieuHoc.EN_VI, TRANG_THAI_CO_HAN, now);
+        long viEn = progress.dueNow(userId, ChieuHoc.VI_EN, TRANG_THAI_CO_HAN, now);
+        return viEn > enVi ? ChieuHoc.VI_EN : ChieuHoc.EN_VI;
     }
 
     private PhienDangDoResponse openSession(Long userId, Instant batDau) {

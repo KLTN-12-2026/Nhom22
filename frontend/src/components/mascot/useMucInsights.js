@@ -40,13 +40,13 @@ export function useMucInsights({ user, plan }) {
     write(WEEK_CHECK_KEY, `${scope}${day}`);
     if (summary.tuanHienTai || read(WEEK_SEEN_KEY) === `${scope}${summary.tuNgay}`) return;
     write(WEEK_SEEN_KEY, `${scope}${summary.tuNgay}`);
-    const line = weeklyLine(summary, code => label(SKILL, code));
+    const line = weeklyLine(summary, code => label(SKILL, code), user?.emailXacThucAt);
     if (!line) return;
     const actions = [{ label: 'Xem tổng kết', href: '/tong-ket-tuan' }];
     if (line.skill && SKILL_PRACTICE[line.skill]) actions.unshift({ label: `Luyện ${label(SKILL, line.skill).toLowerCase()}`, href: `/luyen-tap?loaiBai=${SKILL_PRACTICE[line.skill]}` });
     else if (!summary.soNgayCoHoc) actions.unshift({ label: 'Học 5 phút', href: '/hom-nay' });
     mucSuggest({ text: line.text, ttl: 16000, topic: 'weekly', priority: 'high', once: true, actions });
-  }, [weekly.data, day, scope]);
+  }, [weekly.data, day, scope, user?.emailXacThucAt]);
 
   const idle = !!plan && (plan.tongSoThe || 0) > 0 && !(plan.phienDangDo?.soChuaTraLoi > 0)
     && (plan.soQuaHan || 0) + (plan.soDenHan || 0) === 0 && !(plan.soMoiConLai > 0);
