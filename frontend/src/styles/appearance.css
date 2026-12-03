@@ -62,9 +62,9 @@ html[data-theme="dark"]:is([data-paper], [data-accent]) {
   --primary-strong: color-mix(in srgb, var(--primary) 60%, #fff);
 }
 
-html[data-word-font="sans"] { --font-word: "Archivo", "Segoe UI", system-ui, sans-serif; }
-html[data-word-font="readable"] { --font-word: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif; }
-html[data-ui-font="readable"] { --font-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif; --font-form: var(--font-body); }
+html[data-word-font="sans"] { --font-word: var(--ff-archivo, "Archivo"), "Segoe UI", system-ui, sans-serif; }
+html[data-word-font="readable"] { --font-word: var(--ff-atkinson, "Atkinson Hyperlegible"), "Segoe UI", system-ui, sans-serif; }
+html[data-ui-font="readable"] { --font-body: var(--ff-atkinson, "Atkinson Hyperlegible"), "Segoe UI", system-ui, sans-serif; --font-form: var(--font-body); }
 html[data-ui-font="system"] { --font-body: system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; --font-form: var(--font-body); }
 
 html[data-text-size="s"] { font-size: 93.75%; }

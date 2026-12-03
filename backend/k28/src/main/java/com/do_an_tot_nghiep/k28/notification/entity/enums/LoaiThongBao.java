@@ -9,5 +9,6 @@ public enum LoaiThongBao {
     VINH_DANH_TUAN,
     KET_QUA_BAO_CAO,
     ANH_DAI_DIEN_BI_AN,
-    PHAN_HOI_HO_TRO
+    PHAN_HOI_HO_TRO,
+    KIEM_DUYET_NOI_DUNG
 }

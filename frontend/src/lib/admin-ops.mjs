@@ -149,3 +149,9 @@ export function dayLabel(value) {
   const [year, month, day] = String(value || '').split('-');
   return day ? `${day}/${month}/${year}` : '';
 }
+
+export function restoreReport(apiFetch, id, lyDo) {
+  const reason = lyDo.trim();
+  if (reasonError(reason)) throw Object.assign(new Error('Nhập lý do từ 10 đến 500 ký tự.'), { field: 'lyDo' });
+  return apiFetch(`/api/v1/admin/reports/${id}/restore`, { method: 'POST', body: JSON.stringify({ lyDo: reason }) });
+}

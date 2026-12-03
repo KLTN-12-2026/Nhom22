@@ -19,7 +19,8 @@ public record AdminReportResponse(
         NguoiDung nguoiXuLy,
         String lyDoXuLy,
         Instant xuLyAt,
-        Instant createdAt
+        Instant createdAt,
+        boolean dangAn
 ) {
 
     public record NguoiDung(String id, String tenHienThi) {

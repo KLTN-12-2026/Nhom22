@@ -24,6 +24,7 @@ public record CardResponse(
         Instant createdAt,
         Instant updatedAt,
         Long version,
-        List<ViDuThem> viDuThem
+        List<ViDuThem> viDuThem,
+        boolean anKiemDuyet
 ) {
 }

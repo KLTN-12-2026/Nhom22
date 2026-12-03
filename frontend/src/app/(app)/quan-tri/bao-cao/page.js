@@ -13,6 +13,7 @@ import { SNAPSHOT_LABELS, snapshotEntries } from '@/lib/moderation-admin.mjs';
 import {
   REASON_MAX, REPORT_REASON, REPORT_STATUS, REPORT_TABS, TARGET_TYPE, contentLink, listReports, reasonError,
   resolveReport,
+  restoreReport,
 } from '@/lib/admin-ops.mjs';
 
 const fullTime = iso => (iso ? new Date(iso).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' }) : '—');
@@ -94,6 +95,39 @@ function ResolveForm({ report, onDone }) {
   );
 }
 
+function RestoreForm({ report, onDone }) {
+  const client = useQueryClient();
+  const [lyDo, setLyDo] = useState('');
+  const [touched, setTouched] = useState(false);
+  const mutation = useMutation({
+    mutationFn: () => restoreReport(apiFetch, report.id, lyDo),
+    onSuccess: result => {
+      client.invalidateQueries({ queryKey: ['admin-reports'] });
+      client.invalidateQueries({ queryKey: ['admin-dashboard'] });
+      onDone(result, 'Đã hiện lại nội dung và báo cho chủ sở hữu.');
+    },
+    onError: error => {
+      if (error.status === 409 || error.status === 404) client.invalidateQueries({ queryKey: ['admin-reports'] });
+    },
+  });
+  const reasonMsg = reasonError(lyDo);
+  const submit = event => {
+    event.preventDefault();
+    setTouched(true);
+    if (!reasonMsg) mutation.mutate();
+  };
+  return (
+    <form onSubmit={submit} noValidate>
+      <p className="adm-section-title">Khôi phục nội dung</p>
+      <label className="adm-label" htmlFor="restore-reason">Lý do khôi phục</label>
+      <textarea id="restore-reason" className="adm-textarea" rows={3} maxLength={REASON_MAX} style={{ width: '100%' }} value={lyDo} onChange={event => setLyDo(event.target.value)} aria-invalid={touched && !!reasonMsg} aria-describedby="restore-reason-hint" />
+      <p id="restore-reason-hint" className={touched && reasonMsg ? 'adm-error' : 'adm-hint'}>{touched && reasonMsg ? reasonMsg : 'Chủ sở hữu nhận thông báo kèm lý do này.'}</p>
+      {mutation.error && <p className="adm-error" role="alert">{mutation.error.message}</p>}
+      <button type="submit" className="adm-btn adm-btn-primary" disabled={mutation.isPending} aria-busy={mutation.isPending}>Hiện lại nội dung</button>
+    </form>
+  );
+}
+
 function ReportDetail({ report, onDone }) {
   const rows = snapshotEntries(report.noiDung);
   const link = contentLink(report);
@@ -124,6 +158,7 @@ function ReportDetail({ report, onDone }) {
             <dt>Thời điểm</dt><dd>{fullTime(report.xuLyAt)}</dd>
             <dt>Lý do</dt><dd>{report.lyDoXuLy || '—'}</dd>
           </dl>
+          {report.dangAn && <RestoreForm key={report.id} report={report} onDone={onDone} />}
         </>
       )}
     </>

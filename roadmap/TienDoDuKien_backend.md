@@ -801,6 +801,14 @@ ENTRYPOINT ["java", "-jar", "/app/app.jar"]
 
 ---
 
+### [ ] B5.5 Sửa đợt 1 sau đánh giá V2 — [DANH_GIA_TRAI_NGHIEM_V2.md](DANH_GIA_TRAI_NGHIEM_V2.md)
+- V2-01 giới hạn thời gian trả lời theo máy chủ; V2-03 báo chủ nội dung và khôi phục (`POST /admin/reports/{id}/restore`, V68); V2-05 khóa cặp ghép đã kiểm; V2-06 log nhà cung cấp lúc khởi động. Kèm FE: V2-02 tự lưu font.
+- **Xong khi:** test BE/FE xanh, bấm lại từng bước tái hiện trên localhost.
+- **Đã làm 03/12/2026:** `./mvnw -B test` 712/712; `npm test` 206/206, lint, build đạt; e2e mock 3 lượt 6 đạt 1 bỏ qua; e2e thật 1/1 (kịch bản thêm 1,1 giây trước mỗi lần chấm). Trên localhost: 12 lượt khai 120 giây trong 0,7 giây chỉ ghi 765 ms, không lượt nào được tính; dò ghép từ còn 1/5; ẩn → báo chủ bộ → nhãn → khôi phục → thư viện 200; trang chủ không còn request Google Fonts.
+- **Còn:** Postman chưa thêm `POST /admin/reports/{id}/restore`; `graphify update` chưa chạy; DB demo sạch mới có hướng dẫn, chưa dựng thử.
+
+---
+
 ## Definition of Done chung (mọi bước)
 
 - [ ] Compile qua; test của bước chạy xanh (`./mvnw -q test -Dtest=...`).

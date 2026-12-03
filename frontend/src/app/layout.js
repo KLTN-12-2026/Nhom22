@@ -12,6 +12,7 @@ import '@/styles/tier.css';
 import '@/styles/shell.css';
 import '@/styles/marketing.css';
 import '@/styles/appearance.css';
+import { fontClasses } from '@/lib/fonts';
 import { Providers } from './providers';
 import { MucCompanion } from '@/components/mascot/MucCompanion';
 import { MucLaunch } from '@/components/mascot/MucLaunch';
@@ -33,15 +34,8 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="vi" suppressHydrationWarning>
-      <head><Script src="/theme.js" strategy="beforeInteractive" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&display=swap"
-        />
-      </head>
+    <html lang="vi" className={fontClasses} suppressHydrationWarning>
+      <head><Script src="/theme.js" strategy="beforeInteractive" /></head>
       <body>
         <a className="skip-link" href="#main">Bỏ qua, đến nội dung chính</a>
         <Providers>

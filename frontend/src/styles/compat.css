@@ -54,7 +54,7 @@
   --color-gray-700: var(--ink);
   --color-gray-900: var(--ink);
   --font-sans: var(--font-body);
-  --font-word: 'Gentium Book Plus', 'Charis SIL', 'Noto Serif', Georgia, serif;
+  --font-word: var(--ff-gentium, 'Gentium Book Plus'), 'Charis SIL', 'Noto Serif', Georgia, serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
   --stretch-form: 82%;
   --font-size-xs: var(--fs-caption);

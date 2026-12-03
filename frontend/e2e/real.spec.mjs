@@ -54,9 +54,11 @@ test('register, verify by mail, study one session and see the summary', async ({
   await expect(page.locator('.flash-word')).toHaveText('lantern');
   await page.keyboard.press('Space');
   await expect(page.getByText('Lanterns hung above the street.')).toBeVisible();
+  await page.waitForTimeout(1100);
   await page.getByRole('button', { name: /Dễ/ }).click();
   await expect(page.locator('.flash-word').first()).toHaveText('harbor');
   await page.keyboard.press('Space');
+  await page.waitForTimeout(1100);
   await page.getByRole('button', { name: /Dễ/ }).click();
   await page.waitForURL(/hoc-tong-ket/);
   await expect(page.locator('h1')).toBeVisible();

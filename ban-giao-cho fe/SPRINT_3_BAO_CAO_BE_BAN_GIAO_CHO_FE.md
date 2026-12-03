@@ -778,3 +778,14 @@ Gửi đường dẫn API + body + `requestId`; BE tra: `docker compose logs api
 - Lời nhắc của linh vật chỉ tự bật ở `/hom-nay`.
 - Postman: thêm `GET|POST /learning/placement`, `POST /learning/level-suggestion`, `POST /learning/sessions/{id}/known`, `DELETE /learning/sessions/{id}/known/{theId}`; chưa chạy thử trong Postman.
 - Kiểm: BE 708/708, FE 206/206, lint, build, e2e mock 6 đạt 1 bỏ qua, e2e thật 1/1.
+
+## B5.5 Sửa đợt 1 sau đánh giá V2 (03/12/2026)
+
+| Mục | Hợp đồng |
+|---|---|
+| Lượt ôn | Thời gian lưu bị chặn theo thời gian thực của phiên; lượt dưới 1 giây không tính chuỗi, điểm, xếp hạng. Request/response không đổi |
+| Ghép từ | `check` khóa lựa chọn đầu của mỗi từ |
+| Kiểm duyệt | `POST /api/v1/admin/reports/{id}/restore` `{lyDo}`; `dangAn` trong báo cáo; `anKiemDuyet` trong thẻ; thông báo `KIEM_DUYET_NOI_DUNG` |
+| Schema | `V68__moderation_restore.sql` (CHECK thông báo, nhật ký) |
+
+Đối chiếu trước khi sửa: TK §6.8 ghi thông báo cho người liên quan là hướng phát triển, TK §8.1 chưa nói khóa cặp, TK §7.4 chưa nói chặn thời gian; đã bổ sung ba chỗ đó. Tài liệu FE đã sửa kèm: màn báo cáo quản trị, trang bộ thẻ, danh sách bộ, thẻ, chuông thông báo, font. Kết quả kiểm chứng: xem mục B5.5 trong roadmap. Postman chưa đồng bộ.

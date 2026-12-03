@@ -87,6 +87,7 @@ export default function DecksPage() {
                         : <span className="stamp stamp-quiet"><Icon name="lock" />Riêng tư</span>
                       }
                       <CopyBadge banSao={deck.banSao} compact />
+                      {deck.trangThaiKiemDuyet === 'DA_AN' && <span className="stamp stamp-danger">Đã bị ẩn</span>}
                       {deck.yeuCauCongKhai?.trangThai === 'CHO_DUYET' && <span className="stamp stamp-warning">Chờ duyệt công khai</span>}
                       <span>Sửa {deck.updatedAt ? new Date(deck.updatedAt).toLocaleDateString('vi-VN') : '—'}</span>
                     </div>

@@ -42,9 +42,9 @@
   --warning-bg: #fbf4e2;
   --warning-text: #6e4600;
 
-  --font-form: "Archivo", "Segoe UI", system-ui, sans-serif;
-  --font-body: "Archivo", "Segoe UI", system-ui, sans-serif;
-  --font-word: "Gentium Book Plus", "Gentium Plus", "Charis SIL", "Noto Serif", Georgia, serif;
+  --font-form: var(--ff-archivo, "Archivo"), "Segoe UI", system-ui, sans-serif;
+  --font-body: var(--ff-archivo, "Archivo"), "Segoe UI", system-ui, sans-serif;
+  --font-word: var(--ff-gentium, "Gentium Book Plus"), "Gentium Plus", "Charis SIL", "Noto Serif", Georgia, serif;
   --stretch-form: 100%;
 
   --fs-caption: 0.8125rem;

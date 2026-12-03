@@ -295,6 +295,8 @@ Nếu mất mạng, hiển thị kết quả chưa đồng bộ và cho gửi l�
 4. AI có thể gợi ý phân loại [Thiết kế]; Admin quyết định giữ hoặc ẩn kèm lý do (Đợt 3 gọn; trạng thái yêu cầu sửa/từ chối là hướng phát triển).
 5. Lưu người xử lý, lý do, trạng thái trước/sau vào nhật ký. Thông báo cho người liên quan: hướng phát triển (cắt 07/11/2026).
 
+Bổ sung B5.5 (chốt 03/12/2026, thay câu "hướng phát triển" ở bước 5 đối với bộ và thẻ): khi ẩn bộ hoặc thẻ của người học, chủ sở hữu nhận thông báo kèm lý do; Admin khôi phục được từ báo cáo đã ẩn, có lý do, nhật ký và thông báo.
+
 Triển khai B3.8 (16/11/2026): chỉ báo cáo bộ/thẻ công khai của người khác hoặc đầu ra AI đã hoàn tất của chính mình; một quyết định áp cho mọi báo cáo đang chờ của cùng đối tượng; ẩn bộ = `DA_AN`, ẩn thẻ hoặc đầu ra AI = `an_kiem_duyet` (chủ bộ vẫn thấy thẻ; đầu ra AI không trả `ketQua`/`banNhap`). Chi tiết: `docs/luong-backend/B3.8-bao-cao-kiem-duyet.md`.
 
 Bổ sung B3.23 (chốt 22/11/2026, thay mục "thông báo cho người liên quan: hướng phát triển"): User báo cáo **người dùng** khác (`NGUOI_DUNG`) với lý do riêng: ảnh đại diện nhạy cảm, tên không phù hợp, spam, mạo danh, quấy rối, khác. Admin quyết định giữ, **ẩn ảnh đại diện** (ảnh bị báo cáo thay bằng ảnh mặc định ở mọi nơi; tải ảnh mới thì hiện lại; Admin có thể hiện lại) hoặc **khóa tài khoản** (dùng `BI_KHOA`, vĩnh viễn tới khi Admin mở; thu hồi mọi phiên; đăng nhập bị từ chối; hồ sơ và bộ thẻ công khai bị ẩn, thư viện/hồ sơ hiện "Người dùng không khả dụng"; mở khóa tự khôi phục vì bộ thẻ không bị sửa). Thông báo: Admin nhận realtime `BAO_CAO_MOI` khi có báo cáo; mọi người báo cáo nhận thông báo kết quả; người bị ẩn ảnh nhận thông báo trong ứng dụng; người bị khóa nhận email kèm lý do và bị đóng luồng realtime.
@@ -519,6 +521,8 @@ Mỗi kết quả mang `client_event_id`, `phien_id`, `the_id`, `chieu_hoc` và 
 
 Hai tab cùng nộp với phiên bản cũ: một tab thành công, tab còn lại nhận xung đột và tải trạng thái mới. Không tự ghi đè.
 
+Thời gian trả lời (chốt 03/12/2026, B5.5): giá trị lưu = min(số client gửi, 120 giây, thời gian thực từ lúc mở phiên trừ tổng thời gian các lượt của người đó đã ghi từ lúc ấy). Lượt có giá trị lưu dưới 1 giây vẫn ghi lịch sử và lịch ôn, nhưng không tính vào lượt hợp lệ (chuỗi ngày, xếp hạng), điểm, huy hiệu, thử thách. Lượt gửi bù sau khi mất mạng vẫn được tính vì thời gian thực đã trôi.
+
 ## 8. Thiết kế bài luyện và cá nhân hóa
 
 ### 8.1. Các dạng bài
@@ -528,7 +532,7 @@ Hai tab cùng nộp với phiên bản cũ: một tab thành công, tab còn l�
 | Chọn nghĩa/chọn từ | Một đáp án, các phương án nhiễu | So sánh ID đáp án tại máy chủ; tránh phương án cũng đúng |
 | Nghe viết | Âm thanh và đáp án đã duyệt | Chuẩn hóa theo quy tắc, phân biệt lỗi chính tả |
 | Điền chỗ trống | Câu ngữ cảnh, vị trí trống, đáp án hợp lệ | Có danh sách biến thể chấp nhận; không tùy ý đoán |
-| Ghép từ–nghĩa | Các cặp ID | Chấm từng cặp; xáo trộn thứ tự |
+| Ghép từ–nghĩa | Các cặp ID | Chấm từng cặp; xáo trộn thứ tự; cặp đã bấm kiểm tra bị khóa theo lựa chọn đầu của mỗi từ |
 | Nhập từ theo nghĩa | Nghĩa, từ loại, ngữ cảnh bổ sung | So khớp đáp án/biến thể đã cấu hình |
 | Phân biệt cặp nhầm | Hai từ và các ngữ cảnh | Chấm đáp án cố định, giải thích khác biệt |
 | Viết câu | Từ mục tiêu, câu User | AI nhận xét; không coi điểm AI là đáp án tuyệt đối |

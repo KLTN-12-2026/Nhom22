@@ -181,6 +181,41 @@ class FR07SubmissionTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void fr07_matchKeepsTheFirstCheckedChoicePerWord() throws Exception {
+        Learner learner = learner();
+        cards(learner, 5);
+        String id = idOf(create(learner, Map.of("loaiBai", "GHEP_TU", "soCau", 5))
+                .andExpect(status().isCreated()));
+        Key match = keys(id).get(0);
+        JsonNode links = match.dapAn().get("cap");
+        String left = links.get(0).get("traiId").asText();
+        String right = links.get(0).get("phaiId").asText();
+        String other = links.get(1).get("phaiId").asText();
+        String path = "/api/v1/practice/sessions/" + id + "/questions/" + match.id() + "/check";
+
+        send(learner.session(), path, Map.of("cap", List.of(Map.of("traiId", left, "phaiId", other))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.dung").value(false));
+        send(learner.session(), path, Map.of("cap", List.of(Map.of("traiId", left, "phaiId", right))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.dung").value(false))
+                .andExpect(jsonPath("$.cap[0].phaiId").value(other));
+
+        List<Map<String, Object>> cap = new ArrayList<>();
+        for (int i = 0; i < 5; i++) {
+            cap.add(Map.of("traiId", links.get(i).get("traiId").asText(),
+                    "phaiId", links.get(i).get("phaiId").asText()));
+        }
+        JsonNode result = body(submit(learner, id, Map.of(
+                "submitKey", "k-" + UUID.randomUUID(),
+                "thoiGian", 1000,
+                "traLoi", List.of(Map.of("cauHoiId", match.id(), "cap", cap))))
+                .andExpect(status().isCreated()));
+        assertThat(result.get("soCauDung").asInt()).isZero();
+        assertThat(result.get("diem").asInt()).isEqualTo(80);
+    }
+
+    @Test
     void fr07_matchScoresPairsRetriesWrongCardsAndListsHistory() throws Exception {
         Learner learner = learner();
         cards(learner, 5);

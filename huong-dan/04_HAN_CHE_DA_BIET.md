@@ -1,6 +1,6 @@
 # Hạn chế đã biết
 
-Cập nhật 16/11/2026. Nguồn: [KE_HOACH_CAT_DOT3.md](../docs/KE_HOACH_CAT_DOT3.md) và roadmap backend.
+Cập nhật 03/12/2026. Nguồn: [KE_HOACH_CAT_DOT3.md](../docs/KE_HOACH_CAT_DOT3.md), roadmap backend và [đánh giá V2](../roadmap/DANH_GIA_TRAI_NGHIEM_V2.md).
 
 ## 1. Chờ khóa dịch vụ thật
 
@@ -8,7 +8,7 @@ Code đã xong và chạy bằng bản mô phỏng (`fake`). Mỗi mục cần �
 
 | Bước | Dịch vụ | Biến cần | Hiện tại |
 |---|---|---|---|
-| B3.2, B3.3 | DeepSeek `deepseek-flash` (tạo thẻ, sửa câu, giải thích ngữ cảnh và các tác vụ AI văn bản khác) | `DEEPSEEK_API_KEY`, `AI_PROVIDER=deepseek` | `FakeAiClient`, kết quả gắn `moPhong=true`; `DeepSeekClient` đã có, chưa gọi thật |
+| B3.2, B3.3 | DeepSeek `deepseek-flash` (tạo thẻ, sửa câu, giải thích ngữ cảnh và các tác vụ AI văn bản khác) | `DEEPSEEK_API_KEY`, `AI_PROVIDER=deepseek` | Mặc định `FakeAiClient` (`moPhong=true`). Máy dev có `AI_PROVIDER=deepseek` trong `.env` thì gọi thật (đã thấy 03/12/2026); chất lượng chưa đánh giá có hệ thống, bước chưa tick. Kiểm provider ở dòng log khởi động `External providers` |
 | B3.4a | Azure TTS (`en-US-AvaNeural`; OpenAI TTS là tùy chọn) | `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`, `TTS_PROVIDER=azure` | Âm thanh mô phỏng; `AzureTtsClient` đã có, chưa gọi thật |
 | B3.4b | Azure Speech | `AZURE_SPEECH_KEY`, `SPEECH_PROVIDER=azure` | Điểm phát âm mô phỏng |
 | B3.12a | VNPay sandbox | `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET`, URL IPN công khai, `PAYMENT_PROVIDER=vnpay` | Cổng mô phỏng, giao diện ghi "Mô phỏng" |
@@ -17,10 +17,8 @@ Code đã xong và chạy bằng bản mô phỏng (`fake`). Mỗi mục cần �
 
 | Nhóm | Mục |
 |---|---|
-| Quản trị | `GET /admin/statistics` (thống kê tổng hợp chung), `GET /admin/jobs`, theo dõi chi phí dịch vụ, UI46 tổng quan, tab UI53 "Tác vụ nền", `GET /admin/deletion-requests` (xem qua nhật ký) |
-| Động lực | CRUD `/admin/badges`, `/admin/challenges`, UI54 (huy hiệu và thử thách cố định bằng migration) |
-| Thông báo | `POST /admin/announcements`, UI52 |
-| Kiểm duyệt | Trạng thái "yêu cầu sửa", "từ chối" kèm thông báo người liên quan (chỉ giữ/ẩn) |
+| Quản trị | Theo dõi chi phí dịch vụ theo tiền, chạy lại tác vụ nền (trang tác vụ chỉ đọc), `GET /admin/deletion-requests` (xem qua nhật ký) |
+| Kiểm duyệt | Trạng thái "yêu cầu sửa"; sửa thẻ sau khi bộ được duyệt không duyệt lại; ẩn đầu ra AI chưa có thao tác khôi phục |
 | Thống kê | Bản đồ từng từ dạng lưới màu (UI36 chỉ còn bảng bộ thẻ × kỹ năng) |
 | Phát âm | Biểu đồ tiến bộ phát âm (chỉ so 2 lần gần nhất cùng từ) |
 | Thanh toán | Lưu thẻ, tự gia hạn, MoMo/ZaloPay, chuyển khoản thủ công, đổi gói giữa kỳ (trả 422), hoàn tiền, hóa đơn VAT (chỉ có biên nhận HTML) |
@@ -37,6 +35,7 @@ Code đã xong và chạy bằng bản mô phỏng (`fake`). Mỗi mục cần �
 
 ## 4. Giới hạn kỹ thuật
 
+- Phút học tính theo số máy khách gửi nhưng bị chặn bởi thời gian thực đã trôi từ lúc mở phiên; lượt dưới 1 giây không tính chuỗi, điểm, xếp hạng. Phiên mở sẵn lâu vẫn cho phép khai tối đa bằng thời gian đã trôi (tối đa 120 giây mỗi lượt).
 - Redis không sao lưu; mất Redis thì người dùng phải đăng nhập lại và bộ đếm rate limit bị đặt lại.
 - Rate limit theo IP cần proxy ghi đè `X-Forwarded-For` (Nginx prod đã cấu hình); chạy thẳng không proxy thì giới hạn theo IP kết nối.
 - Hạn mức AI là theo ngày và theo gói, không có rate limit theo phút cho AI.

@@ -218,7 +218,10 @@ class FR06FinishHistoryTest extends AbstractIntegrationTest {
         MvcResult result = send(learner.session(), "/api/v1/learning/sessions",
                 Map.of("chieuHoc", direction, "quyThoiGian", 5))
                 .andExpect(status().isCreated()).andReturn();
-        return idOf(result);
+        String session = idOf(result);
+        jdbc.update("UPDATE phien_hoc SET bat_dau_at = TIMESTAMPADD(SECOND, -150, bat_dau_at) WHERE id = ?",
+                Long.valueOf(session));
+        return session;
     }
 
     private void setNewPerDay(Learner learner, int value) {

@@ -82,12 +82,13 @@ export default function DeckDetailPage() {
     <article className="sheet" aria-labelledby="deck-title">
       <Link className="btn btn-quiet" href="/bo-the"><Icon name="arrow-left" />Bộ của tôi</Link>
       <div className="form-head">
-        <div className="answer-meta"><span className="stamp stamp-quiet"><Icon name={deck.quyenTruyCap === 'RIENG_TU' ? 'lock' : 'globe'} />{deck.quyenTruyCap === 'RIENG_TU' ? 'Riêng tư' : 'Công khai'}</span><CopyBadge banSao={deck.banSao} /></div>
+        <div className="answer-meta"><span className="stamp stamp-quiet"><Icon name={deck.quyenTruyCap === 'RIENG_TU' ? 'lock' : 'globe'} />{deck.quyenTruyCap === 'RIENG_TU' ? 'Riêng tư' : 'Công khai'}</span><CopyBadge banSao={deck.banSao} />{deck.trangThaiKiemDuyet === 'DA_AN' && <span className="stamp stamp-danger">Đã bị ẩn</span>}</div>
         <h1 id="deck-title" className="deck-title">{deck.ten}</h1>
         <div className={styles.authors}>
           <AuthorTag id={me?.id} name={me?.tenHienThi} prefix={deck.banSao ? 'Bản sao của' : 'Tác giả'} you />
           {deck.banSao && <AuthorTag name={deck.banSao.tacGiaGoc || 'Không rõ'} prefix="Tác giả gốc" />}
         </div>
+        {deck.trangThaiKiemDuyet === 'DA_AN' && <p className="notice notice-warning" role="status"><span>Quản trị viên đã ẩn bộ này khỏi thư viện nên người khác không xem được. Bạn vẫn học và sửa được. Lý do nằm trong thông báo; cần trao đổi, hãy <Link href="/phieu-ho-tro">tạo phiếu hỗ trợ</Link>.</span></p>}
         {deck.moTa && <p>{deck.moTa}</p>}
         <div className={styles.actions}>
           <div className={styles.mainActions}>
