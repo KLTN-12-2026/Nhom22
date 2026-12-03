@@ -80,7 +80,7 @@ Truy cập [localhost:3000](http://localhost:3000). Backend cần tiếp tục c
 
 CSV dùng UTF-8/BOM, comma và quote RFC4180; import 1 MB/1000 dòng. Dòng lỗi không chọn được, trùng chỉ cảnh báo. Sau lần gửi commit, khóa selection và lưu key theo user/bộ trong sessionStorage để retry cùng yêu cầu sau reload. Export không chứa media/tiến độ; ô nguy hiểm thêm dấu nháy đơn, không bỏ khi nhập lại. [Hợp đồng CSV](../docs/luong-backend/B1.12-csv.md), [file bệnh viện124 từ](`data/csv/co-gi-trong-benh-vien.csv` (tệp mẫu không còn trong checkout)), [bàn giao chung](../ban-giao-cho%20fe/SPRINT_1_BAO_CAO_BE_BAN_GIAO_CHO_FE.md).
 
-Nhập CSV dùng teal/icon upload, Xuất CSV xanh lá/icon download, token sáng/tối. Thẻ thư viện có cột phải cho media/đọc; tùy chọn ảnh ở bên phải toolbar, mobile media xuống dưới. CSS/mockup dùng cùng nguồn chuẩn qua ui:sync/ui:check.
+Nhập CSV dùng teal/icon upload, Xuất CSV xanh lá/icon download, token sáng/tối. Thẻ thư viện có cột phải cho media/đọc; tùy chọn ảnh ở bên phải toolbar, mobile media xuống dưới.
 
 Âm thanh tải lên không bắt buộc. Nút **Đọc từ / Đọc câu ví dụ** dùng [Web Speech API](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesis), cho chọn Anh-Mỹ, Anh-Anh, Anh-Úc, Anh-Canada hoặc tất cả giọng tiếng Anh. Tự động ưu tiên tên giọng có Natural/Neural, rồi Google, rồi giọng mặc định trong vùng đã chọn; đây là xếp hạng theo metadata, không phải kết quả đo chất lượng. Nếu vùng không có giọng thì dùng giọng tiếng Anh khác có sẵn; lựa chọn giọng cụ thể được ưu tiên. Danh sách và chất lượng phụ thuộc thiết bị; giọng trực tuyến cần mạng. Có tệp âm thanh thì thẻ giữ nút nghe tệp riêng. Không tạo `amTuId`/`amCauId` giả, không đưa giọng trình duyệt lên storage. Chưa tích hợp Azure Speech hoặc dịch vụ TTS có khóa. Kiểm tra tự động không xác nhận chất lượng âm thanh nghe được.
 
@@ -88,7 +88,7 @@ FE và mockup dùng SVG cùng nét, không dùng emoji. Thanh bên desktop có n
 
 ### Mock và kiểm tra
 
-`NEXT_PUBLIC_API_MOCKING=enabled` chỉ mock endpoint nền `GET /api/v1/public/ping` với `{ status, serverTime }`. Auth/nội dung đi tới backend thật; các handler demo cũ không được nạp. Mockup HTML dùng demo riêng và không chứng minh backend đã được kiểm thử. `npm test` dùng Node test runner, không dùng Vitest. `/_ui` chỉ mở ở dev; production trả404.
+`NEXT_PUBLIC_API_MOCKING=enabled` chỉ mock endpoint nền `GET /api/v1/public/ping` với `{ status, serverTime }`. Auth/nội dung đi tới backend thật; các handler demo cũ không được nạp. `npm test` dùng Node test runner, không dùng Vitest. `/_ui` chỉ mở ở dev; production trả404.
 
 ### Bản xem trước cổng 3100
 
@@ -114,8 +114,6 @@ Giữ phong cách giấy và logo cũ; nút chuyển sáng/tối nằm trên tha
 lưu lựa chọn trong trình duyệt. Các màu nút theo chức năng: indigo (chính),
 vàng (bắt đầu học), xanh dương đậm (sửa), teal (media), trái tim đỏ (yêu thích), đỏ rượu (nguy hiểm).
 
-CSS dùng chung và biểu tượng do frontend/scripts/sync-ui.mjs đồng bộ sang mockups/shared.
-Sau sửa giao diện chạy `npm run ui:sync`, kiểm tra bằng `npm run ui:check`.
 Nguồn yêu cầu hiện hành: design/YEU_CAU_GIAO_DIEN.md.
 
 Thiết lập học có vùng giọng, danh sách giọng tiếng Anh, tốc độ và nghe thử; lưu riêng trên trình duyệt bằng `vocab:speech`. Thiết lập cũ vẫn được đọc, tốc độ mặc định mới là 1×. Runtime `public/speech.js` dùng chung FE và mockup, chờ danh sách giọng tối đa 8 giây qua `voiceschanged` và polling, hủy cả lượt chờ khi đổi/dừng đọc; thông báo lỗi nếu không tìm được giọng. Nghe thử không thay đổi thiết lập đã lưu. Không thêm thư viện bọc Web Speech vì chúng không cung cấp thêm giọng.
@@ -142,8 +140,7 @@ Cần backend có migration `V34__admin_motivation.sql`; khởi động lại ba
 
 ## Tiếp nhận hỗ trợ
 
-Trang `/quan-tri/tiep-nhan-ho-tro` triển khai giao diện từ `mockups/dot3/tiep-nhan-ho-tro.html`,
-có lối vào trong nhóm Hằng ngày của menu quản trị. `/tiep-nhan-ho-tro` chuyển tới trang này;
+Trang `/quan-tri/tiep-nhan-ho-tro` có lối vào trong nhóm Hằng ngày của menu quản trị. `/tiep-nhan-ho-tro` chuyển tới trang này;
 layout quản trị yêu cầu vai trò ADMIN.
 
 Có thống kê, tìm mã/nội dung/tên/email không phân biệt dấu, lọc loại/ưu tiên, sắp xếp,

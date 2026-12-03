@@ -187,7 +187,7 @@ public class ReviewService {
 
         dayUsage.record(theMoiVatLy, hopLe);
         usage.saveAndFlush(dayUsage);
-        if (hopLe) {
+        if (hopLe && !tuNhanDung) {
             rewardService.reviewed(userId, row.getId(), homNay);
         }
 

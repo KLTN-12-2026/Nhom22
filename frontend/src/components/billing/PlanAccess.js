@@ -133,22 +133,14 @@ export function UpgradeDialog() {
   </Modal>;
 }
 
-export function useUpsellMoment(when, moment) {
+export function UpsellInvite({ when, moment }) {
   const { plan, plans } = usePlanAccess();
   const current = (plans || []).find(p => p.ma === plan?.goiMa);
   const feature = !current || plan?.quanTri ? null
     : !current.caNhanHoa ? 'CA_NHAN_HOA'
       : !current.hoiThoaiAi ? 'HOI_THOAI_AI' : null;
-  useEffect(() => {
-    if (!when || !feature) return undefined;
-    const key = `vocab:upsell:${new Date().toLocaleDateString('sv')}`;
-    if (localStorage.getItem(key)) return undefined;
-    const timer = setTimeout(() => {
-      localStorage.setItem(key, '1');
-      requestUpgrade(feature, 'THANH_TICH', moment || 'Bạn đang học rất đều');
-    }, 1500);
-    return () => clearTimeout(timer);
-  }, [when, feature, moment]);
+  if (!when || !feature) return null;
+  return <p className="small muted"><button type="button" className="btn btn-quiet btn-sm" onClick={() => requestUpgrade(feature, 'THANH_TICH', moment)}><Icon name="star" />Xem bước học tiếp theo có trong gói cao hơn</button></p>;
 }
 
 export function QuotaMeter({ feature, className = '' }) {

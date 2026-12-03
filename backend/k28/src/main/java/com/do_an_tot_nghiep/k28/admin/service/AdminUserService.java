@@ -28,6 +28,7 @@ import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Propagation;
@@ -53,6 +54,9 @@ public class AdminUserService {
     private final RealtimeService realtime;
     private final NotificationService notifications;
     private final MailService mail;
+
+    @Value("${app.mail.support}")
+    private String supportMail;
 
     public record RolesResult(AdminUserResponse user, boolean banThanMatQuyen) {
     }
@@ -166,7 +170,7 @@ public class AdminUserService {
         UserAdminView after = accounts.changeStatus(id, next);
         if (next == TrangThaiNguoiDung.BI_KHOA) {
             realtime.toUser(id, LoaiSuKien.TAI_KHOAN_BI_KHOA, null);
-            mail.send(target.email(), "Tài khoản VocabLearning đã bị khóa", lockHtml(target.tenHienThi(), lyDo));
+            mail.send(target.email(), "Tài khoản VocabLearning đã bị khóa", lockHtml(target.tenHienThi(), lyDo, supportMail));
         }
         return after;
     }
@@ -178,12 +182,13 @@ public class AdminUserService {
                 PROFILE_LINK, true, false);
     }
 
-    private static String lockHtml(String tenHienThi, String lyDo) {
+    private static String lockHtml(String tenHienThi, String lyDo, String supportMail) {
         return "<p>Chào " + HtmlUtils.htmlEscape(tenHienThi) + ",</p>"
                 + "<p>Tài khoản VocabLearning của bạn đã bị quản trị viên khóa. Lý do: "
                 + HtmlUtils.htmlEscape(lyDo) + "</p>"
                 + "<p>Trong thời gian bị khóa, bạn không đăng nhập được, các bộ thẻ công khai và hồ sơ của bạn "
-                + "bị ẩn khỏi thư viện. Nếu cho rằng đây là nhầm lẫn, hãy trả lời thư này để liên hệ quản trị viên.</p>";
+                + "bị ẩn khỏi thư viện. Nếu cho rằng đây là nhầm lẫn, hãy trả lời thư này hoặc viết tới "
+                + HtmlUtils.htmlEscape(supportMail) + " để liên hệ quản trị viên.</p>";
     }
 
     private static ApiException selfLock() {

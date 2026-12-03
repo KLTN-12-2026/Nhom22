@@ -297,6 +297,33 @@ class FR06StudySessionTest extends AbstractIntegrationTest {
                 Integer.class, learner.id())).isZero();
     }
 
+    @Test
+    void fr06_threeMinuteSessionIsAccepted() throws Exception {
+        Learner learner = learner(HCM);
+        card(learner, "short");
+
+        send(learner.session(), "/api/v1/learning/sessions", Map.of("chieuHoc", "EN_VI", "quyThoiGian", 3))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.quyThoiGian").value(3));
+    }
+
+    @Test
+    void fr06_reviewCountedForTodayCanStartASessionBeforeItsHour() throws Exception {
+        Learner learner = learner(HCM);
+        setNewPerDay(learner, 0);
+        long later = card(learner, "later");
+        addProgress(learner, later, "EN_VI", "ON_TAP", Instant.parse(NOW).plusSeconds(3600).toString());
+
+        assertThat(ids(createAt(NOW, learner, null, ChieuHoc.EN_VI, 5))).containsExactly(String.valueOf(later));
+
+        Learner waiting = learner(HCM);
+        setNewPerDay(waiting, 0);
+        long step = card(waiting, "step");
+        addProgress(waiting, step, "EN_VI", "DANG_HOC", Instant.parse(NOW).plusSeconds(3600).toString());
+        assertThatThrownBy(() -> createAt(NOW, waiting, null, ChieuHoc.EN_VI, 5))
+                .hasMessageContaining("mở lúc 13:00");
+    }
+
     private StudySessionResponse createAt(
             String instant, Learner learner, String deckId, ChieuHoc direction, int minutes) {
         Clock fixed = Clock.fixed(Instant.parse(instant), ZoneOffset.UTC);

@@ -26,6 +26,7 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -126,6 +127,11 @@ public class CardProgressService {
     @Transactional(readOnly = true)
     public List<Long> learningCardIds(Long userId, int limit) {
         return progress.learningCardIds(userId, DA_HOC, PageRequest.of(0, limit));
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<Long> studiedCardId(Long userId, String tu) {
+        return progress.studiedCardIds(userId, tu, DA_HOC, PageRequest.of(0, 1)).stream().findFirst();
     }
 
     @Transactional(readOnly = true)

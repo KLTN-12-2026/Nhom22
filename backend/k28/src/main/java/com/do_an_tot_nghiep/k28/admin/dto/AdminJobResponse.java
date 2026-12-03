@@ -17,6 +17,7 @@ public record AdminJobResponse(
         String maLoi,
         Map<String, String> thamChieu,
         Instant createdAt,
-        Instant updatedAt
+        Instant updatedAt,
+        boolean chayLaiDuoc
 ) {
 }

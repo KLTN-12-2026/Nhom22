@@ -310,6 +310,33 @@ class FR04PublishRequestTest extends AbstractIntegrationTest {
         send(actor(false), get("/api/v1/publish-requests/" + requestId + "/changes")).andExpect(status().isNotFound());
     }
 
+    @Test
+    void tc25_editingAnApprovedDeckFlagsItForTheAdmin() throws Exception {
+        Actor admin = actor(true);
+        Long deckId = decks.saveAndFlush(BoThe.create(learner.id(), null, "Bộ tự tạo " + UUID.randomUUID(), "Mô tả",
+                TrinhDo.CO_BAN, QuyenTruyCap.RIENG_TU)).getId();
+        card(deckId);
+        String requestId = json(submitAsIs(learner, deckId).andExpect(status().isCreated())).get("id").asText();
+        send(admin, post("/api/v1/admin/publish-requests/" + requestId + "/decision")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(toJson(Map.of("quyetDinh", "DUYET", "version", 0))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.suaSauDuyet").value(false));
+
+        Thread.sleep(20);
+        card(deckId);
+
+        JsonNode approved = json(send(admin, get("/api/v1/admin/publish-requests").param("trangThai", "DA_DUYET")
+                .param("size", "100")).andExpect(status().isOk()));
+        boolean flagged = false;
+        for (JsonNode item : approved.get("items")) {
+            if (item.get("id").asText().equals(requestId)) {
+                flagged = item.get("suaSauDuyet").asBoolean();
+            }
+        }
+        assertThat(flagged).isTrue();
+    }
+
     private Long publicDeck(Long ownerId, String ten) {
         BoThe deck = decks.saveAndFlush(BoThe.create(ownerId, null, ten, "Mô tả", TrinhDo.CO_BAN,
                 QuyenTruyCap.CONG_KHAI));

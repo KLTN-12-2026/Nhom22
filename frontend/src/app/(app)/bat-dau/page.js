@@ -13,7 +13,7 @@ import { useLibraryDecks } from '@/hooks/useLibraryDecks';
 import { apiFetch } from '@/lib/api-client';
 import { tourSignal } from '@/lib/onboarding-tour.mjs';
 import { PlacementTest } from '@/components/onboarding/PlacementTest';
-import { QUICK_START } from '@/lib/level.mjs';
+import { QUICK_START, newWordWarning } from '@/lib/level.mjs';
 import styles from './page.module.css';
 
 export default function OnboardingPage() {
@@ -32,7 +32,7 @@ export default function OnboardingPage() {
   const [muiGio, setMuiGio] = useState('Asia/Ho_Chi_Minh');
   const [gioNhac, setGioNhac] = useState('20:30');
   const [mins, setMins] = useState('10');
-  const [cards, setCards] = useState('10');
+  const [cards, setCards] = useState('5');
   const [savedSettings, setSavedSettings] = useState(null);
   const [starter, setStarter] = useState(null);
   const done = useRef({ profile: null, notification: null });
@@ -248,6 +248,7 @@ export default function OnboardingPage() {
                   ))}
                 </div>
                 <p className="field-hint">Từ đến hạn ôn vẫn được đưa vào phiên học, không bị giới hạn bởi con số này.</p>
+                {newWordWarning(cards, mins) && <p className="notice notice-warning" role="status">{newWordWarning(cards, mins)}</p>}
                 <p className="field-error"></p>
               </fieldset>
 

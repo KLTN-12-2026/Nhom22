@@ -20,6 +20,7 @@ const KIND = {
   ANH_DAI_DIEN_BI_AN: { icon: 'alert', tone: 'warn', label: 'Hồ sơ' },
   PHAN_HOI_HO_TRO: { icon: 'mail', tone: 'info', label: 'Hỗ trợ' },
   KIEM_DUYET_NOI_DUNG: { icon: 'flag', tone: 'warn', label: 'Kiểm duyệt' },
+  KET_QUA_HSSV: { icon: 'star', tone: 'info', label: 'Ưu đãi' },
 };
 const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 

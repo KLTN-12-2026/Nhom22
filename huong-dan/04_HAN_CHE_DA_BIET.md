@@ -35,6 +35,8 @@ Code đã xong và chạy bằng bản mô phỏng (`fake`). Mỗi mục cần �
 
 ## 4. Giới hạn kỹ thuật
 
+- Chiều Việt → Anh: hàng đợi phiên vẫn gửi sẵn từ đáp án (V2-10) để chấm được khi mất mạng; máy chủ chỉ kiểm câu gõ, không giấu đáp án.
+- Cờ “đã sửa sau duyệt” chỉ theo thay đổi của thẻ; đổi riêng tệp ảnh, âm thanh có thể không bật cờ, và nội dung mới vẫn công khai ngay.
 - Phút học tính theo số máy khách gửi nhưng bị chặn bởi thời gian thực đã trôi từ lúc mở phiên; lượt dưới 1 giây không tính chuỗi, điểm, xếp hạng. Phiên mở sẵn lâu vẫn cho phép khai tối đa bằng thời gian đã trôi (tối đa 120 giây mỗi lượt).
 - Redis không sao lưu; mất Redis thì người dùng phải đăng nhập lại và bộ đếm rate limit bị đặt lại.
 - Rate limit theo IP cần proxy ghi đè `X-Forwarded-For` (Nginx prod đã cấu hình); chạy thẳng không proxy thì giới hạn theo IP kết nối.

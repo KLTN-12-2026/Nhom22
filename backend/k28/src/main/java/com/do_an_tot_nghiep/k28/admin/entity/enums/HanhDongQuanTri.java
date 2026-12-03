@@ -39,5 +39,6 @@ public enum HanhDongQuanTri {
     DUYET_HSSV,
     TU_CHOI_HSSV,
     AN_ANH_DAI_DIEN,
-    HIEN_ANH_DAI_DIEN
+    HIEN_ANH_DAI_DIEN,
+    CHAY_LAI_TAC_VU
 }

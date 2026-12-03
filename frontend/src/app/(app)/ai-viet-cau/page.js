@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { useAiRequest } from '@/hooks/useAiRequest';
 import { AI_STATUS } from '@/lib/remote-contract.mjs';
@@ -85,6 +86,12 @@ export default function AiSentencePage() {
                   <p>{feedback.explanation}</p>
                   {feedback.note && <p className={styles.usage}>{feedback.note}</p>}
                 </div>
+                {result.dungTuMucTieu && <p className="small">Bạn đã dùng đúng từ mục tiêu trong câu này.</p>}
+                {result.tacDong?.tuGhiLoi?.length > 0 && (
+                  <p className="notice notice-info" role="status">
+                    Đã ghi “{result.tacDong.tuGhiLoi.join(', ')}” vào hồ sơ lỗi{result.tacDong.soTheKeoLich > 0 ? ' và kéo lịch ôn Việt → Anh về ngày mai' : ''}. Xem ở <Link href="/on-tap-ca-nhan">Ôn riêng từ lỗi</Link>.
+                  </p>
+                )}
                 {feedback.repeated.length > 0 && (
                   <div className="notice">
                     <strong>Lỗi bạn hay lặp lại</strong>

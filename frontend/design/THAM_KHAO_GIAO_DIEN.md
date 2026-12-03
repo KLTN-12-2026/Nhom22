@@ -31,9 +31,7 @@ Ngày đối chiếu: 12/10/2026. Hướng đã được người dùng chốt: 
 
 ## Đồng bộ
 
-- `frontend/src/styles/learning-refinements.css` là nguồn CSS dùng chung; bản HTML nằm ở `mockups/shared/learning-refinements.css`.
-- `frontend/src/components/ui/Icon.js` là nguồn hình học SVG; `scripts/sync-ui.mjs` đồng bộ bảng ICONS của mockups.
-- Chạy `npm run ui:sync` khi chỉnh CSS/icon, `npm run ui:check` để phát hiện lệch. Tất cả mockup đang dùng `shared/components.css` đã được nối stylesheet mới.
+- `frontend/src/styles/learning-refinements.css` là nguồn CSS dùng chung.
 - Token kích thước chữ, icon, ảnh Giao tiếp/TOEIC và thời gian chờ có trong cả hai bộ tokens. Ảnh được giữ nguyên, chỉ tăng kích thước hiển thị cho hai nhóm người dùng yêu cầu.
 
 ## Giới hạn kiểm chứng

@@ -10,6 +10,7 @@ public record ConversationTurnResponse(
         String noiDung,
         String nhanXet,
         List<String> tuDaDung,
+        List<String> tuDungSai,
         Instant createdAt
 ) {
 }

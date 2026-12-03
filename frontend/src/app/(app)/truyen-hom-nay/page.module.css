@@ -1,0 +1,11 @@
+.actions { display: flex; gap: var(--sp-3); align-items: center; flex-wrap: wrap; }
+.layout { display: grid; gap: var(--sp-6); grid-template-columns: minmax(0, 1fr); align-items: start; }
+.story, .questions { display: grid; gap: var(--sp-4); min-width: 0; align-content: start; }
+.story h2, .questions h2 { font-size: var(--fs-h3); }
+.text { margin: 0; font-family: var(--font-word); font-size: var(--fs-lead); line-height: 2; color: var(--ink); overflow-wrap: anywhere; }
+.keep { white-space: nowrap; }
+.word { display: inline; padding: 0 2px; border: 0; border-bottom: 2px solid var(--primary); border-radius: 2px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.word:hover, .word[aria-pressed='true'] { background: var(--primary-tint); }
+.meaning { margin: 0; min-height: 44px; padding: var(--sp-2) var(--sp-3); border-left: 3px solid var(--primary-line); }
+.list { display: grid; gap: var(--sp-3); padding: 0; margin: 0; list-style: none; }
+@media (min-width: 1180px) { .layout { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }

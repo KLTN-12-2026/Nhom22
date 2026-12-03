@@ -789,3 +789,23 @@ Gửi đường dẫn API + body + `requestId`; BE tra: `docker compose logs api
 | Schema | `V68__moderation_restore.sql` (CHECK thông báo, nhật ký) |
 
 Đối chiếu trước khi sửa: TK §6.8 ghi thông báo cho người liên quan là hướng phát triển, TK §8.1 chưa nói khóa cặp, TK §7.4 chưa nói chặn thời gian; đã bổ sung ba chỗ đó. Tài liệu FE đã sửa kèm: màn báo cáo quản trị, trang bộ thẻ, danh sách bộ, thẻ, chuông thông báo, font. Kết quả kiểm chứng: xem mục B5.5 trong roadmap. Postman chưa đồng bộ.
+
+## B5.6 Sửa đợt 2 sau đánh giá V2 (03/12/2026)
+
+| Mục | Hợp đồng |
+|---|---|
+| Lịch ôn | `SM2-VN-7`; request/response lượt ôn không đổi |
+| Phiên học | `quyThoiGian` nhận thêm 3; hồ sơ mới mặc định 5 từ mới; lỗi 422 khi rỗng nêu chiều hoặc giờ kế tiếp |
+| Duyệt công khai | `suaSauDuyet` trong `PublishRequestResponse` |
+| Tác vụ nền | `chayLaiDuoc` trong `AdminJobResponse`; `POST /api/v1/admin/jobs/{id}/retry` `{lyDo}` |
+| Thông báo, thư | loại `KET_QUA_HSSV`; thư khóa nêu địa chỉ hỗ trợ, thư có `Reply-To` (`MAIL_SUPPORT`) |
+| Schema | `V69__phien_hoc_ba_phut.sql`, `V70__dot_hai_thong_bao_tac_vu.sql` |
+
+Không làm: V2-10 (giấu đáp án Việt → Anh), quyết định 03/12/2026 giữ như hiện tại để chấm được khi mất mạng; V2-22 giữ `goiMa` vì giao diện đang hiện huy hiệu gói. Kết quả kiểm chứng: xem mục B5.6 trong roadmap. Postman chưa đồng bộ.
+
+## B5.7 Vòng lặp học với AI (03/12/2026)
+
+- Hợp đồng và luồng: `docs/luong-backend/B5.7-vong-lap-hoc-voi-ai.md`.
+- FE đã làm: `/truyen-hom-nay`, `/on-tap-ca-nhan` (trả lời và chấm), `/ai-viet-cau` (báo tác động lịch ôn), `/hoi-thoai-ai` (tình huống, nhiệm vụ, nghe/nói), `QuizItem`.
+- Kiểm chứng: test AI và `FR15PersonalizationTest` qua; FE lint, test, build qua; đã thử 4 màn trên trình duyệt với `AI_PROVIDER=fake` và database riêng (628 px và 1280 px).
+- Chưa kiểm: DeepSeek thật, micro thật, 390/768 px, Postman.

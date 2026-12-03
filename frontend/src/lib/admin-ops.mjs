@@ -150,6 +150,12 @@ export function dayLabel(value) {
   return day ? `${day}/${month}/${year}` : '';
 }
 
+export function retryJob(apiFetch, id, lyDo) {
+  const reason = lyDo.trim();
+  if (reasonError(reason)) throw Object.assign(new Error('Nhập lý do từ 10 đến 500 ký tự.'), { field: 'lyDo' });
+  return apiFetch(`/api/v1/admin/jobs/${id}/retry`, { method: 'POST', body: JSON.stringify({ lyDo: reason }) });
+}
+
 export function restoreReport(apiFetch, id, lyDo) {
   const reason = lyDo.trim();
   if (reasonError(reason)) throw Object.assign(new Error('Nhập lý do từ 10 đến 500 ký tự.'), { field: 'lyDo' });

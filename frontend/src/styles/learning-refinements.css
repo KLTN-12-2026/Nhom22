@@ -1,5 +1,3 @@
-/* Shared with mockups/shared/learning-refinements.css by scripts/sync-ui.mjs.
-   Keep the printed answer sheet; motion explains the user action. */
 .field-label, .nav-group-title, .caption, .stamp, .bottom-nav a {
   font-stretch: var(--stretch-form);
 }

@@ -27,3 +27,9 @@
 .blank { padding: var(--sp-6) var(--sp-4); color: var(--ink-2); }
 @media (min-width: 1100px) { .layout { grid-template-columns: 17rem minmax(0, 1fr); } }
 @media (max-width: 639px) { .composer { flex-direction: column; } .turn { max-width: 100%; } }
+.preview { margin: 0; padding-left: var(--sp-4); font-size: var(--fs-small); color: var(--ink-2); }
+.missions { display: grid; gap: var(--sp-1); padding: 0 var(--sp-4); font-size: var(--fs-small); }
+.missions ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.missions li[data-done] { color: var(--ink-3); }
+.play { justify-self: start; }
+.voiceNote { margin: 0; padding: 0 var(--sp-4) var(--sp-3); font-size: var(--fs-caption); color: var(--ink-3); }

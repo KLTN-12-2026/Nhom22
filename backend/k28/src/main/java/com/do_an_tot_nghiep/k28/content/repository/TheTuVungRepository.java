@@ -201,4 +201,12 @@ public interface TheTuVungRepository
 
     @Query("select new com.do_an_tot_nghiep.k28.content.dto.CardDifficulty(c.id, c.doKho) from TheTuVung c where c.id in :ids")
     List<CardDifficulty> difficulties(@Param("ids") Collection<Long> ids);
+
+    @Query("""
+            select count(c) > 0
+            from TheTuVung c
+            where c.boTheId = :boTheId
+              and (c.createdAt > :moc or c.updatedAt > :moc or c.xoaAt > :moc)
+            """)
+    boolean changedSince(@Param("boTheId") Long boTheId, @Param("moc") Instant moc);
 }

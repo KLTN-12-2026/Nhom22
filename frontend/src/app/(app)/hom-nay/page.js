@@ -16,15 +16,16 @@ import { OnboardingChecklist } from '@/components/onboarding/OnboardingChecklist
 import { LevelPanel } from '@/components/dashboard/LevelPanel';
 import { NEW_CARD_ORDERS } from '@/lib/level.mjs';
 import { TrialPanel } from '@/components/billing/TrialInvite';
-import { useUpsellMoment } from '@/components/billing/PlanAccess';
+import { UpsellInvite } from '@/components/billing/PlanAccess';
 import { startLaunch, launchTo, cancelLaunch } from '@/lib/launch';
 import styles from './page.module.css';
 
 const MINUTE_OPTIONS = [5, 10, 20];
+const START_MINUTES = [3, ...MINUTE_OPTIONS];
 const DIR = { EN_VI: 'Anh → Việt', VI_EN: 'Việt → Anh' };
 const WEEKDAY = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 
-const nearest = (m) => MINUTE_OPTIONS.reduce((a, b) => (Math.abs(b - m) < Math.abs(a - m) ? b : a), 10);
+const nearest = (m) => START_MINUTES.reduce((a, b) => (Math.abs(b - m) < Math.abs(a - m) ? b : a), 10);
 const addDays = (ymd, n) => new Date(Date.parse(`${ymd}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 const fmtDay = (ymd) => (ymd ? `${ymd.slice(8, 10)}/${ymd.slice(5, 7)}` : '');
 const fmtTime = (iso) => {
@@ -307,7 +308,7 @@ function ChallengePanel() {
 const errorText = (err, fallback) => {
   if (!err) return '';
   const fields = Array.isArray(err.data?.fieldErrors) ? err.data.fieldErrors.map((f) => f.message).filter(Boolean) : [];
-  return fields.length ? fields.join(' ') : err.message || fallback;
+  return fields.length ? fields.join(' ') : err.plainMessage || err.message || fallback;
 };
 
 export default function TodayPage() {
@@ -329,7 +330,6 @@ export default function TodayPage() {
     queryFn: () => apiFetch(`/api/v1/learning/today${qs ? `?${qs}` : ''}`),
     placeholderData: (prev) => prev
   });
-  useUpsellMoment(!!plan?.homNayDaTinhChuoi && (plan?.chuoiNgay || 0) >= 7, `Chuỗi ${plan?.chuoiNgay || 0} ngày, bạn đã có thói quen học`);
 
   const { data: activity } = useQuery({
     queryKey: ['statistics-overview-week', plan?.ngay],
@@ -470,8 +470,8 @@ export default function TodayPage() {
                       <div className={styles.optionsBody}>
                       <fieldset className="fieldset">
                         <legend>Hôm nay bạn có bao nhiêu phút?</legend>
-                        <div className="choice-grid cols-3">
-                          {MINUTE_OPTIONS.map((v) => (
+                        <div className="choice-grid cols-2" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
+                          {START_MINUTES.map((v) => (
                             <label key={v} className="choice choice-card">
                               <input type="radio" name="minutes" value={v} checked={chosenMinutes === v} onChange={() => setMinutes(v)} />
                               <span className="bubble" aria-hidden="true"></span>
@@ -572,6 +572,7 @@ export default function TodayPage() {
 
           <aside className="side-col" data-when="ready">
             <TrialPanel />
+            <UpsellInvite when={!!plan.homNayDaTinhChuoi && (plan.chuoiNgay || 0) >= 7} moment={`Chuỗi ${plan.chuoiNgay || 0} ngày, bạn đã có thói quen học`} />
             <LeaderboardMini />
 
             <section className="panel" aria-labelledby="goal-title">

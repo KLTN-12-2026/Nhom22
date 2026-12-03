@@ -443,8 +443,8 @@ EF_moi = max(1.3, EF_cu + 0.1 - (5-q) * (0.08 + (5-q)*0.02))
 | Trạng thái hiện tại | Quên | Khó | Nhớ | Dễ |
 |---|---|---|---|---|
 | MOI | DANG_HOC; sau 1 phút, bước 0 | DANG_HOC; sau 5 phút, bước 0 | DANG_HOC; sau 10 phút, bước 1 | ON_TAP; sau 4 ngày, lần thành công 1 |
-| DANG_HOC bước 0 | Sau 1 phút, bước 0 | Sau 5 phút, giữ bước | Sau 10 phút, bước 1 | ON_TAP; sau 4 ngày, lần thành công 1 |
-| DANG_HOC bước 1 | Sau 1 phút, về bước 0 | Sau 10 phút, giữ bước | ON_TAP; sau 1 ngày, lần thành công 1 | ON_TAP; sau 4 ngày, lần thành công 1 |
+| DANG_HOC bước 0 | Sau 1 phút, bước 0 | Sau 10 phút, sang bước 1 | Sau 10 phút, bước 1 | ON_TAP; sau 4 ngày, lần thành công 1 |
+| DANG_HOC bước 1 | Sau 1 phút, về bước 0 | ON_TAP; sau 1 ngày, lần thành công 1 | ON_TAP; sau 1 ngày, lần thành công 1 | ON_TAP; sau 4 ngày, lần thành công 1 |
 | ON_TAP | HOC_LAI; sau 10 phút; tăng số lần quên; đặt lại chuỗi thành công | Sau max(I+1, round(I×1,2)) ngày | Nếu chuỗi thành công = 1: sau 6 ngày; nếu ≥2: max(I+1, round(I×EF_moi)) ngày | Nếu chuỗi thành công = 1: sau round(6×1,3) = 8 ngày; nếu ≥2: max(I+1, round(I×EF_moi×1,3)) ngày |
 | HOC_LAI | Sau 1 phút, giữ HOC_LAI | Sau 10 phút, giữ HOC_LAI | ON_TAP; sau 1 ngày, lần thành công 1 | ON_TAP; sau 2 ngày, lần thành công 1 |
 
@@ -474,6 +474,12 @@ Phiên bản `SM2-VN-6` (03/12/2026, sau đánh giá toàn diện; thay các quy
 - Hồ sơ tác giả công khai chỉ mở khi người đó có bộ công khai (chủ tài khoản luôn xem được của mình); hoạt động học công khai mặc định tắt (V65).
 
 **Ví dụ:** thẻ mới chọn Nhớ → 10 phút; tại bước 1 chọn Nhớ → 1 ngày; lần ôn kế tiếp chọn Nhớ → 6 ngày; sau đó chọn Nhớ với EF=2,5 → 15 ngày. Chiều Việt–Anh không thay đổi nếu chỉ học chiều Anh–Việt.
+
+Phiên bản `SM2-VN-7` (03/12/2026, sửa đợt 2 sau đánh giá V2): thẻ đang học bước đầu được chấm toàn Khó vẫn ra khỏi bước ngắn (bước 0 → bước 1 sau 10 phút; bước 1 → ôn tập sau 1 ngày). Lượt `tuNhanDung` không đẩy bước học và không cộng điểm thưởng. Thẻ đã quên từ 8 lần được giao diện gợi ý sửa hoặc tạm ngưng, không tự tạm ngưng.
+
+Phiên học (đợt 2): quỹ thời gian 3, 5, 10 hoặc 20 phút (V69); từ mới mặc định của hồ sơ mới là 5. Khi phiên thường không có thẻ đến giờ, thẻ ôn đến hạn trong ngày và còn không quá 12 giờ được đưa vào; nếu vẫn rỗng, thông báo lỗi nêu chiều còn thẻ hoặc giờ mở thẻ kế tiếp.
+
+Quản trị (đợt 2): yêu cầu công khai đã duyệt gần nhất có cờ `suaSauDuyet` khi thẻ của bộ được thêm, sửa hoặc xóa sau lúc duyệt; quyết định xác minh học sinh, sinh viên gửi thông báo `KET_QUA_HSSV`; chỉ tác vụ `XOA_TAI_KHOAN` đang lỗi được chạy lại bằng `POST /admin/jobs/{id}/retry` có lý do và nhật ký; thư hệ thống đặt `Reply-To` là `app.mail.support` (V70).
 
 ### 7.3. Quy tắc hàng đợi và thời gian
 
@@ -833,7 +839,7 @@ erDiagram
 | Kế hoạch/SRS | `GET /learning/today`, `POST /learning/sessions`, `GET /learning/sessions/{id}`, `POST /learning/sessions/{id}/reviews`, `POST /learning/sessions/{id}/finish`, `GET /learning/history`, `GET /decks/{id}/progress`, `PUT /cards/{id}/progress/suspend`, `POST /cards/{id}/progress/reset` |
 | Luyện tập | `POST /practice/sessions`, `GET /practice/sessions/{id}`, `POST /practice/sessions/{id}/submissions`, `GET /practice/history`, `POST /practice/mistakes/retry`, `POST /practice/sessions/{id}/questions/{questionId}/ai-explanation` (B3.26) |
 | Sổ tay/gợi ý | `GET /notebook`, `PUT/DELETE /notebook/{cardId}`, `GET /learning/recommendations`, `GET /learning/confusing-pairs` |
-| AI | `POST /ai/card-drafts` (đoạn văn hoặc `tepId`; `boTheId` tùy chọn để đánh dấu từ trùng, B3.2), `POST /ai/context-explanations`, `POST /ai/sentence-feedback`, `POST /ai/muc-questions` (Hỏi Mực tự do: `{cauHoi, tu?, nguCanh?}` → `ketQua {traLoi, viDu, tuLienQuan}`, hạn mức AI giải thích, bổ sung 30/11/2026, B3.30), `POST /ai/exercise-drafts` (Hoãn, chỉ làm khi dư thời gian), `GET /ai/requests/{id}`, `POST /ai/card-drafts/{id}/commit` (`boTheId` hoặc `tenBoMoi`; `sua` tùy chọn để lưu nội dung thẻ nháp đã sửa, B3.2), `GET /ai/history`, `GET /me/service-quota`; `POST /ai/card-images` đã bỏ 01/12/2026 (§14.4) |
+| AI | `POST /ai/card-drafts` (đoạn văn hoặc `tepId`; `boTheId` tùy chọn để đánh dấu từ trùng, B3.2), `POST /ai/context-explanations`, `POST /ai/sentence-feedback`, `POST /ai/muc-questions` (Hỏi Mực tự do: `{cauHoi, tu?, nguCanh?}` → `ketQua {traLoi, viDu, tuLienQuan}`, hạn mức AI giải thích, bổ sung 30/11/2026, B3.30), `POST /ai/exercise-drafts` (Hoãn, chỉ làm khi dư thời gian), `GET /ai/requests/{id}`, `POST /ai/card-drafts/{id}/commit` (`boTheId` hoặc `tenBoMoi`; `sua` tùy chọn để lưu nội dung thẻ nháp đã sửa, B3.2), `GET /ai/history`, `GET /me/service-quota`; `POST /ai/card-images` đã bỏ 01/12/2026 (§14.4); B5.7: `POST /ai/stories`, `GET /ai/stories/today`, `GET /ai/conversations/scenarios`, `POST /practice/ai-quizzes/{requestId}/answers` |
 | Gói & thanh toán (FR-15) | `GET /billing/plans` (công khai), `GET /me/subscription`, `GET /me/plan`, `POST /me/subscription/trial`, `POST /billing/quotes`, `GET /me/student-offer`, `POST /me/student-verifications`, `POST /me/student-offer/claim`, `POST /billing/checkouts`, `GET /billing/vnpay/ipn`, `GET /billing/vnpay/return`, `GET /billing/transactions`, `GET /billing/transactions/{maDon}`, `GET /billing/transactions/{maDon}/receipt`; Admin: `GET /admin/payments`, `GET /admin/payments/{maDon}`, `GET /admin/subscriptions`, `GET /admin/plans`, `PUT /admin/plans/{ma}`, `GET /admin/revenue`, `GET/POST /admin/promotions`, `PUT /admin/promotions/{id}`, `GET /admin/offers`, `PUT /admin/offers/{ma}`, `GET /admin/student-verifications`, `POST /admin/student-verifications/{id}/decision`; công cụ demo `PATCH /admin/subscriptions/{id}/expiry`, `POST /admin/subscriptions/expiry-check` |
 | Phát âm | `GET /cards/{id}/audio`, `POST /pronunciation/assessments`, `GET /pronunciation/assessments/{id}`, `GET /pronunciation/history`, `DELETE /pronunciation/recordings/{id}` |
 | Thống kê/thưởng | `GET /statistics/overview`, `/statistics/skills`, `/statistics/weekly-summary`, `/statistics/activity`, `GET /rewards/history`, `GET /badges`, `GET /challenges` |
@@ -1076,6 +1082,7 @@ Phân công theo trách nhiệm, không khẳng định đây là phân công đ
 | TC-34 | Pro xem tiến bộ âm vị; Premium chấm phát âm một từ rồi xem tiến bộ và bài luyện âm yếu nhất; `soNgay = 5` (bổ sung 30/11/2026, B3.29) | Pro → 422 `PHAT_AM_CHUYEN_SAU`; kết quả chấm có `amVi` từng từ và lưu `diem_am_vi`; `soNgay = 5` → 400; tiến bộ sắp từ âm điểm thấp; bài luyện liệt kê đúng thẻ vừa chấm |
 | TC-35 | Pro bắt đầu hội thoại; Premium chưa học từ nào bắt đầu; Premium đã học 5 từ bắt đầu, gửi tin khi AI chưa trả lời, rồi trả lời có dùng từ mục tiêu; người khác mở cuộc trò chuyện (bổ sung 30/11/2026, B3.29) | Pro → 422 `HOI_THOAI_AI`; chưa học → 422; bắt đầu → 201 có 5 từ mục tiêu và lượt AI mở đầu; gửi khi đang chờ → 409; sau trả lời có `nhanXet`, `tuDaDung` chứa từ đã dùng, dùng 2 lượt `HOI_THOAI`; người khác → 404 |
 | TC-36 | User hỏi Mực "Affect khác effect thế nào?" kèm từ `affect` và câu ngữ cảnh; hỏi không kèm từ; gửi câu hỏi rỗng, dài 501 ký tự; khách chưa đăng nhập gọi API (bổ sung 30/11/2026, B3.30) | 202 rồi `HOAN_TAT`, `loai = HOI_MUC`, `ketQua` có `traLoi`, `viDu[{viDuEn, dichVi}]`, `tuLienQuan`; trừ 1 lượt AI giải thích; không kèm từ → `viDu`, `tuLienQuan` rỗng; rỗng/quá dài → 400 `cauHoi`; khách → 401 |
+| TC-37 | Người học có thẻ `ON_TAP` viết câu dùng sai từ; trả lời sai câu ôn riêng rồi gửi lại; đọc truyện và chọn sai; hội thoại tình huống dùng sai một từ (bổ sung 03/12/2026, B5.7) | Ghi `loi_hoc_tap`, hạn chiều tương ứng còn tối đa 24 giờ, khoảng ôn giữ nguyên; đáp án ẩn tới khi trả lời, mỗi câu chấm một lần; từ dùng đúng không đổi lịch; người khác → 404 |
 
 Kiểm thử công thức dùng đồng hồ cố định và bộ dữ liệu dự kiến; kiểm thử AI dùng phản hồi mô phỏng để tái lập lỗi, bổ sung một số lượt dịch vụ thật cho nghiệm thu tích hợp. Không coi nội dung AI giống từng chữ là tiêu chí thành công.
 

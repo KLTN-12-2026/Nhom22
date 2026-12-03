@@ -22,6 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.web.servlet.ResultActions;
 import tools.jackson.databind.JsonNode;
 
 class FR13JobAdminTest extends AbstractIntegrationTest {
@@ -81,6 +82,27 @@ class FR13JobAdminTest extends AbstractIntegrationTest {
         assertThat(type).isNotNull();
         assertThat(type.get("tong").asLong()).isEqualTo(3);
         assertThat(type.get("loi").asLong()).isEqualTo(1);
+    }
+
+    @Test
+    void adminRetriesOnlyFailedAccountDeletionJobsWithAReason() throws Exception {
+        Actor admin = actor(true);
+        Actor learner = actor(false);
+        long deletion = job("XOA_TAI_KHOAN", "LOI", "{\"yeuCauId\": 999999, \"nguoiDungId\": 999999}", "CSDL", null);
+        long other = job("AI_TAC_VU", "LOI", "{\"yeuCauId\": 999999}", "TIMEOUT", null);
+        Map<String, Object> reason = Map.of("lyDo", "Cơ sở dữ liệu đã hoạt động lại");
+
+        retry(deletion, learner, reason).andExpect(status().isForbidden());
+        retry(deletion, admin, Map.of("lyDo", "ngắn")).andExpect(status().isBadRequest());
+        retry(other, admin, reason).andExpect(status().isUnprocessableContent());
+        retry(deletion, admin, reason).andExpect(status().isOk());
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM nhat_ky_quan_tri WHERE hanh_dong = 'CHAY_LAI_TAC_VU' "
+                + "AND doi_tuong_id = ?", Integer.class, deletion)).isEqualTo(1);
+    }
+
+    private ResultActions retry(long id, Actor actor, Map<String, Object> request) throws Exception {
+        return mockMvc.perform(post("/api/v1/admin/jobs/" + id + "/retry").cookie(actor.session()).with(xsrf())
+                .contentType(MediaType.APPLICATION_JSON).content(toJson(request)));
     }
 
     private long job(String loai, String trangThai, String payload, String maLoi, Instant khoaDenAt) {

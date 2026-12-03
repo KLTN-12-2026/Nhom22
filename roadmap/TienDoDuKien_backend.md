@@ -809,6 +809,20 @@ ENTRYPOINT ["java", "-jar", "/app/app.jar"]
 
 ---
 
+### [ ] B5.6 Sửa đợt 2 sau đánh giá V2 — [DANH_GIA_TRAI_NGHIEM_V2.md](DANH_GIA_TRAI_NGHIEM_V2.md)
+- V2-04 cờ sửa sau duyệt; V2-07 `SM2-VN-7`; V2-09 mặc định 5 từ mới; V2-11 địa chỉ hỗ trợ; V2-12 thông báo HSSV; V2-17 lượt tự nhận không cộng điểm; V2-19 chạy lại tác vụ xóa tài khoản; V2-24 phiên 3 phút; V2-26 phiên khi thẻ đến hạn trong ngày. Kèm FE: V2-08, 13, 16, 18, 20, 21, 28; V2-27 độ khó 5 từ seed. V69, V70.
+- **Xong khi:** test BE/FE xanh, bấm lại trên localhost; V2-10 được quyết định (03/12/2026: giữ như hiện tại).
+- **Đã làm 03/12/2026:** `./mvnw -B test` 718/718 (lượt đầu có 1 lỗi tải tệp `FR03FilesTest` không lặp lại); `npm test` 209/209, lint, build đạt; e2e mock 6 đạt 1 bỏ qua (4 lượt); e2e thật 1/1. Bấm trên localhost: 404, thứ tự Tab đăng nhập, nút carousel 24 px, mặc định 5 từ và cảnh báo, phiên 3 phút, focus sau khi gõ sai, thông báo khi chưa có thẻ, gợi ý thẻ quên nhiều (giả dữ liệu `soLanQuen` ở trình duyệt), cờ sửa sau duyệt, thư khóa có `Reply-To`.
+- **Còn:** V2-22 giữ nguyên; âm thanh thật, biên bản Azure/VNPay, diễn tập khôi phục và đo tải có ghi lượt ôn chưa làm; Postman chưa thêm `POST /admin/jobs/{id}/retry`; nút chạy lại tác vụ và thông báo HSSV mới kiểm bằng test; chưa chạy axe và `graphify update`.
+
+---
+
+### [ ] B5.7 Vòng lặp học với AI — [luồng](../docs/luong-backend/B5.7-vong-lap-hoc-voi-ai.md)
+
+Đã làm 03/12/2026: tín hiệu sai từ viết câu / hội thoại / bài ôn riêng / truyện ghi vào hồ sơ lỗi và kéo hạn về ngày mai; câu ôn riêng trả lời và chấm ở server; `POST /ai/stories`, `GET /ai/stories/today`; hội thoại 5 tình huống có nhiệm vụ; V71; `FR09LearningLoopTest` (TC-37); FE kèm theo.
+
+Còn lại: chưa gọi DeepSeek thật với `story-v1`, `conversation-v2`, `review-v2`; chưa thử micro thật; chưa đồng bộ Postman.
+
 ## Definition of Done chung (mọi bước)
 
 - [ ] Compile qua; test của bước chạy xanh (`./mvnw -q test -Dtest=...`).

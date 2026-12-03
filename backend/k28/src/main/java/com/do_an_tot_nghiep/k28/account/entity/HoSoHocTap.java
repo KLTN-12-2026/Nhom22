@@ -72,7 +72,7 @@ public class HoSoHocTap extends BaseEntity {
         HoSoHocTap profile = new HoSoHocTap();
         profile.nguoiDungId = nguoiDungId;
         profile.phutMoiNgay = 10;
-        profile.tuMoiMoiNgay = 10;
+        profile.tuMoiMoiNgay = 5;
         return profile;
     }
 

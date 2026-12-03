@@ -1,4 +1,5 @@
 'use client';
+import { newWordWarning } from '@/lib/level.mjs';
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
@@ -79,7 +80,7 @@ export default function LearningSettingsPage() {
 
   const m = Number(formState.phutMoiNgay);
   const n = Number(formState.tuMoiMoiNgay);
-  const estimateWarning = m && n > m ? "Số từ mới đang nhiều hơn số phút mỗi ngày. Bạn có thể không kịp ôn." : "";
+  const estimateWarning = newWordWarning(n, m);
 
   if (isLoading) return <div className="skeleton"><div className="sk sk-row" /></div>;
   if (error) return <ErrorState description={error.message} onRetry={refetch} />;

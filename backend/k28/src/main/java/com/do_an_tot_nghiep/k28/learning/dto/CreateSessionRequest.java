@@ -16,7 +16,7 @@ public record CreateSessionRequest(
         @NotNull(message = "Chọn chiều học Anh → Việt hoặc Việt → Anh")
         ChieuHoc chieuHoc,
 
-        @NotNull(message = "Chọn 5, 10 hoặc 20 phút")
+        @NotNull(message = "Chọn 3, 5, 10 hoặc 20 phút")
         Integer quyThoiGian,
 
         @Pattern(regexp = "THUONG|CUU_LICH", message = "Chế độ học phải là THUONG hoặc CUU_LICH")

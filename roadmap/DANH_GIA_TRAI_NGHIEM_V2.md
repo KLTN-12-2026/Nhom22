@@ -347,3 +347,18 @@ Công: S < nửa ngày, M 1–2 ngày, L > 2 ngày. Không có lỗi mức Chặ
 | V2-23 | Hết chập chờn trong 3 lượt e2e mock | TH |
 
 Đợt sửa để thêm trong DB dev: migration V68, 1 tài khoản `e2e-*` (cùng các lượt chạy e2e lỗi trước đó nếu đã tạo được), vài bộ "V2 sau sửa…", báo cáo và thông báo đi kèm.
+
+## 14. Sau sửa đợt 2 (03/12/2026)
+
+Điểm ở mục 2 **chưa chấm lại**. Chi tiết kiểm chứng: roadmap BE bước B5.6.
+
+| Mã | Trạng thái |
+|---|---|
+| V2-04 | Giảm nhẹ: gắn cờ cho quản trị viên; nội dung vẫn công khai ngay |
+| V2-07, 09, 11, 12, 16, 17, 18, 20, 21, 24, 26, 28 | Đã sửa |
+| V2-08 | Gợi ý ở ngưỡng 8, không tự tạm ngưng |
+| V2-13 | Đã sửa vùng bấm và thứ tự Tab; chưa chạy lại axe |
+| V2-19 | Chỉ chạy lại tác vụ xóa tài khoản; 8 tác vụ AI lỗi trong DB dev vẫn chỉ đọc |
+| V2-27 | Sửa độ khó `hello`, `hungry`, `airport`, `pillow`, `fever`; chưa xử lý từ trùng |
+| V2-10 | Quyết định 03/12/2026: giữ như hiện tại để chấm được khi mất mạng; là hạn chế đã biết |
+| V2-22, V2-25 | Không làm |

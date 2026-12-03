@@ -89,7 +89,7 @@ public class CardDraftService {
                 ? drafts.findByYeuCauIdOrderByThuTu(id).stream().map(draft -> { CardDraftData data = read(draft); return mapper.toResponse(draft, data, dictionary.phienAm(data.tu())); }).toList()
                 : List.of();
         JsonNode ketQua = coKetQua && yeuCau.getKetQuaJson() != null
-                ? json.readTree(yeuCau.getKetQuaJson())
+                ? QuizMask.hideUnanswered(json.readTree(yeuCau.getKetQuaJson()))
                 : null;
         return mapper.toResponse(yeuCau, banNhap, ketQua);
     }

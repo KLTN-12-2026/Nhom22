@@ -29,6 +29,8 @@ import com.do_an_tot_nghiep.k28.common.realtime.LoaiSuKien;
 import com.do_an_tot_nghiep.k28.common.realtime.RealtimeService;
 import com.do_an_tot_nghiep.k28.common.web.PageResponse;
 import com.do_an_tot_nghiep.k28.content.service.FileService;
+import com.do_an_tot_nghiep.k28.notification.entity.enums.LoaiThongBao;
+import com.do_an_tot_nghiep.k28.notification.service.NotificationService;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -50,6 +52,8 @@ public class StudentOfferService {
 
     static final Duration HIEU_LUC_XAC_MINH = Duration.ofDays(365);
 
+    private static final String OFFER_LINK = "/goi";
+
     private final ChuongTrinhUuDaiRepository uuDai;
     private final XacMinhHssvRepository xacMinh;
     private final GoiDichVuRepository goiDichVu;
@@ -59,6 +63,7 @@ public class StudentOfferService {
     private final AuditService audit;
     private final BillingMapper mapper;
     private final RealtimeService realtime;
+    private final NotificationService notifications;
     private final Clock clock;
     private final TransactionTemplate tx;
 
@@ -165,6 +170,13 @@ public class StudentOfferService {
                 LoaiDoiTuong.XAC_MINH_HSSV, item.getId(),
                 contact == null ? item.getNguoiDungId().toString() : contact.email(), request.lyDo(),
                 Map.of("trangThai", TrangThaiXacMinh.CHO_DUYET.name()), Map.of("trangThai", item.getTrangThai().name()));
+        notifications.create(item.getNguoiDungId(), LoaiThongBao.KET_QUA_HSSV, null,
+                "Kết quả xác minh học sinh, sinh viên",
+                request.duyet()
+                        ? "Yêu cầu xác minh học sinh, sinh viên của bạn đã được duyệt. Mở trang gói để nhận ưu đãi."
+                        : "Yêu cầu xác minh học sinh, sinh viên bị từ chối: " + request.lyDo()
+                                + ". Bạn có thể gửi lại yêu cầu ở trang gói.",
+                OFFER_LINK, true, true);
         return item;
     }
 

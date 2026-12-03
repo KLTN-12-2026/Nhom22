@@ -210,7 +210,21 @@ function HocContent() {
 
             <fieldset className="fieldset field" data-field="quyThoiGian">
               <legend>Thời gian</legend>
-              <div className="choice-grid cols-3">
+              <div className="choice-grid cols-2">
+                <label className="choice choice-card">
+                  <input
+                    type="radio"
+                    name="quyThoiGian"
+                    value="3"
+                    checked={quyThoiGian === '3'}
+                    onChange={() => setQuyThoiGian('3')}
+                  />
+                  <span className="bubble" aria-hidden="true"></span>
+                  <span className="choice-body">
+                    <span className="choice-title">3 phút</span>
+                    <span className="choice-desc">khoảng 9 lượt</span>
+                  </span>
+                </label>
                 <label className="choice choice-card">
                   <input
                     type="radio"

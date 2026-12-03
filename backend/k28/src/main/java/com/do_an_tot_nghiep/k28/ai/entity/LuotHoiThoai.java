@@ -44,6 +44,12 @@ public class LuotHoiThoai extends BaseEntity {
     @Column(updatable = false, columnDefinition = "json")
     private String tuDaDung;
 
+    @Column(updatable = false, columnDefinition = "json")
+    private String tuDungSai;
+
+    @Column(updatable = false, columnDefinition = "json")
+    private String nhiemVuDat;
+
     private Long yeuCauAiId;
 
     public static LuotHoiThoai nguoiHoc(Long hoiThoaiId, int thuTu, String noiDung) {
@@ -51,8 +57,11 @@ public class LuotHoiThoai extends BaseEntity {
     }
 
     public static LuotHoiThoai ai(Long hoiThoaiId, int thuTu, String noiDung, String nhanXet, String tuDaDung,
-                                  Long yeuCauAiId) {
-        return of(hoiThoaiId, thuTu, VaiHoiThoai.AI, noiDung, nhanXet, tuDaDung, yeuCauAiId);
+                                  String tuDungSai, String nhiemVuDat, Long yeuCauAiId) {
+        LuotHoiThoai luot = of(hoiThoaiId, thuTu, VaiHoiThoai.AI, noiDung, nhanXet, tuDaDung, yeuCauAiId);
+        luot.tuDungSai = tuDungSai;
+        luot.nhiemVuDat = nhiemVuDat;
+        return luot;
     }
 
     private static LuotHoiThoai of(Long hoiThoaiId, int thuTu, VaiHoiThoai vai, String noiDung, String nhanXet,

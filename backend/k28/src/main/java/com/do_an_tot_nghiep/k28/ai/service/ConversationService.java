@@ -5,6 +5,11 @@ import com.do_an_tot_nghiep.k28.ai.dto.ConversationResponse;
 import com.do_an_tot_nghiep.k28.ai.dto.ConversationSummaryResponse;
 import com.do_an_tot_nghiep.k28.ai.dto.ConversationTurnResponse;
 import com.do_an_tot_nghiep.k28.ai.dto.ConversationTurnResult;
+import com.do_an_tot_nghiep.k28.ai.dto.NhiemVuResponse;
+import com.do_an_tot_nghiep.k28.ai.dto.ScenarioResponse;
+import com.do_an_tot_nghiep.k28.ai.dto.TacDong;
+import com.do_an_tot_nghiep.k28.ai.dto.TuSai;
+import com.do_an_tot_nghiep.k28.ai.entity.enums.TinhHuong;
 import com.do_an_tot_nghiep.k28.ai.dto.SendMessageRequest;
 import com.do_an_tot_nghiep.k28.ai.dto.StartConversationRequest;
 import com.do_an_tot_nghiep.k28.ai.dto.TuMucTieu;
@@ -26,6 +31,7 @@ import com.do_an_tot_nghiep.k28.common.quota.entity.enums.LoaiDichVu;
 import com.do_an_tot_nghiep.k28.content.dto.StudyCardResponse;
 import com.do_an_tot_nghiep.k28.content.service.CardService;
 import com.do_an_tot_nghiep.k28.learning.service.CardProgressService;
+import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -33,6 +39,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -53,6 +60,9 @@ public class ConversationService {
     private static final TypeReference<List<String>> DANH_SACH = new TypeReference<>() {
     };
 
+    private static final TypeReference<List<Integer>> SO_THU_TU = new TypeReference<>() {
+    };
+
     private final HoiThoaiAiRepository conversations;
     private final LuotHoiThoaiRepository turns;
     private final YeuCauAiRepository requests;
@@ -62,6 +72,7 @@ public class ConversationService {
     private final EntitlementService entitlements;
     private final CardProgressService progress;
     private final CardService cards;
+    private final AiMistakeSink mistakes;
     private final JsonMapper json;
 
     @Transactional
@@ -80,9 +91,12 @@ public class ConversationService {
             throw new ApiException(ErrorCode.BUSINESS_RULE,
                     "Hãy học vài từ trước, AI sẽ trò chuyện bằng chính các từ bạn đang học");
         }
+        TinhHuong tinhHuong = request == null ? null : request.tinhHuong();
         String chuDe = request == null || request.chuDe() == null || request.chuDe().isBlank()
-                ? CHU_DE_MAC_DINH : request.chuDe().strip();
-        HoiThoaiAi hoiThoai = conversations.saveAndFlush(HoiThoaiAi.moi(userId, chuDe, json.writeValueAsString(words)));
+                ? tinhHuong == null ? CHU_DE_MAC_DINH : tinhHuong.getTen()
+                : request.chuDe().strip();
+        HoiThoaiAi hoiThoai = conversations.saveAndFlush(
+                HoiThoaiAi.moi(userId, chuDe, json.writeValueAsString(words), tinhHuong));
         enqueueAi(userId, hoiThoai);
         return toResponse(hoiThoai);
     }
@@ -116,6 +130,12 @@ public class ConversationService {
                 .toList();
     }
 
+    public List<ScenarioResponse> scenarios() {
+        return Arrays.stream(TinhHuong.values())
+                .map(t -> new ScenarioResponse(t, t.getTen(), t.getNhiemVu()))
+                .toList();
+    }
+
     @Transactional(readOnly = true)
     public PromptInput promptInput(Long hoiThoaiId) {
         HoiThoaiAi hoiThoai = conversations.findById(hoiThoaiId).orElseThrow(this::notFound);
@@ -127,19 +147,50 @@ public class ConversationService {
         String tuMucTieu = words.stream()
                 .map(word -> word.tu() + " - " + (word.nghiaVi() == null ? "" : word.nghiaVi()))
                 .collect(Collectors.joining("\n"));
-        return new PromptInput(hoiThoai.getChuDe(), tuMucTieu, lichSu, words.stream().map(TuMucTieu::tu).toList());
+        TinhHuong tinhHuong = hoiThoai.getTinhHuong();
+        List<String> nhiemVu = tinhHuong == null ? List.of() : tinhHuong.getNhiemVu();
+        return new PromptInput(hoiThoai.getChuDe(), tuMucTieu, lichSu, words.stream().map(TuMucTieu::tu).toList(),
+                tinhHuong == null ? null : tinhHuong.getVaiAi(),
+                IntStream.range(0, nhiemVu.size())
+                        .mapToObj(i -> (i + 1) + ". " + nhiemVu.get(i))
+                        .collect(Collectors.joining("\n")),
+                nhiemVu.size());
     }
 
     @Transactional
     public void appendAi(Long hoiThoaiId, Long yeuCauId, ConversationTurnResult ketQua) {
         conversations.findForUpdate(hoiThoaiId)
                 .filter(hoiThoai -> yeuCauId.equals(hoiThoai.getYeuCauChoId()))
-                .ifPresent(hoiThoai -> turns.save(LuotHoiThoai.ai(hoiThoaiId, hoiThoai.luotTiepTheo(),
-                        ketQua.traLoi(), ketQua.nhanXet(),
-                        ketQua.tuDaDung().isEmpty() ? null : json.writeValueAsString(ketQua.tuDaDung()), yeuCauId)));
+                .ifPresent(hoiThoai -> {
+                    TacDong tacDong = recordWrong(hoiThoai, yeuCauId, ketQua.tuDungSai());
+                    turns.save(LuotHoiThoai.ai(hoiThoaiId, hoiThoai.luotTiepTheo(),
+                            ketQua.traLoi(), ketQua.nhanXet(), write(ketQua.tuDaDung()), write(tacDong.tuGhiLoi()),
+                            write(ketQua.nhiemVuDat()), yeuCauId));
+                });
     }
 
-    public record PromptInput(String chuDe, String tuMucTieu, String lichSu, List<String> tu) {
+    private TacDong recordWrong(HoiThoaiAi hoiThoai, Long yeuCauId, List<String> tuDungSai) {
+        if (tuDungSai.isEmpty()) {
+            return TacDong.KHONG;
+        }
+        String cau = turns.findByHoiThoaiIdOrderByThuTu(hoiThoai.getId()).stream()
+                .filter(turn -> turn.getVai() == VaiHoiThoai.NGUOI_HOC)
+                .reduce((first, second) -> second)
+                .map(LuotHoiThoai::getNoiDung)
+                .orElse("");
+        List<TuSai> wrong = words(hoiThoai).stream()
+                .filter(word -> tuDungSai.stream().anyMatch(word.tu()::equalsIgnoreCase))
+                .map(word -> new TuSai(Long.valueOf(word.theId()), word.tu(), Map.of("traLoi", cau, "dapAn", word.tu())))
+                .toList();
+        return mistakes.record(hoiThoai.getNguoiDungId(), yeuCauId, LoaiYeuCauAi.HOI_THOAI, wrong);
+    }
+
+    private String write(List<?> items) {
+        return items.isEmpty() ? null : json.writeValueAsString(items);
+    }
+
+    public record PromptInput(String chuDe, String tuMucTieu, String lichSu, List<String> tu, String tinhHuong,
+                              String nhiemVu, int soNhiemVu) {
     }
 
     private void enqueueAi(Long userId, HoiThoaiAi hoiThoai) {
@@ -162,17 +213,27 @@ public class ConversationService {
     private ConversationResponse toResponse(HoiThoaiAi hoiThoai) {
         List<LuotHoiThoai> all = turns.findByHoiThoaiIdOrderByThuTu(hoiThoai.getId());
         Set<String> daDung = new LinkedHashSet<>();
+        Set<Integer> daDat = new LinkedHashSet<>();
         List<ConversationTurnResponse> luot = all.stream().map(turn -> {
-            List<String> tu = turn.getTuDaDung() == null ? List.of() : json.readValue(turn.getTuDaDung(), DANH_SACH);
+            List<String> tu = read(turn.getTuDaDung());
             daDung.addAll(tu);
+            if (turn.getNhiemVuDat() != null) {
+                daDat.addAll(json.readValue(turn.getNhiemVuDat(), SO_THU_TU));
+            }
             return new ConversationTurnResponse(turn.getThuTu(), turn.getVai(), turn.getNoiDung(), turn.getNhanXet(),
-                    tu, turn.getCreatedAt());
+                    tu, read(turn.getTuDungSai()), turn.getCreatedAt());
         }).toList();
+        TinhHuong tinhHuong = hoiThoai.getTinhHuong();
+        List<NhiemVuResponse> nhiemVu = tinhHuong == null ? List.of() : IntStream.range(0, tinhHuong.getNhiemVu().size())
+                .mapToObj(i -> new NhiemVuResponse(tinhHuong.getNhiemVu().get(i), daDat.contains(i + 1)))
+                .toList();
         int soLuotNguoiHoc = (int) all.stream().filter(turn -> turn.getVai() == VaiHoiThoai.NGUOI_HOC).count();
         Optional<YeuCauAi> cho = Optional.ofNullable(hoiThoai.getYeuCauChoId()).flatMap(requests::findById);
         return new ConversationResponse(
                 hoiThoai.getId().toString(),
                 hoiThoai.getChuDe(),
+                tinhHuong,
+                nhiemVu,
                 words(hoiThoai),
                 List.copyOf(daDung),
                 luot,
@@ -183,6 +244,10 @@ public class ConversationService {
                 cho.map(YeuCauAi::getMaLoi).orElse(null),
                 cho.map(YeuCauAi::isMoPhong).orElse(false),
                 hoiThoai.getCreatedAt());
+    }
+
+    private List<String> read(String value) {
+        return value == null ? List.of() : json.readValue(value, DANH_SACH);
     }
 
     private List<TuMucTieu> words(HoiThoaiAi hoiThoai) {

@@ -12,7 +12,7 @@ import { WaitReview } from '@/components/learning/WaitReview';
 import { fx, RATE_SOUND, nextReviewText, isScheduleKept } from '@/lib/fx';
 import { mucContext, mucReview } from '@/lib/mascot.mjs';
 import { useRealtimeEvent } from '@/hooks/useEventStream';
-import { nextOpenAt, pickStudyItem, reviewWhileWaiting, sessionProgress } from '@/lib/study-queue.mjs';
+import { isLeech, nextOpenAt, pickStudyItem, reviewWhileWaiting, sessionProgress } from '@/lib/study-queue.mjs';
 import { allowedRatings, letterHint, dueLabel } from '@/lib/answer-check.mjs';
 import { hideQueued, keepForRetry, mergeReview, readOutbox, sendOutbox, writeOutbox } from '@/lib/review-outbox.mjs';
 import { useMe } from '@/hooks/useMe';
@@ -91,6 +91,17 @@ function FlashcardSessionContent() {
     onError: err => { setKnown(null); setNotice(err.message); }
   });
 
+  const suspendMutation = useMutation({
+    mutationFn: item => apiFetch(`/api/v1/cards/${item.theId}/progress/suspend`, { method: 'PUT', body: JSON.stringify({ tamNgung: true }) }),
+    onSuccess: (res, item) => {
+      setQueue(current => (current ?? data?.hangDoi ?? []).map(q => (q.theId === item.theId ? { ...q, trangThai: 'BO_QUA' } : q)));
+      setFlippedKey(null);
+      setPickedAt(currentTime());
+      setNotice('');
+    },
+    onError: err => setNotice(err.message)
+  });
+
   const finishMutation = useMutation({
     mutationFn: () => apiFetch(`/api/v1/learning/sessions/${id}/finish`, { method: 'POST' }),
     onSuccess: () => router.replace(`/hoc-tong-ket?id=${id}`),
@@ -165,6 +176,11 @@ function FlashcardSessionContent() {
   useEffect(() => {
     if (shouldFinish && finishMutation.isIdle) startFinish();
   });
+
+  const resultRef = useRef(null);
+  useEffect(() => {
+    if (flipped && typing) resultRef.current?.focus();
+  }, [flipped, typing]);
 
   const contextCard = flipped ? currentItem?.the : null;
   useEffect(() => {
@@ -429,12 +445,23 @@ function FlashcardSessionContent() {
                 ) : (
                   <div>
                     {typing && (
-                      <p className={`notice ${answerRight ? 'notice-success' : 'notice-warning'} study-error`} role="status">
+                      <p ref={resultRef} tabIndex={-1} className={`notice ${answerRight ? 'notice-success' : 'notice-warning'} study-error`} role="status">
                         {answerRight ? 'Bạn gõ đúng.' : !answer.trim() ? 'Bạn chưa nhớ ra từ này. Chọn Quên để gặp lại sớm.' : selfAccepted ? 'Bạn tự nhận từ vừa gõ cũng đúng nghĩa: mức cao nhất là Khó và khoảng ôn không dài thêm.' : allowed.includes('KHO') ? `Bạn gõ “${answer.trim()}”, lệch một chữ. Chọn Quên hoặc Khó.` : `Bạn gõ “${answer.trim()}”, chưa đúng. Chọn Quên để gặp lại sớm.`}
                       </p>
                     )}
                     {typing && !!answer.trim() && !checkedRatings.includes('KHO') && !selfAccepted && (
                       <Button type="button" variant="quiet" className="btn-sm" onClick={() => setTyped(current => ({ ...current, self: true }))}>Từ tôi gõ cũng đúng nghĩa</Button>
+                    )}
+                    {isLeech(currentItem) && (
+                      <div className="notice notice-warning study-error" role="status">
+                        <div className="stack-sm">
+                          <p>Bạn đã quên từ này {currentItem.tienDo.soLanQuen} lần. Thử sửa thẻ cho dễ nhớ hơn (thêm ví dụ, mẹo liên tưởng) hoặc tạm ngưng thẻ.</p>
+                          <div className="row">
+                            <a className="btn btn-secondary btn-sm" href={`/bo-the/${the.boTheId}?the=${the.id}`} target="_blank" rel="noopener">Sửa thẻ (tab mới)</a>
+                            <Button type="button" variant="quiet" className="btn-sm" onClick={() => suspendMutation.mutate(currentItem)} disabled={suspendMutation.isPending || hasOutbox}>{suspendMutation.isPending ? 'Đang tạm ngưng…' : 'Tạm ngưng thẻ'}</Button>
+                          </div>
+                        </div>
+                      </div>
                     )}
                     <p className="rate-caption">Đánh giá khả năng nhớ</p>
                     <div className="rates" data-tour="rates" role="group" aria-label="Bạn nhớ từ này thế nào?">

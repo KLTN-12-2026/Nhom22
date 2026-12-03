@@ -6,7 +6,7 @@ import { apiFetch } from '@/lib/api-client';
 import { localDate } from '@/lib/remote-contract.mjs';
 import { ErrorState, Icon } from '@/components/ui';
 import { SKILL, SKILL_PRACTICE, label } from '@/lib/practice-labels.mjs';
-import { useUpsellMoment } from '@/components/billing/PlanAccess';
+import { UpsellInvite } from '@/components/billing/PlanAccess';
 import styles from './page.module.css';
 
 const shift = (day, n) => {
@@ -49,7 +49,6 @@ export default function WeeklySummaryPage() {
   });
   const r = query.data;
   const empty = r && !r.soLuotOn && !r.soCauLuyen;
-  useUpsellMoment(!!r && !empty, 'Tuần này bạn đã học đều, xem tiếp bước kế tiếp');
   const improved = r?.kyNang?.filter(k => k.tienBo) || [];
   const thin = r?.kyNang?.filter(k => !k.duDuLieu).map(k => label(SKILL, k.kyNang)) || [];
 
@@ -67,6 +66,7 @@ export default function WeeklySummaryPage() {
           <h1 id="page-title">Tổng kết tuần</h1>
           <p>Nhìn lại một tuần, chọn việc vừa sức cho tuần sau.</p>
         </div>
+        <UpsellInvite when={!!r && !empty} moment="Tuần này bạn đã học đều, xem tiếp bước kế tiếp" />
 
         <form className={styles.filters} onSubmit={e => e.preventDefault()}>
           <fieldset className="fieldset">

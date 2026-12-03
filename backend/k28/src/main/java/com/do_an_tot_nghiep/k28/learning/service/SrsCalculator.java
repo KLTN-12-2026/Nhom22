@@ -14,7 +14,7 @@ import java.util.Objects;
 
 public final class SrsCalculator {
 
-    public static final String VERSION = "SM2-VN-6";
+    public static final String VERSION = "SM2-VN-7";
 
     private static final BigDecimal EF_BONUS = new BigDecimal("0.10");
     private static final BigDecimal EF_BASE = new BigDecimal("0.08");
@@ -24,7 +24,7 @@ public final class SrsCalculator {
     private static final int SECOND_REVIEW_DAYS = 6;
     public static final int KNOWN_INTERVAL_DAYS = 30;
     private static final int KNOWN_STREAK = 2;
-    private static final Duration EARLY_TOLERANCE = Duration.ofHours(12);
+    static final Duration EARLY_TOLERANCE = Duration.ofHours(12);
     private static final Duration STEP_TOLERANCE = Duration.ofMinutes(9);
 
     public SrsState calculate(SrsState previous, DanhGia rating, Instant now) {
@@ -47,6 +47,9 @@ public final class SrsCalculator {
     }
 
     public SrsState calculateSelfAccepted(SrsState previous, Instant now) {
+        if (previous.trangThai() == TrangThaiTienDo.DANG_HOC && !isTooSoon(previous, DanhGia.KHO, now)) {
+            return learning(previous, previous.buocHoc(), afterMinutes(now, previous.buocHoc() == 1 ? 10 : 5));
+        }
         if (previous.trangThai() != TrangThaiTienDo.ON_TAP || isEarly(previous, now)) {
             return calculate(previous, DanhGia.KHO, now);
         }
@@ -84,14 +87,21 @@ public final class SrsCalculator {
         boolean secondStep = previous.buocHoc() == 1;
         return switch (rating) {
             case QUEN -> learning(previous, 0, afterMinutes(now, 1));
-            case KHO -> secondStep
-                    ? learning(previous, 1, afterMinutes(now, 10))
-                    : learning(previous, 0, afterMinutes(now, 5));
+            case KHO -> hard(previous, now);
             case NHO -> secondStep
                     ? graduated(previous, 1, now)
                     : learning(previous, 1, afterMinutes(now, 10));
             case DE -> graduated(previous, 4, now);
         };
+    }
+
+    private SrsState hard(SrsState previous, Instant now) {
+        if (previous.trangThai() == TrangThaiTienDo.MOI) {
+            return learning(previous, 0, afterMinutes(now, 5));
+        }
+        return previous.buocHoc() == 1
+                ? graduated(previous, 1, now)
+                : learning(previous, 1, afterMinutes(now, 10));
     }
 
     private SrsState review(SrsState previous, DanhGia rating, Instant now) {

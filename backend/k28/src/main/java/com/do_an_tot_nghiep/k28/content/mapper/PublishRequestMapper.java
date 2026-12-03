@@ -12,5 +12,5 @@ public interface PublishRequestMapper {
     DeckPublishStatusResponse toStatus(YeuCauCongKhai request, Instant guiLaiSauAt);
 
     PublishRequestResponse toResponse(YeuCauCongKhai request, String tenBoThe, String tenBoNguon,
-                                      String tenNguoiGui);
+                                      String tenNguoiGui, boolean suaSauDuyet);
 }
