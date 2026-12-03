@@ -17,6 +17,8 @@ import com.do_an_tot_nghiep.k28.ai.service.CardDraftService;
 import com.do_an_tot_nghiep.k28.common.security.CurrentUser;
 import jakarta.validation.Valid;
 import java.net.URI;
+import com.do_an_tot_nghiep.k28.ai.dto.TodayStoryResponse;
+import com.do_an_tot_nghiep.k28.ai.service.StoryService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -37,6 +39,7 @@ public class AiController {
     private final CardDraftService cardDrafts;
     private final CardDraftCommitService commits;
     private final AiTaskService tasks;
+    private final StoryService stories;
 
     @PostMapping("/card-drafts")
     public ResponseEntity<AiRequestAcceptedResponse> create(@Valid @RequestBody CreateCardDraftRequest request) {
@@ -59,6 +62,16 @@ public class AiController {
     @PostMapping("/sentence-feedback")
     public ResponseEntity<AiRequestAcceptedResponse> feedback(@Valid @RequestBody SentenceFeedbackRequest request) {
         return accepted(tasks.feedback(currentUser.id(), request));
+    }
+
+    @PostMapping("/stories")
+    public ResponseEntity<AiRequestAcceptedResponse> story() {
+        return accepted(stories.create(currentUser.id()));
+    }
+
+    @GetMapping("/stories/today")
+    public TodayStoryResponse todayStory() {
+        return stories.todayStory(currentUser.id());
     }
 
     @GetMapping("/history")

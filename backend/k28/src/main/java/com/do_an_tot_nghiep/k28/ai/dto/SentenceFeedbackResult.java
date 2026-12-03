@@ -9,11 +9,16 @@ public record SentenceFeedbackResult(
         List<LoiCau> loi,
         String nhanXet,
         String cachDungTu,
-        List<String> loiLapLai
+        List<String> loiLapLai,
+        TacDong tacDong
 ) {
 
     public SentenceFeedbackResult {
         loiLapLai = loiLapLai == null ? List.of() : List.copyOf(loiLapLai);
+    }
+
+    public SentenceFeedbackResult withTacDong(TacDong value) {
+        return new SentenceFeedbackResult(cauGoc, cauSua, dungTuMucTieu, loi, nhanXet, cachDungTu, loiLapLai, value);
     }
 
     public record LoiCau(String loai, String doanGoc, String doanSua, String giaiThich) {

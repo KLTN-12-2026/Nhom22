@@ -275,7 +275,7 @@ class FR06ReviewTest extends AbstractIntegrationTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.hangDoi.length()").value(3))
                 .andReturn();
-        String deckSession = idOf(created);
+        String deckSession = studiedFor(idOf(created));
 
         review(learner, deckSession, "evt-" + uuid(), b, "EN_VI", "DE", 0)
                 .andExpect(status().isCreated());
@@ -300,9 +300,9 @@ class FR06ReviewTest extends AbstractIntegrationTest {
                 java.sql.Timestamp.class, learner.id()).toInstant();
 
         for (int i = 0; i < 3; i++) {
-            String deckSession = idOf(send(learner.session(), "/api/v1/learning/sessions",
+            String deckSession = studiedFor(idOf(send(learner.session(), "/api/v1/learning/sessions",
                     Map.of("boTheId", learner.deckId(), "chieuHoc", "EN_VI", "quyThoiGian", 5))
-                    .andExpect(status().isCreated()).andReturn());
+                    .andExpect(status().isCreated()).andReturn()));
             review(learner, deckSession, "evt-" + uuid(), card, "EN_VI", "DE", 1)
                     .andExpect(status().isCreated())
                     .andExpect(jsonPath("$.tienDo.khoangOnNgay").value(4))
@@ -500,6 +500,49 @@ class FR06ReviewTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void fr06_claimedStudyTimeCannotExceedRealTime() throws Exception {
+        Learner learner = learner();
+        setNewPerDay(learner, 50);
+        List<Long> cards = new ArrayList<>();
+        for (int i = 0; i < 12; i++) {
+            cards.add(card(learner, "fast" + i));
+        }
+        String session = freshSession(learner, "EN_VI");
+        Instant start = clock.instant();
+        for (long card : cards) {
+            review(learner, session, "evt-" + uuid(), card, "EN_VI", "DE", 0, 120000)
+                    .andExpect(status().isCreated());
+        }
+        long elapsed = java.time.Duration.between(start, clock.instant()).toMillis() + 2000;
+
+        assertThat(jdbc.queryForObject("SELECT SUM(thoi_gian) FROM lich_su_on WHERE nguoi_dung_id = ?",
+                Long.class, learner.id())).isLessThanOrEqualTo(elapsed);
+        assertThat(usageSum(learner, "so_luot_hop_le")).isLessThanOrEqualTo((int) (elapsed / 1000));
+        assertThat(usageSum(learner, "so_the_moi")).isEqualTo(12);
+    }
+
+    @Test
+    void fr06_reviewsSentLateAfterOfflineStudyStillCount() throws Exception {
+        Learner learner = learner();
+        setNewPerDay(learner, 10);
+        List<Long> cards = new ArrayList<>();
+        for (int i = 0; i < 5; i++) {
+            cards.add(card(learner, "late" + i));
+        }
+        String session = freshSession(learner, "EN_VI");
+        jdbc.update("UPDATE phien_hoc SET bat_dau_at = TIMESTAMPADD(MINUTE, -2, bat_dau_at) WHERE id = ?",
+                Long.valueOf(session));
+        for (long card : cards) {
+            review(learner, session, "evt-" + uuid(), card, "EN_VI", "DE", 0, 8000)
+                    .andExpect(status().isCreated());
+        }
+
+        assertThat(jdbc.queryForObject("SELECT SUM(thoi_gian) FROM lich_su_on WHERE nguoi_dung_id = ?",
+                Long.class, learner.id())).isEqualTo(40000L);
+        assertThat(usageSum(learner, "so_luot_hop_le")).isEqualTo(5);
+    }
+
+    @Test
     void fr06_validatesBodyAndRequiresLogin() throws Exception {
         Learner learner = learner();
         long card = card(learner, "word");
@@ -558,6 +601,16 @@ class FR06ReviewTest extends AbstractIntegrationTest {
     }
 
     private String createSession(Learner learner, String direction) throws Exception {
+        return studiedFor(freshSession(learner, direction));
+    }
+
+    private String studiedFor(String session) {
+        jdbc.update("UPDATE phien_hoc SET bat_dau_at = TIMESTAMPADD(SECOND, -150, bat_dau_at) WHERE id = ?",
+                Long.valueOf(session));
+        return session;
+    }
+
+    private String freshSession(Learner learner, String direction) throws Exception {
         MvcResult result = send(learner.session(), "/api/v1/learning/sessions",
                 Map.of("chieuHoc", direction, "quyThoiGian", 5))
                 .andExpect(status().isCreated()).andReturn();

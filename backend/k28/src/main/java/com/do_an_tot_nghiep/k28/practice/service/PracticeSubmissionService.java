@@ -94,7 +94,22 @@ public class PracticeSubmissionService {
         Map<Long, PracticeGrader.Question> keys = new HashMap<>();
         rows.forEach(row -> keys.put(row.getId(), results.question(row)));
         Map<Long, PracticeGrader.Answer> given = answersOf(request.traLoi(), keys);
-        rows.forEach(row -> locked(row).ifPresent(answer -> given.put(row.getId(), answer)));
+        rows.forEach(row -> {
+            if (keys.get(row.getId()).loaiCau() == LoaiCau.GHEP_TU) {
+                Map<String, String> first = lockedPairs(row);
+                if (!first.isEmpty()) {
+                    Map<String, String> merged = new LinkedHashMap<>();
+                    PracticeGrader.Answer sent = given.get(row.getId());
+                    if (sent != null) {
+                        merged.putAll(sent.cap());
+                    }
+                    merged.putAll(first);
+                    given.put(row.getId(), new PracticeGrader.Answer(null, null, merged));
+                }
+                return;
+            }
+            locked(row).ifPresent(answer -> given.put(row.getId(), answer));
+        });
         List<PracticeGrader.Graded> graded = rows.stream()
                 .map(row -> PracticeGrader.grade(keys.get(row.getId()), given.get(row.getId())))
                 .toList();
@@ -130,6 +145,12 @@ public class PracticeSubmissionService {
         String cauHoiId = String.valueOf(row.getId());
         if (key.loaiCau() == LoaiCau.GHEP_TU) {
             Map<String, String> chosen = pairs(key, request.cap(), "cap");
+            if (attempts.findByBaiId(baiId).isEmpty()) {
+                Map<String, String> first = lockedPairs(row);
+                chosen.forEach(first::putIfAbsent);
+                row.lockCheck(json.writeValueAsString(PracticeGrader.map("cap", first)));
+                chosen.replaceAll((traiId, phaiId) -> first.get(traiId));
+            }
             List<Map<String, Object>> cap = chosen.entrySet().stream()
                     .map(entry -> PracticeGrader.map(
                             "traiId", entry.getKey(),
@@ -160,6 +181,15 @@ public class PracticeSubmissionService {
                 PracticeResults.publicAnswer(row.getLoaiCau(), dapAn),
                 json.readTree(row.getGiaiThichJson()),
                 null);
+    }
+
+    private Map<String, String> lockedPairs(CauHoiBaiLuyen row) {
+        Map<String, String> result = new LinkedHashMap<>();
+        if (row.getTraLoiKiemTraJson() != null) {
+            json.readTree(row.getTraLoiKiemTraJson()).path("cap").properties()
+                    .forEach(entry -> result.put(entry.getKey(), entry.getValue().asString()));
+        }
+        return result;
     }
 
     private Optional<PracticeGrader.Answer> locked(CauHoiBaiLuyen row) {

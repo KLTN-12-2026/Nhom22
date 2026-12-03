@@ -17,7 +17,8 @@ export function AiResult({ data }) {
         {result.loi?.map((e, i) => <p key={i}>{e.doanGoc} → {e.doanSua}: {e.giaiThich}</p>)}
         {result.loiLapLai?.length > 0 && <div className="notice"><strong>Lỗi hay lặp lại</strong><ul>{result.loiLapLai.map(t => <li key={t}>{t}</li>)}</ul></div>}
         {result.trongTam?.map(t => <p key={t.tu}><strong lang="en">{t.tu}</strong>: {t.vanDe} {t.cachOn}</p>)}
-        {result.baiTap?.length > 0 && <ol>{result.baiTap.map((b, i) => <li key={i}>{b.cauHoi} → <strong>{b.dapAn}</strong>. {b.giaiThich}</li>)}</ol>}
+        {result.doanVan && <><h3 lang="en">{result.tieuDe}</h3><p lang="en">{result.doanVan}</p></>}
+        {[result.baiTap, result.cauHoi].map((list, k) => Array.isArray(list) && list.length > 0 && <ol key={k}>{list.map((b, i) => <li key={i}>{b.cauHoi} {b.dapAn ? <>→ <strong>{b.dapAn}</strong>. {b.giaiThich}</> : <span className="muted">(chưa trả lời)</span>}</li>)}</ol>)}
         {result.tuDaDung?.length > 0 && <p className="small">Từ đã dùng đúng: {result.tuDaDung.join(', ')}</p>}
       </div>}
     </section>

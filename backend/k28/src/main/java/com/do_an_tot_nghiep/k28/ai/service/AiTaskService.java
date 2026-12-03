@@ -20,6 +20,8 @@ import com.do_an_tot_nghiep.k28.common.quota.entity.enums.LoaiDichVu;
 import com.do_an_tot_nghiep.k28.common.web.PageResponse;
 import com.do_an_tot_nghiep.k28.ai.dto.AiFailureCount;
 import com.do_an_tot_nghiep.k28.billing.service.EntitlementService;
+import com.do_an_tot_nghiep.k28.common.exception.ApiException;
+import com.do_an_tot_nghiep.k28.common.exception.ErrorCode;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Optional;
@@ -31,6 +33,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -84,6 +87,37 @@ public class AiTaskService {
         return enqueue(userId, LoaiYeuCauAi.ON_TAP_CA_NHAN, LoaiDichVu.AI_GIAI_THICH,
                 AiTaskPrompt.PHIEN_BAN_ON_TAP_CA_NHAN, aiClient.nhaCungCap(), AiTaskJobHandler.LOAI,
                 inputRef, hoSo, null);
+    }
+
+    @Transactional
+    public AiRequestAcceptedResponse story(Long userId, String tuMucTieu, String words, String inputRef) {
+        GiuCho giuCho = quota.giuCho(userId, LoaiDichVu.AI_GIAI_THICH);
+        YeuCauAi yeuCau = requests.saveAndFlush(YeuCauAi.moi(userId, LoaiYeuCauAi.TRUYEN, inputRef,
+                AiTaskPrompt.PHIEN_BAN_TRUYEN, aiClient.nhaCungCap(), giuCho));
+        jobs.enqueue(AiTaskJobHandler.LOAI,
+                new AiTaskPayload(yeuCau.getId(), null, tuMucTieu, null, null, null, words));
+        return new AiRequestAcceptedResponse(yeuCau.getId().toString(), yeuCau.getTrangThai());
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public QuizResult lockQuiz(Long userId, Long id) {
+        YeuCauAi yeuCau = requests.findForUpdate(id)
+                .filter(found -> found.getNguoiDungId().equals(userId))
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Không tìm thấy yêu cầu AI"));
+        boolean quiz = yeuCau.getLoai() == LoaiYeuCauAi.ON_TAP_CA_NHAN || yeuCau.getLoai() == LoaiYeuCauAi.TRUYEN;
+        if (!quiz || yeuCau.getTrangThai() != TrangThaiYeuCauAi.HOAN_TAT || yeuCau.isAnKiemDuyet()
+                || yeuCau.getKetQuaJson() == null) {
+            throw new ApiException(ErrorCode.BUSINESS_RULE, "Yêu cầu này không có câu hỏi để trả lời");
+        }
+        return new QuizResult(yeuCau.getLoai(), yeuCau.getKetQuaJson());
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void saveQuiz(Long id, String ketQuaJson) {
+        requests.findForUpdate(id).ifPresent(yeuCau -> yeuCau.luuKetQua(ketQuaJson));
+    }
+
+    public record QuizResult(LoaiYeuCauAi loai, String ketQuaJson) {
     }
 
     @Transactional(readOnly = true)

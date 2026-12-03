@@ -22,11 +22,14 @@ export const SNAP_THEMES = [
   },
 ];
 
-const WORD = '"Gentium Book Plus", "Gentium Plus", Georgia, serif';
-const FORM = '"Archivo", "Segoe UI", system-ui, sans-serif';
+let WORD = '"Gentium Book Plus", "Gentium Plus", Georgia, serif';
+let FORM = '"Archivo", "Segoe UI", system-ui, sans-serif';
 
 export async function loadSnapFonts() {
   if (typeof document === 'undefined' || !document.fonts) return;
+  const root = getComputedStyle(document.documentElement);
+  WORD = root.getPropertyValue('--ff-gentium').trim() ? `${root.getPropertyValue('--ff-gentium').trim()}, "Gentium Plus", Georgia, serif` : WORD;
+  FORM = root.getPropertyValue('--ff-archivo').trim() ? `${root.getPropertyValue('--ff-archivo').trim()}, "Segoe UI", system-ui, sans-serif` : FORM;
   const faces = [`700 96px ${WORD}`, `italic 400 40px ${WORD}`, `400 40px ${WORD}`, `700 40px ${FORM}`, `600 40px ${FORM}`, `500 40px ${FORM}`, `400 40px ${FORM}`];
   try { await Promise.all(faces.map(face => document.fonts.load(face, 'Aaăêôơư'))); await document.fonts.ready; } catch {}
 }

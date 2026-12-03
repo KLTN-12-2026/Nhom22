@@ -16,6 +16,7 @@ REPORT_OUT = ROOT / "data" / "do_kho_ngoai_danh_sach.csv"
 NGSL_BANDS = ((700, 1), (1700, 2))
 NGSL_LAST_BAND = 3
 SPECIALIZED_LISTS = (("TSL_12_stats.csv", 4), ("NAWL_12_stats.csv", 5))
+EVERYDAY_OVERRIDES = {"airport": 2, "fever": 3, "hello": 1, "hungry": 2, "pillow": 3}
 
 
 def read_rows(path):
@@ -47,6 +48,8 @@ def token_level(token, ranks, forms, specialized):
 
 def word_level(word, lists):
     text = word.strip().lower()
+    if text in EVERYDAY_OVERRIDES:
+        return EVERYDAY_OVERRIDES[text]
     whole = token_level(text, *lists)
     if whole is not None:
         return whole

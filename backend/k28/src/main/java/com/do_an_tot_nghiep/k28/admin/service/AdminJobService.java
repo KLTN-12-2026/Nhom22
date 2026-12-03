@@ -5,6 +5,9 @@ import com.do_an_tot_nghiep.k28.admin.dto.AdminJobResponse;
 import com.do_an_tot_nghiep.k28.admin.dto.AdminJobSummaryResponse;
 import com.do_an_tot_nghiep.k28.common.exception.ApiException;
 import com.do_an_tot_nghiep.k28.common.exception.ErrorCode;
+import com.do_an_tot_nghiep.k28.admin.entity.enums.HanhDongQuanTri;
+import com.do_an_tot_nghiep.k28.admin.entity.enums.LoaiDoiTuong;
+import com.do_an_tot_nghiep.k28.common.job.JobHandler;
 import com.do_an_tot_nghiep.k28.common.job.entity.TacVuNen;
 import com.do_an_tot_nghiep.k28.common.job.entity.enums.TrangThaiTacVu;
 import com.do_an_tot_nghiep.k28.common.job.repository.TacVuNenRepository;
@@ -35,6 +38,8 @@ public class AdminJobService {
     private final TacVuNenRepository jobs;
     private final JsonMapper json;
     private final Clock clock;
+    private final AuditService audit;
+    private final List<JobHandler> handlers;
 
     public PageResponse<AdminJobResponse> page(AdminJobQuery query) {
         Instant now = clock.instant();
@@ -94,7 +99,30 @@ public class AdminJobService {
                 job.getMaLoi(),
                 thamChieu(job.getPayloadJson()),
                 job.getCreatedAt(),
-                job.getUpdatedAt());
+                job.getUpdatedAt(),
+                canRetry(job));
+    }
+
+    @Transactional
+    public AdminJobResponse retry(Long actorId, Long id, String lyDo) {
+        TacVuNen job = jobs.findForUpdate(id)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Không tìm thấy tác vụ nền"));
+        if (!canRetry(job)) {
+            throw new ApiException(ErrorCode.BUSINESS_RULE, "Tác vụ này không chạy lại được từ đây");
+        }
+        String maLoi = job.getMaLoi();
+        Instant now = clock.instant();
+        job.chayLai(now);
+        jobs.saveAndFlush(job);
+        audit.record(actorId, HanhDongQuanTri.CHAY_LAI_TAC_VU, LoaiDoiTuong.TAC_VU_NEN, job.getId(), job.getLoai(),
+                lyDo, Map.of("trangThai", TrangThaiTacVu.LOI.name(), "maLoi", maLoi == null ? "" : maLoi),
+                Map.of("trangThai", TrangThaiTacVu.CHO.name()));
+        return toResponse(job, now);
+    }
+
+    private boolean canRetry(TacVuNen job) {
+        return job.getTrangThai() == TrangThaiTacVu.LOI
+                && handlers.stream().anyMatch(handler -> handler.chayLaiDuoc() && handler.loai().equals(job.getLoai()));
     }
 
     private Map<String, String> thamChieu(String payload) {

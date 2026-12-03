@@ -69,13 +69,14 @@ def study(c, deck_id, ratings, minutes=20):
         if i >= len(ratings):
             break
         ver = (item.get("tienDo") or {}).get("version") or 0
+        time.sleep(1.2)
         r = c.call("POST", f"/api/v1/learning/sessions/{s['id']}/reviews", {
             "clientEventId": f"demo-{s['id']}-{i}",
             "theId": item["theId"],
             "chieuHoc": "EN_VI",
             "danhGia": ratings[i],
             "expectedVersion": ver,
-            "thoiGianTraLoiMs": 3000 + i * 150,
+            "thoiGianTraLoiMs": 1100,
         }, ok=(200, 201, 422))
         if isinstance(r, dict) and r.get("code") == "BUSINESS_RULE":
             break

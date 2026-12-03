@@ -107,7 +107,7 @@ class FR13ModerationTest extends AbstractIntegrationTest {
                 .andExpect(status().isOk()).andReturn());
         JsonNode log = null;
         for (JsonNode candidate : logs.get("items")) {
-            if (candidate.get("doiTuong").get("id").asString().equals(deckId)) {
+            if (log == null && candidate.get("doiTuong").get("id").asString().equals(deckId)) {
                 log = candidate;
             }
         }
@@ -153,6 +153,39 @@ class FR13ModerationTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.items.length()").value(3));
         report(reporter, "THE_TU_VUNG", hide).andExpect(status().isNotFound());
         report(reporter, "THE_TU_VUNG", keep).andExpect(status().isCreated());
+    }
+
+    @Test
+    void fr13_hidingTellsTheOwnerAndAdminCanRestore() throws Exception {
+        Actor author = actor(false);
+        Actor reporter = actor(false);
+        Actor admin = actor(true);
+        String deckId = deck(author, "CONG_KHAI");
+        String reportId = id(report(reporter, "BO_THE", deckId).andExpect(status().isCreated()));
+        String restore = "/api/v1/admin/reports/" + reportId + "/restore";
+
+        send(admin, post(restore), Map.of("lyDo", REASON)).andExpect(status().isUnprocessableContent());
+        resolve(admin, reportId, "AN", REASON)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.dangAn").value(true));
+        assertThat(ownerNotices(author)).isEqualTo(1);
+        mockMvc.perform(get("/api/v1/library/decks/" + deckId).cookie(reporter.session()))
+                .andExpect(status().isNotFound());
+        send(author, post(restore), Map.of("lyDo", REASON)).andExpect(status().isForbidden());
+
+        send(admin, post(restore), Map.of("lyDo", REASON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.dangAn").value(false))
+                .andExpect(jsonPath("$.trangThai").value("DA_AN"));
+        mockMvc.perform(get("/api/v1/library/decks/" + deckId).cookie(reporter.session()))
+                .andExpect(status().isOk());
+        assertThat(ownerNotices(author)).isEqualTo(2);
+        send(admin, post(restore), Map.of("lyDo", REASON)).andExpect(status().isConflict());
+    }
+
+    private int ownerNotices(Actor owner) {
+        return jdbc.queryForObject("SELECT COUNT(*) FROM thong_bao WHERE nguoi_dung_id = ? "
+                + "AND loai = 'KIEM_DUYET_NOI_DUNG'", Integer.class, owner.id());
     }
 
     @Test

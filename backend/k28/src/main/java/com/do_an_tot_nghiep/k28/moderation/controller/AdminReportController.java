@@ -4,6 +4,7 @@ import com.do_an_tot_nghiep.k28.common.security.CurrentUser;
 import com.do_an_tot_nghiep.k28.common.web.PageResponse;
 import com.do_an_tot_nghiep.k28.moderation.dto.AdminReportResponse;
 import com.do_an_tot_nghiep.k28.moderation.dto.ResolveReportRequest;
+import com.do_an_tot_nghiep.k28.moderation.dto.RestoreReportRequest;
 import com.do_an_tot_nghiep.k28.moderation.entity.enums.LoaiDoiTuongBaoCao;
 import com.do_an_tot_nghiep.k28.moderation.entity.enums.TrangThaiBaoCao;
 import com.do_an_tot_nghiep.k28.moderation.service.AdminReportService;
@@ -40,5 +41,10 @@ public class AdminReportController {
     @PostMapping("/{id}/resolve")
     public AdminReportResponse resolve(@PathVariable Long id, @Valid @RequestBody ResolveReportRequest request) {
         return service.resolve(currentUser.id(), id, request);
+    }
+
+    @PostMapping("/{id}/restore")
+    public AdminReportResponse restore(@PathVariable Long id, @Valid @RequestBody RestoreReportRequest request) {
+        return service.restore(currentUser.id(), id, request);
     }
 }

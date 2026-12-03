@@ -93,3 +93,7 @@ Sau khi sửa Mermaid, chạy `python docs/luong-backend/render-diagrams.py` t�
 [B3.32 Cá nhân hóa theo trình độ](B3.32-ca-nhan-hoa-trinh-do.md) thêm ngày 03/12/2026; sơ đồ chưa render SVG.
 
 Danh sách hiện có 29 tài liệu giai đoạn và một tài liệu Redis. B0.6, B0.7 viết bổ sung 03/11/2026 (RS-020).
+
+[B5.6 Sửa đợt 2](B5.6-sua-dot-hai.md) thêm ngày 03/12/2026; dạng bảng, không có sơ đồ.
+
+[B5.7 Vòng lặp học với AI](B5.7-vong-lap-hoc-voi-ai.md) thêm ngày 03/12/2026; dạng bảng, không có sơ đồ.

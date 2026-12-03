@@ -10,6 +10,7 @@ export const AI_TOOLS = [
   { href: '/ai-xuong-the', label: 'Xưởng thẻ', hint: 'Đoạn văn thành thẻ nháp', icon: 'decks', feature: 'AI_TAO_THE', group: 'Soạn' },
   { href: '/ai-giai-thich', label: 'Giải thích ngữ cảnh', hint: 'Nghĩa đúng trong câu', icon: 'book', feature: 'AI_GIAI_THICH', group: 'Soạn' },
   { href: '/ai-viet-cau', label: 'Viết câu', hint: 'Đặt câu, nhận bài chấm', icon: 'edit', feature: 'AI_SUA_CAU', group: 'Luyện' },
+  { href: '/truyen-hom-nay', label: 'Truyện hôm nay', hint: 'Đọc truyện từ từ đến hạn', icon: 'book', feature: 'AI_GIAI_THICH', group: 'Luyện' },
   { href: '/hoi-thoai-ai', label: 'Hội thoại', hint: 'Nói chuyện với từ đang học', icon: 'message', feature: 'HOI_THOAI', group: 'Luyện' },
   { href: '/on-tap-ca-nhan', label: 'Ôn riêng từ lỗi', hint: 'Ôn lại chỗ hay sai', icon: 'target', feature: 'CA_NHAN_HOA', group: 'Luyện' },
   { href: '/ai-lich-su', label: 'Lịch sử', hint: 'Yêu cầu và hạn mức', icon: 'clock', group: 'Sổ' }

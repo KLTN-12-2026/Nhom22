@@ -65,7 +65,8 @@ export default function VerifyEmailPage() {
             {view === 'bad' ? (
               <>
                 <h1>Liên kết không hợp lệ</h1>
-                <p role="alert">{verify.error?.message}</p>
+                <p role="alert">{verify.error?.plainMessage}</p>
+                {verify.error?.traceId && <details className="small muted"><summary>Chi tiết cho hỗ trợ</summary>Mã lỗi: {verify.error.traceId}</details>}
                 <p>Liên kết có thể đã hết hạn hoặc bị lỗi. Nhập email để nhận liên kết mới.</p>
               </>
             ) : (

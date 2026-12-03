@@ -1,5 +1,9 @@
 const ALWAYS_DUE = ['MOI', 'ON_TAP'];
 
+export const LEECH_LAPSES = 8;
+
+export const isLeech = item => (item?.tienDo?.soLanQuen ?? 0) >= LEECH_LAPSES;
+
 export function isDue(item, at) {
   const hanOnAt = item.tienDo?.hanOnAt;
   return !hanOnAt || ALWAYS_DUE.includes(item.tienDo?.trangThai) || Date.parse(hanOnAt) <= at;

@@ -23,6 +23,9 @@ public class MailDispatcher {
     @Value("${app.mail.from}")
     private String from;
 
+    @Value("${app.mail.support}")
+    private String support;
+
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void on(MailRequestedEvent event) {
@@ -30,6 +33,7 @@ public class MailDispatcher {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, false, "UTF-8");
             helper.setFrom(from);
+            helper.setReplyTo(support);
             helper.setTo(event.to());
             helper.setSubject(event.subject());
             helper.setText(event.html(), true);

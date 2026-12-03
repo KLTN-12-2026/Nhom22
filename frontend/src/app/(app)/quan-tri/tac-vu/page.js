@@ -1,8 +1,9 @@
 'use client';
-import { Suspense } from 'react';
+import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { retryJob } from '@/lib/admin-ops.mjs';
 import { Icon } from '@/components/ui';
 import { AdminTable } from '@/components/admin/AdminTable';
 import { AdminPageHead, Pill } from '@/components/admin/AdminPageHead';
@@ -13,6 +14,26 @@ import { JOB_STATES, jobStateLabel, jobStateTone, jobTypeLabel, jobUrl, refLabel
 
 const PAGE_SIZE = 20;
 const fullTime = iso => (iso ? new Date(iso).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'medium' }) : '—');
+
+function RetryForm({ job }) {
+  const client = useQueryClient();
+  const [lyDo, setLyDo] = useState('');
+  const mutation = useMutation({
+    mutationFn: () => retryJob(apiFetch, job.id, lyDo),
+    onSettled: () => {
+      client.invalidateQueries({ queryKey: ['admin-jobs'] });
+      client.invalidateQueries({ queryKey: ['admin-jobs-summary'] });
+    },
+  });
+  return (
+    <form onSubmit={event => { event.preventDefault(); mutation.mutate(); }} noValidate>
+      <label className="adm-label" htmlFor={`retry-${job.id}`}>Lý do chạy lại</label>
+      <textarea id={`retry-${job.id}`} className="adm-textarea" rows={2} maxLength={500} style={{ width: '100%' }} value={lyDo} onChange={event => setLyDo(event.target.value)} />
+      {mutation.error && <p className="adm-error" role="alert">{mutation.error.message}</p>}
+      <button type="submit" className="adm-btn adm-btn-primary" disabled={mutation.isPending} aria-busy={mutation.isPending}>Đưa lại vào hàng đợi</button>
+    </form>
+  );
+}
 
 function JobDetail({ job }) {
   const refs = Object.entries(job.thamChieu || {});
@@ -31,6 +52,7 @@ function JobDetail({ job }) {
         <dt>Tạo lúc</dt><dd>{fullTime(job.createdAt)}</dd>
         <dt>Cập nhật</dt><dd>{fullTime(job.updatedAt)}</dd>
       </dl>
+      {job.chayLaiDuoc && <RetryForm job={job} />}
     </div>
   );
 }
@@ -111,7 +133,7 @@ function JobsContent() {
       <AdminPageHead
         title="Tác vụ nền"
         meta={data ? data.totalElements.toLocaleString('vi-VN') : null}
-        description="Hàng đợi việc chạy ngầm: AI, xóa tài khoản. Chỉ đọc. Số lần thử và lịch chạy lại do worker quyết định; không có nút chạy lại tác vụ chưa rõ kết quả."
+        description="Hàng đợi việc chạy ngầm: AI, xóa tài khoản. Chỉ tác vụ xóa tài khoản bị lỗi được đưa lại vào hàng đợi, vì chạy lại không tốn thêm lượt dịch vụ ngoài."
         actions={<>
           <Link className="adm-btn" href="/quan-tri/nhat-ky"><Icon name="file" />Nhật ký thao tác</Link>
           <button type="button" className="adm-btn" onClick={() => { refetch(); summary.refetch(); }} disabled={isFetching}><Icon name="refresh" />{isFetching ? 'Đang tải…' : 'Làm mới'}</button>

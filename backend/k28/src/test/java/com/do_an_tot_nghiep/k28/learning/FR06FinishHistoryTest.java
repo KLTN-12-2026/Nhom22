@@ -142,7 +142,7 @@ class FR06FinishHistoryTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.items[0].truoc.version").value(0))
                 .andExpect(jsonPath("$.items[0].sau.trangThai").value("DANG_HOC"))
                 .andExpect(jsonPath("$.items[0].sau.version").value(1))
-                .andExpect(jsonPath("$.items[0].phienBanThuatToan").value("SM2-VN-6"));
+                .andExpect(jsonPath("$.items[0].phienBanThuatToan").value("SM2-VN-7"));
 
         history(learner, "chieuHoc=VI_EN").andExpect(jsonPath("$.totalElements").value(1));
         history(learner, "theId=" + single).andExpect(jsonPath("$.totalElements").value(1));
@@ -218,7 +218,10 @@ class FR06FinishHistoryTest extends AbstractIntegrationTest {
         MvcResult result = send(learner.session(), "/api/v1/learning/sessions",
                 Map.of("chieuHoc", direction, "quyThoiGian", 5))
                 .andExpect(status().isCreated()).andReturn();
-        return idOf(result);
+        String session = idOf(result);
+        jdbc.update("UPDATE phien_hoc SET bat_dau_at = TIMESTAMPADD(SECOND, -150, bat_dau_at) WHERE id = ?",
+                Long.valueOf(session));
+        return session;
     }
 
     private void setNewPerDay(Learner learner, int value) {

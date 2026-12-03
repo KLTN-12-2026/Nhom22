@@ -15,6 +15,13 @@ import com.do_an_tot_nghiep.k28.common.job.entity.TacVuNen;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import com.do_an_tot_nghiep.k28.ai.dto.SentenceFeedbackResult;
+import com.do_an_tot_nghiep.k28.ai.dto.TacDong;
+import com.do_an_tot_nghiep.k28.ai.dto.TuMucTieu;
+import com.do_an_tot_nghiep.k28.ai.dto.TuSai;
+import java.util.List;
+import java.util.Map;
+import tools.jackson.core.type.TypeReference;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -25,6 +32,8 @@ import tools.jackson.databind.json.JsonMapper;
 public class AiTaskJobHandler implements JobHandler {
 
     public static final String LOAI = "AI_TAC_VU";
+    private static final TypeReference<List<TuMucTieu>> TU_MUC_TIEU = new TypeReference<>() {
+    };
 
     private final YeuCauAiRepository requests;
     private final AiClient client;
@@ -32,6 +41,7 @@ public class AiTaskJobHandler implements JobHandler {
     private final AiTaskParser parser;
     private final AiRequestFinisher finisher;
     private final ConversationService conversations;
+    private final AiMistakeSink mistakes;
     private final TransactionTemplate tx;
     private final JsonMapper json;
     private final Clock clock;
@@ -64,7 +74,9 @@ public class AiTaskJobHandler implements JobHandler {
                     payload.nguCanh(), payload.dapAn(), payload.cau());
             case ON_TAP_CA_NHAN -> prompt.onTapCaNhan(payload.nguCanh());
             case HOI_MUC -> prompt.hoiMuc(payload.cau(), payload.tu(), payload.nguCanh());
-            case HOI_THOAI -> prompt.hoiThoai(hoiThoai.chuDe(), hoiThoai.tuMucTieu(), hoiThoai.lichSu());
+            case HOI_THOAI -> prompt.hoiThoai(hoiThoai.chuDe(), hoiThoai.tuMucTieu(), hoiThoai.lichSu(),
+                    hoiThoai.tinhHuong(), hoiThoai.nhiemVu());
+            case TRUYEN -> prompt.truyen(payload.nguCanh());
             default -> throw new JobException(Kieu.LOI, "LOAI_KHONG_HO_TRO");
         };
         Instant start = clock.instant();
@@ -84,16 +96,25 @@ public class AiTaskJobHandler implements JobHandler {
             case GIAI_THICH_LOI -> parser.giaiThichLoi(response.noiDung());
             case ON_TAP_CA_NHAN -> parser.onTapCaNhan(response.noiDung());
             case HOI_MUC -> parser.hoiMuc(response.noiDung());
-            case HOI_THOAI -> parser.hoiThoai(response.noiDung(), hoiThoai.tu());
+            case HOI_THOAI -> parser.hoiThoai(response.noiDung(), hoiThoai.tu(), hoiThoai.soNhiemVu());
+            case TRUYEN -> parser.truyen(response.noiDung()).withTu(json.readValue(payload.dapAn(), TU_MUC_TIEU));
             default -> parser.suaCau(response.noiDung());
         };
-        String ketQuaJson = json.writeValueAsString(ketQua);
         tx.executeWithoutResult(status -> requests.findForUpdate(yeuCauId).ifPresent(y -> {
-            y.luuKetQua(ketQuaJson);
+            Object luu = ketQua instanceof SentenceFeedbackResult cau ? withEffect(y, payload.tu(), cau) : ketQua;
+            y.luuKetQua(json.writeValueAsString(luu));
             if (ketQua instanceof ConversationTurnResult turn) {
                 conversations.appendAi(payload.hoiThoaiId(), yeuCauId, turn);
             }
         }));
+    }
+
+    private SentenceFeedbackResult withEffect(YeuCauAi yeuCau, String tu, SentenceFeedbackResult ketQua) {
+        if (ketQua.dungTuMucTieu()) {
+            return ketQua.withTacDong(TacDong.KHONG);
+        }
+        return ketQua.withTacDong(mistakes.record(yeuCau.getNguoiDungId(), yeuCau.getId(), LoaiYeuCauAi.SUA_CAU,
+                List.of(new TuSai(null, tu, Map.of("traLoi", ketQua.cauGoc(), "dapAn", ketQua.cauSua())))));
     }
 
     @Override

@@ -9,6 +9,7 @@ export class ApiError extends Error {
   constructor(status, data = {}, retryAfter) {
     const fields = Array.isArray(data.fieldErrors) ? data.fieldErrors.map(e => e.message).join('; ') : '';
     super([sentence(data.message, Boolean(fields || data.requestId || data.traceId)) || (!fields && 'Không thể kết nối. Vui lòng thử lại.'), fields, (data.requestId || data.traceId) && `Mã lỗi: ${data.requestId || data.traceId}`].filter(Boolean).join(' '));
+    this.plainMessage = data.message?.trim() || fields || this.message;
     this.status = status;
     this.code = data.code;
     this.data = data;

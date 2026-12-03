@@ -381,6 +381,38 @@ public interface TienDoTheRepository extends JpaRepository<TienDoThe, Long> {
             select t.theId
             from TienDoThe t
             join TheTuVung c on c.id = t.theId
+            join BoThe b on b.id = c.boTheId
+            where t.nguoiDungId = :userId
+              and b.chuSoHuuId = :userId
+              and b.xoaAt is null
+              and c.xoaAt is null
+              and t.trangThai in :states
+              and lower(c.tu) = lower(:tu)
+            order by t.theId asc
+            """)
+    List<Long> studiedCardIds(@Param("userId") Long userId, @Param("tu") String tu,
+                              @Param("states") Collection<TrangThaiTienDo> states, Pageable pageable);
+
+    @Modifying(flushAutomatically = true)
+    @Query(value = """
+            UPDATE tien_do_the
+            SET han_on_at = :hanMoi,
+                version = version + 1,
+                updated_at = :now
+            WHERE nguoi_dung_id = :userId
+              AND chieu_hoc = :chieu
+              AND the_id IN (:theIds)
+              AND trang_thai = 'ON_TAP'
+              AND han_on_at > :hanMoi
+            """, nativeQuery = true)
+    int dueNoLaterThan(@Param("userId") Long userId, @Param("chieu") String chieu,
+                       @Param("theIds") Collection<Long> theIds, @Param("hanMoi") Instant hanMoi,
+                       @Param("now") Instant now);
+
+    @Query("""
+            select t.theId
+            from TienDoThe t
+            join TheTuVung c on c.id = t.theId
             where t.nguoiDungId = :userId
               and c.xoaAt is null
               and t.trangThai in :states

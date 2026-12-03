@@ -1,0 +1,11 @@
+.item { display: grid; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); border: var(--rule) solid var(--primary-line); border-radius: var(--radius-btn); background: var(--field); }
+.question { margin: 0; }
+.choices { display: grid; gap: var(--sp-2); }
+.choice { min-height: 44px; text-align: left; padding: var(--sp-2) var(--sp-3); border: var(--rule) solid var(--primary-line); border-radius: var(--radius-btn); background: transparent; color: var(--ink); font: inherit; cursor: pointer; }
+.choice:hover:enabled { background: var(--primary-tint); }
+.choice:disabled { cursor: default; }
+.choice[data-state='right'] { background: var(--primary-tint); border-color: var(--primary); font-weight: 600; }
+.choice[data-state='wrong'] { text-decoration: line-through; color: var(--ink-3); }
+.form { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+.form :global(.input) { flex: 1; min-width: 10rem; }
+.result { display: grid; gap: var(--sp-1); font-size: var(--fs-small); }

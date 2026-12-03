@@ -7,9 +7,13 @@ import com.do_an_tot_nghiep.k28.content.entity.TheTuVung;
 import com.do_an_tot_nghiep.k28.content.entity.enums.TrangThaiKiemDuyet;
 import com.do_an_tot_nghiep.k28.content.repository.BoTheRepository;
 import com.do_an_tot_nghiep.k28.content.repository.TheTuVungRepository;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -82,6 +86,65 @@ public class ContentModerationService {
                     return before;
                 })
                 .orElse(null);
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public boolean restoreDeck(Long deckId) {
+        return decks.findById(deckId)
+                .filter(deck -> deck.getXoaAt() == null && deck.getTrangThaiKiemDuyet() == TrangThaiKiemDuyet.DA_AN)
+                .map(deck -> {
+                    deck.moderate(TrangThaiKiemDuyet.BINH_THUONG);
+                    decks.flush();
+                    return true;
+                })
+                .orElse(false);
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public boolean restoreCard(Long cardId) {
+        return cards.findByIdAndXoaAtIsNull(cardId)
+                .filter(TheTuVung::isAnKiemDuyet)
+                .map(card -> {
+                    card.restoreByModeration();
+                    cards.flush();
+                    return true;
+                })
+                .orElse(false);
+    }
+
+    @Transactional(readOnly = true)
+    public Set<Long> hiddenDeckIds(Collection<Long> ids) {
+        return decks.findAllById(ids).stream()
+                .filter(deck -> deck.getXoaAt() == null && deck.getTrangThaiKiemDuyet() == TrangThaiKiemDuyet.DA_AN)
+                .map(BoThe::getId)
+                .collect(Collectors.toSet());
+    }
+
+    @Transactional(readOnly = true)
+    public Set<Long> hiddenCardIds(Collection<Long> ids) {
+        return cards.findAllById(ids).stream()
+                .filter(card -> card.getXoaAt() == null && card.isAnKiemDuyet())
+                .map(TheTuVung::getId)
+                .collect(Collectors.toSet());
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<OwnedContent> ownedDeck(Long deckId) {
+        return decks.findById(deckId)
+                .filter(deck -> deck.getXoaAt() == null && !deck.isBoMau())
+                .map(deck -> new OwnedContent(deck.getChuSoHuuId(), deck.getId(), "Bộ thẻ \"" + deck.getTen() + "\""));
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<OwnedContent> ownedCard(Long cardId) {
+        return cards.findByIdAndXoaAtIsNull(cardId)
+                .flatMap(card -> decks.findById(card.getBoTheId())
+                        .filter(deck -> deck.getXoaAt() == null && !deck.isBoMau())
+                        .map(deck -> new OwnedContent(deck.getChuSoHuuId(), deck.getId(),
+                                "Thẻ \"" + card.getTu() + "\" trong bộ \"" + deck.getTen() + "\"")));
+    }
+
+    public record OwnedContent(Long chuSoHuuId, Long boTheId, String moTa) {
     }
 
     private BoThe reportableDeck(Long reporterId, Long deckId, String notFound) {

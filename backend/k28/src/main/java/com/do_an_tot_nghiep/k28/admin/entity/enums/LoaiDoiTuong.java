@@ -13,5 +13,6 @@ public enum LoaiDoiTuong {
     THONG_BAO_HE_THONG,
     KHUYEN_MAI,
     CHUONG_TRINH_UU_DAI,
-    XAC_MINH_HSSV
+    XAC_MINH_HSSV,
+    TAC_VU_NEN
 }

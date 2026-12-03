@@ -21,6 +21,7 @@ public enum HanhDongQuanTri {
     XOA_TAI_KHOAN,
     GIU_NOI_DUNG,
     AN_NOI_DUNG,
+    KHOI_PHUC_NOI_DUNG,
     SUA_HAN_MUC,
     TAO_HUY_HIEU,
     SUA_HUY_HIEU,
@@ -38,5 +39,6 @@ public enum HanhDongQuanTri {
     DUYET_HSSV,
     TU_CHOI_HSSV,
     AN_ANH_DAI_DIEN,
-    HIEN_ANH_DAI_DIEN
+    HIEN_ANH_DAI_DIEN,
+    CHAY_LAI_TAC_VU
 }

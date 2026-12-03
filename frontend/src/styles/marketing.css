@@ -9,9 +9,10 @@
 .aside-timer span { display: block; height: 100%; background: rgba(255, 255, 255, 0.75); transform-origin: left; animation: card-timer linear both; }
 .aside-timer span[data-paused] { animation-play-state: paused; }
 .aside-sheet figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--sp-2) var(--sp-3); }
-.aside-dots { display: flex; gap: 6px; }
-.aside-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.35); cursor: pointer; transition: width var(--dur-2) var(--ease), background var(--dur-2); }
-.aside-dots button[aria-current="true"] { width: 20px; border-radius: 99px; background: #fff; }
+.aside-dots { display: flex; flex-wrap: wrap; justify-content: center; }
+.aside-dots button { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 99px; background: transparent; cursor: pointer; }
+.aside-dots button::before { content: ""; width: 8px; height: 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.35); transition: width var(--dur-2) var(--ease), background var(--dur-2); }
+.aside-dots button[aria-current="true"]::before { width: 20px; background: #fff; }
 .aside-dots button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 @keyframes card-timer { from { transform: scaleX(0); } to { transform: scaleX(1); } }

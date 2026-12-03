@@ -42,6 +42,11 @@ public class AccountDeletionJobHandler implements JobHandler {
     }
 
     @Override
+    public boolean chayLaiDuoc() {
+        return true;
+    }
+
+    @Override
     public void xuLy(TacVuNen job) {
         AccountDeletionPayload payload = payload(job);
         try {

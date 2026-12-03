@@ -29,4 +29,13 @@ public class PracticeEvidenceService {
         progress.logBringForward(userId, chieuHoc.name(), theIds, hanMoi, luc.minus(HOI_LAI_SAU), luc);
         return progress.bringForward(userId, chieuHoc.name(), theIds, hanMoi, luc);
     }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public int flaggedByAi(Long userId, ChieuHoc chieuHoc, Collection<Long> theIds, Instant now) {
+        if (theIds.isEmpty()) {
+            return 0;
+        }
+        Instant luc = now.truncatedTo(ChronoUnit.MILLIS);
+        return progress.dueNoLaterThan(userId, chieuHoc.name(), theIds, luc.plus(HOI_LAI_SAU), luc);
+    }
 }

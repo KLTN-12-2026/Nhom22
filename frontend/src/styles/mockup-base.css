@@ -292,6 +292,7 @@ input, textarea { caret-color: var(--primary); }
 .auth-aside { display: none; }
 .auth-main { display: flex; flex-direction: column; padding: var(--sp-4); }
 .auth-main > .brand { align-self: flex-start; }
+@media (min-width: 1024px) { .auth > .auth-aside { order: -1; } }
 .auth-form { width: 100%; max-width: 420px; margin: var(--sp-6) auto; display: grid; gap: var(--sp-5); }
 .auth-foot { margin-top: auto; padding-top: var(--sp-5); font-size: var(--fs-small); color: var(--ink-2); text-align: center; }
 

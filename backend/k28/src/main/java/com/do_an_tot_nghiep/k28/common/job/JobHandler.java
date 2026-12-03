@@ -10,4 +10,8 @@ public interface JobHandler {
 
     default void khiKetThuc(TacVuNen job, KetQuaTacVu ketQua) {
     }
+
+    default boolean chayLaiDuoc() {
+        return false;
+    }
 }

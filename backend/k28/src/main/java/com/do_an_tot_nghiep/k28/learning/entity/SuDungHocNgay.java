@@ -36,8 +36,10 @@ public class SuDungHocNgay extends BaseEntity {
     @Version
     private Long version;
 
-    public void record(boolean theMoiVatLy) {
-        this.soLuotHopLe++;
+    public void record(boolean theMoiVatLy, boolean hopLe) {
+        if (hopLe) {
+            this.soLuotHopLe++;
+        }
         if (theMoiVatLy) {
             this.soTheMoi++;
         }

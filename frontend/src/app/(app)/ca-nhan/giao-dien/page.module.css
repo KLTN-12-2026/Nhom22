@@ -41,9 +41,9 @@
 .swatch[data-accent="than"] { background: oklch(40% .02 260); }
 
 .sample { display: block; padding: 6px 2px 8px; font-size: 1.75rem; line-height: 1.1; color: var(--ink); border-bottom: 1px dashed var(--line); }
-.sample[data-font="serif"] { font-family: "Gentium Book Plus", Georgia, serif; }
-.sample[data-font="sans"] { font-family: "Archivo", system-ui, sans-serif; font-weight: 600; }
-.sample[data-font="readable"] { font-family: "Atkinson Hyperlegible", system-ui, sans-serif; }
+.sample[data-font="serif"] { font-family: var(--ff-gentium, "Gentium Book Plus"), Georgia, serif; }
+.sample[data-font="sans"] { font-family: var(--ff-archivo, "Archivo"), system-ui, sans-serif; font-weight: 600; }
+.sample[data-font="readable"] { font-family: var(--ff-atkinson, "Atkinson Hyperlegible"), system-ui, sans-serif; }
 
 .footer { padding-top: var(--sp-4); border-top: var(--rule) solid var(--line); }
 

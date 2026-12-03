@@ -27,3 +27,12 @@
 3. Hoặc demo trên DB mới: chạy migration, seed mẫu và `backend/k28/scripts/demo/seed_demo.py`.
 
 Khuyến nghị: cách 3, không đụng dữ liệu hiện có.
+
+## 4. Dựng DB demo sạch (không đụng DB dev)
+
+Chưa chạy thử trọn quy trình. Trong `backend/k28`:
+
+1. Tạo DB rỗng `vocab_demo` trong container MySQL dev và cấp quyền cho tài khoản ứng dụng.
+2. Khởi động backend profile `dev` với biến môi trường `DB_NAME=vocab_demo`, `AI_PROVIDER=fake`, `TTS_PROVIDER=fake`, `SPEECH_PROVIDER=fake`, `PAYMENT_PROVIDER=fake`. Flyway tạo bảng và nạp seed. Kiểm dòng log `External providers`.
+3. Chạy `python scripts/demo/seed_demo.py http://localhost:8080`. Mỗi lượt ôn giả lập chờ 1,2 giây để được tính.
+4. Redis và kho tệp dùng chung: đăng nhập lại sau khi đổi DB.

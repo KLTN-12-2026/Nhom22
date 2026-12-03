@@ -322,7 +322,15 @@ public class PublishRequestService {
         Map<Long, String> senders = accounts.publicDisplayNames(
                 content.stream().map(YeuCauCongKhai::getNguoiGuiId).distinct().toList());
         return request -> mapper.toResponse(request, names.get(request.getBoTheId()),
-                names.get(request.getBoNguonId()), senders.get(request.getNguoiGuiId()));
+                names.get(request.getBoNguonId()), senders.get(request.getNguoiGuiId()), changedAfterApproval(request));
+    }
+
+    private boolean changedAfterApproval(YeuCauCongKhai request) {
+        return request.getTrangThai() == TrangThaiYeuCauCongKhai.DA_DUYET
+                && request.getXuLyAt() != null
+                && requests.findFirstByBoTheIdOrderByIdDesc(request.getBoTheId())
+                .map(latest -> latest.getId().equals(request.getId())).orElse(false)
+                && cards.changedSince(request.getBoTheId(), request.getXuLyAt());
     }
 
     private void requirePending(YeuCauCongKhai request) {

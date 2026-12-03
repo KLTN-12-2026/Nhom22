@@ -71,6 +71,9 @@ public interface LichSuOnRepository extends JpaRepository<LichSuOn, Long> {
             @Param("boTheId") Long boTheId
     );
 
+    @Query("select coalesce(sum(l.thoiGian), 0) from LichSuOn l where l.nguoiDungId = :userId and l.createdAt >= :since")
+    long answerTimeSince(@Param("userId") Long userId, @Param("since") Instant since);
+
     @Query(HISTORY_SELECT + HISTORY_FROM + "  and l.phienId = :phienId order by l.id")
     List<HistoryRow> sessionEvents(
             @Param("userId") Long userId,

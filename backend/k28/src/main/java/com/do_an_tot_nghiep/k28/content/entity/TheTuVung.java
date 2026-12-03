@@ -112,6 +112,10 @@ public class TheTuVung extends BaseEntity {
         this.anKiemDuyet = true;
     }
 
+    public void restoreByModeration() {
+        this.anKiemDuyet = false;
+    }
+
     public void markDeleted(Instant deletedAt) {
         if (xoaAt == null) {
             xoaAt = deletedAt;

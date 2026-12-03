@@ -49,6 +49,7 @@ export function CardEntry({ card, number, deckId, publicDeck = false, showImages
           </span>
           {tagNames.map(name => <span className="stamp stamp-quiet" key={name}>{name}</span>)}
           {card.trung && <span className="stamp stamp-warning">Có thể trùng</span>}
+          {card.anKiemDuyet && <span className="stamp stamp-danger">Đã bị ẩn khỏi người khác</span>}
           {card.nguon && <span className={styles.source}>Nguồn: {card.nguon}</span>}
         </div>
       </div>

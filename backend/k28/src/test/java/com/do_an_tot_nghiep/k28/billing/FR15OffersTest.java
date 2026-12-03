@@ -294,6 +294,8 @@ class FR15OffersTest extends AbstractIntegrationTest {
         }
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM nhat_ky_quan_tri WHERE nguoi_thuc_hien_id = ? "
                 + "AND hanh_dong IN ('DUYET_HSSV', 'SUA_UU_DAI')", Integer.class, admin.id())).isEqualTo(3);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM thong_bao WHERE nguoi_dung_id = ? "
+                + "AND loai = 'KET_QUA_HSSV'", Integer.class, student.id())).isEqualTo(1);
     }
 
     @Test

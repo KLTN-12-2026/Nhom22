@@ -107,8 +107,8 @@ class FR06SrsCalculatorTest {
     }
 
     @Test
-    void versionIsSm2Vn6() {
-        assertThat(SrsCalculator.VERSION).isEqualTo("SM2-VN-6");
+    void versionIsSm2Vn7() {
+        assertThat(SrsCalculator.VERSION).isEqualTo("SM2-VN-7");
     }
 
     @ParameterizedTest
@@ -206,10 +206,9 @@ class FR06SrsCalculatorTest {
             "MOI,0,KHO,0,5",
             "MOI,0,NHO,1,10",
             "DANG_HOC,0,QUEN,0,1",
-            "DANG_HOC,0,KHO,0,5",
+            "DANG_HOC,0,KHO,1,10",
             "DANG_HOC,0,NHO,1,10",
-            "DANG_HOC,1,QUEN,0,1",
-            "DANG_HOC,1,KHO,1,10"
+            "DANG_HOC,1,QUEN,0,1"
     })
     void learningStepsUseMinutes(String status, int step, String rating, int nextStep, int minutes) {
         SrsState result = calculator.calculate(learningState(status, step), DanhGia.valueOf(rating), NOW);
@@ -224,6 +223,7 @@ class FR06SrsCalculatorTest {
     @CsvSource({
             "MOI,0,DE,4",
             "DANG_HOC,0,DE,4",
+            "DANG_HOC,1,KHO,1",
             "DANG_HOC,1,NHO,1",
             "DANG_HOC,1,DE,4"
     })
@@ -284,6 +284,28 @@ class FR06SrsCalculatorTest {
 
         assertThat(result.khoangOnNgay()).isEqualTo(365);
         assertThat(result.chuoiThanhCong()).isEqualTo(6);
+    }
+
+    @Test
+    void tc06_newCardRatedOnlyHardLeavesTheLearningSteps() {
+        SrsState state = calculator.calculate(SrsState.newCard(), DanhGia.KHO, NOW);
+        Instant at = NOW;
+        for (int turn = 0; turn < 2; turn++) {
+            at = state.hanOnAt();
+            state = calculator.calculate(state, DanhGia.KHO, at);
+        }
+
+        assertThat(state.trangThai()).isEqualTo(TrangThaiTienDo.ON_TAP);
+        assertThat(state.khoangOnNgay()).isEqualTo(1);
+    }
+
+    @Test
+    void tc06_selfAcceptedAnswerNeverAdvancesALearningStep() {
+        SrsState state = calculator.calculateSelfAccepted(learningState("DANG_HOC", 1), NOW);
+
+        assertThat(state.trangThai()).isEqualTo(TrangThaiTienDo.DANG_HOC);
+        assertThat(state.buocHoc()).isEqualTo(1);
+        assertThat(state.hanOnAt()).isEqualTo(NOW.plus(Duration.ofMinutes(10)));
     }
 
     @Test

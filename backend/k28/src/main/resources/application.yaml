@@ -143,6 +143,7 @@ app:
   cookie-secure: ${COOKIE_SECURE:true}
   mail:
     from: ${MAIL_FROM:VocabLearning <no-reply@vocab.local>}
+    support: ${MAIL_SUPPORT:hotro@vocab.local}
   notebook:
     quen-nhieu: 3
     quen-nhieu-ngay: 30

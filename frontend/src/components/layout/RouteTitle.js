@@ -60,6 +60,7 @@ const TITLES = [
   ['/thanh-toan-lich-su', 'Lịch sử thanh toán'],
   ['/thong-ke', 'Thống kê'],
   ['/tiep-nhan-ho-tro', 'Tiếp nhận hỗ trợ'],
+  ['/truyen-hom-nay', 'Truyện hôm nay'],
   ['/tong-ket-tuan', 'Tổng kết tuần'],
   ['/yeu-cau-cong-khai', 'Yêu cầu công khai'],
   ['/chon-khu-vuc', 'Chọn khu vực'],

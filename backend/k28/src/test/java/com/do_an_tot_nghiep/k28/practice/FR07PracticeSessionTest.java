@@ -373,8 +373,8 @@ class FR07PracticeSessionTest extends AbstractIntegrationTest {
         assertThat(pair.get("dapAn").isNull()).isTrue();
         JsonNode miss = body(check(learner, matchId, matchPath,
                 Map.of("cap", List.of(Map.of("traiId", traiId, "phaiId", otherPhai)))).andExpect(status().isOk()));
-        assertThat(miss.get("dung").asBoolean()).isFalse();
-        assertThat(miss.toString()).doesNotContain(phaiId);
+        assertThat(miss.get("dung").asBoolean()).isTrue();
+        assertThat(miss.get("cap").get(0).get("phaiId").asText()).isEqualTo(phaiId);
 
         check(learner(), practiceId, second.get("id").asText(), Map.of("noiDung", secondAnswer))
                 .andExpect(status().isNotFound());

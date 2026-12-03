@@ -37,6 +37,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
@@ -59,13 +60,19 @@ import tools.jackson.databind.json.JsonMapper;
 public class StudySessionService {
 
     static final String TAT_CA_BO = "Tất cả bộ của tôi";
-    private static final Set<Integer> QUY_THOI_GIAN = Set.of(5, 10, 20);
+    private static final Set<Integer> QUY_THOI_GIAN = Set.of(3, 5, 10, 20);
     private static final List<TrangThaiTienDo> TRANG_THAI_BUOC = List.of(
             TrangThaiTienDo.DANG_HOC,
             TrangThaiTienDo.HOC_LAI
     );
     private static final List<TrangThaiTienDo> TRANG_THAI_ON = List.of(
             TrangThaiTienDo.ON_TAP
+    );
+
+    private static final List<TrangThaiTienDo> TRANG_THAI_CO_HAN = List.of(
+            TrangThaiTienDo.DANG_HOC,
+            TrangThaiTienDo.ON_TAP,
+            TrangThaiTienDo.HOC_LAI
     );
 
     private final SrsCalculator calculator = new SrsCalculator();
@@ -89,7 +96,7 @@ public class StudySessionService {
             throw new ApiException(
                     ErrorCode.VALIDATION_FAILED,
                     "quyThoiGian",
-                    "Chọn 5, 10 hoặc 20 phút"
+                    "Chọn 3, 5, 10 hoặc 20 phút"
             );
         }
 
@@ -113,9 +120,19 @@ public class StudySessionService {
         int cap = quyThoiGian * 60 / LearningPlanService.GIAY_MOI_LUOT;
 
         boolean tuDo = request.isHocTuDo() || boTheId != null;
-        List<Long> cardIds = pickCardIds(
+        List<Long> daChon = pickCardIds(
                 userId, chieu, boTheId, now, homNay, cap, cheDo, tuDo, request.newCardOrder()
         );
+        Instant cuoiNgay = homNay.plusDays(1).atStartOfDay(zone).toInstant();
+        if (daChon.isEmpty() && !tuDo && cheDo != CheDoPhien.CUU_LICH) {
+            Instant han = now.plus(SrsCalculator.EARLY_TOLERANCE);
+            daChon = progress.dueQueue(userId, chieu, TRANG_THAI_ON,
+                            han.isBefore(cuoiNgay) ? han : cuoiNgay.minusMillis(1), boTheId, PageRequest.ofSize(cap))
+                    .stream()
+                    .map(TienDoThe::getTheId)
+                    .toList();
+        }
+        List<Long> cardIds = daChon;
         if (cardIds.isEmpty()) {
             throw new ApiException(
                     ErrorCode.BUSINESS_RULE,
@@ -124,9 +141,7 @@ public class StudySessionService {
                                     + "Chế độ học lại sau thời gian nghỉ không lấy thẻ mới."
                             : (tuDo
                                     ? "Chưa có thẻ nào khả dụng trong bộ thẻ này (hoặc tất cả thẻ đang tạm ngưng). Hãy thêm thẻ mới vào bộ để học."
-                                    : "Chưa có thẻ nào cần học lúc này ở chiều đã chọn. "
-                                            + "Thẻ đến hạn tiếp theo sẽ xuất hiện đúng giờ, "
-                                            + "hoặc thêm thẻ mới vào bộ.")
+                                    : nothingDueMessage(userId, chieu, now, cuoiNgay, zone))
             );
         }
 
@@ -312,6 +327,22 @@ public class StudySessionService {
         }
 
         return picked.stream().limit(cap).toList();
+    }
+
+    private String nothingDueMessage(Long userId, ChieuHoc chieu, Instant now, Instant cuoiNgay, ZoneId zone) {
+        ChieuHoc kia = chieu == ChieuHoc.EN_VI ? ChieuHoc.VI_EN : ChieuHoc.EN_VI;
+        long soKia = progress.dueNow(userId, kia, TRANG_THAI_CO_HAN, now);
+        if (soKia > 0) {
+            return "Chiều đã chọn chưa có thẻ đến hạn. Chiều "
+                    + (kia == ChieuHoc.EN_VI ? "Anh → Việt" : "Việt → Anh")
+                    + " đang có " + soKia + " lượt cần ôn, hãy đổi chiều học.";
+        }
+        return progress.dueTimes(userId, TRANG_THAI_CO_HAN, now, cuoiNgay).stream()
+                .min(Comparator.naturalOrder())
+                .map(han -> "Chưa có thẻ nào đến giờ ôn. Thẻ tiếp theo mở lúc "
+                        + DateTimeFormatter.ofPattern("HH:mm").format(han.atZone(zone)) + ".")
+                .orElse("Chưa có thẻ nào cần học lúc này ở chiều đã chọn. "
+                        + "Thẻ đến hạn tiếp theo sẽ xuất hiện đúng giờ, hoặc thêm thẻ mới vào bộ.");
     }
 
     private int soMoiConLai(Long userId, LocalDate homNay) {

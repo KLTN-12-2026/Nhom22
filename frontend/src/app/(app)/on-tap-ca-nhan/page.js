@@ -11,6 +11,7 @@ import { ERROR_GROUP, label } from '@/lib/practice-labels.mjs';
 import { RemoteState, EmptyData } from '@/components/remote/Remote';
 import { GuardedAction, QuotaMeter } from '@/components/billing/PlanAccess';
 import { AiShell } from '@/components/ai/AiShell';
+import { QuizItem } from '@/components/ai/QuizItem';
 import styles from '@/components/personal/Personal.module.css';
 
 export default function PersonalReviewPage() {
@@ -18,7 +19,6 @@ export default function PersonalReviewPage() {
   const client = useQueryClient();
   const profile = useQuery({ queryKey: ['personal-review'], queryFn: () => apiFetch('/api/v1/practice/personal-review') });
   const request = useAiRequest();
-  const [shown, setShown] = useState({});
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState('');
   const data = profile.data;
@@ -101,14 +101,9 @@ export default function PersonalReviewPage() {
                     {plan.trongTam.map(t => <li key={t.tu} className={styles.item}><span className={styles.word} lang="en">{t.tu}</span><span>{t.vanDe}</span><span className="small muted">{t.cachOn}</span></li>)}
                   </ul>
                   <h3>Câu hỏi riêng cho bạn</h3>
+                  <p className="small muted">Mỗi câu chỉ chấm một lần. Trả lời sai sẽ được ghi vào hồ sơ lỗi.</p>
                   <ol className={styles.list}>
-                    {plan.baiTap.map((b, i) => (
-                      <li key={i} className={styles.item}>
-                        <span>{i + 1}. {b.cauHoi}</span>
-                        {shown[i] ? <span className="small"><strong>{b.dapAn}</strong> · {b.giaiThich}</span>
-                          : <button type="button" className="btn btn-quiet btn-sm" onClick={() => setShown(s => ({ ...s, [i]: true }))}>Xem đáp án</button>}
-                      </li>
-                    ))}
+                    {plan.baiTap.map((b, i) => <QuizItem key={`${request.id}-${i}`} requestId={request.id} index={i} item={b} />)}
                   </ol>
                   <p className="notice notice-info">{plan.loiKhuyen}</p>
                 </>}

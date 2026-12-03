@@ -59,6 +59,15 @@ public class TacVuNen extends BaseEntity {
         return job;
     }
 
+    public void chayLai(Instant nextRunAt) {
+        this.trangThai = TrangThaiTacVu.CHO;
+        this.retryCount = 0;
+        this.nextRunAt = nextRunAt;
+        this.khoaBoi = null;
+        this.khoaDenAt = null;
+        this.maLoi = null;
+    }
+
     public void batDau(String worker, Instant khoaDenAt) {
         this.trangThai = TrangThaiTacVu.DANG_CHAY;
         this.khoaBoi = worker;

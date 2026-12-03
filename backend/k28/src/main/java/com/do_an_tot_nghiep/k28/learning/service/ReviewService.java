@@ -41,6 +41,7 @@ import tools.jackson.databind.json.JsonMapper;
 public class ReviewService {
 
     private static final long MAX_ANSWER_MS = 120_000L;
+    private static final long MIN_COUNTED_MS = 1_000L;
 
     private final SrsCalculator calculator = new SrsCalculator();
 
@@ -166,13 +167,16 @@ public class ReviewService {
         TienDoResponse truoc = toResponse(before, versionNow);
         TienDoResponse sau = toResponse(after, row.getVersion());
 
+        long thoiGian = answerTime(userId, session, request.thoiGianTraLoiMs(), now);
+        boolean hopLe = thoiGian >= MIN_COUNTED_MS;
+
         history.insertEvent(
                 userId,
                 request.clientEventId(),
                 sessionId,
                 row.getId(),
                 request.danhGia().name(),
-                (int) Math.min(request.thoiGianTraLoiMs(), MAX_ANSWER_MS),
+                (int) thoiGian,
                 json(truoc),
                 json(sau),
                 SrsCalculator.VERSION,
@@ -181,9 +185,11 @@ public class ReviewService {
                 now
         );
 
-        dayUsage.record(theMoiVatLy);
+        dayUsage.record(theMoiVatLy, hopLe);
         usage.saveAndFlush(dayUsage);
-        rewardService.reviewed(userId, row.getId(), homNay);
+        if (hopLe && !tuNhanDung) {
+            rewardService.reviewed(userId, row.getId(), homNay);
+        }
 
         boolean lai = backInSession(after.trangThai(), now, hetGioAt);
         if (lai) {
@@ -206,6 +212,12 @@ public class ReviewService {
                 ),
                 false
         );
+    }
+
+    private long answerTime(Long userId, PhienHoc session, long claimed, Instant now) {
+        long conLai = Duration.between(session.getBatDauAt(), now).toMillis()
+                - history.answerTimeSince(userId, session.getBatDauAt());
+        return Math.max(0, Math.min(Math.min(claimed, MAX_ANSWER_MS), conLai));
     }
 
     private ReviewResponse replay(

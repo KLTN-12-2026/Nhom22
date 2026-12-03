@@ -41,4 +41,14 @@ export function settingsWithLevel(settings, trinhDo) {
   };
 }
 
+export const MINUTES_PER_NEW_WORD = 2.1;
+
+export function newWordWarning(newWords, minutes) {
+  const words = Number(newWords);
+  const goal = Number(minutes);
+  const estimate = Math.round(words * MINUTES_PER_NEW_WORD);
+  if (!goal || words <= 5 || estimate <= goal) return '';
+  return `Với ${words} từ mới mỗi ngày, sau khoảng 2 tháng riêng việc ôn có thể mất khoảng ${estimate} phút mỗi ngày, nhiều hơn ${goal} phút bạn đặt (ước tính từ mô phỏng).`;
+}
+
 export const QUICK_START = { mucTieu: 'GIAO_TIEP', trinhDo: 'CO_BAN', phutMoiNgay: 10, tuMoiMoiNgay: 5 };

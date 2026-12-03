@@ -16,7 +16,7 @@ export const ACTION_LABEL = {
   CHUYEN_VE_NHAP: 'chuyển về nháp bộ', AN_BO_MAU: 'ẩn bộ mẫu', HIEN_BO_MAU: 'hiện lại bộ mẫu', XOA_BO_MAU: 'xóa bộ mẫu',
   TAO_THE_MAU: 'thêm thẻ mẫu', SUA_THE_MAU: 'sửa thẻ mẫu', XOA_THE_MAU: 'xóa thẻ mẫu',
   SUA_GOI_DICH_VU: 'sửa gói dịch vụ', SUA_HAN_GOI: 'sửa hạn gói', CHAY_KIEM_TRA_HET_HAN: 'chạy kiểm tra hết hạn',
-  XOA_TAI_KHOAN: 'xóa tài khoản', GIU_NOI_DUNG: 'giữ nội dung bị báo cáo', AN_NOI_DUNG: 'ẩn nội dung bị báo cáo',
+  XOA_TAI_KHOAN: 'xóa tài khoản', GIU_NOI_DUNG: 'giữ nội dung bị báo cáo', AN_NOI_DUNG: 'ẩn nội dung bị báo cáo', KHOI_PHUC_NOI_DUNG: 'khôi phục nội dung bị ẩn',
   SUA_HAN_MUC: 'sửa hạn mức', TAO_THONG_BAO: 'tạo thông báo', SUA_THONG_BAO: 'sửa thông báo', XOA_THONG_BAO: 'xóa thông báo',
   DUYET_CONG_KHAI: 'duyệt công khai', TU_CHOI_CONG_KHAI: 'từ chối công khai', THU_HOI_CONG_KHAI: 'thu hồi công khai',
   TAO_HUY_HIEU: 'tạo huy hiệu', SUA_HUY_HIEU: 'sửa huy hiệu',
@@ -30,7 +30,7 @@ export const ACTION_LABEL = {
 export const ACTION_TONE = {
   KHOA_TAI_KHOAN: 'bad', XOA_TAI_KHOAN: 'bad', XOA_BO_MAU: 'bad', XOA_THE_MAU: 'bad', AN_NOI_DUNG: 'bad', THU_HOI_CONG_KHAI: 'bad', TU_CHOI_CONG_KHAI: 'bad', TU_CHOI_HSSV: 'bad', AN_ANH_DAI_DIEN: 'bad',
   AN_BO_MAU: 'warn', SUA_HAN_MUC: 'warn', SUA_HAN_GOI: 'warn', SUA_GOI_DICH_VU: 'warn',
-  MO_KHOA_TAI_KHOAN: 'ok', XUAT_BAN_BO_MAU: 'ok', DUYET_CONG_KHAI: 'ok', GIU_NOI_DUNG: 'ok', DUYET_HSSV: 'ok',
+  MO_KHOA_TAI_KHOAN: 'ok', XUAT_BAN_BO_MAU: 'ok', DUYET_CONG_KHAI: 'ok', GIU_NOI_DUNG: 'ok', DUYET_HSSV: 'ok', KHOI_PHUC_NOI_DUNG: 'ok',
 };
 
 const nf = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 });

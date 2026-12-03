@@ -67,7 +67,7 @@ class FR02SettingsTest extends AbstractIntegrationTest {
         mockMvc.perform(get("/api/v1/me/learning-settings").cookie(session))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.phutMoiNgay").value(10))
-                .andExpect(jsonPath("$.tuMoiMoiNgay").value(10))
+                .andExpect(jsonPath("$.tuMoiMoiNgay").value(5))
                 .andExpect(jsonPath("$.daHoanTatKhoiDau").value(false))
                 .andExpect(jsonPath("$.version").value(0));
 

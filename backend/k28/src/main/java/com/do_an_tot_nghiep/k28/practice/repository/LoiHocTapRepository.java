@@ -1,6 +1,7 @@
 package com.do_an_tot_nghiep.k28.practice.repository;
 
 import com.do_an_tot_nghiep.k28.practice.entity.LoiHocTap;
+import com.do_an_tot_nghiep.k28.practice.entity.enums.NguonSuKien;
 import com.do_an_tot_nghiep.k28.practice.entity.enums.NhomLoi;
 import java.time.Instant;
 import java.util.Collection;
@@ -46,6 +47,9 @@ public interface LoiHocTapRepository extends JpaRepository<LoiHocTap, Long> {
             order by count(l) desc
             """)
     List<GroupRow> groups(@Param("userId") Long userId, @Param("since") Instant since);
+
+    boolean existsByNguoiDungIdAndNguonSuKienAndSuKienIdAndTheId(Long nguoiDungId, NguonSuKien nguonSuKien,
+                                                                Long suKienId, Long theId);
 
     interface WeakCardRow {
 

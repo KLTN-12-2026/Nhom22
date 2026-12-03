@@ -18,6 +18,9 @@ A1. Cần gọi dịch vụ thật ít nhất một lần (code đã xong, chạ
 
 A2. Postman (collection "VocabLearning API") chưa đồng bộ
   - B3.14, B3.15, B3.16, B3.17, B3.18, B3.25, B3.26, B3.28, B3.29. Xóa request "POST /api/v1/ai/card-images" khỏi collection (endpoint bỏ 01/12/2026) và bỏ id của nó trong .claude/postman.json. [CHẶN: connector Postman chưa xác thực; chạy /postman-sync <bước> sau khi đăng nhập]
+  - B5.5 cần thêm: POST /admin/reports/{id}/restore.
+  - B5.6 cần thêm: POST /admin/jobs/{id}/retry.
+  - B5.7 cần thêm: POST /ai/stories, GET /ai/stories/today, GET /ai/conversations/scenarios, POST /practice/ai-quizzes/{requestId}/answers; POST /ai/conversations thêm tinhHuong.
   - Riêng B3.29 cần thêm: GET /practice/personal-review, POST /practice/personal-review/plan, POST /practice/sessions nguon=HO_SO_LOI, GET/PUT/DELETE /me/exam-goal, GET /pronunciation/phonemes, GET /pronunciation/phonemes/drill, POST/GET /ai/conversations, GET /ai/conversations/{id}, POST /ai/conversations/{id}/messages.
 
 A3. Test còn thiếu / lỗi
@@ -31,6 +34,7 @@ A4. Phần chưa có API — ĐÃ LÀM 30/11/2026
   - Còn lại: Postman chưa có 4 endpoint mới.
 
 A5. Giai đoạn 5
+  - B5.7 Vòng lặp học với AI: chưa gọi DeepSeek thật (story-v1, conversation-v2, review-v2), chưa thử micro thật, chưa chụp 390/768 px. [CHẶN: DEEPSEEK_API_KEY chạy thật]
   - B5.4 Diễn tập demo (TK §20.2) chưa làm.
   - Ghi chú còn mở trong B5.2a (bước đã tick): còn phải chốt giữ hay bỏ 30 bộ mẫu nhập bằng CSV trên DB dev (tổng 38 bộ mẫu, IPA giọng Anh lệch với seed). [CHẶN: quyết định của bạn]
 

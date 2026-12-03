@@ -61,6 +61,7 @@ export function PublishRequestReview({ admin = false }) {
               <span className="answer-title" style={{ overflowWrap: 'anywhere' }}>{item.tenBoThe}</span>
               <div className="answer-meta">
                 <span className={`stamp ${PUBLISH_STAMP[item.trangThai]}`}>{PUBLISH_STATUS[item.trangThai]}</span>
+                {item.suaSauDuyet && <span className="stamp stamp-warning"><Icon name="alert" />Đã sửa sau duyệt</span>}
                 {item.boNguonId === item.boTheId
                   ? <span className="stamp stamp-accent"><Icon name="decks" />Bộ tự tạo</span>
                   : <><span className="stamp stamp-accent"><Icon name="copy" />Bản sao</span>
@@ -172,10 +173,10 @@ function ReviewDialog({ item, admin, onClose, onDone, onStale }) {
       <div className={styles.headText}>
         <div className={styles.stamps}>
           <span className={`stamp ${PUBLISH_STAMP[item.trangThai]}`}>{PUBLISH_STATUS[item.trangThai]}</span>
-          <span className="stamp stamp-accent"><Icon name="copy" />Bản sao</span>
+          <span className="stamp stamp-accent"><Icon name={selfMade ? 'decks' : 'copy'} />{selfMade ? 'Bộ tự tạo' : 'Bản sao'}</span>
         </div>
         <h2 id="review-title" className={styles.title}>{item.tenBoThe}</h2>
-        <p className={styles.sub}>Sao chép từ <Link href={`/thu-vien/${item.boNguonId}`}>{item.tenBoNguon}</Link></p>
+        {!selfMade && <p className={styles.sub}>Sao chép từ <Link href={`/thu-vien/${item.boNguonId}`}>{item.tenBoNguon}</Link></p>}
       </div>
       <button type="button" className={styles.close} onClick={onClose} aria-label="Đóng"><Icon name="x" /></button>
     </header>
@@ -183,11 +184,11 @@ function ReviewDialog({ item, admin, onClose, onDone, onStale }) {
     <div className={styles.body}>
       <main className={styles.main}>
         <div className={styles.tabs} role="tablist" aria-label="Nội dung xem">
-          <button type="button" role="tab" aria-selected={tab === 'changes'} onClick={() => setTab('changes')}>
+          {!selfMade && <button type="button" role="tab" aria-selected={tab === 'changes'} onClick={() => setTab('changes')}>
             Thay đổi so với bộ gốc{changes.data && <span>{changes.data.boThe.length + changes.data.the.length}</span>}
-          </button>
+          </button>}
           <button type="button" role="tab" aria-selected={tab === 'cards'} onClick={() => setTab('cards')}>
-            Toàn bộ thẻ bản sao{changes.data && <span>{changes.data.soTheBanSao}</span>}
+            {selfMade ? 'Toàn bộ thẻ' : 'Toàn bộ thẻ bản sao'}<span>{cards.data?.totalElements ?? changes.data?.soTheBanSao}</span>
           </button>
         </div>
 
@@ -200,7 +201,7 @@ function ReviewDialog({ item, admin, onClose, onDone, onStale }) {
         {tab === 'cards' && <div role="tabpanel" className={styles.panel}>
           {cards.isLoading && <p role="status">Đang tải thẻ…</p>}
           {cards.error && <ErrorState description={cards.error.message} onRetry={cards.refetch} />}
-          {cards.data?.items.length === 0 && <div className="empty"><h2>Bản sao chưa có thẻ</h2></div>}
+          {cards.data?.items.length === 0 && <div className="empty"><h2>{selfMade ? 'Bộ chưa có thẻ' : 'Bản sao chưa có thẻ'}</h2></div>}
           <ol className="answer-list">{cards.data?.items.map((card, index) => <li key={card.id} className="answer-row">
             <span className="answer-no">{page * 20 + index + 1}</span>
             <div className="entry">
@@ -223,13 +224,14 @@ function ReviewDialog({ item, admin, onClose, onDone, onStale }) {
         </dl>
         {summary.length > 0 && <p className={styles.summary}><Icon name="info" />Bản sao có {summary.join(', ')}.</p>}
         {changes.data && !changes.data.coThayDoi && <p className={styles.warn}><Icon name="alert" />Bản sao hiện không khác bộ gốc.</p>}
+        {item.suaSauDuyet && <p className={styles.warn}><Icon name="alert" />Nội dung thẻ đã đổi sau khi duyệt. Xem lại toàn bộ thẻ, thu hồi nếu không còn đạt.</p>}
         {item.loiNhan && <blockquote className={styles.message}><span>Lời nhắn của người gửi</span>{item.loiNhan}</blockquote>}
         {item.lyDo && <blockquote className={styles.message}><span>Lý do đã ghi</span>{item.lyDo}</blockquote>}
 
         {decidable && <div className={styles.decision}>
           <label className="field-label" htmlFor="review-reason">Lý do<span className="optional">{item.trangThai === 'CHO_DUYET' ? 'Bắt buộc khi từ chối' : 'Bắt buộc khi thu hồi'}</span></label>
           <textarea className="textarea" id="review-reason" rows={4} maxLength={500} value={lyDo} onChange={event => setLyDo(event.target.value)}
-            placeholder="Ví dụ: Bản sao chỉ đổi tên, chưa bổ sung nội dung mới."
+            placeholder={selfMade ? 'Ví dụ: Nhiều thẻ thiếu nghĩa hoặc sai chính tả.' : 'Ví dụ: Bản sao chỉ đổi tên, chưa bổ sung nội dung mới.'}
             aria-invalid={reasonInvalid ? 'true' : undefined} aria-describedby={reasonInvalid ? 'review-reason-error' : undefined} />
           {reasonInvalid && <p className="field-error" id="review-reason-error">{fieldError || 'Nhập lý do từ 10 đến 500 ký tự'}</p>}
         </div>}

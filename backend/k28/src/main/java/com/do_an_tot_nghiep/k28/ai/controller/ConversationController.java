@@ -2,6 +2,7 @@ package com.do_an_tot_nghiep.k28.ai.controller;
 
 import com.do_an_tot_nghiep.k28.ai.dto.ConversationResponse;
 import com.do_an_tot_nghiep.k28.ai.dto.ConversationSummaryResponse;
+import com.do_an_tot_nghiep.k28.ai.dto.ScenarioResponse;
 import com.do_an_tot_nghiep.k28.ai.dto.SendMessageRequest;
 import com.do_an_tot_nghiep.k28.ai.dto.StartConversationRequest;
 import com.do_an_tot_nghiep.k28.ai.service.ConversationService;
@@ -35,6 +36,11 @@ public class ConversationController {
     @GetMapping
     public List<ConversationSummaryResponse> list() {
         return conversations.list(currentUser.id());
+    }
+
+    @GetMapping("/scenarios")
+    public List<ScenarioResponse> scenarios() {
+        return conversations.scenarios();
     }
 
     @GetMapping("/{id}")

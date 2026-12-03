@@ -1,15 +1,18 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
 import { usePlanAccess } from '@/hooks/usePlanAccess';
 import { GuardedAction } from '@/components/billing/PlanAccess';
 import { EmptyData } from '@/components/remote/Remote';
 import { AiShell } from '@/components/ai/AiShell';
+import { Icon } from '@/components/ui';
+import { dictateEnglish, recognitionType, speakEnglish } from '@/lib/speech';
 import personal from '@/components/personal/Personal.module.css';
 import styles from './page.module.css';
 
+const noSubscribe = () => () => {};
 const waiting = c => c && ['CHO', 'DANG_XU_LY'].includes(c.trangThaiCho);
 
 export default function ConversationPage() {
@@ -22,6 +25,12 @@ export default function ConversationPage() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
+  const [scenario, setScenario] = useState('');
+  const [listening, setListening] = useState(false);
+  const canDictate = useSyncExternalStore(noSubscribe, () => !!recognitionType(), () => false);
+  const recognition = useRef(null);
+  useEffect(() => () => recognition.current?.abort(), []);
+  const scenarios = useQuery({ queryKey: ['conversation-scenarios'], enabled: allowed, queryFn: () => apiFetch('/api/v1/ai/conversations/scenarios'), staleTime: Infinity });
   const list = useQuery({ queryKey: ['conversations'], enabled: allowed, queryFn: () => apiFetch('/api/v1/ai/conversations'), refetchInterval: 15000 });
   const conv = useQuery({
     queryKey: ['conversation', id],
@@ -38,7 +47,7 @@ export default function ConversationPage() {
     finally { setSending(false); }
   }
   const start = () => call(async () => {
-    const res = await apiFetch('/api/v1/ai/conversations', { method: 'POST', body: JSON.stringify({ chuDe: topic.trim() || null }) });
+    const res = await apiFetch('/api/v1/ai/conversations', { method: 'POST', body: JSON.stringify({ chuDe: scenario ? null : topic.trim() || null, tinhHuong: scenario || null }) });
     client.setQueryData(['conversation', res.id], res); setId(res.id); setTopic('');
     client.invalidateQueries({ queryKey: ['conversations'] });
   });
@@ -51,6 +60,16 @@ export default function ConversationPage() {
   };
 
   const used = new Set(c?.tuDaDung || []);
+  const dictate = () => {
+    if (listening) { recognition.current?.stop(); return; }
+    setError('');
+    recognition.current = dictateEnglish({
+      onText: text => setMessage(current => `${current} ${text}`.trim().slice(0, 500)),
+      onEnd: () => setListening(false),
+      onError: code => setError(code === 'not-allowed' ? 'Trình duyệt chưa được phép dùng micro.' : 'Không nghe rõ, hãy thử lại hoặc gõ câu trả lời.')
+    });
+    setListening(!!recognition.current);
+  };
   return (
     <AiShell title="Hội thoại AI" description="Luyện nói chuyện bằng tiếng Anh với các từ bạn đang học; mỗi câu bạn viết đều có nhận xét." quota="HOI_THOAI">
         {access && access.locked ? (
@@ -62,8 +81,17 @@ export default function ConversationPage() {
           <div className={styles.layout}>
             <aside className={styles.side}>
               <div className={styles.start}>
-                <label className="field-label" htmlFor="topic">Chủ đề (không bắt buộc)</label>
-                <input id="topic" className="input" maxLength={100} value={topic} onChange={e => setTopic(e.target.value)} placeholder="Đi làm, du lịch, phỏng vấn…" />
+                <label className="field-label" htmlFor="scenario">Tình huống</label>
+                <select id="scenario" className="input" value={scenario} onChange={e => setScenario(e.target.value)}>
+                  <option value="">Trò chuyện tự do</option>
+                  {scenarios.data?.map(s => <option key={s.tinhHuong} value={s.tinhHuong}>{s.ten}</option>)}
+                </select>
+                {scenario ? (
+                  <ul className={styles.preview}>{scenarios.data?.find(s => s.tinhHuong === scenario)?.nhiemVu.map(n => <li key={n}>{n}</li>)}</ul>
+                ) : <>
+                  <label className="field-label" htmlFor="topic">Chủ đề (không bắt buộc)</label>
+                  <input id="topic" className="input" maxLength={100} value={topic} onChange={e => setTopic(e.target.value)} placeholder="Đi làm, du lịch, phỏng vấn…" />
+                </>}
                 <GuardedAction feature="HOI_THOAI" onClick={start} disabled={sending}>Bắt đầu cuộc mới</GuardedAction>
               </div>
               {error && <p role="alert" className="notice">{error}</p>}
@@ -86,12 +114,20 @@ export default function ConversationPage() {
                     {c.tuMucTieu.map(t => <span key={t.theId} className={styles.chip} data-used={used.has(t.tu) || undefined} title={t.nghiaVi} lang="en">{t.tu}</span>)}
                   </div>
                 </div>
+                {c.nhiemVu?.length > 0 && (
+                  <div className={styles.missions} aria-live="polite">
+                    <strong>Nhiệm vụ {c.nhiemVu.filter(n => n.dat).length}/{c.nhiemVu.length}</strong>
+                    <ul>{c.nhiemVu.map(n => <li key={n.noiDung} data-done={n.dat || undefined}><span aria-hidden="true">{n.dat ? '✓' : '○'}</span> {n.noiDung}<span className="sr-only">{n.dat ? ' (đã xong)' : ' (chưa xong)'}</span></li>)}</ul>
+                  </div>
+                )}
                 <div className={styles.log}>
                   {c.luot.map(l => (
                     <div key={l.thuTu} className={styles.turn} data-vai={l.vai}>
                       <span className={styles.who}>{l.vai === 'NGUOI_HOC' ? 'Bạn' : 'Người dẫn'}</span>
                       <p className={styles.said} lang="en">{l.noiDung}</p>
+                      {l.vai === 'AI' && <button type="button" className={`btn btn-quiet btn-sm ${styles.play}`} onClick={() => speakEnglish(l.noiDung)}><Icon name="volume" /> Nghe</button>}
                       {l.nhanXet && <p className={styles.fix}>{l.nhanXet}</p>}
+                      {l.tuDungSai?.length > 0 && <p className={styles.fix}>Dùng chưa đúng: <strong lang="en">{l.tuDungSai.join(', ')}</strong>. Đã ghi vào hồ sơ lỗi để ôn lại.</p>}
                     </div>
                   ))}
                   {waiting(c) && <p role="status" className={styles.wait}>Đang soạn câu trả lời…</p>}
@@ -99,8 +135,10 @@ export default function ConversationPage() {
                 </div>
                 <form className={styles.composer} onSubmit={send}>
                   <input className="input" lang="en" maxLength={500} required value={message} onChange={e => setMessage(e.target.value)} placeholder="Viết câu trả lời bằng tiếng Anh…" aria-label="Tin nhắn" />
+                  {canDictate && <button type="button" className="btn btn-secondary" onClick={dictate} aria-pressed={listening}><Icon name="mic" /> {listening ? 'Dừng nghe' : 'Nói'}</button>}
                   <button className="btn btn-primary" type="submit" disabled={sending || waiting(c) || c.soLuotNguoiHoc >= c.soLuotToiDa}>Gửi</button>
                 </form>
+                {canDictate && <p className={styles.voiceNote}>Nút “Nói” dùng nhận giọng của trình duyệt; âm thanh có thể được gửi tới nhà cung cấp trình duyệt. Hãy xem lại chữ trước khi gửi.</p>}
               </>}
             </section>
           </div>

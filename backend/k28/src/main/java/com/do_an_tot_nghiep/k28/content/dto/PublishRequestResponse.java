@@ -19,6 +19,7 @@ public record PublishRequestResponse(
         Instant hetHanAt,
         Instant xuLyAt,
         Instant createdAt,
-        Long version
+        Long version,
+        boolean suaSauDuyet
 ) {
 }
