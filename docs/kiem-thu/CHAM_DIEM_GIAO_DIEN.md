@@ -56,7 +56,7 @@
 | Người học | `/bat-dau` | 9 | — |
 | Người học | `/bo-the` | 9 | — |
 | Người học | `/bo-the/id` | 9 | — |
-| Người học | `/bo-the/id/nhap-csv` | 9 | — |
+| Người học | `/bo-the/id/nhap-excel` | 9 | — |
 | Người học | `/bo-the/id/the-tao` | 8 | Form dài, bảng phím IPA đẩy nút lưu xuống |
 | Người học | `/bo-the/id/tien-do` | 8 | Nút học dưới màn đầu ở 360 |
 | Người học | `/bo-the/tao` | 9 | — |

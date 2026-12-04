@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fetchAllPages, nextSort, rangeText, runSequential, setParams, sortRows, toCsv } from '../src/lib/admin-table.mjs';
+import { fetchAllPages, nextSort, rangeText, runSequential, setParams, sortRows, toSheet } from '../src/lib/admin-table.mjs';
 
 test('sortRows sorts Vietnamese text and numbers, keeps empty values last and stays stable', () => {
   const rows = [{ n: 'Đức', v: 3 }, { n: 'an', v: null }, { n: 'Bình', v: 10 }, { n: 'ân', v: 3 }];
@@ -16,9 +16,9 @@ test('nextSort cycles ascending, descending, off', () => {
   assert.deepEqual(nextSort({ key: 'a', direction: 'desc' }, 'b'), { key: 'b', direction: 'asc' });
 });
 
-test('toCsv adds a BOM, quotes separators and neutralises formulas', () => {
-  const csv = toCsv([{ header: 'Tên', csv: r => r.ten }, { header: 'Ghi chú', csv: r => r.note }, { header: 'Bỏ qua' }], [{ ten: 'An, Bình', note: '=SUM(A1)' }, { ten: 'Chi "C"', note: null }]);
-  assert.equal(csv, '﻿Tên,Ghi chú\r\n"An, Bình",\'=SUM(A1)\r\n"Chi ""C""",');
+test('toSheet keeps only exportable columns and raw values', () => {
+  const sheet = toSheet([{ header: 'Tên', excel: r => r.ten }, { header: 'Ghi chú', excel: r => r.note }, { header: 'Bỏ qua' }], [{ ten: 'An, Bình', note: '=SUM(A1)' }]);
+  assert.deepEqual(sheet, [['Tên', 'Ghi chú'], ['An, Bình', '=SUM(A1)']]);
 });
 
 test('rangeText describes the visible slice', () => {

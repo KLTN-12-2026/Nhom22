@@ -6,7 +6,8 @@ import { useQuery } from '@tanstack/react-query';
 import { Icon, useToast } from '@/components/ui';
 import { AdminPageHead } from '@/components/admin/AdminPageHead';
 import { apiFetch } from '@/lib/api-client';
-import { PERIODS, number, money, percent, growthText, planAmount, rangeLabel, vietnamDate, revenueUrl, yearRangeError, revenueRows, revenuePlans, revenueCsv } from '@/lib/revenue.mjs';
+import { PERIODS, number, money, percent, growthText, planAmount, rangeLabel, vietnamDate, revenueUrl, yearRangeError, revenueRows, revenuePlans, revenueSheet } from '@/lib/revenue.mjs';
+import { saveDownload, xlsxBlob } from '@/lib/xlsx.mjs';
 import styles from './page.module.css';
 
 const subscribe = () => () => {};
@@ -139,17 +140,10 @@ function RevenueAdmin() {
   const years = Array.from({ length: thisYear - 1999 }, (_, i) => thisYear - i);
   const update = (key, value) => setFilters(previous => ({ ...previous, [key]: value }));
 
-  function exportCsv() {
+  function exportExcel() {
     if (!ready) return;
     const data = report.data;
-    const objectUrl = URL.createObjectURL(new Blob([revenueCsv(data, revenueRows(data, today))], { type: 'text/csv;charset=utf-8' }));
-    const anchor = document.createElement('a');
-    anchor.href = objectUrl;
-    anchor.download = `doanh-thu-${data.ky.toLowerCase()}-${rangeLabel(data)}.csv`;
-    document.body.append(anchor);
-    anchor.click();
-    anchor.remove();
-    setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+    saveDownload(xlsxBlob(revenueSheet(data, revenueRows(data, today))), `doanh-thu-${data.ky.toLowerCase()}-${rangeLabel(data)}.xlsx`);
     toast('Đã xuất báo cáo doanh thu theo bộ lọc hiện tại.', { variant: 'success' });
   }
 
@@ -164,7 +158,7 @@ function RevenueAdmin() {
           <label className="field">Đến năm<select className="select" value={filters.toYear} aria-invalid={!!error} aria-describedby={error ? 'revenue-filter-error' : undefined} onChange={event => update('toYear', Number(event.target.value))}>{years.map(year => <option key={year} value={year}>{year}</option>)}</select></label>
         </div>}
       </div>
-      <div className={styles.toolbarActions}><button type="button" className="adm-btn" disabled={!!error || report.isFetching} onClick={() => report.refetch()}><Icon name="refresh" />Làm mới</button><button type="button" className="adm-btn" disabled={!ready || report.isFetching} onClick={exportCsv}><Icon name="download" />Xuất báo cáo CSV</button></div>
+      <div className={styles.toolbarActions}><button type="button" className="adm-btn" disabled={!!error || report.isFetching} onClick={() => report.refetch()}><Icon name="refresh" />Làm mới</button><button type="button" className="adm-btn" disabled={!ready || report.isFetching} onClick={exportExcel}><Icon name="download" />Xuất báo cáo Excel</button></div>
     </form>
     <div aria-busy={!error && report.isFetching}>
       {error ? <div className={styles.state} role="alert" id="revenue-filter-error"><Icon name="calendar" /><h2>Khoảng năm chưa hợp lệ</h2><p>{error}</p></div>

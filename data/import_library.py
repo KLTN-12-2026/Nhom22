@@ -1,4 +1,3 @@
-import csv
 import json
 import os
 import sys
@@ -7,10 +6,12 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from xlsx_io import read_dicts
+
 BASE = os.environ.get("VOCAB_API", "http://localhost:8080/api/v1")
 EMAIL = os.environ.get("VOCAB_EMAIL", "admin@vocab.local")
 PASSWORD = os.environ.get("VOCAB_PASSWORD")
-CSV_DIR = Path(__file__).resolve().parent / "csv"
+XLSX_DIR = Path(__file__).resolve().parent / "xlsx"
 
 DECKS = {
     "van-phong": ("Văn phòng & công sở", "TOEIC", "CO_BAN"),
@@ -93,19 +94,18 @@ class Api:
 
 
 def read_cards(slug):
-    with open(CSV_DIR / f"{slug}.csv", encoding="utf-8-sig", newline="") as fh:
-        for row in csv.DictReader(fh):
-            yield {
-                "tu": row["tu"],
-                "tuLoai": row["tuLoai"] or None,
-                "nghiaVi": row["nghiaVi"],
-                "phienAm": row["phienAm"] or None,
-                "viDuEn": row["viDuEn"] or None,
-                "dichVi": row["dichVi"] or None,
-                "doKho": int(row["doKho"]) if row["doKho"] else 1,
-                "nguon": row["nguon"] or None,
-                "nhanIds": [x for x in row["nhanIds"].split(";") if x],
-            }
+    for row in read_dicts(XLSX_DIR / f"{slug}.xlsx")[1]:
+        yield {
+            "tu": row["tu"],
+            "tuLoai": row["tuLoai"] or None,
+            "nghiaVi": row["nghiaVi"],
+            "phienAm": row["phienAm"] or None,
+            "viDuEn": row["viDuEn"] or None,
+            "dichVi": row["dichVi"] or None,
+            "doKho": int(row["doKho"]) if row["doKho"] else 1,
+            "nguon": row["nguon"] or None,
+            "nhanIds": [x for x in row["nhanIds"].split(";") if x],
+        }
 
 
 def main():
@@ -152,7 +152,7 @@ def main():
         if deck["quyenTruyCap"] != "CONG_KHAI":
             deck = api.call("PATCH", f"/admin/decks/{deck['id']}", {
                 "quyenTruyCap": "CONG_KHAI",
-                "lyDo": "Xuất bản bộ mẫu theo chủ đề từ CSV",
+                "lyDo": "Xuất bản bộ mẫu theo chủ đề từ Excel",
                 "version": deck["version"],
             })
         total_added += added

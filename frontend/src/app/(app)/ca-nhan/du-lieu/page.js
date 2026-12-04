@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch, resetCsrf } from '@/lib/api-client';
-import { saveDownload } from '@/lib/csv.mjs';
+import { saveDownload } from '@/lib/xlsx.mjs';
 import { Icon, useToast } from '@/components/ui';
 import styles from './page.module.css';
 import { DELETION_POLICY, EXPORT_GROUPS, exportFilename } from '@/lib/privacy-data.mjs';

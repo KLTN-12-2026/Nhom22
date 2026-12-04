@@ -1908,7 +1908,7 @@ Export thêm `'` trước ô có nguy cơ công thức =+-@, kể cả whitespac
 
 FE `/bo-the/{id}/nhap-csv`: chọn/kéo thả/mẫu, mapping9 cột, preview/filter/select/50 dòng mỗi trang, pending/error/result. Sau gửi commit khóa selection, giữ key/selection/preview theo user+deck trong sessionStorage để retry/reload; không tự replay write. Thành công invalidate cache. Export blob thật. Nhập teal/upload, Xuất xanh lá/download; media thẻ thư viện và tùy chọn ảnh ở bên phải, mobile media xuống dưới.
 
-[Hợp đồng đầy đủ](../docs/luong-backend/B1.12-csv.md), response commit thực (không còn trong repo), CSV export thực (không còn trong repo), Postman (không còn trong repo), file bệnh viện124 từ (không còn trong repo).
+[Hợp đồng đầy đủ](../docs/luong-backend/B1.12-excel.md), response commit thực (không còn trong repo), CSV export thực (không còn trong repo), Postman (không còn trong repo), file bệnh viện124 từ (không còn trong repo).
 
 ## 6. Mã FE mẫu
 

@@ -1,33 +1,32 @@
 import collections
-import csv
-import io
 import json
 import re
 import sys
 from pathlib import Path
 
+from xlsx_io import read_dicts, read_table, write_rows
+
 ROOT = Path(__file__).resolve().parent.parent
-CSV_DIR = ROOT / "data" / "csv"
+XLSX_DIR = ROOT / "data" / "xlsx"
 SEED_DIR = ROOT / "backend" / "k28" / "src" / "main" / "resources" / "db" / "seed"
 SEED_FILES = ["R__library_starter.sql", "R__library_daily_life.sql"]
 SQL_OUT = SEED_DIR / "R__library_zz_do_kho.sql"
-REPORT_OUT = ROOT / "data" / "do_kho_ngoai_danh_sach.csv"
+REPORT_OUT = ROOT / "data" / "do_kho_ngoai_danh_sach.xlsx"
 
 NGSL_BANDS = ((700, 1), (1700, 2))
 NGSL_LAST_BAND = 3
-SPECIALIZED_LISTS = (("TSL_12_stats.csv", 4), ("NAWL_12_stats.csv", 5))
+SPECIALIZED_LISTS = (("TSL_12_stats.xlsx", 4), ("NAWL_12_stats.xlsx", 5))
 EVERYDAY_OVERRIDES = {"airport": 2, "fever": 3, "hello": 1, "hungry": 2, "pillow": 3}
 
 
 def read_rows(path):
-    with open(path, encoding="utf-8-sig", errors="replace", newline="") as handle:
-        return [row for row in csv.reader(line for line in handle if not line.startswith("##")) if row]
+    return [row for row in read_table(path) if not row[0].startswith("##")]
 
 
 def load(list_dir):
-    ranks = {row[0].strip().lower(): int(row[1]) for row in read_rows(list_dir / "NGSL_12_stats.csv")[1:]}
+    ranks = {row[0].strip().lower(): int(row[1]) for row in read_rows(list_dir / "NGSL_12_stats.xlsx")[1:]}
     forms = {}
-    for row in read_rows(list_dir / "NGSL_12_lemmatized_for_teaching.csv"):
+    for row in read_rows(list_dir / "NGSL_12_lemmatized_for_teaching.xlsx"):
         head = row[0].strip().lower()
         for form in row:
             if form.strip():
@@ -67,15 +66,9 @@ def seed_words():
     return words
 
 
-def read_csv(path):
-    text = path.read_bytes().decode("utf-8-sig")
-    reader = csv.DictReader(io.StringIO(text, newline=""))
-    return reader.fieldnames, list(reader), "\r\n" if "\r\n" in text else "\n"
-
-
 def main(list_dir, baseline_dir):
     lists = load(Path(list_dir))
-    baseline = Path(baseline_dir) if baseline_dir else CSV_DIR
+    baseline = Path(baseline_dir) if baseline_dir else XLSX_DIR
     levels = {}
     off_list = {}
 
@@ -88,16 +81,13 @@ def main(list_dir, baseline_dir):
             levels[key] = level
         return level
 
-    for path in sorted(CSV_DIR.glob("*.csv")):
-        fields, rows, newline_mark = read_csv(baseline / path.name)
+    for path in sorted(XLSX_DIR.glob("*.xlsx")):
+        fields, rows = read_dicts(baseline / path.name)
         for row in rows:
             level = assign(row["tu"], row["doKho"])
             if level is not None:
                 row["doKho"] = str(level)
-        with open(path, "w", encoding="utf-8-sig", newline="") as handle:
-            writer = csv.DictWriter(handle, fields, lineterminator=newline_mark)
-            writer.writeheader()
-            writer.writerows(rows)
+        write_rows(path, fields, [[int(row[f]) if f == "doKho" and row[f] else row[f] for f in fields] for row in rows])
     for word in seed_words():
         assign(word, "")
 
@@ -116,10 +106,7 @@ def main(list_dir, baseline_dir):
         "WHERE card.do_kho <> catalog.do_kho;\n",
         encoding="utf-8", newline="\n")
 
-    with open(REPORT_OUT, "w", encoding="utf-8-sig", newline="") as handle:
-        writer = csv.writer(handle)
-        writer.writerow(["tu", "doKhoCu"])
-        writer.writerows(sorted(off_list.items()))
+    write_rows(REPORT_OUT, ["tu", "doKhoCu"], sorted(off_list.items()))
 
     print("listed", len(levels), "levels", dict(sorted(collections.Counter(levels.values()).items())),
           "off_list", len(off_list))

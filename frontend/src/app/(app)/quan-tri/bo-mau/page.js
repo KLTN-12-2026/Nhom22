@@ -304,9 +304,9 @@ function AdminDecksContent() {
             toolbar={<><b style={{ fontSize: 14 }}>Thẻ mẫu</b><span className="adm-muted">{cards.data ? `${cards.data.length} thẻ` : ''}</span><button type="button" className="adm-btn adm-btn-primary" style={{ marginLeft: 'auto' }} onClick={() => setEditingCard({})}><Icon name="plus" />Thêm thẻ</button></>}
             emptyTitle="Bộ chưa có thẻ"
             emptyText="Thêm ít nhất một thẻ để xuất bản bộ."
-            exportCsv={{ filename: `the-mau-${id}.csv`, columns: [
-              { header: 'Từ', csv: c => c.tu }, { header: 'Phiên âm', csv: c => c.phienAm }, { header: 'Từ loại', csv: c => c.tuLoai },
-              { header: 'Nghĩa', csv: c => c.nghiaVi }, { header: 'Ví dụ', csv: c => c.viDuEn }, { header: 'Dịch ví dụ', csv: c => c.dichVi },
+            exportExcel={{ filename: `the-mau-${id}.xlsx`, columns: [
+              { header: 'Từ', excel: c => c.tu }, { header: 'Phiên âm', excel: c => c.phienAm }, { header: 'Từ loại', excel: c => c.tuLoai },
+              { header: 'Nghĩa', excel: c => c.nghiaVi }, { header: 'Ví dụ', excel: c => c.viDuEn }, { header: 'Dịch ví dụ', excel: c => c.dichVi },
             ] }}
           />
         </section>

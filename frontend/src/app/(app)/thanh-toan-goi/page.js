@@ -200,7 +200,7 @@ function ThanhToanGoiContent() {
           <p>{pickNote}</p>
           <button type="button" className="btn btn-primary" disabled={!pickPaid || current?.quanTri} onClick={() => { selectPlan(pickCode); requestAnimationFrame(() => document.getElementById('payment-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }}>{pickLabel}</button>
         </div>
-        <p className={styles.planNote}>Ôn tập, luyện tập, xuất CSV và yêu cầu xóa dữ liệu luôn dùng được ở mọi gói. Lượt dùng AI, giọng đọc và chấm phát âm đặt lại lúc 00:00 mỗi ngày.</p>
+        <p className={styles.planNote}>Ôn tập, luyện tập, xuất Excel và yêu cầu xóa dữ liệu luôn dùng được ở mọi gói. Lượt dùng AI, giọng đọc và chấm phát âm đặt lại lúc 00:00 mỗi ngày.</p>
 
         {plan && plan.giaThang > 0 && (
           <section className={styles.paymentSection} aria-labelledby="payment-title">

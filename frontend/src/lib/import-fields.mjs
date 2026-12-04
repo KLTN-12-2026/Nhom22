@@ -1,0 +1,3 @@
+export const EXCEL_FIELDS = ['tu', 'tuLoai', 'nghiaVi', 'phienAm', 'viDuEn', 'dichVi', 'doKho', 'nguon', 'nhanIds', 'viDu2En', 'viDu2Dich', 'viDu3En', 'viDu3Dich'];
+export const EXCEL_LABELS = { tu: 'Từ tiếng Anh', tuLoai: 'Từ loại', nghiaVi: 'Nghĩa tiếng Việt', phienAm: 'Phiên âm', viDuEn: 'Câu ví dụ', dichVi: 'Dịch ví dụ', doKho: 'Độ khó', nguon: 'Nguồn', nhanIds: 'ID nhãn', viDu2En: 'Câu ví dụ 2', viDu2Dich: 'Dịch ví dụ 2', viDu3En: 'Câu ví dụ 3', viDu3Dich: 'Dịch ví dụ 3' };
+export const EXCEL_TEMPLATE = [EXCEL_FIELDS, ['apple', 'noun', 'quả táo', '/ˈæpəl/', 'An apple.', 'Một quả táo.', 1, '', '', 'I ate an apple.', 'Tôi đã ăn một quả táo.', '', '']];

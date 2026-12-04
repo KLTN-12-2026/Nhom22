@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { describeNewCards, describeSuggestion, settingsWithLevel } from '../src/lib/level.mjs';
 import { sessionProgress, reviewWhileWaiting } from '../src/lib/study-queue.mjs';
-import { defaultRows, duplicateNote } from '../src/lib/csv-duplicates.mjs';
+import { defaultRows, duplicateNote } from '../src/lib/import-duplicates.mjs';
 
 test('new card explanation names the level and the harder words', () => {
   assert.equal(describeNewCards({ trinhDo: 'TRUNG_CAP', soDungTam: 7, soThuThach: 2, soOnNhe: 1, soBuMuc: 0 }),
@@ -32,7 +32,7 @@ test('cards still in short steps move the progress bar', () => {
   assert.deepEqual(reviewWhileWaiting(queue.slice(1)).map(item => item.theId), ['2', '3']);
 });
 
-test('duplicate csv rows are not preselected and say what they repeat', () => {
+test('duplicate rows are not preselected and say what they repeat', () => {
   const rows = [
     { rowNumber: 2, valid: true, data: { tu: 'ledger' }, theTrungIds: [], dongTrungNumbers: [3] },
     { rowNumber: 3, valid: true, data: { tu: 'ledger' }, theTrungIds: [], dongTrungNumbers: [2] },

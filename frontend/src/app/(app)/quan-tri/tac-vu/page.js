@@ -98,18 +98,18 @@ function JobsContent() {
   const types = summary.data?.theoLoai || [];
 
   const columns = [
-    { key: 'id', header: 'Tác vụ', nowrap: true, csv: j => j.id, render: j => <span className="adm-nowrap">#{j.id}</span> },
-    { key: 'loai', header: 'Loại', sortValue: j => jobTypeLabel(j.loai), csv: j => jobTypeLabel(j.loai), render: j => jobTypeLabel(j.loai) },
-    { key: 'state', header: 'Trạng thái', sortValue: j => j.trangThai, csv: j => jobStateLabel(j.trangThai), render: j => (
+    { key: 'id', header: 'Tác vụ', nowrap: true, excel: j => j.id, render: j => <span className="adm-nowrap">#{j.id}</span> },
+    { key: 'loai', header: 'Loại', sortValue: j => jobTypeLabel(j.loai), excel: j => jobTypeLabel(j.loai), render: j => jobTypeLabel(j.loai) },
+    { key: 'state', header: 'Trạng thái', sortValue: j => j.trangThai, excel: j => jobStateLabel(j.trangThai), render: j => (
       <span style={{ display: 'inline-flex', gap: 6, flexWrap: 'wrap' }}>
         <Pill tone={jobStateTone(j.trangThai)}>{jobStateLabel(j.trangThai)}</Pill>
         {j.quaHanKhoa && <Pill tone="warn" title="Khóa của worker đã hết hạn">Quá hạn khóa</Pill>}
       </span>
     ) },
-    { key: 'retry', header: 'Lần thử', align: 'right', sortValue: j => j.retryCount, csv: j => `${j.retryCount}/${j.maxRetry}`, render: j => `${j.retryCount}/${j.maxRetry}` },
-    { key: 'error', header: 'Mã lỗi', csv: j => j.maLoi || '', render: j => (j.maLoi ? <code>{j.maLoi}</code> : <span className="adm-muted">—</span>) },
-    { key: 'next', header: 'Lần tiếp theo', nowrap: true, csv: j => (j.trangThai === 'CHO' ? fullTime(j.nextRunAt) : ''), render: j => (j.trangThai === 'CHO' ? <span title={fullTime(j.nextRunAt)}>{relativeTime(j.nextRunAt)}</span> : <span className="adm-muted">—</span>) },
-    { key: 'updated', header: 'Cập nhật', nowrap: true, sortValue: j => Date.parse(j.updatedAt), csv: j => fullTime(j.updatedAt), render: j => <span title={fullTime(j.updatedAt)}>{relativeTime(j.updatedAt)}</span> },
+    { key: 'retry', header: 'Lần thử', align: 'right', sortValue: j => j.retryCount, excel: j => `${j.retryCount}/${j.maxRetry}`, render: j => `${j.retryCount}/${j.maxRetry}` },
+    { key: 'error', header: 'Mã lỗi', excel: j => j.maLoi || '', render: j => (j.maLoi ? <code>{j.maLoi}</code> : <span className="adm-muted">—</span>) },
+    { key: 'next', header: 'Lần tiếp theo', nowrap: true, excel: j => (j.trangThai === 'CHO' ? fullTime(j.nextRunAt) : ''), render: j => (j.trangThai === 'CHO' ? <span title={fullTime(j.nextRunAt)}>{relativeTime(j.nextRunAt)}</span> : <span className="adm-muted">—</span>) },
+    { key: 'updated', header: 'Cập nhật', nowrap: true, sortValue: j => Date.parse(j.updatedAt), excel: j => fullTime(j.updatedAt), render: j => <span title={fullTime(j.updatedAt)}>{relativeTime(j.updatedAt)}</span> },
   ];
 
   const toolbar = (
@@ -154,7 +154,7 @@ function JobsContent() {
           emptyTitle="Không có tác vụ phù hợp"
           emptyText="Đổi bộ lọc trạng thái hoặc loại."
           pagination={data ? { page, size: PAGE_SIZE, totalElements: data.totalElements, totalPages: data.totalPages, onPageChange: value => router.replace(`${pathname}${setParams(params, { page: value || null })}`, { scroll: false }) } : null}
-          exportCsv={{ filename: 'tac-vu-nen.csv', columns, fetchAll: () => fetchAllPages((p, size) => apiFetch(jobUrl({ ...filters, page: p, size }))) }}
+          exportExcel={{ filename: 'tac-vu-nen.xlsx', columns, fetchAll: () => fetchAllPages((p, size) => apiFetch(jobUrl({ ...filters, page: p, size }))) }}
         />
       </section>
     </div>

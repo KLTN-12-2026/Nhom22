@@ -6,7 +6,8 @@ import { Icon, Modal, useToast } from '@/components/ui';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
 import { ErrorState } from '@/components/ui';
-import { billingKeys, loadAdminBilling, planPayload, mapPayment, mapPlan, money, date, time, normalize, isCancelled, isExpired, isActiveSubscription, isSoon, subscriptionStatus, statuses as PAYMENT_STATUSES, paymentsCsv } from '@/lib/billing-api';
+import { billingKeys, loadAdminBilling, planPayload, mapPayment, mapPlan, money, date, time, normalize, isCancelled, isExpired, isActiveSubscription, isSoon, subscriptionStatus, statuses as PAYMENT_STATUSES, paymentsSheet } from '@/lib/billing-api';
+import { saveDownload, xlsxBlob } from '@/lib/xlsx.mjs';
 const planName = code => code === 'PRO' ? 'Pro' : code === 'PREMIUM' ? 'Premium' : code;
 import styles from './page.module.css';
 import { AdminTable } from '@/components/admin/AdminTable';
@@ -19,17 +20,6 @@ const TABS = [['payments', 'Giao dịch'], ['subscriptions', 'Gói người dùn
 const PAGE_SIZE = 20;
 const TONE = { success: 'ok', pending: 'warn', failed: 'bad', expired: 'mute' };
 const subscribe = () => () => {};
-
-function download(content, filename, type) {
-  const url = URL.createObjectURL(new Blob([content], { type }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 function StatusBadge({ status }) {
   return <Pill tone={TONE[status[1]] || 'mute'}>{status[0]}</Pill>;
@@ -164,9 +154,9 @@ function PaymentAdmin() {
 
       <section id="panel-payments" role="tabpanel" aria-labelledby="tab-payments" tabIndex={0} hidden={tab !== 'payments'}>
         <div className={styles.sectionHead}><div><h2>Danh sách giao dịch</h2><p>Tra cứu các đơn mua và gia hạn gói qua VNPay.</p></div><button className="adm-btn" type="button" disabled={!items.length} onClick={() => {
-          download(paymentsCsv(items), 'giao-dich.csv', 'text/csv;charset=utf-8');
+          saveDownload(xlsxBlob(paymentsSheet(items)), 'giao-dich.xlsx');
           toast(`Đã xuất ${items.length} giao dịch theo bộ lọc hiện tại.`);
-        }}><Icon name="download" /> Xuất CSV</button></div>
+        }}><Icon name="download" /> Xuất Excel</button></div>
         <form className={styles.filters} aria-label="Lọc giao dịch" onSubmit={event => event.preventDefault()} onReset={clearFilters}>
           <label className={`field ${styles.search}`}>Tìm giao dịch<input className="input" type="search" placeholder="Mã đơn hoặc email…" autoComplete="off" value={filters.query} onChange={event => updateFilter('query', event.target.value)} /></label>
           <label className="field">Trạng thái<select className="select" value={filters.status} onChange={event => updateFilter('status', event.target.value)}><option value="">Tất cả trạng thái</option>{Object.entries(PAYMENT_STATUSES).map(([key, [label]]) => <option key={key} value={key}>{label}</option>)}</select></label>

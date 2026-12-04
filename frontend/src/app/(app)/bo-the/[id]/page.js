@@ -26,7 +26,7 @@ import { apiFetch } from '@/lib/api-client';
 import { fetchAllPages } from '@/lib/fetch-all-pages';
 import { cardListParams } from '@/lib/card-list.mjs';
 import { CardSearchBar } from '@/components/content/CardSearchBar';
-import { saveDownload } from '@/lib/csv.mjs';
+import { saveDownload } from '@/lib/xlsx.mjs';
 
 const LEVEL = { MOI_BAT_DAU: 'Mới bắt đầu', CO_BAN: 'Cơ bản', TRUNG_CAP: 'Trung cấp', NANG_CAO: 'Nâng cao' };
 export default function DeckDetailPage() {
@@ -46,7 +46,7 @@ export default function DeckDetailPage() {
   const [sharing, setSharing] = useState(null);
   const [snapping, setSnapping] = useState(null);
   const [confirmation, setConfirmation] = useState(null);
-  const download = useMutation({ mutationFn: () => apiFetch(`/api/v1/decks/${id}/export`, { responseType: 'blob' }), onSuccess: blob => saveDownload(blob, `deck-${id}.csv`) });
+  const download = useMutation({ mutationFn: () => apiFetch(`/api/v1/decks/${id}/export`, { responseType: 'blob' }), onSuccess: blob => saveDownload(blob, `deck-${id}.xlsx`) });
   const tags = useQuery({ queryKey: ['public-tags'], queryFn: () => fetchAllPages('/api/v1/public/tags') });
   const [locating, setLocating] = useState(Boolean(focusId));
   const cards = useQuery({
@@ -102,15 +102,15 @@ export default function DeckDetailPage() {
           </div>
           <div className={styles.subActions} role="group" aria-label="Quản lý bộ thẻ">
             <Link className="btn btn-edit btn-sm" href={`/bo-the/tao?id=${id}`}><Icon name="edit" />Sửa bộ</Link>
-            <Link className="btn btn-secondary btn-sm" href={`/bo-the/${id}/nhap-csv`}><Icon name="upload" />Nhập CSV</Link>
-            <button type="button" className="btn btn-secondary btn-sm" disabled={download.isPending} aria-busy={download.isPending} onClick={() => download.mutate()}><Icon name="download" />Xuất CSV</button>
+            <Link className="btn btn-secondary btn-sm" href={`/bo-the/${id}/nhap-excel`}><Icon name="upload" />Nhập Excel</Link>
+            <button type="button" className="btn btn-secondary btn-sm" disabled={download.isPending} aria-busy={download.isPending} onClick={() => download.mutate()}><Icon name="download" />Xuất Excel</button>
             <button type="button" className="btn btn-danger btn-sm" disabled={remove.isPending} onClick={() => setConfirmation({ type: 'deck' })}><Icon name="trash" />Xóa bộ</button>
           </div>
         </div>
       </div>
       {(favorite.error || remove.error) && <ErrorState description={(favorite.error || remove.error).message} onRetry={refetch} />}
       {download.error && <ErrorState description={download.error.message} onRetry={() => download.mutate()} />}
-      {params.get('imported') && <p className="notice notice-success" role="status">Đã nhập {params.get('imported')} thẻ từ CSV.</p>}
+      {params.get('imported') && <p className="notice notice-success" role="status">Đã nhập {params.get('imported')} thẻ từ Excel.</p>}
       {params.get('saved') && <p className="notice notice-success" role="status">Đã lưu thẻ{params.get('duplicate') ? '. Thẻ có thể trùng với thẻ đã có trong bộ.' : '.'}</p>}
       <div className={styles.listBar}><h2>Thẻ trong bộ <span className="muted num">{cards.data?.totalElements ?? ''}</span></h2><CardImagePreference checked={showImages} onChange={setShowImages} /></div>
       <CardSearchBar search={list.search} sort={list.sort} onChange={next => { setList(next); setPage(0); setFocusId(null); setLocating(false); }} />

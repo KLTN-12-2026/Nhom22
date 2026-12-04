@@ -1,18 +1,8 @@
 'use client';
 import { Fragment, useMemo, useState } from 'react';
 import { ErrorState, Icon, Pagination, useToast } from '@/components/ui';
-import { nextSort, rangeText, sortRows, toCsv } from '@/lib/admin-table.mjs';
-
-function download(content, filename) {
-  const url = URL.createObjectURL(new Blob([content], { type: 'text/csv;charset=utf-8' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
+import { nextSort, rangeText, sortRows, toSheet } from '@/lib/admin-table.mjs';
+import { saveDownload, xlsxBlob } from '@/lib/xlsx.mjs';
 
 const INTERACTIVE = 'a, button, input, select, textarea, label, summary, [role="button"]';
 
@@ -35,7 +25,7 @@ export function AdminTable({
   expand,
   toolbar,
   pagination,
-  exportCsv,
+  exportExcel,
   defaultSort = null,
 }) {
   const { toast } = useToast();
@@ -69,11 +59,11 @@ export function AdminTable({
     if (exporting) return;
     setExporting(true);
     try {
-      const data = exportCsv.fetchAll ? await exportCsv.fetchAll() : shown;
-      download(toCsv(exportCsv.columns || columns, data), exportCsv.filename);
-      toast(`Đã xuất ${data.length.toLocaleString('vi-VN')} dòng ra ${exportCsv.filename}.`, { variant: 'success' });
+      const data = exportExcel.fetchAll ? await exportExcel.fetchAll() : shown;
+      saveDownload(xlsxBlob(toSheet(exportExcel.columns || columns, data)), exportExcel.filename);
+      toast(`Đã xuất ${data.length.toLocaleString('vi-VN')} dòng ra ${exportExcel.filename}.`, { variant: 'success' });
     } catch (err) {
-      toast(err.message || 'Chưa xuất được CSV.', { variant: 'error' });
+      toast(err.message || 'Chưa xuất được Excel.', { variant: 'error' });
     } finally {
       setExporting(false);
     }
@@ -84,16 +74,16 @@ export function AdminTable({
     onRowClick(row);
   }
 
-  const hasToolbar = toolbar || exportCsv;
+  const hasToolbar = toolbar || exportExcel;
 
   return (
     <div className="adm-dt">
       {hasToolbar && (
         <div className="adm-toolbar adm-dt-toolbar">
           {toolbar}
-          {exportCsv && (
-            <button type="button" className="adm-btn adm-dt-export" onClick={runExport} disabled={exporting || loading || (!exportCsv.fetchAll && !rows.length)}>
-              <Icon name="download" />{exporting ? 'Đang xuất…' : 'Xuất CSV'}
+          {exportExcel && (
+            <button type="button" className="adm-btn adm-dt-export" onClick={runExport} disabled={exporting || loading || (!exportExcel.fetchAll && !rows.length)}>
+              <Icon name="download" />{exporting ? 'Đang xuất…' : 'Xuất Excel'}
             </button>
           )}
         </div>

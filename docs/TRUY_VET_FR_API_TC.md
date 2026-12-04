@@ -10,7 +10,7 @@ Cập nhật 16/11/2026. Nguồn: TK §5 (FR), TK §19 (TC), controller trong `b
 | FR-02 | Hồ sơ, kế hoạch | `GET/PUT /me/learning-settings`, `GET/PUT /me/notification-settings`, `PUT/GET/DELETE /me/avatar`, `GET /learning/today` | TC-09 |
 | FR-03 | Bộ, thẻ | `GET/POST /decks`, `GET/PATCH/DELETE /decks/{id}`, `PUT/DELETE /decks/{id}/favorite`, `GET/POST /decks/{id}/cards`, `PATCH/DELETE /cards/{id}`, `POST /files/upload-requests`, `POST /files/{id}/complete`, `GET/DELETE /files/{id}`, `GET /topics`, `GET /tags` | TC-02 |
 | FR-04 | Thư viện, chia sẻ | `GET /library/decks`, `GET /library/decks/{id}`, `GET /library/decks/{id}/cards/{cardId}/files/{role}`, `POST /decks/{id}/copy` | TC-03 |
-| FR-05 | CSV | `POST /decks/{id}/imports/preview`, `POST /imports/{id}/commit`, `GET /decks/{id}/export` | TC-04 |
+| FR-05 | Excel | `POST /decks/{id}/imports/preview`, `POST /imports/{id}/commit`, `GET /decks/{id}/export` | TC-04 |
 | FR-06 | SRS, phiên học | `POST /learning/sessions`, `POST /learning/sessions/{id}/reviews`, `GET /learning/sessions/{id}`, `POST /learning/sessions/{id}/finish`, `GET /learning/history`, `GET /decks/{id}/progress`, `PUT /cards/{id}/progress/suspend`, `POST /cards/{id}/progress/reset`, kế hoạch cứu lịch | TC-05, TC-06, TC-07, TC-08, TC-09, TC-10 |
 | FR-07 | Bài cố định | `POST /practice/sessions`, `GET /practice/sessions/{id}`, `GET /practice/sessions/{id}/questions/{questionId}/audio`, `POST /practice/sessions/{id}/submissions`, `GET /practice/history`, `POST /practice/mistakes/retry` | TC-11 |
 | FR-08 | Từ khó, gợi ý | `GET /notebook`, `PUT/DELETE /notebook/{cardId}`, `GET /learning/confusing-pairs`, `GET /learning/recommendations` | TC-10 |
@@ -31,7 +31,7 @@ Số trong ngoặc là số test `tcNN_…` trong lớp đó.
 | TC-01 | Token xác thực/đặt lại cũ, sai, dùng hai lần | `FR01RegisterTest` (9), `FR01LoginTest` (10), `FR01PasswordTest` (8), `FR01GoogleLoginTest` (9), `SecurityBaselineTest`, `RateLimiterTest`, `CurrentUserTest`, `GlobalExceptionHandlerTest` | Tự động |
 | TC-02 | User A xem/sửa bộ riêng của B, kể cả ID con | `FR03DeckTest` (3), `FR03CardTest` (2), `CurrentUserTest`, `SecurityBaselineTest` | Tự động |
 | TC-03 | Sao chép bộ công khai không mang tiến độ | `FR04DeckCopyTest` (15), `FR04LibraryTest` (8), `FR04LibraryMediaTest` (6), `FR04LibraryOnboardingTest` (2), `FR04LibrarySeedTest` (2) | Tự động |
-| TC-04 | CSV sai cột, thiếu nghĩa, trùng, nguy hiểm | `FR05CsvTest` (13), `FR05CsvFormulaTest` (2), `FR05CsvSnapshotTest` (2) | Tự động |
+| TC-04 | Excel sai cột, thiếu nghĩa, trùng, nguy hiểm | `FR05ExcelTest` (13), `FR05ExcelSnapshotTest` (2) | Tự động |
 | TC-05 | Một thẻ hai chiều độc lập | `FR06ReviewTest` (1) | Tự động |
 | TC-06 | Chuỗi Nhớ 10 phút → 1 → 6 → 15 ngày | `FR06SrsCalculatorTest` (4) | Tự động |
 | TC-07 | Quên, Khó lặp, tốt nghiệp học lại | `FR06SrsCalculatorTest` (2) | Tự động |

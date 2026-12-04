@@ -36,7 +36,7 @@ A4. Phần chưa có API — ĐÃ LÀM 30/11/2026
 A5. Giai đoạn 5
   - B5.7 Vòng lặp học với AI: chưa gọi DeepSeek thật (story-v2, conversation-v2, review-v2), chưa thử micro thật, chưa chụp 390/768 px. [CHẶN: DEEPSEEK_API_KEY chạy thật]
   - B5.4 Diễn tập demo (TK §20.2) chưa làm.
-  - Ghi chú còn mở trong B5.2a (bước đã tick): còn phải chốt giữ hay bỏ 30 bộ mẫu nhập bằng CSV trên DB dev (tổng 38 bộ mẫu, IPA giọng Anh lệch với seed). [CHẶN: quyết định của bạn]
+  - Ghi chú còn mở trong B5.2a (bước đã tick): còn phải chốt giữ hay bỏ 30 bộ mẫu nhập từ data/xlsx trên DB dev (tổng 38 bộ mẫu, IPA giọng Anh lệch với seed). [CHẶN: quyết định của bạn]
 
 ======================================================================
 B. FRONTEND

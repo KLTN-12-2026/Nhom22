@@ -4,7 +4,7 @@ Tài liệu này giải thích vai trò Redis **đã được triển khai** ở
 
 ## 1. Sơ đồ vai trò Redis
 
-Redis ở phạm vi này có **ba nhóm dữ liệu thực tế**: phiên Spring Session, bộ đếm `RateLimiter` và snapshot xem trước CSV của B1.12 (`CsvImportSnapshotStore`, TTL 30 phút; chi tiết ở `B1.12`). `SessionRevoker` thao tác trên nhóm phiên; nó không tạo kho dữ liệu thứ tư. Phần giải thích bên dưới tập trung vào hai nhóm đầu.
+Redis ở phạm vi này có **ba nhóm dữ liệu thực tế**: phiên Spring Session, bộ đếm `RateLimiter` và snapshot xem trước Excel của B1.12 (`ExcelImportSnapshotStore`, TTL 30 phút; chi tiết ở `B1.12`). `SessionRevoker` thao tác trên nhóm phiên; nó không tạo kho dữ liệu thứ tư. Phần giải thích bên dưới tập trung vào hai nhóm đầu.
 
 ![Sơ đồ hoạt động REDIS-trong-du-an — hình SVG](assets/REDIS-trong-du-an-1.svg)
 

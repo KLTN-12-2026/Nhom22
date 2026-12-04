@@ -42,5 +42,5 @@ Code đã xong và chạy bằng bản mô phỏng (`fake`). Mỗi mục cần �
 - Rate limit theo IP cần proxy ghi đè `X-Forwarded-For` (Nginx prod đã cấu hình); chạy thẳng không proxy thì giới hạn theo IP kết nối.
 - Hạn mức AI là theo ngày và theo gói, không có rate limit theo phút cho AI.
 - Giờ nghiệp vụ thanh toán và doanh thu cố định `Asia/Ho_Chi_Minh`.
-- DB dev còn 30 bộ mẫu theo chủ đề nhập từ `data/csv` (IPA giọng Anh, lệch giọng TTS `alloy`). Chốt 16/11/2026: **không** đưa vào seed hay demo; môi trường sạch chỉ có 8 bộ × 30 thẻ của `R__library_starter.sql`.
+- DB dev còn 30 bộ mẫu theo chủ đề nhập từ `data/xlsx` (IPA giọng Anh, lệch giọng TTS `alloy`). Chốt 16/11/2026: **không** đưa vào seed hay demo; môi trường sạch chỉ có 8 bộ × 30 thẻ của `R__library_starter.sql`.
 - Biên nhận thanh toán là HTML in được, không phải hóa đơn điện tử.
