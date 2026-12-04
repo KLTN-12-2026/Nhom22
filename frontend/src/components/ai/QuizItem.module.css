@@ -9,3 +9,7 @@
 .form { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
 .form :global(.input) { flex: 1; min-width: 10rem; }
 .result { display: grid; gap: var(--sp-1); font-size: var(--fs-small); }
+.ask { display: block; width: 100%; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: help; }
+.ask:hover { text-decoration: underline dotted; text-underline-offset: 3px; }
+.vi { margin: var(--sp-1) 0 0; color: var(--ink-2); font-size: var(--fs-small); font-style: italic; }
+.hint { display: block; margin-top: var(--sp-1); color: var(--ink-3); font-size: var(--fs-small); }

@@ -140,10 +140,10 @@ function ResumeBlock({ session, onFinish, finishing, finishError }) {
         </span>
       </div>
       <p className={styles.goalLine}>
-        <span>{open ? `Còn ${session.soChuaTraLoi} thẻ chưa trả lời` : 'Đã trả lời hết thẻ, phiên chưa kết thúc'}</span>
-        <span className="num">{session.soDaTraLoi}/{total} thẻ</span>
+        <span>{open ? `Còn ${session.soChuaTraLoi} thẻ chưa xong, kể cả thẻ đang được hỏi lại` : 'Đã xong hết thẻ, phiên chưa kết thúc'}</span>
+        <span className="num">{session.soDaTraLoi}/{total} thẻ xong</span>
       </p>
-      <div className="meter is-progress" role="img" aria-label={`Đã trả lời ${session.soDaTraLoi} trên ${total} thẻ của phiên`} style={{ '--v': total ? session.soDaTraLoi / total : 0 }}><span></span></div>
+      <div className="meter is-progress" role="img" aria-label={`Đã xong ${session.soDaTraLoi} trên ${total} thẻ của phiên`} style={{ '--v': total ? session.soDaTraLoi / total : 0 }}><span></span></div>
       {late && <p className="small muted">Đã quá thời gian dự kiến của phiên. Bạn vẫn làm tiếp được, kết quả vẫn được lưu.</p>}
       {finishError && <p className="notice notice-danger" role="alert">{finishError}</p>}
       <div className="row">

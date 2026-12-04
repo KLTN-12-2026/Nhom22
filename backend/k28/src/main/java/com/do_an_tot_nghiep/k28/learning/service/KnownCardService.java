@@ -11,6 +11,7 @@ import com.do_an_tot_nghiep.k28.learning.entity.TienDoThe;
 import com.do_an_tot_nghiep.k28.learning.entity.enums.TrangThaiPhienHoc;
 import com.do_an_tot_nghiep.k28.learning.entity.enums.TrangThaiPhienHocThe;
 import com.do_an_tot_nghiep.k28.learning.entity.enums.TrangThaiTienDo;
+import com.do_an_tot_nghiep.k28.learning.repository.LichSuOnRepository;
 import com.do_an_tot_nghiep.k28.learning.repository.PhienHocRepository;
 import com.do_an_tot_nghiep.k28.learning.repository.PhienHocTheRepository;
 import com.do_an_tot_nghiep.k28.learning.repository.TienDoTheRepository;
@@ -33,6 +34,7 @@ public class KnownCardService {
     private final TienDoTheRepository progress;
     private final PhienHocRepository sessions;
     private final PhienHocTheRepository queue;
+    private final LichSuOnRepository history;
     private final CardService cardService;
     private final JsonMapper json;
 
@@ -48,6 +50,10 @@ public class KnownCardService {
         }
         TienDoThe row = progress.findByNguoiDungIdAndTheIdAndChieuHoc(userId, theId, session.getChieuHoc())
                 .orElseGet(() -> progress.saveAndFlush(TienDoThe.create(userId, theId, session.getChieuHoc())));
+        if (history.existsByPhienIdAndTienDoId(session.getId(), row.getId())) {
+            throw new ApiException(ErrorCode.BUSINESS_RULE,
+                    "Thẻ này đã được chấm trong phiên nên không đánh dấu đã biết được");
+        }
         SrsState before = row.toState();
         if (before.trangThai() == TrangThaiTienDo.TAM_NGUNG
                 || before.khoangOnNgay() >= SrsCalculator.KNOWN_INTERVAL_DAYS) {

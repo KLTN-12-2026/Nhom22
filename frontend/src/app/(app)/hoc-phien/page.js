@@ -51,6 +51,7 @@ function FlashcardSessionContent() {
   const [pickedAt, setPickedAt] = useState(currentTime);
   const [outbox, setOutbox] = useState(() => (typeof window === 'undefined' || !id ? [] : readOutbox(id)));
   const [stopped, setStopped] = useState(false);
+  const [graded, setGraded] = useState(() => new Set());
   const [sending, setSending] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [known, setKnown] = useState(null);
@@ -205,7 +206,10 @@ function FlashcardSessionContent() {
 
   const mergeResult = (theId, res) => setQueue(current => mergeReview(current ?? data?.hangDoi ?? [], theId, res));
 
+  const markGraded = theId => setGraded(current => new Set(current).add(theId));
+
   const celebrate = (item, rate, res) => {
+    markGraded(item.theId);
     mucReview(rate !== 'QUEN', { tu: item.the?.tu, theId: item.theId });
     fx.play(RATE_SOUND[rate]);
     const button = rateButtons.current[ratings.findIndex(([value]) => value === rate)];
@@ -420,7 +424,7 @@ function FlashcardSessionContent() {
                 </div>
               </div>
               {flipped && the.viDuEn && <ExplainSentence key={`explain-${currentKey}`} tu={the.tu} cau={the.viDuEn} />}
-              {!hasOutbox && currentItem.tienDo?.trangThai !== 'TAM_NGUNG' && !(currentItem.tienDo?.khoangOnNgay >= 30) && (
+              {!flipped && !hasOutbox && !graded.has(currentItem.theId) && currentItem.tienDo?.trangThai !== 'TAM_NGUNG' && !(currentItem.tienDo?.khoangOnNgay >= 30) && (
                 <Button type="button" variant="quiet" className="session-known" onClick={() => knownMutation.mutate(currentItem)} disabled={knownMutation.isPending || reviewMutation.isPending}>
                   <Icon name="check" />{knownMutation.isPending ? 'Đang lưu…' : 'Tôi biết từ này rồi'}
                 </Button>

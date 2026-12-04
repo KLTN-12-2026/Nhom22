@@ -22,10 +22,28 @@ import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.json.JsonMapper;
 
 @Service
 @RequiredArgsConstructor
 public class CopyDiffService {
+
+    public record DeckView(String ten, String moTa, Long chuDeId, String trinhDo, String mucTieu) {
+    }
+
+    public record CardView(Long id, Map<String, String> truong) {
+
+        String tu() {
+            return truong.get("tu");
+        }
+
+        String nghiaVi() {
+            return truong.get("nghiaVi");
+        }
+    }
+
+    public record Snapshot(DeckView boThe, List<CardView> the) {
+    }
 
     private static final List<Map.Entry<String, Function<TheTuVung, Object>>> CARD_FIELDS = List.of(
             Map.entry("tu", TheTuVung::getTu),
@@ -41,76 +59,103 @@ public class CopyDiffService {
 
     private final TheTuVungRepository cards;
     private final ChuDeRepository topics;
+    private final JsonMapper json;
 
     @Transactional(readOnly = true)
     public CopyDiffResponse diff(BoThe copy, BoThe source) {
-        List<FieldChange> deckChanges = deckChanges(copy, source);
-        List<TheTuVung> sourceCards = cards.findAllForCopy(source.getId());
-        List<TheTuVung> copyCards = cards.findAllForCopy(copy.getId());
+        return diff(snapshot(copy), snapshot(source));
+    }
 
-        Map<String, Deque<TheTuVung>> byWord = new LinkedHashMap<>();
-        copyCards.forEach(card -> byWord.computeIfAbsent(key(card.getTu()), ignored -> new ArrayDeque<>()).add(card));
+    @Transactional(readOnly = true)
+    public String snapshotJson(BoThe deck) {
+        return json.writeValueAsString(snapshot(deck));
+    }
+
+    @Transactional(readOnly = true)
+    public CopyDiffResponse diffSinceSnapshot(BoThe deck, String snapshotJson) {
+        return diff(snapshot(deck), json.readValue(snapshotJson, Snapshot.class));
+    }
+
+    private Snapshot snapshot(BoThe deck) {
+        DeckView view = new DeckView(deck.getTen(), deck.getMoTa(), deck.getChuDeId(),
+                name(deck.getTrinhDo()), name(deck.getMucTieu()));
+        return new Snapshot(view, cards.findAllForCopy(deck.getId()).stream().map(CopyDiffService::view).toList());
+    }
+
+    private static CardView view(TheTuVung card) {
+        Map<String, String> fields = new LinkedHashMap<>();
+        CARD_FIELDS.forEach(field -> fields.put(field.getKey(), text(field.getValue().apply(card))));
+        return new CardView(card.getId(), fields);
+    }
+
+    private CopyDiffResponse diff(Snapshot copy, Snapshot source) {
+        List<FieldChange> deckChanges = deckChanges(copy.boThe(), source.boThe());
+        List<CardView> sourceCards = source.the();
+        List<CardView> copyCards = copy.the();
+
+        Map<String, Deque<CardView>> byWord = new LinkedHashMap<>();
+        copyCards.forEach(card -> byWord.computeIfAbsent(key(card.tu()), ignored -> new ArrayDeque<>()).add(card));
 
         List<CardChange> changed = new ArrayList<>();
-        List<TheTuVung> removed = new ArrayList<>();
-        for (TheTuVung original : sourceCards) {
-            Deque<TheTuVung> candidates = byWord.get(key(original.getTu()));
-            TheTuVung match = candidates == null ? null : candidates.pollFirst();
+        List<CardView> removed = new ArrayList<>();
+        for (CardView original : sourceCards) {
+            Deque<CardView> candidates = byWord.get(key(original.tu()));
+            CardView match = candidates == null ? null : candidates.pollFirst();
             if (match == null) {
                 removed.add(original);
                 continue;
             }
             List<FieldChange> fields = cardChanges(match, original);
             if (!fields.isEmpty()) {
-                changed.add(new CardChange("SUA", match.getId().toString(), match.getTu(), original.getTu(), fields));
+                changed.add(new CardChange("SUA", match.id().toString(), match.tu(), original.tu(), fields));
             }
         }
-        List<TheTuVung> added = new ArrayList<>();
+        List<CardView> added = new ArrayList<>();
         byWord.values().forEach(added::addAll);
 
-        Iterator<TheTuVung> removedIterator = removed.iterator();
+        Iterator<CardView> removedIterator = removed.iterator();
         while (removedIterator.hasNext()) {
-            TheTuVung original = removedIterator.next();
-            TheTuVung renamed = added.stream()
-                    .filter(card -> key(card.getNghiaVi()).equals(key(original.getNghiaVi())))
+            CardView original = removedIterator.next();
+            CardView renamed = added.stream()
+                    .filter(card -> key(card.nghiaVi()).equals(key(original.nghiaVi())))
                     .findFirst()
                     .orElse(null);
             if (renamed != null) {
                 added.remove(renamed);
                 removedIterator.remove();
-                changed.add(new CardChange("SUA", renamed.getId().toString(), renamed.getTu(), original.getTu(),
+                changed.add(new CardChange("SUA", renamed.id().toString(), renamed.tu(), original.tu(),
                         cardChanges(renamed, original)));
             }
         }
 
         List<CardChange> cardChanges = new ArrayList<>();
-        added.forEach(card -> cardChanges.add(new CardChange("THEM", card.getId().toString(), card.getTu(), null,
+        added.forEach(card -> cardChanges.add(new CardChange("THEM", card.id().toString(), card.tu(), null,
                 List.of())));
         changed.forEach(cardChanges::add);
-        removed.forEach(card -> cardChanges.add(new CardChange("XOA", card.getId().toString(), card.getTu(),
-                card.getTu(), List.of())));
+        removed.forEach(card -> cardChanges.add(new CardChange("XOA", card.id().toString(), card.tu(),
+                card.tu(), List.of())));
 
         boolean any = !deckChanges.isEmpty() || !cardChanges.isEmpty();
         return new CopyDiffResponse(any, sourceCards.size(), copyCards.size(), added.size(), removed.size(),
                 changed.size(), deckChanges, cardChanges);
     }
 
-    private List<FieldChange> deckChanges(BoThe copy, BoThe source) {
+    private List<FieldChange> deckChanges(DeckView copy, DeckView source) {
         List<FieldChange> changes = new ArrayList<>();
-        add(changes, "ten", source.getTen(), copy.getTen());
-        add(changes, "moTa", source.getMoTa(), copy.getMoTa());
-        if (!Objects.equals(source.getChuDeId(), copy.getChuDeId())) {
-            changes.add(new FieldChange("chuDe", topicName(source.getChuDeId()), topicName(copy.getChuDeId())));
+        add(changes, "ten", source.ten(), copy.ten());
+        add(changes, "moTa", source.moTa(), copy.moTa());
+        if (!Objects.equals(source.chuDeId(), copy.chuDeId())) {
+            changes.add(new FieldChange("chuDe", topicName(source.chuDeId()), topicName(copy.chuDeId())));
         }
-        add(changes, "trinhDo", name(source.getTrinhDo()), name(copy.getTrinhDo()));
-        add(changes, "mucTieu", name(source.getMucTieu()), name(copy.getMucTieu()));
+        add(changes, "trinhDo", source.trinhDo(), copy.trinhDo());
+        add(changes, "mucTieu", source.mucTieu(), copy.mucTieu());
         return changes;
     }
 
-    private List<FieldChange> cardChanges(TheTuVung copy, TheTuVung source) {
+    private List<FieldChange> cardChanges(CardView copy, CardView source) {
         List<FieldChange> changes = new ArrayList<>();
         CARD_FIELDS.forEach(field -> add(changes, field.getKey(),
-                text(field.getValue().apply(source)), text(field.getValue().apply(copy))));
+                source.truong().get(field.getKey()), copy.truong().get(field.getKey())));
         return changes;
     }
 

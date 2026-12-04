@@ -1,5 +1,5 @@
 NHỮNG VIỆC CHƯA LÀM — BACKEND (BE) VÀ FRONTEND (FE)
-Cập nhật: 03/12/2026. Nguồn: các bước chưa tick trong roadmap/TienDoDuKien_backend.md và roadmap/TienDoDuKien_fronend.md, kết quả chạy test và kiểm thử trên trình duyệt ngày 30/11/2026.
+Cập nhật: 04/12/2026. Nguồn: các bước chưa tick trong roadmap/TienDoDuKien_backend.md và roadmap/TienDoDuKien_fronend.md, kết quả chạy test và kiểm thử trên trình duyệt ngày 30/11/2026.
 Quy ước: [CHẶN] = cần thứ bên ngoài (khóa dịch vụ, tài khoản, quyết định của bạn); [LỖI CÓ SẴN] = lỗi đã có trước đợt sửa này.
 Danh sách cải tiến xếp theo ưu tiên: roadmap/UU_TIEN_CAI_TIEN.md (03/12/2026).
 
@@ -34,7 +34,7 @@ A4. Phần chưa có API — ĐÃ LÀM 30/11/2026
   - Còn lại: Postman chưa có 4 endpoint mới.
 
 A5. Giai đoạn 5
-  - B5.7 Vòng lặp học với AI: chưa gọi DeepSeek thật (story-v1, conversation-v2, review-v2), chưa thử micro thật, chưa chụp 390/768 px. [CHẶN: DEEPSEEK_API_KEY chạy thật]
+  - B5.7 Vòng lặp học với AI: chưa gọi DeepSeek thật (story-v2, conversation-v2, review-v2), chưa thử micro thật, chưa chụp 390/768 px. [CHẶN: DEEPSEEK_API_KEY chạy thật]
   - B5.4 Diễn tập demo (TK §20.2) chưa làm.
   - Ghi chú còn mở trong B5.2a (bước đã tick): còn phải chốt giữ hay bỏ 30 bộ mẫu nhập bằng CSV trên DB dev (tổng 38 bộ mẫu, IPA giọng Anh lệch với seed). [CHẶN: quyết định của bạn]
 
@@ -45,7 +45,6 @@ B. FRONTEND
 B1. Bước roadmap chưa tick
   - F3.28 Điều chỉnh gói: còn popup mời nâng cấp sau chuỗi 7 ngày / tổng kết tuần chưa kiểm trên trình duyệt (cần tài khoản có chuỗi ≥ 7 ngày);
   - F3.29 Trang cá nhân hóa: /on-tap-ca-nhan và /phat-am-am-vi mới chỉ thấy trạng thái trống (tài khoản thử chưa có lỗi luyện tập / lần chấm phát âm).
-  - F4.1 E2E Playwright: đã có học thử, học offline, đăng ký → học → tổng kết; còn luyện tập, thống kê, thanh toán, quản trị.
   - F4.4 Lighthouse và dò khóa trong bundle (kích thước đã đo 03/12); tách khung dùng chung nếu muốn giảm JS.
   - F5.1 Build production sau Nginx cùng domain với API.
   - F5.2 Kiểm tra mọi màn hình với dữ liệu demo.
@@ -53,7 +52,6 @@ B1. Bước roadmap chưa tick
   - F5.4 Diễn tập demo 8–10 phút.
 
 B2. Cần bạn quyết định
-  - Dọn dữ liệu demo: roadmap/DON_DU_LIEU_DEMO.md.
   - Xóa các tệp .docx trùng trong Git (E35).
   - Nội dung seed (E36): giữ hay đổi headword "brush my teeth".
   - Đo hiệu quả học 7 ngày với người thật: docs/kiem-thu/DO_HIEU_QUA_HOC_7_NGAY.md.
@@ -62,6 +60,4 @@ B2. Cần bạn quyết định
 ======================================================================
 C. GHI CHÚ MÔI TRƯỜNG
 ======================================================================
-  - Tài khoản thử gói Free tạo trên DB dev ngày 30/11/2026: free.ui@test.local (đã qua thiết lập ban đầu). Mật khẩu thử chỉ lưu ở máy cục bộ; xóa trước khi demo nếu không cần.
-  - Tài khoản thử tạo trên DB dev ngày 30/11/2026: premium.ui@test.local (gói PREMIUM 30 ngày, bộ "Tu cong so" 8 thẻ đang học). Mật khẩu thử chỉ lưu ở máy cục bộ; xóa tài khoản này trước khi demo nếu không cần.
   - FE dev của bạn chạy ở cổng 3000 (PID 12708); BE dev mình khởi động ở cổng 8080 qua cấu hình "backend" trong .claude/launch.json.

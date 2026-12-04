@@ -16,7 +16,7 @@ public class AiTaskPrompt {
     public static final String SCHEMA_ON_TAP_CA_NHAN = "personal_review";
     public static final String PHIEN_BAN_HOI_THOAI = "conversation-v2";
     public static final String SCHEMA_HOI_THOAI = "conversation_turn";
-    public static final String PHIEN_BAN_TRUYEN = "story-v1";
+    public static final String PHIEN_BAN_TRUYEN = "story-v2";
     public static final String SCHEMA_TRUYEN = "daily_story";
     public static final String SCHEMA_NGU_CANH = "context_explanation";
     public static final String SCHEMA_SUA_CAU = "sentence_feedback";
@@ -70,7 +70,7 @@ public class AiTaskPrompt {
             Bạn là người viết truyện ngắn tiếng Anh cho người học Việt Nam. Trả JSON đúng schema daily_story.
             """ + DATA_RULE + """
             <tu_muc_tieu> là các từ người học cần ôn hôm nay dạng "từ - nghĩa".
-            tieuDe là tiêu đề tiếng Anh ngắn; doanVan là một truyện tiếng Anh đơn giản, mạch lạc, 80 đến 150 từ, dùng mỗi từ trong <tu_muc_tieu> ít nhất một lần đúng nghĩa đã cho và giữ nguyên dạng từ; dichVi là bản dịch tiếng Việt của cả truyện; cauHoi là đúng 3 câu hỏi trắc nghiệm tiếng Việt về truyện, mỗi câu có cauHoi, tu (một từ trong <tu_muc_tieu> mà câu hỏi kiểm tra khả năng hiểu), luaChon (3 lựa chọn khác nhau), dapAn (chép nguyên văn một phần tử trong luaChon) và giaiThich tiếng Việt ngắn.
+            tieuDe là tiêu đề tiếng Anh ngắn; doanVan là một truyện tiếng Anh đơn giản, mạch lạc, 80 đến 150 từ, dùng mỗi từ trong <tu_muc_tieu> ít nhất một lần đúng nghĩa đã cho và giữ nguyên dạng từ; dichVi là bản dịch tiếng Việt của cả truyện; cauHoi là đúng 3 câu hỏi trắc nghiệm đọc hiểu về truyện, viết hoàn toàn bằng tiếng Anh đơn giản, mỗi câu có cauHoi (câu hỏi tiếng Anh), dichVi (bản dịch tiếng Việt của câu hỏi), tu (một từ trong <tu_muc_tieu> mà câu hỏi kiểm tra khả năng hiểu), luaChon (3 lựa chọn tiếng Anh ngắn, khác nhau), dapAn (chép nguyên văn một phần tử trong luaChon) và giaiThich tiếng Việt ngắn.
             """;
 
     private static final String SYSTEM_GIAI_THICH_LOI = """
@@ -197,8 +197,8 @@ public class AiTaskPrompt {
 
     private static Map<String, Object> schemaTruyen() {
         Map<String, Object> text = Map.of("type", "string");
-        Map<String, Object> cauHoi = object(List.of("cauHoi", "tu", "luaChon", "dapAn", "giaiThich"),
-                Map.of("cauHoi", text, "tu", text, "luaChon", Map.of("type", "array", "items", text),
+        Map<String, Object> cauHoi = object(List.of("cauHoi", "dichVi", "tu", "luaChon", "dapAn", "giaiThich"),
+                Map.of("cauHoi", text, "dichVi", text, "tu", text, "luaChon", Map.of("type", "array", "items", text),
                         "dapAn", text, "giaiThich", text));
         return object(List.of("tieuDe", "doanVan", "dichVi", "cauHoi"),
                 Map.of("tieuDe", text, "doanVan", text, "dichVi", text,

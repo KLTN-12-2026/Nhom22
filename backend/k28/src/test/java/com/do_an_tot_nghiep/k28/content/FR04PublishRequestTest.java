@@ -335,6 +335,10 @@ class FR04PublishRequestTest extends AbstractIntegrationTest {
             }
         }
         assertThat(flagged).isTrue();
+        send(admin, get("/api/v1/admin/publish-requests/" + requestId + "/changes")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.coThayDoi").value(true))
+                .andExpect(jsonPath("$.soThem").value(1))
+                .andExpect(jsonPath("$.the[0].loai").value("THEM"));
     }
 
     private Long publicDeck(Long ownerId, String ten) {

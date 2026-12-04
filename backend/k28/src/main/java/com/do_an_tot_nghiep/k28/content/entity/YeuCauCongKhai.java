@@ -51,6 +51,9 @@ public class YeuCauCongKhai extends BaseEntity {
 
     private Instant xuLyAt;
 
+    @Column(columnDefinition = "json")
+    private String banChupJson;
+
     @Version
     private Long version;
 
@@ -80,5 +83,9 @@ public class YeuCauCongKhai extends BaseEntity {
         this.nguoiXuLyId = nguoiXuLyId;
         this.lyDo = lyDo;
         this.xuLyAt = now;
+    }
+
+    public void keepSnapshot(String banChupJson) {
+        this.banChupJson = banChupJson;
     }
 }

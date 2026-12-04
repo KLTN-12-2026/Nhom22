@@ -10,11 +10,11 @@ public record StoryResult(
         List<CauHoi> cauHoi
 ) {
 
-    public record CauHoi(String cauHoi, String tu, List<String> luaChon, String dapAn, String giaiThich,
+    public record CauHoi(String cauHoi, String dichVi, String tu, List<String> luaChon, String dapAn, String giaiThich,
                          String traLoi, Boolean dung) {
 
         public CauHoi answered(String traLoi, boolean dung) {
-            return new CauHoi(cauHoi, tu, luaChon, dapAn, giaiThich, traLoi, dung);
+            return new CauHoi(cauHoi, dichVi, tu, luaChon, dapAn, giaiThich, traLoi, dung);
         }
     }
 

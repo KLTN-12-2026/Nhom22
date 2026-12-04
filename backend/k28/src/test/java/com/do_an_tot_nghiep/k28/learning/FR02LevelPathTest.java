@@ -151,6 +151,22 @@ class FR02LevelPathTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void fr06_cardGradedInSessionCannotBeMarkedKnown() throws Exception {
+        Learner learner = learner("CO_BAN", 5, "USER");
+        long word = card(learner, "graded", 2);
+        String sessionId = create(learner, learner.deckId(), null).get("id").asString();
+        send(learner, "/api/v1/learning/sessions/" + sessionId + "/reviews", Map.of(
+                "clientEventId", UUID.randomUUID().toString(), "theId", String.valueOf(word),
+                "chieuHoc", "EN_VI", "danhGia", "QUEN", "expectedVersion", 0,
+                "thoiGianTraLoiMs", 1500)).andExpect(status().isCreated());
+
+        send(learner, "/api/v1/learning/sessions/" + sessionId + "/known", Map.of("theId", String.valueOf(word)))
+                .andExpect(status().isUnprocessableContent());
+        assertThat(jdbc.queryForObject("SELECT khoang_on_ngay FROM tien_do_the WHERE nguoi_dung_id = ? AND the_id = ?",
+                Integer.class, learner.id(), word)).isLessThan(30);
+    }
+
+    @Test
     void fr12_newWordForgottenThreeTimesEntersNotebookAndRecommendations() throws Exception {
         Learner learner = learner("CO_BAN", 5, "USER");
         long word = card(learner, "forgot", 2);

@@ -107,6 +107,7 @@ public class PublishRequestService {
                 : copyInfo.selfPublishable(copy, source);
         if (selfApproved) {
             request.resolve(TrangThaiYeuCauCongKhai.DA_DUYET, userId, null, now);
+            request.keepSnapshot(diffs.snapshotJson(copy));
             setVisibility(copy, QuyenTruyCap.CONG_KHAI);
         }
         try {
@@ -180,6 +181,9 @@ public class PublishRequestService {
         YeuCauCongKhai request = requests.findById(requestId).orElseThrow(this::requestNotFound);
         BoThe source = requireReviewer(actorId, request, asAdmin);
         BoThe copy = decks.findById(request.getBoTheId()).orElseThrow(this::deckNotFound);
+        if (copy.getId().equals(source.getId()) && request.getBanChupJson() != null) {
+            return diffs.diffSinceSnapshot(copy, request.getBanChupJson());
+        }
         return diffs.diff(copy, source);
     }
 
@@ -204,6 +208,7 @@ public class PublishRequestService {
                     throw rule("Bộ đã bị xóa hoặc đang bị ẩn", "BAN_SAO_KHONG_HOP_LE");
                 }
                 request.resolve(TrangThaiYeuCauCongKhai.DA_DUYET, actorId, body.lyDo(), now);
+                request.keepSnapshot(diffs.snapshotJson(copy));
                 setVisibility(copy, QuyenTruyCap.CONG_KHAI);
             }
             case TU_CHOI -> {

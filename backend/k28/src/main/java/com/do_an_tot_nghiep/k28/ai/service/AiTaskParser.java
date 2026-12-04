@@ -156,13 +156,14 @@ public class AiTaskParser {
         List<StoryResult.CauHoi> cauHoi = new ArrayList<>();
         for (JsonNode item : array(root, "cauHoi")) {
             String hoi = optional(item, "cauHoi", 500);
+            String dichHoi = optional(item, "dichVi", 500);
             String tu = optional(item, "tu", 100);
             String dapAn = optional(item, "dapAn", 200);
             String giaiThich = optional(item, "giaiThich", 500);
             List<String> luaChon = strings(item.get("luaChon"), 4, 200).stream().distinct().toList();
             if (cauHoi.size() < MAX_CAU_TRUYEN && hoi != null && tu != null && dapAn != null && giaiThich != null
                     && luaChon.size() >= 2 && luaChon.contains(dapAn)) {
-                cauHoi.add(new StoryResult.CauHoi(hoi, tu, luaChon, dapAn, giaiThich, null, null));
+                cauHoi.add(new StoryResult.CauHoi(hoi, dichHoi, tu, luaChon, dapAn, giaiThich, null, null));
             }
         }
         if (cauHoi.isEmpty()) {

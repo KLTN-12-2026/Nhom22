@@ -247,10 +247,10 @@ public class FakeAiClient implements AiClient {
         words.forEach(word -> text.append(" Today Lan thinks about the word ").append(word[0]).append('.'));
         List<Map<String, Object>> cauHoi = new ArrayList<>();
         for (String[] word : words.subList(0, Math.min(3, words.size()))) {
-            String nghia = word[1].isEmpty() ? word[0] : word[1];
-            cauHoi.add(Map.of("cauHoi", "Trong truyện, \"" + word[0] + "\" nghĩa là gì? (mô phỏng)",
-                    "tu", word[0], "luaChon", List.of(nghia, "Phương án nhiễu A", "Phương án nhiễu B"),
-                    "dapAn", nghia, "giaiThich", "Giải thích mô phỏng cho \"" + word[0] + "\"."));
+            cauHoi.add(Map.of("cauHoi", "In the story, what does Lan think about? (mock)",
+                    "dichVi", "Trong truyện, Lan nghĩ về điều gì? (mô phỏng)",
+                    "tu", word[0], "luaChon", List.of("The word " + word[0], "A long trip", "A new phone"),
+                    "dapAn", "The word " + word[0], "giaiThich", "Giải thích mô phỏng cho \"" + word[0] + "\"."));
         }
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("tieuDe", "A mock story");
