@@ -103,9 +103,11 @@ class FR09LearningLoopTest extends AbstractIntegrationTest {
         assertThat(story.get("tu").size()).isEqualTo(5);
         JsonNode question = story.get("cauHoi").get(0);
         assertThat(question.has("dapAn")).isFalse();
+        assertThat(question.get("cauHoi").asString()).startsWith("In the story");
+        assertThat(question.get("dichVi").asString()).startsWith("Trong truyện");
         String url = "/api/v1/practice/ai-quizzes/" + id + "/answers";
         send(learner, post(url), Map.of("viTri", 0, "traLoi", "khong co")).andExpect(status().isBadRequest());
-        JsonNode graded = body(send(learner, post(url), Map.of("viTri", 0, "traLoi", "Phương án nhiễu A"))
+        JsonNode graded = body(send(learner, post(url), Map.of("viTri", 0, "traLoi", "A long trip"))
                 .andExpect(status().isOk()));
         assertThat(graded.get("daKeoLich").asBoolean()).isTrue();
         assertThat(dueInDays(learner, question.get("tu").asString(), "EN_VI")).isLessThanOrEqualTo(1);

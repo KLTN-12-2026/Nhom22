@@ -15,6 +15,8 @@ import org.springframework.data.repository.query.Param;
 
 public interface LichSuOnRepository extends JpaRepository<LichSuOn, Long> {
 
+    boolean existsByPhienIdAndTienDoId(Long phienId, Long tienDoId);
+
     String HISTORY_SELECT = """
             select new com.do_an_tot_nghiep.k28.learning.repository.HistoryRow(
                 l.id, l.phienId, t.theId, c.boTheId, c.tu, c.tuLoai, c.nghiaVi,

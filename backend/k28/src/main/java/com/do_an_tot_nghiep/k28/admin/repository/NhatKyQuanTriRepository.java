@@ -25,7 +25,12 @@ public interface NhatKyQuanTriRepository extends JpaRepository<NhatKyQuanTri, Lo
                    or lower(a.lyDo) like lower(:pattern) escape '!'
                    or a.nguoiThucHienId in (
                         select u.id from NguoiDung u
-                        where lower(u.tenHienThi) like lower(:pattern) escape '!'))
+                        where lower(u.tenHienThi) like lower(:pattern) escape '!'
+                           or lower(u.email) like lower(:pattern) escape '!')
+                   or (a.loaiDoiTuong = com.do_an_tot_nghiep.k28.admin.entity.enums.LoaiDoiTuong.NGUOI_DUNG
+                       and a.doiTuongId in (
+                            select t.id from NguoiDung t
+                            where lower(t.email) like lower(:pattern) escape '!')))
             order by a.createdAt desc, a.id desc
             """)
     Page<NhatKyQuanTri> search(

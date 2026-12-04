@@ -113,6 +113,10 @@ class FR13AdminTest extends AbstractIntegrationTest {
         assertThat(lock.get("truoc").get("trangThai").asText()).isEqualTo("HOAT_DONG");
         assertThat(lock.get("sau").get("trangThai").asText()).isEqualTo("BI_KHOA");
         assertThat(lock.get("createdAt").asText()).isNotBlank();
+        JsonNode byEmail = body(mockMvc.perform(get("/api/v1/admin/audit-logs").cookie(admin.session())
+                        .param("loai", "NGUOI_DUNG").param("q", learner.email()))
+                .andExpect(status().isOk()).andReturn());
+        assertThat(find(byEmail, learner.id(), "KHOA_TAI_KHOAN").get("lyDo").asText()).isEqualTo(REASON);
         String raw = jdbc.queryForObject(
                 "SELECT CONCAT(ten_doi_tuong, COALESCE(truoc_json, ''), COALESCE(sau_json, '')) FROM nhat_ky_quan_tri "
                         + "WHERE doi_tuong_id = ? AND hanh_dong = 'KHOA_TAI_KHOAN'", String.class, learner.id());

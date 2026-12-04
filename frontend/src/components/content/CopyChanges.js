@@ -14,7 +14,7 @@ function Marked({ parts, side }) {
       : <ins key={index} className={styles.markAdd}>{part.text}</ins>);
 }
 
-function ChangeRow({ field, label, before, after }) {
+function ChangeRow({ field, label, before, after, text }) {
   const shownBefore = fieldValue(field, before);
   const shownAfter = fieldValue(field, after);
   const inline = TEXT_FIELDS.has(field) && shownBefore && shownAfter;
@@ -24,12 +24,12 @@ function ChangeRow({ field, label, before, after }) {
       <span className={styles.field}>{label}</span>
       <div className={styles.values}>
         <div className={`${styles.value} ${styles.before}`}>
-          <span className={styles.side}>Bộ gốc</span>
+          <span className={styles.side}>{text.before}</span>
           {shownBefore == null ? <em className={styles.none}>Để trống</em> : marks ? <p><Marked parts={marks.before} side="before" /></p> : <p><del className={styles.markDel}>{shownBefore}</del></p>}
         </div>
         <span className={styles.arrow} aria-hidden="true"><Icon name="chevron-right" /></span>
         <div className={`${styles.value} ${styles.after}`}>
-          <span className={styles.side}>Bản sao</span>
+          <span className={styles.side}>{text.after}</span>
           {shownAfter == null ? <em className={styles.none}>Đã xóa nội dung</em> : marks ? <p><Marked parts={marks.after} side="after" /></p> : <p><ins className={styles.markAdd}>{shownAfter}</ins></p>}
         </div>
       </div>
@@ -37,9 +37,13 @@ function ChangeRow({ field, label, before, after }) {
   );
 }
 
+const COPY_TEXT = { before: 'Bộ gốc', after: 'Bản sao', added: 'Thẻ chỉ có trong bản sao, bộ gốc không có.', removed: 'Thẻ có trong bộ gốc nhưng đã bị bỏ khỏi bản sao.', sameTitle: 'Bản sao giống hệt bộ gốc', sameText: 'Chưa có thông tin bộ hay thẻ nào khác bộ gốc' };
+const APPROVED_TEXT = { before: 'Lúc duyệt', after: 'Hiện tại', added: 'Thẻ thêm sau khi duyệt.', removed: 'Thẻ có lúc duyệt nhưng đã bị xóa.', sameTitle: 'Chưa sửa gì sau khi duyệt', sameText: 'Bộ vẫn giống lúc được duyệt' };
+
 const FILTERS = [['', 'Tất cả'], ['THEM', 'Thẻ mới'], ['SUA', 'Đã sửa'], ['XOA', 'Đã xóa']];
 
-export function CopyChanges({ diff }) {
+export function CopyChanges({ diff, sinceApproval = false }) {
+  const text = sinceApproval ? APPROVED_TEXT : COPY_TEXT;
   const [filter, setFilter] = useState('');
   if (!diff) return null;
   const counts = { '': diff.the.length, THEM: diff.soThem, SUA: diff.soSua, XOA: diff.soXoa };
@@ -49,8 +53,8 @@ export function CopyChanges({ diff }) {
     return (
       <div className={styles.same}>
         <span className={styles.sameIcon} aria-hidden="true"><Icon name="copy" /></span>
-        <p className={styles.sameTitle}>Bản sao giống hệt bộ gốc</p>
-        <p className={styles.sameText}>Chưa có thông tin bộ hay thẻ nào khác bộ gốc ({diff.soTheGoc} thẻ).</p>
+        <p className={styles.sameTitle}>{text.sameTitle}</p>
+        <p className={styles.sameText}>{text.sameText} ({diff.soTheGoc} thẻ).</p>
       </div>
     );
   }
@@ -69,7 +73,7 @@ export function CopyChanges({ diff }) {
         <section className={styles.section} aria-labelledby="diff-deck">
           <h3 id="diff-deck" className={styles.heading}>Thông tin bộ thẻ</h3>
           <div className={styles.box}>
-            {diff.boThe.map(change => <ChangeRow key={change.truong} field={change.truong} label={DECK_FIELD[change.truong] || change.truong} before={change.truoc} after={change.sau} />)}
+            {diff.boThe.map(change => <ChangeRow key={change.truong} field={change.truong} label={DECK_FIELD[change.truong] || change.truong} before={change.truoc} after={change.sau} text={text} />)}
           </div>
         </section>
       )}
@@ -97,10 +101,10 @@ export function CopyChanges({ diff }) {
                     {change.loai === 'SUA' && <span className={styles.count}>{change.truong.length} chỗ sửa</span>}
                   </div>
                   {change.loai === 'SUA' && <div className={styles.box}>
-                    {change.truong.map(field => <ChangeRow key={field.truong} field={field.truong} label={CARD_FIELD[field.truong] || field.truong} before={field.truoc} after={field.sau} />)}
+                    {change.truong.map(field => <ChangeRow key={field.truong} field={field.truong} label={CARD_FIELD[field.truong] || field.truong} before={field.truoc} after={field.sau} text={text} />)}
                   </div>}
-                  {change.loai === 'THEM' && <p className={styles.note}>Thẻ chỉ có trong bản sao, bộ gốc không có.</p>}
-                  {change.loai === 'XOA' && <p className={styles.note}>Thẻ có trong bộ gốc nhưng đã bị bỏ khỏi bản sao.</p>}
+                  {change.loai === 'THEM' && <p className={styles.note}>{text.added}</p>}
+                  {change.loai === 'XOA' && <p className={styles.note}>{text.removed}</p>}
                 </li>
               );
             })}

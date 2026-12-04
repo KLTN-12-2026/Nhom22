@@ -823,6 +823,19 @@ ENTRYPOINT ["java", "-jar", "/app/app.jar"]
 
 Còn lại: chưa gọi DeepSeek thật với `story-v1`, `conversation-v2`, `review-v2`; chưa thử micro thật; chưa đồng bộ Postman.
 
+---
+
+### [ ] B5.8 Sửa đợt 3 sau đánh giá lại 04/12/2026
+- `POST /learning/sessions/{id}/known` trả 422 nếu thẻ đã được chấm trong phiên; FE ẩn "Tôi biết từ này rồi" sau khi lật, gõ sai hoặc chấm.
+- V2-04: lưu bản chụp bộ tự tạo lúc duyệt (`yeu_cau_cong_khai.ban_chup_json`, V72); `GET /admin/publish-requests/{id}/changes` so với bản chụp; hộp duyệt có tab "Sửa sau khi duyệt".
+- Seed: 8 bộ mẫu Giao tiếp/TOEIC có chủ đề (chỉ gán khi `chu_de_id` còn trống).
+- FE: `/hom-nay` ghi "chưa xong" thay cho "chưa trả lời"; cột thao tác bảng quản trị ghim bên phải từ 900 px.
+- **Đã làm 04/12/2026:** `./mvnw test` 723/723; `npm test` 204/204, lint các tệp sửa, `next build` đạt. Bấm trên DB tạm với bản giả: 16/16 bộ mẫu có chủ đề; gõ sai thì ẩn nút; chấm Quên rồi đánh dấu → 422; sửa sau duyệt hiện 1 thẻ mới, 1 thẻ sửa; nút quản trị không bị khuất ở 1366 px.
+- Truyện hôm nay (prompt `story-v2`): câu hỏi và lựa chọn bằng tiếng Anh, mỗi câu có thêm `dichVi`; FE bấm vào câu hỏi để hiện bản dịch tiếng Việt. Truyện cũ (`story-v1`) không có `dichVi` nên hiện như trước.
+- **Đã làm 04/12/2026 (đợt 2):** `./mvnw test` 723/723 (FR09 kiểm câu hỏi tiếng Anh và `dichVi`); bấm câu hỏi trên `/truyen-hom-nay` hiện bản dịch, `aria-expanded=true`. DB dev được dọn: đã sao lưu vào `backend/k28/backups/dev_before_cleanup_20261204.sql`; xóa 132 tài khoản và 127 bộ thử nghiệm; 50 tài khoản tải `load01..50` được đổi thành người học có tên thật (Gen Y, Gen Z, nước ngoài).
+- Nhật ký quản trị: `GET /admin/audit-logs?q=` tìm thêm theo email người thực hiện và email tài khoản bị tác động (lỗi do E2E F4.1 phát hiện: link "Nhật ký của …" ở trang tài khoản lọc theo email nên luôn rỗng). Nhật ký vẫn không lưu email. FR13 27/27.
+- **Còn:** chưa đồng bộ Postman; chưa chạy `graphify update`; DB dev sẽ chạy V72 và seed `R__library_starter` khi khởi động lại backend.
+
 ## Definition of Done chung (mọi bước)
 
 - [ ] Compile qua; test của bước chạy xanh (`./mvnw -q test -Dtest=...`).

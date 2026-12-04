@@ -26,7 +26,7 @@ test('register, verify by mail, study one session and see the summary', async ({
     return !!token;
   }, { timeout: 30000 }).toBe(true);
   await page.goto(`/xac-thuc-email?token=${token}`);
-  await expect(page.locator('h1')).toContainText(/xác thực/i);
+  await expect(page.locator('h1')).toHaveText('Email đã được xác thực', { timeout: 30000 });
 
   await page.goto('/dang-nhap');
   await page.locator('#email').fill(email);

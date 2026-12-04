@@ -133,15 +133,16 @@ export function PublishRequestReview({ admin = false }) {
 
 function ReviewDialog({ item, admin, onClose, onDone, onStale }) {
   const dialogRef = useRef(null);
-  const [tab, setTab] = useState(item.boNguonId === item.boTheId ? 'cards' : 'changes');
+  const [tab, setTab] = useState(item.boNguonId === item.boTheId && !item.suaSauDuyet ? 'cards' : 'changes');
   const [page, setPage] = useState(0);
   const [lyDo, setLyDo] = useState('');
   const [choice, setChoice] = useState(null);
   useEffect(() => { if (dialogRef.current && !dialogRef.current.open) dialogRef.current.showModal(); }, []);
   const base = admin ? '/api/v1/admin/publish-requests' : '/api/v1/publish-requests';
   const selfMade = item.boNguonId === item.boTheId;
+  const showChanges = !selfMade || item.suaSauDuyet;
   const changes = useQuery({
-    enabled: !selfMade,
+    enabled: showChanges,
     queryKey: ['publish-request-changes', admin, item.id],
     queryFn: () => requestChanges(apiFetch, item.id, admin),
   });
@@ -184,8 +185,8 @@ function ReviewDialog({ item, admin, onClose, onDone, onStale }) {
     <div className={styles.body}>
       <main className={styles.main}>
         <div className={styles.tabs} role="tablist" aria-label="Nội dung xem">
-          {!selfMade && <button type="button" role="tab" aria-selected={tab === 'changes'} onClick={() => setTab('changes')}>
-            Thay đổi so với bộ gốc{changes.data && <span>{changes.data.boThe.length + changes.data.the.length}</span>}
+          {showChanges && <button type="button" role="tab" aria-selected={tab === 'changes'} onClick={() => setTab('changes')}>
+            {selfMade ? 'Sửa sau khi duyệt' : 'Thay đổi so với bộ gốc'}{changes.data && <span>{changes.data.boThe.length + changes.data.the.length}</span>}
           </button>}
           <button type="button" role="tab" aria-selected={tab === 'cards'} onClick={() => setTab('cards')}>
             {selfMade ? 'Toàn bộ thẻ' : 'Toàn bộ thẻ bản sao'}<span>{cards.data?.totalElements ?? changes.data?.soTheBanSao}</span>
@@ -195,7 +196,7 @@ function ReviewDialog({ item, admin, onClose, onDone, onStale }) {
         {tab === 'changes' && <div role="tabpanel" className={styles.panel}>
           {changes.isLoading && <div className={styles.loading} role="status"><span className="sk sk-row" /><span className="sk sk-row" /><span className="sk sk-row" /></div>}
           {changes.error && <ErrorState title="Không tải được thay đổi" description={changes.error.message} onRetry={changes.refetch} />}
-          {changes.data && <CopyChanges diff={changes.data} />}
+          {changes.data && <CopyChanges diff={changes.data} sinceApproval={selfMade} />}
         </div>}
 
         {tab === 'cards' && <div role="tabpanel" className={styles.panel}>
@@ -222,9 +223,9 @@ function ReviewDialog({ item, admin, onClose, onDone, onStale }) {
           {item.trangThai === 'CHO_DUYET' && <div><dt>Hết hạn</dt><dd>{formatTime(item.hetHanAt)}</dd></div>}
           <div><dt>Người duyệt</dt><dd>{APPROVER[item.nguoiDuyet]}</dd></div>
         </dl>
-        {summary.length > 0 && <p className={styles.summary}><Icon name="info" />Bản sao có {summary.join(', ')}.</p>}
-        {changes.data && !changes.data.coThayDoi && <p className={styles.warn}><Icon name="alert" />Bản sao hiện không khác bộ gốc.</p>}
-        {item.suaSauDuyet && <p className={styles.warn}><Icon name="alert" />Nội dung thẻ đã đổi sau khi duyệt. Xem lại toàn bộ thẻ, thu hồi nếu không còn đạt.</p>}
+        {summary.length > 0 && <p className={styles.summary}><Icon name="info" />{selfMade ? 'Sau khi duyệt có' : 'Bản sao có'} {summary.join(', ')}.</p>}
+        {!selfMade && changes.data && !changes.data.coThayDoi && <p className={styles.warn}><Icon name="alert" />Bản sao hiện không khác bộ gốc.</p>}
+        {item.suaSauDuyet && <p className={styles.warn}><Icon name="alert" />Nội dung đã đổi sau khi duyệt. Xem tab Sửa sau khi duyệt, thu hồi nếu không còn đạt.</p>}
         {item.loiNhan && <blockquote className={styles.message}><span>Lời nhắn của người gửi</span>{item.loiNhan}</blockquote>}
         {item.lyDo && <blockquote className={styles.message}><span>Lý do đã ghi</span>{item.lyDo}</blockquote>}
 

@@ -343,3 +343,21 @@ WHERE NOT EXISTS (
     SELECT 1 FROM the_tu_vung existing
     WHERE existing.bo_the_id = deck.id AND existing.tu = catalog.tu
 );
+
+UPDATE bo_the deck
+JOIN JSON_TABLE('[
+  {"ten":"Giao tiếp mới bắt đầu — Chào hỏi và sinh hoạt hằng ngày","chuDe":"Giao tiếp hằng ngày"},
+  {"ten":"Giao tiếp cơ bản — Hẹn gặp, hỏi đường và mua sắm","chuDe":"Mua sắm & dịch vụ"},
+  {"ten":"Giao tiếp trung cấp — Trao đổi ý kiến và giải quyết vấn đề","chuDe":"Giao tiếp hằng ngày"},
+  {"ten":"Giao tiếp nâng cao — Thuyết phục và diễn đạt tinh tế","chuDe":"Giao tiếp hằng ngày"},
+  {"ten":"TOEIC mới bắt đầu — Văn phòng và đi lại","chuDe":"Văn phòng & công sở"},
+  {"ten":"TOEIC cơ bản — Mua bán, giao hàng và đặt chỗ","chuDe":"Mua sắm & dịch vụ"},
+  {"ten":"TOEIC trung cấp — Tài chính, nhân sự và quy trình","chuDe":"Tài chính & kế toán"},
+  {"ten":"TOEIC nâng cao — Hợp đồng, rủi ro và chiến lược","chuDe":"Hợp đồng & pháp lý"}
+]', '$[*]' COLUMNS (
+    ten VARCHAR(150) PATH '$.ten',
+    chu_de VARCHAR(100) PATH '$.chuDe'
+)) catalog ON deck.ten = catalog.ten
+JOIN chu_de topic ON topic.ten = catalog.chu_de
+SET deck.chu_de_id = topic.id, deck.updated_at = @library_now
+WHERE deck.chu_so_huu_id = @library_author AND deck.chu_de_id IS NULL;

@@ -11,6 +11,7 @@ export function QuizItem({ requestId, index, item }) {
   const [graded, setGraded] = useState(null);
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
+  const [showVi, setShowVi] = useState(false);
   const result = graded || (typeof item.dung === 'boolean' ? item : null);
   const inputId = `quiz-${requestId}-${index}`;
 
@@ -27,7 +28,18 @@ export function QuizItem({ requestId, index, item }) {
 
   return (
     <li className={styles.item}>
-      <p id={`${inputId}-q`} className={styles.question}>{index + 1}. {item.cauHoi}</p>
+      {item.dichVi ? (
+        <div className={styles.question}>
+          <button type="button" id={`${inputId}-q`} className={styles.ask} lang="en" aria-expanded={showVi} aria-controls={`${inputId}-vi`}
+            title={showVi ? 'Ẩn bản dịch' : 'Bấm để xem bản dịch tiếng Việt'} onClick={() => setShowVi(v => !v)}>
+            {index + 1}. {item.cauHoi}
+          </button>
+          <p id={`${inputId}-vi`} className={styles.vi} hidden={!showVi}>{item.dichVi}</p>
+          {!showVi && <span className={styles.hint} aria-hidden="true">Bí quá? Bấm vào câu hỏi để xem tiếng Việt</span>}
+        </div>
+      ) : (
+        <p id={`${inputId}-q`} className={styles.question}>{index + 1}. {item.cauHoi}</p>
+      )}
       {item.luaChon ? (
         <div className={styles.choices} role="group" aria-labelledby={`${inputId}-q`}>
           {item.luaChon.map(choice => (

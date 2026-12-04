@@ -123,7 +123,7 @@ export function AdminTable({
                   const active = sort?.key === column.key;
                   const ariaSort = active ? (sort.direction === 'asc' ? 'ascending' : 'descending') : undefined;
                   return (
-                    <th key={column.key} scope="col" aria-sort={column.sortValue ? (ariaSort || 'none') : undefined} className={column.align === 'right' ? 'adm-num' : undefined} style={column.width ? { width: column.width } : undefined}>
+                    <th key={column.key} scope="col" aria-sort={column.sortValue ? (ariaSort || 'none') : undefined} className={[column.align === 'right' ? 'adm-num' : '', column.key === 'actions' ? 'adm-dt-actions' : ''].filter(Boolean).join(' ') || undefined} style={column.width ? { width: column.width } : undefined}>
                       {column.sortValue ? (
                         <button type="button" className="adm-dt-sort" data-active={active || undefined} onClick={() => setSort(current => nextSort(current, column.key))}>
                           {column.header}
@@ -167,7 +167,7 @@ export function AdminTable({
                         </td>
                       )}
                       {columns.map(column => (
-                        <td key={column.key} className={[column.align === 'right' ? 'adm-num' : '', column.nowrap ? 'adm-nowrap' : '', column.className || ''].filter(Boolean).join(' ') || undefined}>
+                        <td key={column.key} className={[column.align === 'right' ? 'adm-num' : '', column.nowrap ? 'adm-nowrap' : '', column.key === 'actions' ? 'adm-dt-actions' : '', column.className || ''].filter(Boolean).join(' ') || undefined}>
                           {column.render ? column.render(row) : row[column.key]}
                         </td>
                       ))}
