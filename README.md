@@ -1,136 +1,177 @@
+<div align="center">
+
+<img src="frontend/public/app-icon.svg" alt="VocabLearning" width="96">
+
 # VocabLearning
 
-**Không gian học từ vựng tiếng Anh dành cho người Việt.**
+**Học từ vựng tiếng Anh, ôn đúng lúc sắp quên.**
 
-VocabLearning giúp người học tổ chức từ vựng thành các bộ thẻ, xây dựng mục tiêu học tập và quản lý nội dung cá nhân trong một giao diện tiếng Việt. Ứng dụng web kết nối với API để lưu dữ liệu và duy trì trải nghiệm theo tài khoản của mỗi người dùng.
+Nền tảng web dành cho người Việt học từ vựng Giao tiếp và TOEIC với ôn tập ngắt quãng hai chiều, luyện tập đa dạng và trợ lý AI.
+
+[![CI](https://github.com/KLTN-12-2026/Nhom22/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/KLTN-12-2026/Nhom22/actions/workflows/ci.yml)
+![Java 21](https://img.shields.io/badge/Java-21-orange)
+![Spring Boot 4](https://img.shields.io/badge/Spring%20Boot-4-6DB33F)
+![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
+![MySQL 8.4](https://img.shields.io/badge/MySQL-8.4-4479A1)
+
+[Tính năng](#tính-năng) · [Giao diện](#giao-diện) · [Kiến trúc](#kiến-trúc) · [Bắt đầu nhanh](#bắt-đầu-nhanh) · [Tài liệu](#tài-liệu)
+
+<img src="docs/images/trang-chu.png" alt="Trang chủ VocabLearning" width="900">
+
+</div>
 
 ## Tính năng
 
-- **Ôn tập ngắt quãng:** thuật toán `SM2-VN` hai chiều Anh–Việt và Việt–Anh, lịch riêng từng chiều, chiều Việt–Anh phải gõ từ.
-- **Luyện tập:** chọn nghĩa, ghép từ, nghe–viết và các dạng khác; trả lời sai thì từ đã ôn theo ngày được hỏi lại sớm và rút ngắn khoảng ôn.
-- **AI hỗ trợ:** tạo thẻ, giải thích theo ngữ cảnh, sửa câu, hội thoại; không có khóa thật thì chạy bằng nhà cung cấp mô phỏng và có ghi nhãn.
-- **Gói dịch vụ:** Free, Pro, Premium; thanh toán VNPay hoặc cổng mô phỏng khi chạy thử.
-- **Thống kê, thành tích, nhập/xuất Excel, phiếu hỗ trợ và khu quản trị.**
-- **Tài khoản cá nhân:** đăng ký, đăng nhập, xác thực email, khôi phục mật khẩu và đăng nhập bằng Google khi đã cấu hình OAuth.
-- **Bộ thẻ từ vựng:** tạo, chỉnh sửa, xóa và đánh dấu yêu thích các bộ thẻ; tổ chức nội dung theo chủ đề.
-- **Hồ sơ người học:** cập nhật thông tin cá nhân và ảnh đại diện.
-- **Thiết lập học tập:** lựa chọn mục tiêu, trình độ và tùy chỉnh thông báo.
-- **Quản lý danh mục:** quản trị chủ đề và nhãn cho nội dung từ vựng.
+### Dành cho người học
 
-## Công nghệ
+| | |
+|---|---|
+| **Ôn tập ngắt quãng** | Thuật toán `SM2-VN`, lịch riêng cho hai chiều Anh → Việt và Việt → Anh |
+| **Kế hoạch mỗi ngày** | Lộ trình theo số phút bạn có, ưu tiên thẻ quá hạn, chia nhỏ lịch ôn khi nghỉ nhiều ngày |
+| **Luyện tập** | Chọn nghĩa, chọn từ, ghép từ, điền chỗ trống, nghe viết và nhiều dạng khác |
+| **Sổ tay từ khó** | Tự gom từ hay sai để luyện lại |
+| **Trợ lý AI** | Tạo thẻ từ văn bản, giải thích theo ngữ cảnh, sửa câu, hội thoại |
+| **Phát âm** | Giọng đọc mẫu và chấm phát âm |
+| **Bộ thẻ và thư viện** | Tự tạo, nhập/xuất Excel, sao chép bộ mẫu, chia sẻ công khai có kiểm duyệt |
+| **Động lực** | Chuỗi ngày học, thử thách tuần, bảng xếp hạng, huy hiệu |
+| **Gói dịch vụ** | Free, Pro, Premium, thanh toán qua VNPay |
+
+### Dành cho quản trị viên
+
+- Duyệt nội dung công khai, xử lý báo cáo vi phạm và phiếu hỗ trợ.
+- Quản lý tài khoản, vai trò, bộ mẫu, chủ đề, huy hiệu và thử thách.
+- Quản lý gói, giao dịch, ưu đãi, mã khuyến mãi; xuất báo cáo doanh thu ra Excel.
+- Theo dõi tác vụ nền, dịch vụ ngoài và nhật ký thao tác.
+
+## Giao diện
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/hom-nay.png" alt="Kế hoạch học hôm nay"><br><sub><b>Hôm nay:</b> lộ trình ôn tập, chuỗi ngày và mục tiêu</sub></td>
+<td width="50%"><img src="docs/images/luyen-tap.png" alt="Chọn dạng bài luyện tập"><br><sub><b>Luyện tập:</b> chọn dạng bài kèm ví dụ minh họa</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/thu-vien.png" alt="Thư viện bộ thẻ"><br><sub><b>Thư viện:</b> lọc theo mục tiêu, chủ đề, trình độ</sub></td>
+<td width="50%"><img src="docs/images/quan-tri-doanh-thu.png" alt="Báo cáo doanh thu"><br><sub><b>Quản trị:</b> báo cáo doanh thu (dữ liệu mẫu)</sub></td>
+</tr>
+</table>
+
+<div align="center">
+<img src="docs/images/di-dong.png" alt="Giao diện trên điện thoại" width="280"><br>
+<sub>Tương thích màn hình điện thoại</sub>
+</div>
+
+## Kiến trúc
+
+```mermaid
+flowchart LR
+    U[Trình duyệt] --> F[Next.js]
+    F -->|/api| B[Spring Boot API]
+    B --> M[(MySQL 8.4)]
+    B --> R[(Redis)]
+    B --> S[(RustFS / S3)]
+    B --> E[AI · Giọng nói · VNPay · Google · Email]
+```
 
 | Thành phần | Công nghệ |
 |---|---|
-| Frontend | Next.js, React, JavaScript, TanStack Query, Zod (React Hook Form đã cài, chưa dùng) |
+| Frontend | Next.js 16, React 19, JavaScript, TanStack Query, Zod |
 | Backend | Java 21, Spring Boot 4, Spring Security, Spring Data JPA, Flyway |
-| Cơ sở dữ liệu | MySQL 8.4 |
-| Phiên đăng nhập | Redis 7.4, Spring Session |
-| Lưu trữ tệp | RustFS, giao thức S3 |
-| Môi trường chạy | Docker Compose, Mailpit để kiểm tra email trên máy cá nhân |
+| Dữ liệu | MySQL 8.4, Redis (phiên đăng nhập, bộ đệm), RustFS (tệp, giao thức S3) |
+| Vận hành | Docker Compose, Nginx, GitHub Actions |
+| Kiểm thử | JUnit, Testcontainers, Node test runner, Playwright |
 
-## Yêu cầu môi trường
+## Bắt đầu nhanh
 
-- Node.js 22 LTS và npm để chạy frontend.
-- Docker Desktop đang chạy để khởi động backend và các dịch vụ đi kèm.
-- JDK 21 nếu chạy backend trực tiếp bằng Maven Wrapper.
+**Yêu cầu:** Docker Desktop và Node.js 22. JDK 21 chỉ cần khi chạy backend ngoài Docker.
 
-Các lệnh bên dưới dùng PowerShell. Bắt đầu tại thư mục gốc của dự án.
-
-## Chạy ứng dụng
-
-### 1. Khởi động backend
-
-Tạo cấu hình môi trường trong lần chạy đầu tiên, sau đó khởi động API và các dịch vụ phụ trợ:
+### 1. Backend và dịch vụ phụ trợ
 
 ```powershell
 Copy-Item backend/k28/.env.example backend/k28/.env
-cd backend/k28
-docker compose --profile app up -d --build
 ```
-
-Kiểm tra trạng thái API tại [Health check](http://localhost:8080/actuator/health/readiness). Lần chạy đầu có thể mất vài phút để tải image và build backend.
-
-### 2. Khởi động frontend
-
-Mở một terminal mới tại thư mục gốc của dự án:
 
 ```powershell
-cd frontend
-Copy-Item .env.example .env.local
-npm ci
-npm run dev
+cd backend/k28; docker compose --profile app up -d --build
 ```
 
-Chỉ cần sao chép file môi trường trong lần thiết lập đầu tiên. Mở **[VocabLearning](http://localhost:3000)** trên trình duyệt.
+### 2. Frontend
 
-File `frontend/.env.local` sử dụng cấu hình:
+Mở terminal mới tại thư mục gốc:
 
-```dotenv
-API_URL=http://localhost:8080
-NEXT_PUBLIC_API_MOCKING=disabled
+```powershell
+cd frontend; Copy-Item .env.example .env.local; npm ci; npm run dev
 ```
 
-`API_URL` là địa chỉ gốc của backend, không thêm `/api/v1`. Next.js chuyển tiếp các yêu cầu `/api/*` tới backend để duy trì cookie đăng nhập. Nếu đổi địa chỉ backend, sửa `API_URL` rồi khởi động lại frontend.
+Mở [localhost:3000](http://localhost:3000).
 
-### 3. Bắt đầu sử dụng
+### 3. Tài khoản dùng thử
 
-1. Truy cập website và chọn **Đăng ký**.
-2. Mở [hộp thư Mailpit](http://localhost:8025) để lấy email xác thực khi chạy trên máy cá nhân.
-3. Xác thực email, đăng nhập và thiết lập mục tiêu học tập.
-4. Tạo bộ thẻ đầu tiên, cập nhật hồ sơ và tùy chỉnh thông báo theo nhu cầu.
+Profile `dev` nạp sẵn dữ liệu mẫu. Mật khẩu chung: `Vocab@12345`.
 
-## Các địa chỉ trên máy cá nhân
+| Email | Vai trò |
+|---|---|
+| `admin@vocab.local` | Quản trị viên |
+| `an@vocab.local` | Người học, gói Pro |
+| `binh@vocab.local` | Người học, gói Premium |
+| `chi@vocab.local` | Người học, gói Pro |
+
+> Các tài khoản này chỉ dành cho máy cá nhân. Khi chưa cấu hình khóa thật, AI, giọng nói và thanh toán chạy bằng nhà cung cấp mô phỏng có ghi nhãn. Xem [cách lấy và gắn khóa](huong-dan/05_KHOA_DICH_VU.md).
+
+### Địa chỉ trên máy cá nhân
 
 | Dịch vụ | Địa chỉ |
 |---|---|
-| Website | [localhost:3000](http://localhost:3000) |
-| API | [localhost:8080/api/v1](http://localhost:8080/api/v1) |
-| Kiểm tra trạng thái API | [Health check](http://localhost:8080/actuator/health/readiness) |
-| Khám phá API | [Swagger UI](http://localhost:8080/swagger-ui/index.html) |
-| Hộp thư kiểm tra | [Mailpit](http://localhost:8025) |
-| Quản lý lưu trữ tệp | [RustFS Console](http://localhost:9001) |
-| MySQL | `localhost:3307` |
-| Redis | `localhost:6379` |
+| Website | http://localhost:3000 |
+| API | http://localhost:8080/api/v1 |
+| Swagger UI | http://localhost:8080/swagger-ui/index.html |
+| Hộp thư kiểm tra (Mailpit) | http://localhost:8025 |
+| Lưu trữ tệp (RustFS Console) | http://localhost:9001 |
 
-## Chạy frontend từ bản build
-
-Trong thư mục `frontend`, giữ backend đang chạy và thực hiện:
+Dừng backend (dữ liệu vẫn được giữ trong Docker volumes):
 
 ```powershell
-npm run build
-npm run start
+cd backend/k28; docker compose --profile app down
 ```
 
-Ứng dụng mở tại [localhost:3000](http://localhost:3000). Cấu hình `API_URL` cần được thiết lập trước khi build.
+## Kiểm thử
 
-## Chạy backend trực tiếp
-
-Để chạy backend bằng JDK 21 thay cho container API, tạo `backend/k28/.env` từ file mẫu rồi thực hiện trong thư mục `backend/k28`:
+Backend (cần Docker đang chạy):
 
 ```powershell
-docker compose up -d
-.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=dev"
+cd backend/k28; .\mvnw.cmd verify
 ```
 
-Profile `dev` nạp dữ liệu mẫu (`db/seed` chủ đề + thư viện mẫu, `db/dev` tài khoản ADMIN/User mẫu) và các giá trị dev (mật khẩu DB, khóa S3, Google giả, cookie không `Secure`, Swagger). Không có profile thì app bắt buộc có đủ bí mật qua biến môi trường và dừng khi thiếu. Container API trong Compose đọc `backend/k28/.env` và mặc định `SPRING_PROFILES_ACTIVE=dev`; khi triển khai thật dùng `docker-compose.prod.yml` (profile `prod`), xem [huong-dan/](huong-dan/README.md). Chi tiết: [backend/README.md](backend/README.md#cấu-hình-và-profile).
-
-Nếu container API đang chạy, dừng nó trước bằng `docker compose --profile app stop api` để giải phóng cổng `8080`. Frontend vẫn chạy theo hướng dẫn ở trên.
-
-## Cấu hình dịch vụ
-
-- **Backend:** cấu hình trong `backend/k28/.env`, gồm kết nối MySQL, lưu trữ S3 và địa chỉ frontend (`APP_FRONTEND_URL`).
-- **Frontend:** cấu hình trong `frontend/.env.local`, dùng `API_URL` để chọn backend và `NEXT_PUBLIC_API_MOCKING=disabled` để kết nối API thật.
-- **Google OAuth:** điền `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` và đăng ký callback `http://localhost:8080/api/v1/auth/google/callback` trong ứng dụng Google OAuth. Các giá trị mẫu chỉ phục vụ khởi động môi trường local.
-
-Giữ các file môi trường chứa thông tin xác thực ngoài Git. Cấu hình mẫu dành cho chạy trên máy cá nhân.
-
-## Dừng ứng dụng
-
-- Frontend: nhấn `Ctrl+C` trong terminal đang chạy.
-- Backend và dịch vụ phụ trợ: chạy lệnh sau trong thư mục `backend/k28`:
+Frontend:
 
 ```powershell
-docker compose --profile app down
+cd frontend; npm test; npm run lint; npm run build
 ```
 
-Dữ liệu MySQL, Redis và RustFS được giữ trong Docker volumes để sử dụng ở lần chạy tiếp theo.
+## Cấu trúc dự án
+
+```text
+backend/k28/   API Spring Boot, migration, Docker Compose
+frontend/      Ứng dụng Next.js
+data/          Dữ liệu bộ thẻ (.xlsx) và công cụ nhập
+docs/          Phân tích thiết kế, luồng nghiệp vụ, OpenAPI
+huong-dan/     Cài đặt, triển khai, vận hành
+roadmap/       Kế hoạch và tiến độ
+```
+
+## Tài liệu
+
+| Tài liệu | Nội dung |
+|---|---|
+| [Cài đặt môi trường phát triển](huong-dan/01_CAI_DAT_DEV.md) | Chạy máy dev, tài khoản mẫu |
+| [Triển khai production](huong-dan/02_TRIEN_KHAI_PRODUCTION.md) | Docker Compose, Nginx, HTTPS |
+| [Vận hành](huong-dan/03_VAN_HANH.md) | Log, health check, sao lưu, kiểm tra tải |
+| [Khóa dịch vụ](huong-dan/05_KHOA_DICH_VU.md) | AI, giọng nói, VNPay, Google OAuth |
+| [Giới hạn đã biết](huong-dan/04_HAN_CHE_DA_BIET.md) | Phạm vi hiện tại |
+| [Phân tích thiết kế hệ thống](docs/PHAN_TICH_THIET_KE_HE_THONG_HOC_TU_VUNG_K28.md) | Yêu cầu, mô hình dữ liệu, kiểm thử |
+| [OpenAPI](docs/api/openapi.json) | Đặc tả API |
+| [Backend](backend/README.md) · [Frontend](frontend/README.md) | Chi tiết từng phần |
+
+---
+
+<div align="center"><sub>Khóa luận tốt nghiệp · Nhóm 22 · KLTN 12-2026</sub></div>
