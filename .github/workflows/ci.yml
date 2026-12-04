@@ -21,7 +21,19 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: maven
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ hashFiles('backend/k28/.mvn/wrapper/maven-wrapper.properties') }}
       - run: chmod +x mvnw
+      - name: Download Maven via wrapper (retry on network errors)
+        run: |
+          for attempt in 1 2 3 4 5; do
+            ./mvnw -B -q --version && exit 0
+            echo "Maven download failed (attempt $attempt), retrying in 15s"
+            sleep 15
+          done
+          exit 1
       - run: ./mvnw -B test
 
   frontend:
