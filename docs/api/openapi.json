@@ -2055,7 +2055,7 @@
     "/api/v1/imports/{id}/commit": {
       "post": {
         "tags": [
-          "csv-controller"
+          "excel-controller"
         ],
         "operationId": "commit",
         "parameters": [
@@ -2080,7 +2080,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CsvCommitRequest"
+                "$ref": "#/components/schemas/ExcelCommitRequest"
               }
             }
           },
@@ -2092,7 +2092,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CsvCommitResponse"
+                  "$ref": "#/components/schemas/ExcelCommitResponse"
                 }
               }
             }
@@ -2318,7 +2318,7 @@
     "/api/v1/decks/{id}/imports/preview": {
       "post": {
         "tags": [
-          "csv-controller"
+          "excel-controller"
         ],
         "operationId": "preview",
         "parameters": [
@@ -2343,7 +2343,7 @@
                     "format": "binary"
                   },
                   "mapping": {
-                    "$ref": "#/components/schemas/CsvMappingRequest"
+                    "$ref": "#/components/schemas/ExcelMappingRequest"
                   }
                 },
                 "required": [
@@ -2359,7 +2359,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CsvPreviewResponse"
+                  "$ref": "#/components/schemas/ExcelPreviewResponse"
                 }
               }
             }
@@ -6584,7 +6584,7 @@
     "/api/v1/decks/{id}/export": {
       "get": {
         "tags": [
-          "csv-controller"
+          "excel-controller"
         ],
         "operationId": "export_1",
         "parameters": [
@@ -11427,7 +11427,7 @@
           }
         }
       },
-      "CsvCommitRequest": {
+      "ExcelCommitRequest": {
         "type": "object",
         "properties": {
           "rowNumbers": {
@@ -11446,7 +11446,7 @@
           "rowNumbers"
         ]
       },
-      "CsvCommitResponse": {
+      "ExcelCommitResponse": {
         "type": "object",
         "properties": {
           "importId": {
@@ -11749,7 +11749,7 @@
           }
         }
       },
-      "CsvMappingRequest": {
+      "ExcelMappingRequest": {
         "type": "object",
         "properties": {
           "columns": {
@@ -11763,7 +11763,7 @@
           "columns"
         ]
       },
-      "CsvCardData": {
+      "ExcelCardData": {
         "type": "object",
         "properties": {
           "tu": {
@@ -11799,7 +11799,7 @@
           }
         }
       },
-      "CsvPreviewResponse": {
+      "ExcelPreviewResponse": {
         "type": "object",
         "properties": {
           "importId": {
@@ -11863,7 +11863,7 @@
             }
           },
           "data": {
-            "$ref": "#/components/schemas/CsvCardData"
+            "$ref": "#/components/schemas/ExcelCardData"
           },
           "valid": {
             "type": "boolean"

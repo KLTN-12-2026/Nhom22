@@ -41,14 +41,12 @@ export function revenuePlans(rows) {
     amount: rows.reduce((sum, row) => sum + planAmount(row, code), 0) }));
 }
 
-export function revenueCsv(data, rows) {
+export function revenueSheet(data, rows) {
   const plans = revenuePlans(rows);
-  const records = [
+  return [
     ['Kỳ', 'Từ ngày', 'Đến ngày', ...plans.map(plan => `Doanh thu ${plan.name} (VND)`), 'Tổng doanh thu (VND)', 'Giao dịch thành công', 'So kỳ trước (%)', 'Ghi chú'],
     ...rows.map(row => [row.fullLabel, row.tuNgay, row.denNgay, ...plans.map(plan => planAmount(row, plan.code)),
       row.doanhThu, row.soGiaoDich, row.future ? '' : row.growth ?? '', row.future ? 'Chưa đến kỳ' : row.partial ? 'Đang diễn ra' : '']),
     ['Tổng cộng', '', '', ...plans.map(plan => plan.amount), data.tongDoanhThu, data.soGiaoDich, data.soVoiKyTruocPhanTram ?? '', 'Giờ Việt Nam'],
   ];
-  const cell = value => `"${(typeof value === 'number' ? String(value) : String(value).replace(/^[=+@-]/, "'$&")).replace(/"/g, '""')}"`;
-  return '\uFEFF' + records.map(row => row.map(cell).join(',')).join('\r\n');
 }

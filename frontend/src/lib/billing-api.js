@@ -30,8 +30,6 @@ export async function loadAdminBilling() {
 export function planPayload(p) {
   return { ten: p.name, giaThang: p.month, giaNam: p.year, gioiHanThe: p.cards, phatAm: p.speech, thongKeNangCao: p.stats, baiNangCao: p.advanced, hoatDong: p.active, version: p.version };
 }
-export function paymentsCsv(items) {
-  const rows = [['Mã đơn', 'Email', 'Gói', 'Chu kỳ', 'Số tiền (VND)', 'Trạng thái', 'Ngày tạo (giờ Việt Nam)'], ...items.map(t => [t.id, t.email || '', t.planName || t.plan, t.cycle, t.amount, statuses[t.status]?.[0] || t.status, `${date(t.created)} ${time(t.created)}`])];
-  const cell = value => '"' + String(value).replace(/^\s*[=+@-]/, "'$&").replace(/"/g, '""') + '"';
-  return '\ufeff' + rows.map(row => row.map(cell).join(',')).join('\r\n');
+export function paymentsSheet(items) {
+  return [['Mã đơn', 'Email', 'Gói', 'Chu kỳ', 'Số tiền (VND)', 'Trạng thái', 'Ngày tạo (giờ Việt Nam)'], ...items.map(t => [t.id, t.email || '', t.planName || t.plan, t.cycle, t.amount, statuses[t.status]?.[0] || t.status, `${date(t.created)} ${time(t.created)}`])];
 }

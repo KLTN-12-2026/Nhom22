@@ -14,7 +14,7 @@
 | **S1** | 28/09–04/10 | GĐ0 | Chốt yêu cầu, SRS, màn hình; dựng nền BE/FE | B0.1–B0.5 ✅ | F0.1–F0.3 | — | Chốt phạm vi, bảng SRS §7.2 |
 | **S2** | 05/10–11/10 | GĐ0 | Hợp đồng API chung, Swagger, test nền; FE layout + mockup Đợt 1 | B0.6–B0.8 ✅ | F0.4–F0.6 | — | 📦 Hợp đồng nền trong bàn giao hiện có; báo cáo GĐ0 riêng chưa tìm thấy |
 | **S3** | 12/10–18/10 | Đợt 1 | Tài khoản & hồ sơ chạy thật | B1.1–B1.6 | F1.1–F1.6 | FR-01, 02 · TC-01 | |
-| **S4** | 19/10–25/10 | Đợt 1 | Bộ/thẻ, thư viện, sao chép, CSV | B1.7–B1.12 | F1.7–F1.12 | FR-03, 04, 05 · TC-02, 03, 04 | 🎯 **Demo Đợt 1** (25/10): vòng quản lý nội dung · 📦 `DOT1` |
+| **S4** | 19/10–25/10 | Đợt 1 | Bộ/thẻ, thư viện, sao chép, Excel | B1.7–B1.12 | F1.7–F1.12 | FR-03, 04, 05 · TC-02, 03, 04 | 🎯 **Demo Đợt 1** (25/10): vòng quản lý nội dung · 📦 `DOT1` |
 | **S5** | 26/10–01/11 | Đợt 2 | Học SRS đầu-cuối | B2.1–B2.6 | F2.1–F2.4 | FR-06 · TC-05…10 | |
 | **S6** | 02/11–08/11 | Đợt 2 | Luyện tập, sổ tay, thống kê nền, quản trị nền, bảng điều khiển | B2.7–B2.12 | F2.5–F2.8, F2.1 (mở rộng) | FR-07, 08, 11, 13 · TC-09, 11, 17 | 🎯 **Demo Đợt 2** (08/11): học đầu-cuối · 📦 `DOT2` |
 | **S7** | 09/11–15/11 | Đợt 3 | Tác vụ nền, hạn mức, xưởng thẻ AI, TTS, thư viện mẫu 200–300 thẻ | B3.1, B3.2, B3.4a, B5.2a | F2.2 (tồn), F3.1, F3.5 (nghe) | FR-09, 10 · TC-12, 13 | |
@@ -89,11 +89,11 @@ Ghi chú: "Đợt 2" = S5–S6; sprint S2 thuộc GĐ0.
 | B1.9 Thẻ từ vựng | `GET/POST /decks/{id}/cards`, `PATCH/DELETE /cards/{id}`, `GET /decks/{id}/cards/{cardId}/files/{role}` | F1.9 | UI15 `/bo-the/[id]`, UI16 `/bo-the/[id]/the/tao`, `/the/[id]/sua` |
 | B1.10 Thư viện công khai | `GET /library/decks`, `GET /library/decks/{id}` | F1.7 | UI02 `/thu-vien`, UI03 `/thu-vien/[id]` (link chia sẻ), gợi ý bộ khởi động ở UI11 |
 | B1.11 Sao chép bộ | `POST /decks/{id}/copy` + `Idempotency-Key` | F1.10 | Nút "Sao chép" trên UI03 |
-| B1.12 CSV | `POST /decks/{id}/imports/preview`, `POST /imports/{id}/commit`, `GET /decks/{id}/export` | F1.11 | UI17 `/bo-the/[id]/nhap-csv` |
+| B1.12 Excel | `POST /decks/{id}/imports/preview`, `POST /imports/{id}/commit`, `GET /decks/{id}/export` | F1.11 | UI17 `/bo-the/[id]/nhap-excel` |
 
-Cập nhật13/10/2026: [bàn giao chung](../ban-giao-cho%20fe/SPRINT_1_BAO_CAO_BE_BAN_GIAO_CHO_FE.md) ghi B1.11/B1.12 và F1.10/F1.11 đã triển khai/kiểm chứng. Artifact được dẫn trong báo cáo hiện không có trong checkout; ghi nhận kết quả lịch sử, chưa xác minh lại. Giữ lịch sprint dự kiến và trạng thái B1.8/HTTP6; không coi hoàn thành CSV là hoàn thành các đợt học/AI sau.
+Cập nhật13/10/2026: [bàn giao chung](../ban-giao-cho%20fe/SPRINT_1_BAO_CAO_BE_BAN_GIAO_CHO_FE.md) ghi B1.11/B1.12 và F1.10/F1.11 đã triển khai/kiểm chứng. Artifact được dẫn trong báo cáo hiện không có trong checkout; ghi nhận kết quả lịch sử, chưa xác minh lại. Giữ lịch sprint dự kiến và trạng thái B1.8/HTTP6; không coi hoàn thành Excel là hoàn thành các đợt học/AI sau.
 
-**Xong khi:** TC-02, 03, 04 qua. **Demo Đợt 1:** Visitor xem thư viện → User sao chép bộ TOEIC → sửa thẻ, thêm ảnh → nhập CSV có dòng lỗi → xuất CSV.
+**Xong khi:** TC-02, 03, 04 qua. **Demo Đợt 1:** Visitor xem thư viện → User sao chép bộ TOEIC → sửa thẻ, thêm ảnh → nhập Excel có dòng lỗi → xuất Excel.
 
 ### S5 · 26/10–01/11 · Học SRS — FR-06
 | BE | API | FE | Màn hình |
@@ -132,7 +132,7 @@ Cập nhật13/10/2026: [bàn giao chung](../ban-giao-cho%20fe/SPRINT_1_BAO_CAO_
 |---|---|---|---|
 | — (tồn Đợt 2) | — | F2.2 | UI19 hàng đợi chưa đồng bộ khi mất mạng, nhánh 409 |
 | B3.1 Tác vụ nền & hạn mức | (hạ tầng `tac_vu_nen`, `QuotaService`) | — | — |
-| B3.2 Tạo thẻ bằng AI | `POST /ai/card-drafts` (202, + `tepId` X-01), `GET /ai/requests/{id}`, `POST /ai/card-drafts/{id}/commit` (+ `tenBoMoi` X-02) | F3.1 | UI29 `/ai-xuong-the` (trái đoạn văn + tải tệp Word/TXT/CSV, phải thẻ nháp sửa/xóa/nghe, "Lưu N thẻ đã chọn" vào bộ có sẵn hoặc bộ mới) |
+| B3.2 Tạo thẻ bằng AI | `POST /ai/card-drafts` (202, + `tepId` X-01), `GET /ai/requests/{id}`, `POST /ai/card-drafts/{id}/commit` (+ `tenBoMoi` X-02) | F3.1 | UI29 `/ai-xuong-the` (trái đoạn văn + tải tệp Word/TXT, phải thẻ nháp sửa/xóa/nghe, "Lưu N thẻ đã chọn" vào bộ có sẵn hoặc bộ mới) |
 | B3.4a TTS | `GET /cards/{id}/audio` | F3.5 (phần nghe) | Nút nghe trên UI19, bài nghe viết UI24 dùng audio thật |
 | B5.2a Thư viện mẫu (R-01) | (seed 200–300 thẻ có IPA) | — | UI02, UI03 |
 
@@ -198,7 +198,7 @@ Cập nhật13/10/2026: [bàn giao chung](../ban-giao-cho%20fe/SPRINT_1_BAO_CAO_
 | FR-02 | Hồ sơ/kế hoạch | P0 | B1.5, B2.2 | F1.5, F2.1 | S3, S5 | TC-09 |
 | FR-03 | Bộ/thẻ | P0 | B1.6–B1.9 | F1.6, F1.8, F1.9, F1.12 | S3, S4 | TC-02 |
 | FR-04 | Thư viện/chia sẻ | P0 | B1.10, B1.11 | F1.7, F1.10 | S4 | TC-03 |
-| FR-05 | CSV | P0 | B1.12 | F1.11 | S4 | TC-04 |
+| FR-05 | Excel | P0 | B1.12 | F1.11 | S4 | TC-04 |
 | FR-06 | SRS/phiên học | P0 | B2.1–B2.6, B2.12 | F2.1–F2.4 | S5, S6 | TC-05…10 |
 | FR-07 | Bài cố định | P0 | B2.7, B2.8 | F2.5 | S6 | TC-11 |
 | FR-08 | Từ khó/gợi ý | P1 | B2.9, B3.5 | F2.6, F3.4 | S6, S8 | — |
@@ -233,7 +233,7 @@ Cập nhật13/10/2026: [bàn giao chung](../ban-giao-cho%20fe/SPRINT_1_BAO_CAO_
 | UI14 | Tạo/sửa bộ | `/bo-the/tao` (sửa: `/bo-the/tao?id=`) | O | S4 |
 | UI15 | Chi tiết bộ + danh sách thẻ | `/bo-the/[id]` | O | S4 |
 | UI16 | Biên tập thẻ (tệp, nhãn, cảnh báo trùng) | `/bo-the/[id]/the-tao` (sửa thẻ: hộp thoại `CardEditDialog`) | O | S4 |
-| UI17 | Nhập/xuất CSV | `/bo-the/[id]/nhap-csv` | O | S4 |
+| UI17 | Nhập/xuất Excel | `/bo-the/[id]/nhap-excel` | O | S4 |
 | UI18 | Chọn phiên học | `/hoc` | L | S5 |
 | UI19 | Màn học flashcard | `/hoc-phien?id=` | O | S5 |
 | UI20 | Tổng kết phiên | `/hoc-tong-ket` | O | S5 |
@@ -290,7 +290,7 @@ Quyền: G khách · L đã đăng nhập · O chủ sở hữu · A Admin.
 | Vai trò | Sprint trọng tâm | Phụ trách |
 |---|---|---|
 | Nhóm trưởng / BE chính | S1–S4, S10–S11 | Kiến trúc, tài khoản/phân quyền, tích hợp, triển khai (B0, B1.1–B1.6, B5) |
-| TV2 — FE nội dung | S2–S4 | Design system, thư viện, bộ/thẻ, CSV, tệp, responsive (F0, F1) |
+| TV2 — FE nội dung | S2–S4 | Design system, thư viện, bộ/thẻ, Excel, tệp, responsive (F0, F1) |
 | TV3 — SRS | S5 | B2.1–B2.6 + F2.1–F2.4, kiểm thử công thức |
 | TV4 — Luyện tập & thống kê | S6, S8–S9 | B2.7–B2.10, B3.6, B3.9 + F2.5–F2.7, F3.6, F3.9 |
 | TV5 — AI & dịch vụ | S7–S9 | B3.1–B3.5, B3.7, B3.10 + F3.1–F3.5, F3.7 |

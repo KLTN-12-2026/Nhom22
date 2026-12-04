@@ -38,11 +38,12 @@ test('plan update uses backend field names, nullable card limit and unchanged co
   assert.deepEqual(payload, { ten: 'Pro', giaThang: 100000, giaNam: 1000000, gioiHanThe: null, phatAm: true, thongKeNangCao: true, baiNangCao: true, hoatDong: true, version: 0 });
 });
 
-test('live CSV exports supplied records, with formula protection and Vietnam time', () => {
-  const csv = billing.paymentsCsv([{ id: 'ORDER-1', email: '=SUM(1)', plan: 'PRO', cycle: 'THANG', amount: 123456, status: 'THANH_CONG', created: '2026-11-17T23:00:00Z' }]);
-  assert.ok(csv.includes("'=SUM(1)"));
-  assert.ok(csv.includes('18/11/2026 06:00'));
-  assert.equal(csv.split('\r\n').length, 2);
+test('live Excel export keeps supplied records, numeric amounts and Vietnam time', () => {
+  const sheet = billing.paymentsSheet([{ id: 'ORDER-1', email: '=SUM(1)', plan: 'PRO', cycle: 'THANG', amount: 123456, status: 'THANH_CONG', created: '2026-11-17T23:00:00Z' }]);
+  assert.equal(sheet.length, 2);
+  assert.equal(sheet[1][1], '=SUM(1)');
+  assert.equal(sheet[1][4], 123456);
+  assert.ok(sheet[1][6].includes('18/11/2026 06:00'));
 });
 
 test('cancellation posts the displayed registration and version with CSRF, preserving server response', async () => {

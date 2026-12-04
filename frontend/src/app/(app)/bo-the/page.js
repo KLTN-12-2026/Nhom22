@@ -143,9 +143,9 @@ export default function DecksPage() {
           </div>
           <Link className="btn btn-secondary btn-sm side-action" href="/ca-nhan/hoc-tap">Đổi thiết lập học</Link>
         </section>
-        <section className="panel" aria-labelledby="csv-title">
-          <h2 className="panel-title" id="csv-title">Có sẵn danh sách từ?</h2>
-          <p className="small muted">Mở một bộ thẻ rồi chọn “Nhập CSV” để thêm nhiều thẻ cùng lúc. Tệp CSV cần có cột từ và nghĩa tiếng Việt.</p>
+        <section className="panel" aria-labelledby="excel-title">
+          <h2 className="panel-title" id="excel-title">Có sẵn danh sách từ?</h2>
+          <p className="small muted">Mở một bộ thẻ rồi chọn “Nhập Excel” để thêm nhiều thẻ cùng lúc. Tệp Excel (.xlsx) cần có cột từ và nghĩa tiếng Việt.</p>
         </section>
       </aside>
     </div>

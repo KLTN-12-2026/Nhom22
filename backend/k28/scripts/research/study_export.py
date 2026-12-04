@@ -1,13 +1,14 @@
 import argparse
-import csv
 import hashlib
 import hmac
-import io
 import random
 import statistics
 import subprocess
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "data"))
+from xlsx_io import read_dicts, write_rows
 
 CONTAINER = "vocab-mysql-1"
 
@@ -21,13 +22,18 @@ def sql_string(value):
     return "'" + value.replace("\\", "\\\\").replace("'", "''") + "'"
 
 
+def parse_tsv(text):
+    lines = [line.rstrip("\r").split("\t") for line in text.split("\n") if line.rstrip("\r")]
+    return [dict(zip(lines[0], line)) for line in lines[1:]]
+
+
 def query(statement, container):
     command = ["docker", "exec", "-i", container, "sh", "-c",
                'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql --default-character-set=utf8mb4 --batch -uroot "$MYSQL_DATABASE"']
     done = subprocess.run(command, input=statement.encode("utf-8"), capture_output=True, check=False)
     if done.returncode:
         sys.exit(done.stderr.decode("utf-8", "replace"))
-    return list(csv.DictReader(io.StringIO(done.stdout.decode("utf-8")), delimiter="\t"))
+    return parse_tsv(done.stdout.decode("utf-8"))
 
 
 def export_statement(emails, start, end):
@@ -72,16 +78,13 @@ def compare(rows):
             "effect_size_dz": round(mean / deviation, 3) if deviation else None}
 
 
-def read_csv(path):
-    with open(path, encoding="utf-8-sig", newline="") as handle:
-        return list(csv.DictReader(handle))
+def read_xlsx(path):
+    return read_dicts(path)[1]
 
 
-def write_csv(path, rows):
-    with open(path, "w", encoding="utf-8-sig", newline="") as handle:
-        writer = csv.DictWriter(handle, list(rows[0]))
-        writer.writeheader()
-        writer.writerows(rows)
+def write_xlsx(path, rows):
+    header = list(rows[0])
+    write_rows(path, header, [[row[name] for name in header] for row in rows])
 
 
 def main(argv):
@@ -111,15 +114,15 @@ def main(argv):
         rows = anonymise(query(export_statement(emails, args.start, args.end), args.container), secret)
         if not rows:
             sys.exit("no matching participants")
-        write_csv(args.out, rows)
+        write_xlsx(args.out, rows)
         print(len(rows), "participants written")
     elif args.command == "forms":
-        first, second = make_forms(read_csv(args.words), args.size, args.seed)
-        write_csv(args.out, [{"de": name, "tu": row["tu"], "nghiaVi": row["nghiaVi"]}
+        first, second = make_forms(read_xlsx(args.words), args.size, args.seed)
+        write_xlsx(args.out, [{"de": name, "tu": row["tu"], "nghiaVi": row["nghiaVi"]}
                              for name, items in (("A", first), ("B", second)) for row in items])
         print("two forms of", args.size, "words written")
     else:
-        print(compare(read_csv(args.scores)))
+        print(compare(read_xlsx(args.scores)))
 
 
 if __name__ == "__main__":

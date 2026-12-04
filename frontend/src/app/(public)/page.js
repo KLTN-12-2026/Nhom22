@@ -115,7 +115,7 @@ export default function HomePage() {
           <h2>Một vòng học khép kín</h2>
           <p className={styles.intro}>Mỗi bước dùng kết quả của bước trước. Sai ở bài luyện thì từ đó quay lại sớm trong lịch ôn.</p>
           <ol className={styles.loop} role="list">
-            <li><span className={styles.no}>1</span><h3>Chọn hoặc tạo bộ thẻ</h3><p>Sao chép bộ mẫu Giao tiếp, TOEIC, hoặc tự tạo và nhập từ tệp CSV.</p></li>
+            <li><span className={styles.no}>1</span><h3>Chọn hoặc tạo bộ thẻ</h3><p>Sao chép bộ mẫu Giao tiếp, TOEIC, hoặc tự tạo và nhập từ tệp Excel.</p></li>
             <li><span className={styles.no}>2</span><h3>Học từ mới</h3><p>Lật thẻ, nghe phát âm, xem ví dụ. Số từ mới mỗi ngày do bạn đặt.</p></li>
             <li><span className={styles.no}>3</span><h3>Ôn đúng lúc</h3><p>Chiều Việt → Anh bạn phải gõ từ, gõ sai thì không được tính là đã nhớ. Từ hay quên quay lại sớm, từ đã chắc giãn dần.</p></li>
             <li><span className={styles.no}>4</span><h3>Luyện kỹ năng</h3><p>Chọn nghĩa, nghe viết, điền chỗ trống, phân biệt từ dễ nhầm.</p></li>

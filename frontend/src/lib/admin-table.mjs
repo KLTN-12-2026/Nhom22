@@ -31,18 +31,9 @@ export function nextSort(current, key) {
   return null;
 }
 
-function csvCell(value) {
-  if (value === null || value === undefined) return '';
-  const text = String(value);
-  const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
-  return /[",\n\r;]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
-}
-
-export function toCsv(columns, rows) {
-  const usable = columns.filter(column => column.csv);
-  const lines = [usable.map(column => csvCell(column.header)).join(',')];
-  rows.forEach(row => lines.push(usable.map(column => csvCell(column.csv(row))).join(',')));
-  return `﻿${lines.join('\r\n')}`;
+export function toSheet(columns, rows) {
+  const usable = columns.filter(column => column.excel);
+  return [usable.map(column => column.header), ...rows.map(row => usable.map(column => column.excel(row)))];
 }
 
 export function rangeText(page, size, total) {

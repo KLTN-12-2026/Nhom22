@@ -298,7 +298,8 @@ ENTRYPOINT ["java", "-jar", "/app/app.jar"]
 ### [x] B1.12 Nhập/xuất CSV — FR-05, TC-04
 - API: `POST /decks/{id}/imports/preview` (lưu tạm kết quả trong Redis 30 phút), `POST /imports/{id}/commit`, `GET /decks/{id}/export`.
 - Giới hạn 1 MB / 1000 dòng; báo lỗi **từng dòng**; đánh dấu trùng; commit chỉ ghi dòng hợp lệ đã chọn. Export chống công thức (ô bắt đầu `= + - @` → thêm `'`).
-- Hoàn tất13/10/2026: owner-only; multipart/mapping, Redis30m, atomic selection, V7 idempotency/replay, RFC4180 UTF-8 BOM và guard công thức; FE/mockup thật đã nối. CSV35 test+handler3 pass; hồi quy ngoài CSV/handler193 test riêng; Newman25 HTTP (13 chính+12 CSRF)/31 assertion pass; browser7 nhóm pass. Giữ B1.8/HTTP6. [Luồng CSV](../docs/luong-backend/B1.12-csv.md), bằng chứng (không còn trong repo), [bàn giao chung](../ban-giao-cho%20fe/SPRINT_1_BAO_CAO_BE_BAN_GIAO_CHO_FE.md).
+- Hoàn tất13/10/2026: owner-only; multipart/mapping, Redis30m, atomic selection, V7 idempotency/replay, RFC4180 UTF-8 BOM và guard công thức; FE/mockup thật đã nối. CSV35 test+handler3 pass; hồi quy ngoài CSV/handler193 test riêng; Newman25 HTTP (13 chính+12 CSRF)/31 assertion pass; browser7 nhóm pass. Giữ B1.8/HTTP6. [Luồng CSV](../docs/luong-backend/B1.12-excel.md), bằng chứng (không còn trong repo), [bàn giao chung](../ban-giao-cho%20fe/SPRINT_1_BAO_CAO_BE_BAN_GIAO_CHO_FE.md).
+- **Đổi định dạng (04/12/2026):** bỏ CSV, nhập/xuất thẻ, mẫu, bảng quản trị, doanh thu, giao dịch và dữ liệu `data/` chuyển sang Excel `.xlsx`; route `/bo-the/{id}/nhap-excel`. Kiểm chứng: `mvnw -B verify` 704/704 pass, FE 204/204 test, lint và build pass. [Luồng](../docs/luong-backend/B1.12-excel.md).
 - **Cuối Đợt 1 →** `/fe-report DOT1`.
 
 ---

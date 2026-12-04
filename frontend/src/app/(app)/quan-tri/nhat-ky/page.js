@@ -95,17 +95,17 @@ function AuditContent() {
   });
 
   const columns = [
-    { key: 'time', header: 'Thời gian', nowrap: true, sortValue: l => Date.parse(l.createdAt), csv: l => fullTime(l.createdAt), render: l => <span title={fullTime(l.createdAt)}>{relativeTime(l.createdAt)}</span> },
-    { key: 'actor', header: 'Người thực hiện', sortValue: l => l.nguoiThucHien?.tenHienThi, csv: l => l.nguoiThucHien?.tenHienThi || 'Hệ thống', render: l => l.nguoiThucHien?.tenHienThi || <span className="adm-muted">Hệ thống</span> },
-    { key: 'action', header: 'Hành động', sortValue: l => actionText(l.hanhDong), csv: l => actionText(l.hanhDong), render: l => <Pill tone={ACTION_TONE[l.hanhDong] || 'acc'}>{actionText(l.hanhDong)}</Pill> },
-    { key: 'target', header: 'Đối tượng', csv: l => `${KIND[l.doiTuong?.loai] || l.doiTuong?.loai || ''}: ${l.doiTuong?.ten || ''}`, render: l => {
+    { key: 'time', header: 'Thời gian', nowrap: true, sortValue: l => Date.parse(l.createdAt), excel: l => fullTime(l.createdAt), render: l => <span title={fullTime(l.createdAt)}>{relativeTime(l.createdAt)}</span> },
+    { key: 'actor', header: 'Người thực hiện', sortValue: l => l.nguoiThucHien?.tenHienThi, excel: l => l.nguoiThucHien?.tenHienThi || 'Hệ thống', render: l => l.nguoiThucHien?.tenHienThi || <span className="adm-muted">Hệ thống</span> },
+    { key: 'action', header: 'Hành động', sortValue: l => actionText(l.hanhDong), excel: l => actionText(l.hanhDong), render: l => <Pill tone={ACTION_TONE[l.hanhDong] || 'acc'}>{actionText(l.hanhDong)}</Pill> },
+    { key: 'target', header: 'Đối tượng', excel: l => `${KIND[l.doiTuong?.loai] || l.doiTuong?.loai || ''}: ${l.doiTuong?.ten || ''}`, render: l => {
       const link = targetLink(l.doiTuong);
       const name = l.doiTuong?.ten || (l.doiTuong?.id ? `#${l.doiTuong.id}` : '(không rõ)');
       return <span style={{ display: 'block', maxWidth: 340 }}><span className="adm-muted">{KIND[l.doiTuong?.loai] || l.doiTuong?.loai}</span><br />{link ? <Link className="adm-a" href={link}>{name}</Link> : name}</span>;
     } },
-    { key: 'reason', header: 'Lý do', csv: l => l.lyDo || '', render: l => (l.lyDo ? <span className="adm-muted" style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', maxWidth: 320 }}>{l.lyDo}</span> : <span className="adm-muted">—</span>) },
-    { key: 'before', header: 'Trước', hidden: true, csv: l => (l.truoc ? JSON.stringify(l.truoc) : '') },
-    { key: 'after', header: 'Sau', hidden: true, csv: l => (l.sau ? JSON.stringify(l.sau) : '') },
+    { key: 'reason', header: 'Lý do', excel: l => l.lyDo || '', render: l => (l.lyDo ? <span className="adm-muted" style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', maxWidth: 320 }}>{l.lyDo}</span> : <span className="adm-muted">—</span>) },
+    { key: 'before', header: 'Trước', hidden: true, excel: l => (l.truoc ? JSON.stringify(l.truoc) : '') },
+    { key: 'after', header: 'Sau', hidden: true, excel: l => (l.sau ? JSON.stringify(l.sau) : '') },
   ];
 
   const toolbar = (
@@ -157,7 +157,7 @@ function AuditContent() {
           emptyTitle="Không có thao tác phù hợp"
           emptyText="Đổi bộ lọc hoặc khoảng ngày."
           pagination={data && !badRange ? { page, size: PAGE_SIZE, totalElements: data.totalElements, totalPages: data.totalPages, onPageChange: value => go({ page: value || null }) } : null}
-          exportCsv={{ filename: 'nhat-ky-quan-tri.csv', columns, fetchAll: () => fetchAllPages((p, size) => apiFetch(auditUrl({ ...filters, page: p, size }))) }}
+          exportExcel={{ filename: 'nhat-ky-quan-tri.xlsx', columns, fetchAll: () => fetchAllPages((p, size) => apiFetch(auditUrl({ ...filters, page: p, size }))) }}
         />
       </section>
     </div>

@@ -5,14 +5,14 @@ const sessionUrl = `data:text/javascript;base64,${Buffer.from(await readFile(new
 const source = (await readFile(new URL('../src/lib/api-client.js', import.meta.url), 'utf8')).replace("'@/lib/session-hint'", JSON.stringify(sessionUrl));
 const { apiFetch, resetCsrf, applyServerErrors, ApiError } = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
 const originalFetch = globalThis.fetch;
-test('CSV download returns bytes with cookies instead of parsing JSON', async () => {
+test('Excel download returns bytes with cookies instead of parsing JSON', async () => {
   globalThis.fetch = async (path, options) => {
     assert.equal(options.credentials, 'include');
-    return new Response('\uFEFFtu,nghiaVi\r\na,b\r\n', { headers: { 'Content-Type': 'text/csv' } });
+    return new Response('PK-bytes', { headers: { 'Content-Type': 'application/octet-stream' } });
   };
   const blob = await apiFetch('/api/v1/decks/1/export', { responseType: 'blob' });
-  assert.equal(blob.type, 'text/csv');
-  assert.match(await blob.text(), /tu,nghiaVi/);
+  assert.equal(blob.type, 'application/octet-stream');
+  assert.equal(await blob.text(), 'PK-bytes');
 });
 afterEach(() => { globalThis.fetch = originalFetch; resetCsrf(); });
 test('writes acquire one CSRF token, include cookies and preserve custom headers', async () => {

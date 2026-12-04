@@ -35,20 +35,20 @@
 
 ## Công cụ
 
-Chạy từ `backend/k28/scripts/research/`. Tệp từ là CSV có cột `tu`, `nghiaVi` (dùng được tệp trong `data/csv/`).
+Chạy từ `backend/k28/scripts/research/`. Tệp từ là Excel (.xlsx) có cột `tu`, `nghiaVi` (dùng được tệp trong `data/xlsx/`).
 
 ```powershell
-python study_export.py forms --words ..\..\..\..\data\csv\van-phong.csv --size 15 --seed 2026 --out forms.csv
+python study_export.py forms --words ..\..\..\..\data\xlsx\van-phong.xlsx --size 15 --seed 2026 --out forms.xlsx
 ```
 
 ```powershell
-python study_export.py export --emails C:\rieng\emails.txt --secret-file C:\rieng\secret.txt --from 2026-12-07 --to 2026-12-14 --out ket-qua-an-danh.csv
+python study_export.py export --emails C:\rieng\emails.txt --secret-file C:\rieng\secret.txt --from 2026-12-07 --to 2026-12-14 --out ket-qua-an-danh.xlsx
 ```
 
 Tệp điểm nhập tay có cột `ma,nhom,truoc,sau`; chạy riêng từng nhóm:
 
 ```powershell
-python study_export.py compare --scores diem-nhom-a.csv
+python study_export.py compare --scores diem-nhom-a.xlsx
 ```
 
 `compare` chỉ tính mức tăng ghép cặp trong một nhóm. So hai nhóm cần kiểm định cho hai mẫu độc lập (ví dụ Welch) trên cột mức tăng.

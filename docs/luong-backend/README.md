@@ -29,7 +29,7 @@ Mỗi tài liệu giải thích từng bước và nhánh lỗi. Tình trạng s
 - [B1.9 — Thẻ từ vựng](B1.9-the-tu-vung.md)
 - [B1.10 — Thư viện công khai](B1.10-thu-vien-cong-khai.md)
 - [B1.11 — Sao chép bộ](B1.11-sao-chep-bo.md)
-- [B1.12 — Nhập và xuất CSV](B1.12-csv.md)
+- [B1.12 — Nhập và xuất Excel](B1.12-excel.md)
 
 ## Học SRS B2
 

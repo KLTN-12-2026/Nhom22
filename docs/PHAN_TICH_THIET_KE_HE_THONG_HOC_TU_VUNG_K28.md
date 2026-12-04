@@ -2,7 +2,7 @@
 
 > Trạng thái tài liệu: mục 1 và các phần thiết kế vẫn là đề xuất ban đầu; ghi chú đối chiếu bên dưới và các mục có dấu "triển khai" phản ánh code thực tế (nguồn đúng khi hai bên lệch là code + roadmap).
 >
-> Đối chiếu triển khai 10/10/2026: API quản lý thẻ/public tags B1.9, thư viện B1.10 và sao chép B1.11 đã triển khai; CSV B1.12 đã triển khai13/10/2026 (preview Redis30m, commit Idempotency-Key, export owner-only); kiểm chứng theo artifact mới và báo cáo chung, không cộng số liệu lịch sử. B1.10 dùng CONG_KHAI + BINH_THUONG + xoa_at IS NULL theo quyết định A; schema không có trạng thái chờ duyệt/đã duyệt. V5 bổ sung bo_the.muc_tieu và bo_mau; mục tiêu bộ nullable, độc lập hồ sơ tác giả. V6 lưu idempotency và snapshot sao chép. Phân trang trả items/page/size/totalElements/totalPages. URL ký được cấp khi đọc media, không lưu lâu dài. Hợp đồng và kiểm chứng: [luồng B1.10](luong-backend/B1.10-thu-vien-cong-khai.md), [luồng B1.11](luong-backend/B1.11-sao-chep-bo.md). Trạng thái B1.8 và phần HTTP6 đã bỏ qua được giữ nguyên.
+> Đối chiếu triển khai 10/10/2026: API quản lý thẻ/public tags B1.9, thư viện B1.10 và sao chép B1.11 đã triển khai; Excel B1.12 đã triển khai13/10/2026 (preview Redis30m, commit Idempotency-Key, export owner-only); kiểm chứng theo artifact mới và báo cáo chung, không cộng số liệu lịch sử. B1.10 dùng CONG_KHAI + BINH_THUONG + xoa_at IS NULL theo quyết định A; schema không có trạng thái chờ duyệt/đã duyệt. V5 bổ sung bo_the.muc_tieu và bo_mau; mục tiêu bộ nullable, độc lập hồ sơ tác giả. V6 lưu idempotency và snapshot sao chép. Phân trang trả items/page/size/totalElements/totalPages. URL ký được cấp khi đọc media, không lưu lâu dài. Hợp đồng và kiểm chứng: [luồng B1.10](luong-backend/B1.10-thu-vien-cong-khai.md), [luồng B1.11](luong-backend/B1.11-sao-chep-bo.md). Trạng thái B1.8 và phần HTTP6 đã bỏ qua được giữ nguyên.
 
 ## 1. Thông tin tài liệu và cơ sở phân tích
 
@@ -52,7 +52,7 @@ AI hỗ trợ tạo nội dung và phản hồi ngôn ngữ. Lịch ôn, quyền
 
 ### 2.3. Phạm vi và ranh giới
 
-**Trong phạm vi [Gốc]:** tài khoản; hồ sơ; thư viện giao tiếp/TOEIC; bộ thẻ cá nhân; CSV; SRS; bài luyện; AI; phát âm; sổ tay từ khó; thống kê; điểm/huy hiệu/thử thách; nhắc học; quản trị và kiểm duyệt.
+**Trong phạm vi [Gốc]:** tài khoản; hồ sơ; thư viện giao tiếp/TOEIC; bộ thẻ cá nhân; Excel; SRS; bài luyện; AI; phát âm; sổ tay từ khó; thống kê; điểm/huy hiệu/thử thách; nhắc học; quản trị và kiểm duyệt.
 
 **Bổ sung vào phạm vi [Thiết kế, 07/11/2026; sửa 10/11/2026 theo góp ý GVHD]:** gói dịch vụ trả phí Pro / Premium **bắt buộc** cho toàn hệ thống: tài khoản chưa mua gói hoặc gói đã hết hạn không dùng được chức năng học (dữ liệu vẫn giữ); thanh toán trực tuyến qua cổng VNPay (môi trường sandbox), lịch sử giao dịch, biên nhận; nhắc sắp hết hạn mỗi ngày một lần trong 7 ngày cuối; Admin quản lý giao dịch, gói của người dùng, cấu hình gói và xem thống kê doanh thu theo tháng/quý/năm; số thẻ, hạn mức AI, ảnh AI, đánh giá phát âm và bộ mẫu cao cấp theo gói (FR-15).
 
@@ -117,7 +117,7 @@ AI hỗ trợ những tác vụ cần xử lý ngôn ngữ, phản hồi và g�
 - Tạo, sửa, xóa thẻ: từ/cụm từ, từ loại, nghĩa, IPA, ví dụ, bản dịch, ảnh và âm thanh.
 - Gắn nhãn cho thẻ, đặt độ khó, quyền công khai/riêng tư và yêu thích. Danh mục nhãn (tạo/sửa/xóa) chỉ ADMIN thực hiện qua `/admin/tags`; User chỉ chọn nhãn có sẵn.
 - Sao chép bộ công khai và chia sẻ liên kết.
-- Nhập/xuất CSV, xem trước dữ liệu nhập và cảnh báo thẻ trùng.
+- Nhập/xuất Excel, xem trước dữ liệu nhập và cảnh báo thẻ trùng.
 - Báo cáo bộ/thẻ công khai hoặc đầu ra AI không chính xác.
 - Học từ mới, lật thẻ, dùng phím tắt và nghe từ/câu.
 - Học hai chiều Anh–Việt, Việt–Anh với tiến độ độc lập.
@@ -183,7 +183,7 @@ Các mã dưới đây phục vụ truy vết yêu cầu, thiết kế, API và 
 | FR-02 | Hồ sơ/kế hoạch | P0 | Lưu mục tiêu và múi giờ; kế hoạch sử dụng đúng thiết lập; trình độ hiển thị là tự đánh giá |
 | FR-03 | Bộ/thẻ | P0 | CRUD đúng quyền; bộ riêng không xuất hiện ở API công khai; thẻ lưu đủ trường bắt buộc |
 | FR-04 | Thư viện/chia sẻ | P0 | Tìm/lọc/phân trang; sao chép không mang lịch sử của chủ bộ; có nguồn nội dung; mỗi người một bản sao còn tồn tại cho mỗi bộ, không sao chép bản sao; bản sao chỉ công khai khi tác giả bộ nguồn duyệt (kể cả bộ mẫu; Admin là tác giả thì duyệt như người dùng); tác giả không tự sao chép bộ của mình (sửa 22/11/2026, §6.2a); gợi ý "Dành cho bạn" theo chủ đề quan tâm (tối đa 5) ở thư viện và trang Hôm nay (bổ sung 27/11/2026) |
-| FR-05 | CSV | P0 | Xem trước, báo lỗi từng dòng, phát hiện trùng; không ghi dữ liệu lỗi âm thầm |
+| FR-05 | Excel | P0 | Xem trước, báo lỗi từng dòng, phát hiện trùng; không ghi dữ liệu lỗi âm thầm |
 | FR-06 | SRS/phiên học | P0 | Hai chiều độc lập; lưu kết quả một lần; tính lịch theo quy tắc; tổng kết khớp lịch sử |
 | FR-07 | Bài cố định | P0 | Chấm tại máy chủ; không gửi đáp án trong dữ liệu đề trước khi nộp; lưu câu sai |
 | FR-08 | Từ khó/gợi ý | P1 | Gợi ý có mã lý do và thẻ/lỗi liên quan; không gợi ý nội dung đã xóa/tạm ngưng |
@@ -383,7 +383,7 @@ Gói `FREE` luôn giá 0, luôn `hoat_dong = true` và không tạo đơn thanh 
 - Gia hạn thành công thì `het_han_at` lùi ra xa nên tự hết nhắc.
 - Banner: `GET /me/subscription` trả `{goiMa, tenGoi, trangThai, batDauAt, hetHanAt, soNgayConLai}` (`trangThai` thêm `CHUA_CO_GOI` khi chưa từng mua; sửa 16/11/2026) tính tại thời điểm gọi; AppShell hiện banner vàng khi `soNgayConLai ≤ 7`, đỏ khi `≤ 1`, không phụ thuộc tác vụ nền.
 
-**Áp quyền lợi theo gói** (`EntitlementService`, đọc gói hiệu lực): `QuotaService` (B3.1) lấy hạn mức AI/ảnh theo gói; tạo thẻ, nhập CSV, sao chép bộ, commit thẻ AI kiểm giới hạn thẻ; đánh giá phát âm (B3.4b) kiểm cờ `phat_am`; cờ `bo_mau_cao_cap` và bộ mẫu cao cấp đã bỏ ở V47; thống kê theo khoảng dài hoặc theo bộ thẻ kiểm cờ `thong_ke_nang_cao` (B3.26); tạo bài luyện tập giữ hạn mức `LUYEN_TAP` (B3.26). Vượt quyền lợi → 422 `BUSINESS_RULE` kèm `details {quyenLoi: GIOI_HAN_THE|PHAT_AM|THONG_KE_NANG_CAO, goiCanNangCap}` (giới hạn thẻ thêm `gioiHanThe`, `soTheHienCo`; sửa 16/11/2026); hết hạn mức ngày → 429 như §14.2. Thẻ đã có vượt giới hạn vẫn giữ và học được; chỉ chặn tạo thẻ mới.
+**Áp quyền lợi theo gói** (`EntitlementService`, đọc gói hiệu lực): `QuotaService` (B3.1) lấy hạn mức AI/ảnh theo gói; tạo thẻ, nhập Excel, sao chép bộ, commit thẻ AI kiểm giới hạn thẻ; đánh giá phát âm (B3.4b) kiểm cờ `phat_am`; cờ `bo_mau_cao_cap` và bộ mẫu cao cấp đã bỏ ở V47; thống kê theo khoảng dài hoặc theo bộ thẻ kiểm cờ `thong_ke_nang_cao` (B3.26); tạo bài luyện tập giữ hạn mức `LUYEN_TAP` (B3.26). Vượt quyền lợi → 422 `BUSINESS_RULE` kèm `details {quyenLoi: GIOI_HAN_THE|PHAT_AM|THONG_KE_NANG_CAO, goiCanNangCap}` (giới hạn thẻ thêm `gioiHanThe`, `soTheHienCo`; sửa 16/11/2026); hết hạn mức ngày → 429 như §14.2. Thẻ đã có vượt giới hạn vẫn giữ và học được; chỉ chặn tạo thẻ mới.
 
 **Quản lý thanh toán (Admin, UI59 `/quan-tri/thanh-toan`):**
 - Giao dịch: `GET /admin/payments` (lọc trạng thái, gói, khoảng ngày, email; phân trang), `GET /admin/payments/{maDon}` (chi tiết, dữ liệu cổng trả về, không có trường thẻ).
@@ -464,7 +464,7 @@ Phiên bản `SM2-VN-5` (03/12/2026, đã chốt; thay quy tắc 8 phút của `
 - Thẻ còn ở bước học được xếp lại cuối hàng đợi khi phiên còn giờ, kể cả khi hạn nằm sau giờ kết thúc; lượt bị giữ nguyên chỉ xếp lại khi còn thẻ khác đang chờ.
 - Ở `VI_EN`, mức khác `QUEN` bắt buộc có `cauTraLoi` (thiếu: 400 `cauTraLoi`). Lệch một ký tự chỉ tính khi từ dài từ 5 ký tự và đúng chữ đầu. `tuNhanDung=true` cho phép tự nhận từ đồng nghĩa, tối đa `KHO`.
 - Trả lời sai bài luyện: thẻ `ON_TAP` có hạn xa hơn 24 giờ hoặc khoảng ôn lớn hơn 1 được đặt hạn `min(hạn cũ, now + 24 giờ)`, khoảng ôn 1, chuỗi thành công 2 (lần Nhớ kế tiếp khoảng 3 ngày), EF giữ nguyên; mỗi lần ghi một dòng `keo_lich_on` (V63).
-- CSV thẻ thêm bốn cột tùy chọn `viDu2En`, `viDu2Dich`, `viDu3En`, `viDu3Dich`.
+- Excel thẻ thêm bốn cột tùy chọn `viDu2En`, `viDu2Dich`, `viDu3En`, `viDu3Dich`.
 
 Phiên bản `SM2-VN-6` (03/12/2026, sau đánh giá toàn diện; thay các quy tắc tương ứng của `SM2-VN-5`):
 
@@ -509,7 +509,7 @@ Chỉ áp cho thẻ mới; thẻ đến hạn và hạn mức từ mới mỗi n
 - Gợi ý đổi trình độ: ít nhất 30 lượt ôn trong 14 ngày (tính từ lần đổi trình độ gần nhất nếu muộn hơn). Tỷ lệ khác Quên trên 90% gợi ý tăng một bậc, dưới 60% gợi ý giảm. Chỉ đổi khi người học đồng ý (`POST /learning/level-suggestion {trinhDoDeXuat, dongY}`); từ chối thì 14 ngày sau mới hỏi lại.
 - Kiểm tra nhanh (`GET|POST /learning/placement`): 10 từ lấy từ bộ mẫu, 2 từ mỗi mức; đúng 0–3 đề xuất Mới bắt đầu, 4–5 Cơ bản, 6–7 Trung cấp, 8–10 Nâng cao. Kết quả không tự lưu, bỏ qua được.
 - Bài luyện nguồn bộ thẻ ưu tiên thẻ theo cùng tỷ lệ; đáp án nhiễu ưu tiên cùng từ loại rồi độ khó gần nhất. Bộ "Dành cho bạn" xếp theo khoảng cách trình độ.
-- `doKho` của bộ mẫu gán theo tần suất (NGSL 1.2, TSL 1.2, NAWL 1.2 của Browne và cộng sự, CC BY-SA 4.0): hạng NGSL 1–700 → 1; 701–1700 → 2; còn lại của NGSL → 3; TSL → 4; NAWL → 5. Cụm từ lấy mức cao nhất của các từ thành phần. Từ ngoài danh sách giữ mức cũ, liệt kê ở `data/do_kho_ngoai_danh_sach.csv`. Công cụ `data/assign_difficulty.py`, áp bằng `R__library_zz_do_kho.sql`. Đây là mức theo tần suất, không phải mức CEFR.
+- `doKho` của bộ mẫu gán theo tần suất (NGSL 1.2, TSL 1.2, NAWL 1.2 của Browne và cộng sự, CC BY-SA 4.0): hạng NGSL 1–700 → 1; 701–1700 → 2; còn lại của NGSL → 3; TSL → 4; NAWL → 5. Cụm từ lấy mức cao nhất của các từ thành phần. Từ ngoài danh sách giữ mức cũ, liệt kê ở `data/do_kho_ngoai_danh_sach.xlsx`. Công cụ `data/assign_difficulty.py`, áp bằng `R__library_zz_do_kho.sql`. Đây là mức theo tần suất, không phải mức CEFR.
 - "Tôi biết từ này rồi" (`POST /learning/sessions/{id}/known {theId}`, hoàn tác `DELETE .../known/{theId}`): chiều đang học chuyển `ON_TAP`, khoảng ôn 30 ngày, giữ EF; không ghi `lich_su_on`, không tính điểm, chuỗi, hạn mức từ mới.
 - Sổ tay và gợi ý `QUEN_NHIEU` đếm mọi lượt Quên trong 30 ngày (kể cả từ mới), ngưỡng 3. Lượt Quên ở bước học ngắn thôi được đếm khi sau đó thẻ đã được nhớ ở một lượt ôn `ON_TAP`. Câu bài luyện bỏ trống không tự đưa vào sổ tay. Thêm gợi ý `SAI_BAI_LUYEN`: từ trả lời sai (không tính bỏ trống) trong 7 ngày, tối đa 10 từ.
 
@@ -607,7 +607,7 @@ Khi quay lại sau nghỉ, giao diện không gây áp lực bằng hàng trăm 
 
 Trái là đoạn văn, phải là thẻ nháp. Mỗi thẻ có nút chọn, sửa, nghe, cảnh báo trùng và liên kết đoạn nguồn. Thanh dưới hiển thị “Lưu 8 thẻ đã chọn”. Đây là luồng tạo nội dung nhanh nhưng vẫn trao quyền cho người học.
 
-Bổ sung 07/11/2026 (`docs/KE_HOACH_CAT_DOT3.md` §7): nguồn có thể là tệp Word/TXT/CSV thay cho đoạn văn dán tay; thẻ đã chọn lưu vào bộ có sẵn hoặc một bộ riêng tư mới đặt tên ngay tại xưởng; mỗi thẻ nháp có “Hoàn thiện với AI” (IPA, ví dụ); ảnh minh họa do người học tự tải lên (“Sinh ảnh AI” đã bỏ 01/12/2026, §14.4); AI lỗi hay hết hạn mức thì thẻ vẫn lưu tay được.
+Bổ sung 07/11/2026 (`docs/KE_HOACH_CAT_DOT3.md` §7): nguồn có thể là tệp Word/TXT thay cho đoạn văn dán tay; thẻ đã chọn lưu vào bộ có sẵn hoặc một bộ riêng tư mới đặt tên ngay tại xưởng; mỗi thẻ nháp có “Hoàn thiện với AI” (IPA, ví dụ); ảnh minh họa do người học tự tải lên (“Sinh ảnh AI” đã bỏ 01/12/2026, §14.4); AI lỗi hay hết hạn mức thì thẻ vẫn lưu tay được.
 
 ### 9.5. “Nhớ nghĩa rồi, giờ dùng thử” [Thiết kế từ yêu cầu viết câu]
 
@@ -645,7 +645,7 @@ Triển khai B3.9 (16/11/2026, đề xuất): `GET /statistics/weekly-summary?ng
 | Bộ của tôi | Danh sách, bộ yêu thích, tạo/sửa bộ, quyền chia sẻ; bản sao có huy hiệu "Bản sao" + link bộ gốc, nút "Xin công khai" và trạng thái yêu cầu (§6.2a) |
 | Yêu cầu công khai (B3.14) | UI60 `/yeu-cau-cong-khai`: tác giả xem yêu cầu công khai bản sao bộ của mình, duyệt/từ chối/thu hồi kèm lý do; UI61 `/quan-tri/duyet-cong-khai`: Admin chỉ xử lý yêu cầu chuyển cho Admin (bộ nguồn hỏng/tác giả không hoạt động) |
 | Biên tập thẻ | Form thẻ, tệp, nguồn, nhãn, kiểm tra trùng, xem trước |
-| CSV | Chọn tệp, ánh xạ cột, xem trước, lỗi từng dòng, kết quả nhập |
+| Excel | Chọn tệp, ánh xạ cột, xem trước, lỗi từng dòng, kết quả nhập |
 | Học | Chọn chiều/thời gian, mặt trước/sau, âm thanh, bốn mức, trạng thái lưu |
 | Tổng kết học | Số lượt, từ khó, kết quả mục tiêu, lịch tiếp theo |
 | Luyện tập | Chọn dạng, bài làm, đáp án, giải thích, luyện lại |
@@ -688,7 +688,7 @@ Worker là tiến trình xử lý của ứng dụng, có thể chạy riêng kh
 | Module | Trách nhiệm |
 |---|---|
 | `tai_khoan` | Xác thực, OAuth, hồ sơ, phiên, yêu cầu xóa |
-| `noi_dung` | Chủ đề, bộ/thẻ, nguồn, quyền, chia sẻ, CSV, tệp |
+| `noi_dung` | Chủ đề, bộ/thẻ, nguồn, quyền, chia sẻ, Excel, tệp |
 | `hoc_tap` | Kế hoạch, hàng đợi, SRS, phiên học, lịch sử |
 | `luyen_tap` | Đề, đáp án, nộp bài, chấm cố định, hồ sơ lỗi |
 | `ho_tro_ai` | Prompt, bản nháp, phản hồi, hạn mức và adapter dịch vụ |
@@ -835,7 +835,7 @@ erDiagram
 | Thư viện — B1.10 đã triển khai | `GET /library/decks`, `GET /library/decks/{id}`, `GET /library/decks/{id}/cards/{cardId}/files/{role}`; cả ba cho guest, media chỉ cho thẻ/tệp hợp lệ của bộ công khai. B3.13 (20/11/2026): `GET /library/highlights` (guest) — top 5 bộ công khai theo lượt yêu thích 7 ngày và mọi lúc, top 5 người đóng góp 7 ngày. 27/11/2026: `GET /decks/for-you?size=1..20` (đăng nhập, mặc định 6) → `{daChonChuDe, boThe[]}`: bộ công khai `BINH_THUONG` thuộc chủ đề quan tâm trong hồ sơ học tập, trừ bộ của mình, bộ đã có bản sao còn tồn tại và bộ đã có tiến độ học; xếp cùng trình độ hồ sơ trước, rồi lượt yêu thích, rồi mới cập nhật. Chưa chọn chủ đề → `daChonChuDe=false`, danh sách rỗng |
 | Bộ/thẻ | `GET/POST /decks` (`GET /decks?yeuThich=true`: bộ đã yêu thích gồm bộ của mình và bộ công khai `BINH_THUONG` chưa xóa của người khác, RS-056),  `GET/PATCH/DELETE /decks/{id}`, `POST /decks/{id}/copy` (B3.14: một bản sao/bộ → 409, nguồn là bản sao → 422), `POST /decks/{id}/publish-requests`, `DELETE /publish-requests/{id}` (rút), `GET /me/publish-requests?trangThai&page&size` (yêu cầu gửi tới mình duyệt), `POST /publish-requests/{id}/decision` `{quyetDinh: DUYET|TU_CHOI|THU_HOI, lyDo?, version}`, `GET /publish-requests/{id}/cards` (người duyệt xem nội dung bản sao riêng tư, chỉ chữ), `PUT/DELETE /decks/{id}/favorite`, `GET/POST /decks/{id}/cards`, `PATCH/DELETE /cards/{id}`, `GET /decks/{id}/cards/{cardId}/files/{role}` (media thẻ của chủ bộ) |
 | Danh mục công khai (B1.7, B1.9) | `GET /public/topics`, `GET /public/tags`; quản trị: CRUD `/admin/topics`, `/admin/tags` |
-| CSV/tệp | `POST /decks/{id}/imports/preview`, `POST /imports/{id}/commit`, `GET /decks/{id}/export`, `POST /files/upload-requests`, `POST /files/{id}/complete`, `GET/DELETE /files/{id}` |
+| Excel/tệp | `POST /decks/{id}/imports/preview`, `POST /imports/{id}/commit`, `GET /decks/{id}/export`, `POST /files/upload-requests`, `POST /files/{id}/complete`, `GET/DELETE /files/{id}` |
 | Kế hoạch/SRS | `GET /learning/today`, `POST /learning/sessions`, `GET /learning/sessions/{id}`, `POST /learning/sessions/{id}/reviews`, `POST /learning/sessions/{id}/finish`, `GET /learning/history`, `GET /decks/{id}/progress`, `PUT /cards/{id}/progress/suspend`, `POST /cards/{id}/progress/reset` |
 | Luyện tập | `POST /practice/sessions`, `GET /practice/sessions/{id}`, `POST /practice/sessions/{id}/submissions`, `GET /practice/history`, `POST /practice/mistakes/retry`, `POST /practice/sessions/{id}/questions/{questionId}/ai-explanation` (B3.26) |
 | Sổ tay/gợi ý | `GET /notebook`, `PUT/DELETE /notebook/{cardId}`, `GET /learning/recommendations`, `GET /learning/confusing-pairs` |
@@ -848,7 +848,7 @@ erDiagram
 | Thời gian thực (B3.19) | `GET /events/stream` (SSE, cần đăng nhập, ngoài kiểm tra gói), `GET /admin/dashboard/queue` (ADMIN) |
 | Quản trị | `GET /admin/users`, `GET /admin/users/{id}` (B3.16, 21/11/2026: hồ sơ chỉ đọc gồm học tập 30 ngày, gói, thanh toán, dịch vụ, bộ thẻ, báo cáo), `PATCH /admin/users/{id}/status`, `PUT /admin/users/{id}/roles`, CRUD `/admin/topics`, `/admin/tags`, `/admin/decks` (B2.11: thẻ mẫu qua `GET/POST /admin/decks/{id}/cards`, `PATCH/DELETE /admin/cards/{id}`), `GET /admin/reports`, `POST /admin/reports/{id}/resolve`, `GET /admin/publish-requests`, `GET /admin/publish-requests/{id}/cards`, `POST /admin/publish-requests/{id}/decision` (B3.14, ghi nhật ký), `GET/PUT /admin/service-quotas` (B3.11: sửa `han_muc_dich_vu` theo gói, có `version` và lý do, ghi nhật ký `SUA_HAN_MUC`), `GET /admin/service-usage` (B3.11: lượt dùng/đang giữ/số người theo loại; lỗi và không xác định chỉ cho `AI`, `ANH` từ `yeu_cau_ai`), `GET /admin/audit-logs` (lọc thêm `doiTuongId`, B3.16), `GET /admin/jobs`, `GET /admin/jobs/summary`, `GET /admin/jobs/{id}` (khôi phục 30/11/2026: tác vụ nền chỉ đọc, không trả payload), `GET /admin/dashboard?soNgay=7|30|90` (B3.15, 21/11/2026: chỉ số người dùng, học tập theo ngày, doanh thu 12 tháng, cơ cấu gói, hàng đợi cần xử lý, bộ mẫu học nhiều, người dùng mới, dịch vụ hôm nay, nhật ký gần đây, Redis/tác vụ nền; chỉ đọc). Cắt 07/11/2026 (hướng phát triển): `GET /admin/statistics` (thống kê tổng hợp chung; doanh thu có riêng `GET /admin/revenue`, FR-15), `POST /admin/announcements`, CRUD `/admin/badges`, `/admin/challenges`, `GET /admin/deletion-requests` |
 
-Hợp đồng CSV hiện hành B1.12: [luồng CSV](luong-backend/B1.12-csv.md). Preview nhận multipart `file` và JSON part `mapping` trực tiếp target→header; tu/nghiaVi bắt buộc, 7 cột tùy chọn; UTF-8/BOM, comma/quoted multiline. Import≤1048576 byte/1000 bản ghi; rowNumber logic1-based sau header. Commit `rowNumbers`, owner-only, atomic selection, Idempotency-Key bắt buộc; replay trước Redis. Export owner-only, toàn bộ thẻ active, guard công thức; không xuất media/tiến độ/lịch sử/điểm. Đây là hợp đồng triển khai13/10, bằng chứng thực chạy nằm ở báo cáo bàn giao hiện có.
+Hợp đồng Excel hiện hành B1.12 (chuyển từ CSV ngày 04/12/2026): [luồng Excel](luong-backend/B1.12-excel.md). Preview nhận multipart `file` (.xlsx, trang tính đầu tiên) và JSON part `mapping` trực tiếp target→header; tu/nghiaVi bắt buộc. Import ≤1048576 byte/1000 dòng dữ liệu; ô công thức là dòng lỗi. Commit `rowNumbers`, owner-only, atomic selection, Idempotency-Key bắt buộc; replay trước Redis. Export `.xlsx` owner-only, toàn bộ thẻ active, ô ghi dạng chuỗi; không xuất media/tiến độ/lịch sử/điểm.
 
 Cứu lịch ôn (§9.3, B2.6, đã triển khai): `GET /learning/today` nhận query `phut` (1–240, mặc định `phutMoiNgay`) và `giuTuMoi` (`true`/`false`, mặc định `false`), trả `cuuLichOn` = `null` hoặc `{soTheCanOn, soQuaHan, phutMoiNgay, luotMoiNgay, soNgay, keHoach[{ngay, soThe, phut}], tamDungTuMoi}`. Bật khi `soQuaHan > phutMoiNgay(cài đặt)×60/20`; `keHoach` tối đa 14 ngày từ hôm nay, đếm theo thẻ-chiều; khi tạm dừng từ mới `soMoiConLai = 0`. `POST /learning/sessions` nhận `cheDo` (`THUONG`/`CUU_LICH`, mặc định `THUONG`); `CUU_LICH` lấy bước học/học lại đến hạn rồi thẻ ôn đến hạn theo số lần quên giảm dần, không lấy thẻ mới. `GET /learning/sessions/{id}` trả `cheDo`. Không đổi `han_on_at`, không xóa nợ ôn (TC-10).
 
@@ -973,7 +973,7 @@ Các con số sau là **mục tiêu nghiệm thu đề xuất**, chưa phải k�
 - Kiểm tra quyền cả tài nguyên cha và con; không sửa thẻ bằng cách đổi ID sang bộ người khác.
 - Không đưa khóa dịch vụ ra bundle Next.js hoặc các biến công khai.
 - Escape nội dung khi hiển thị; không render HTML AI/người dùng chưa làm sạch.
-- CSV export chống công thức bảng tính ở ô bắt đầu bằng ký tự nguy hiểm; import giới hạn kích thước và số dòng.
+- Export Excel ghi mọi ô dạng chuỗi, không sinh công thức; import giới hạn kích thước và số dòng.
 - Upload kiểm tra MIME thực, dung lượng, thời lượng và quyền; không cho User chỉ định đường dẫn tệp máy chủ hoặc URL tùy ý để backend tải.
 - URL ký thời hạn cho bản ghi âm; không dùng bucket công khai cho dữ liệu riêng.
 - Admin có quyền tối thiểu; khóa/mở khóa, đổi quyền và ẩn nội dung cần nhật ký.
@@ -1022,7 +1022,7 @@ Tệp cấu hình mẫu chỉ chứa tên biến, không chứa khóa hoặc tà
 |---|---|
 | 28/09–04/10 | Chốt yêu cầu, khảo sát, tác nhân, phạm vi, quy tắc SRS và danh mục màn hình |
 | 05/10–11/10 | Chốt mô hình dữ liệu, API, wireframe, môi trường, dữ liệu mẫu và kế hoạch kiểm thử |
-| 12/10–25/10 — Đợt 1 | Tài khoản/hồ sơ, bộ/thẻ, thư viện, quyền, tệp, CSV; trình diễn vòng quản lý nội dung |
+| 12/10–25/10 — Đợt 1 | Tài khoản/hồ sơ, bộ/thẻ, thư viện, quyền, tệp, Excel; trình diễn vòng quản lý nội dung |
 | 26/10–08/11 — Đợt 2 | SRS, phiên học, bài cố định, lịch sử, sổ tay, thống kê nền và quản trị; trình diễn học đầu-cuối |
 | 09/11–29/11 — Đợt 3 | AI (ảnh AI đã bỏ 01/12/2026), phát âm, gợi ý, thưởng/nhắc, kiểm duyệt, xóa dữ liệu, vận hành gọn, gói dịch vụ và thanh toán VNPay; phạm vi đã cắt theo `docs/KE_HOACH_CAT_DOT3.md` |
 | 30/11–06/12 | Kiểm thử, lấy phản hồi, sửa lỗi, đo hiệu năng, kiểm tra sao lưu/triển khai |
@@ -1035,7 +1035,7 @@ P1 được triển khai sau nền P0 nhưng vẫn cần hoàn tất theo phạm
 | Vai trò công việc | Trách nhiệm chính |
 |---|---|
 | Nhóm trưởng | Chốt yêu cầu/API, kiến trúc, tài khoản/phân quyền, tích hợp và triển khai |
-| Thành viên 2 | Giao diện thư viện/bộ/thẻ, CSV, tệp và trải nghiệm responsive |
+| Thành viên 2 | Giao diện thư viện/bộ/thẻ, Excel, tệp và trải nghiệm responsive |
 | Thành viên 3 | SRS, phiên học, lịch sử, xử lý đồng thời và kiểm thử công thức |
 | Thành viên 4 | Bài luyện, sổ tay, thống kê, gợi ý và điểm thưởng |
 | Thành viên 5 | Tích hợp AI/phát âm, tác vụ, hạn mức, nhắc học và kiểm thử lỗi dịch vụ |
@@ -1049,7 +1049,7 @@ Phân công theo trách nhiệm, không khẳng định đây là phân công đ
 | TC-01 | Xác thực/đặt lại mật khẩu với token cũ, sai, dùng hai lần | Từ chối đúng; không lộ thông tin nhạy cảm |
 | TC-02 | User A gọi API xem/sửa bộ riêng của B | Không truy cập được, kể cả đổi ID tài nguyên con |
 | TC-03 | Sao chép bộ công khai | Nội dung/nguồn được sao chép; tiến độ và lịch sử không được sao chép |
-| TC-04 | CSV sai cột, dòng thiếu nghĩa, trùng từ, dữ liệu nguy hiểm | Báo lỗi/xem trước; không nhập âm thầm; export an toàn |
+| TC-04 | Excel sai cột, dòng thiếu nghĩa, trùng từ, dữ liệu nguy hiểm | Báo lỗi/xem trước; không nhập âm thầm; export không sinh công thức |
 | TC-05 | Học một thẻ hai chiều | Hai tiến độ khác nhau; chỉ chiều đã trả lời thay đổi |
 | TC-06 | Nhớ ở chuỗi thẻ mới → 10 phút → 1 ngày → 6 ngày → 15 ngày | Công thức và lịch đúng theo quy tắc đã chốt |
 | TC-07 | Quên ở ON_TAP, Khó lặp trong HOC_LAI, tốt nghiệp học lại | Trạng thái/số lần quên/EF/khoảng ôn đúng; không cộng thưởng lặp |

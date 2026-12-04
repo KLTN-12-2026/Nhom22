@@ -136,13 +136,13 @@ function UsersContent() {
   }
 
   const columns = [
-    { key: 'user', header: 'Người dùng', sortValue: u => u.tenHienThi, csv: u => u.tenHienThi, render: u => <Who name={<>{u.tenHienThi}{u.id === me?.id && <span className="adm-muted"> (bạn)</span>}</>} sub={u.email} initials={(u.tenHienThi || u.email).trim().split(/\s+/).slice(-2).map(w => w[0]).join('').toUpperCase()} /> },
-    { key: 'email', header: 'Email', csv: u => u.email, render: null, hidden: true },
-    { key: 'role', header: 'Vai trò', sortValue: u => (isAdmin(u) ? 0 : 1), csv: u => (isAdmin(u) ? 'ADMIN' : 'USER'), render: u => (isAdmin(u) ? <Pill tone="acc">Quản trị</Pill> : <Pill>Người học</Pill>) },
-    { key: 'status', header: 'Trạng thái', sortValue: u => STATUS[u.trangThai]?.[0], csv: u => STATUS[u.trangThai]?.[0] || u.trangThai, render: u => { const [label, tone] = STATUS[u.trangThai] || [u.trangThai, 'mute']; return <Pill tone={tone}>{label}</Pill>; } },
-    { key: 'decks', header: 'Bộ thẻ', align: 'right', sortValue: u => u.soBoThe, csv: u => u.soBoThe, render: u => u.soBoThe.toLocaleString('vi-VN') },
-    { key: 'login', header: 'Đăng nhập cuối', nowrap: true, sortValue: u => (u.dangNhapCuoiAt ? Date.parse(u.dangNhapCuoiAt) : null), csv: u => fullTime(u.dangNhapCuoiAt), render: u => (u.dangNhapCuoiAt ? <span title={fullTime(u.dangNhapCuoiAt)}>{relativeTime(u.dangNhapCuoiAt)}</span> : <span className="adm-muted">Chưa đăng nhập</span>) },
-    { key: 'created', header: 'Tạo lúc', nowrap: true, sortValue: u => Date.parse(u.createdAt), csv: u => fullTime(u.createdAt), render: u => <span title={fullTime(u.createdAt)}>{new Date(u.createdAt).toLocaleDateString('vi-VN')}</span> },
+    { key: 'user', header: 'Người dùng', sortValue: u => u.tenHienThi, excel: u => u.tenHienThi, render: u => <Who name={<>{u.tenHienThi}{u.id === me?.id && <span className="adm-muted"> (bạn)</span>}</>} sub={u.email} initials={(u.tenHienThi || u.email).trim().split(/\s+/).slice(-2).map(w => w[0]).join('').toUpperCase()} /> },
+    { key: 'email', header: 'Email', excel: u => u.email, render: null, hidden: true },
+    { key: 'role', header: 'Vai trò', sortValue: u => (isAdmin(u) ? 0 : 1), excel: u => (isAdmin(u) ? 'ADMIN' : 'USER'), render: u => (isAdmin(u) ? <Pill tone="acc">Quản trị</Pill> : <Pill>Người học</Pill>) },
+    { key: 'status', header: 'Trạng thái', sortValue: u => STATUS[u.trangThai]?.[0], excel: u => STATUS[u.trangThai]?.[0] || u.trangThai, render: u => { const [label, tone] = STATUS[u.trangThai] || [u.trangThai, 'mute']; return <Pill tone={tone}>{label}</Pill>; } },
+    { key: 'decks', header: 'Bộ thẻ', align: 'right', sortValue: u => u.soBoThe, excel: u => u.soBoThe, render: u => u.soBoThe.toLocaleString('vi-VN') },
+    { key: 'login', header: 'Đăng nhập cuối', nowrap: true, sortValue: u => (u.dangNhapCuoiAt ? Date.parse(u.dangNhapCuoiAt) : null), excel: u => fullTime(u.dangNhapCuoiAt), render: u => (u.dangNhapCuoiAt ? <span title={fullTime(u.dangNhapCuoiAt)}>{relativeTime(u.dangNhapCuoiAt)}</span> : <span className="adm-muted">Chưa đăng nhập</span>) },
+    { key: 'created', header: 'Tạo lúc', nowrap: true, sortValue: u => Date.parse(u.createdAt), excel: u => fullTime(u.createdAt), render: u => <span title={fullTime(u.createdAt)}>{new Date(u.createdAt).toLocaleDateString('vi-VN')}</span> },
     { key: 'actions', header: 'Thao tác', srHeader: true, render: u => (
       <div className="adm-row-actions">
         {u.trangThai === 'HOAT_DONG' && u.id !== me?.id && <button type="button" className="adm-btn adm-btn-sm" disabled={busy} onClick={() => act('lock', u)}><Icon name="lock" />Khóa</button>}
@@ -208,8 +208,8 @@ function UsersContent() {
           emptyTitle="Không tìm thấy tài khoản"
           emptyText="Thử bỏ bớt bộ lọc hoặc tìm bằng một phần email."
           pagination={data ? { page, size: PAGE_SIZE, totalElements: data.totalElements, totalPages: data.totalPages, onPageChange: value => go({ page: value || null }) } : null}
-          exportCsv={{
-            filename: 'tai-khoan.csv',
+          exportExcel={{
+            filename: 'tai-khoan.xlsx',
             columns,
             fetchAll: () => fetchAllPages((p, size) => apiFetch(usersUrl({ q, trangThai, vaiTro, page: p, size }))),
           }}

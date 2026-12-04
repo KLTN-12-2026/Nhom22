@@ -8,7 +8,7 @@ const TOC = [
   ['hoc-them', 'Hết bài hôm nay? Học thêm'],
   ['hai-chieu', 'Hai chiều học'],
   ['nghi-hoc', 'Khi nghỉ học vài ngày'],
-  ['csv', 'Nhập từ tệp CSV'],
+  ['excel', 'Nhập từ tệp Excel'],
   ['phim-tat', 'Phím tắt'],
   ['hoi-dap', 'Câu hỏi thường gặp']
 ];
@@ -27,7 +27,7 @@ export default function Page() {
         <ol>
           <li><Link href="/dang-ky">Tạo tài khoản</Link> và bấm liên kết trong thư xác thực.</li>
           <li>Chọn mục tiêu (Giao tiếp hoặc TOEIC), trình độ tự đánh giá và số phút mỗi ngày.</li>
-          <li>Sao chép một bộ trong <Link href="/thu-vien">thư viện</Link>, tự tạo bộ, hoặc nhập từ tệp CSV.</li>
+          <li>Sao chép một bộ trong <Link href="/thu-vien">thư viện</Link>, tự tạo bộ, hoặc nhập từ tệp Excel.</li>
         </ol>
 
         <h2 id="moi-ngay">Một ngày học</h2>
@@ -77,8 +77,8 @@ export default function Page() {
         <h2 id="nghi-hoc">Khi nghỉ học vài ngày</h2>
         <p>Thẻ đến hạn không mất đi. Khi quay lại với nhiều thẻ tồn, trang Hôm nay chia thành nhiều ngày theo số phút bạn có, tạm dừng từ mới và ưu tiên thẻ quá hạn lâu, hay quên.</p>
 
-        <h2 id="csv">Nhập từ tệp CSV</h2>
-        <p>Dòng đầu là tên cột. Hai cột bắt buộc là <code>word</code> và <code>meaning_vi</code>; các cột <code>pos</code>, <code>ipa</code>, <code>example_en</code>, <code>example_vi</code> không bắt buộc. Tệp tối đa 1 MB, 1000 dòng, mã hóa UTF-8. Bạn xem trước từng dòng; dòng lỗi không được ghi, dòng trùng được đánh dấu để bạn quyết định.</p>
+        <h2 id="excel">Nhập từ tệp Excel</h2>
+        <p>Dòng đầu là tên cột. Hai cột bắt buộc là <code>tu</code> và <code>nghiaVi</code>; các cột <code>tuLoai</code>, <code>phienAm</code>, <code>viDuEn</code>, <code>dichVi</code> không bắt buộc. Tệp tối đa 1 MB, 1000 dòng, định dạng .xlsx, chỉ đọc trang tính đầu tiên. Bạn xem trước từng dòng; dòng lỗi không được ghi, dòng trùng được đánh dấu để bạn quyết định.</p>
 
         <h2 id="phim-tat">Phím tắt khi ôn</h2>
         <table>

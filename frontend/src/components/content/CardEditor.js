@@ -118,8 +118,8 @@ export function CardEditor({ deckId, initial, onSaved, onCancel, modal = false, 
           </Link>
         )}
         {!initial && deckId && (
-          <Link className="btn btn-secondary" href={`/bo-the/${deckId}/nhap-csv`}>
-            <Icon name="upload" />Nhập từ CSV
+          <Link className="btn btn-secondary" href={`/bo-the/${deckId}/nhap-excel`}>
+            <Icon name="upload" />Nhập từ Excel
           </Link>
         )}
         {!initial && (

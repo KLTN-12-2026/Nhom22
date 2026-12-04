@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { revenueRows, revenueCsv, revenuePlans, revenueUrl, yearRangeError, vietnamDate } from '../src/lib/revenue.mjs';
+import { revenueRows, revenueSheet, revenuePlans, revenueUrl, yearRangeError, vietnamDate } from '../src/lib/revenue.mjs';
 
 const data = {
   ky: 'THANG', nam: 2026, tongDoanhThu: 1500000, soGiaoDich: 3, soVoiKyTruocPhanTram: -25,
@@ -37,14 +37,10 @@ test('requests the right API parameters and rejects reversed or overlong annual 
   assert.ok(yearRangeError({ ...filters, period: 'NAM', fromYear: 2027 }));
 });
 
-test('CSV exports server totals, negative numeric growth, future notes and safe text', () => {
-  const modified = structuredClone(data);
-  modified.cacKy[0].nhan = '=SUM(1,2)';
-  const csv = revenueCsv(modified, revenueRows(modified, '2026-11-17'));
-  assert.ok(csv.startsWith('\uFEFF'));
-  assert.ok(csv.includes('"\'=SUM(1,2)/2026"'));
-  assert.ok(csv.includes('"-50"'));
-  assert.ok(csv.includes('"Chưa đến kỳ"'));
-  assert.ok(csv.includes('"Tổng cộng","","","600000","900000","1500000","3","-25"'));
-  assert.equal(csv.split('\r\n').length, 5);
+test('Excel export keeps server totals, numeric growth and future notes', () => {
+  const sheet = revenueSheet(data, revenueRows(data, '2026-11-17'));
+  assert.equal(sheet.length, 5);
+  assert.ok(sheet.some(row => row.includes(-50)));
+  assert.ok(sheet.some(row => row.includes('Chưa đến kỳ')));
+  assert.deepEqual(sheet.at(-1).slice(0, 8), ['Tổng cộng', '', '', 600000, 900000, 1500000, 3, -25]);
 });
