@@ -23,7 +23,7 @@ import styles from './page.module.css';
 import { useDeck } from '@/hooks/useDeck';
 import { useTopics } from '@/hooks/useTopics';
 import { apiFetch } from '@/lib/api-client';
-import { fetchAllPages } from '@/lib/fetch-all-pages';
+import { useTags } from '@/hooks/useTags';
 import { cardListParams } from '@/lib/card-list.mjs';
 import { CardSearchBar } from '@/components/content/CardSearchBar';
 import { saveDownload } from '@/lib/xlsx.mjs';
@@ -40,7 +40,7 @@ export default function DeckDetailPage() {
   const { data: me } = useMe();
   const { data: topics = [] } = useTopics();
   const [page, setPage] = useState(0);
-  const [list, setList] = useState({ search: '', sort: 'MOI_NHAT' });
+  const [list, setList] = useState({ search: '', sort: 'MOI_NHAT', tag: '' });
   const [focusId, setFocusId] = useState(() => /^[1-9][0-9]{0,18}$/.test(params.get('the') || '') ? params.get('the') : null);
   const [editing, setEditing] = useState(null);
   const [adding, setAdding] = useState(false);
@@ -48,14 +48,14 @@ export default function DeckDetailPage() {
   const [snapping, setSnapping] = useState(null);
   const [confirmation, setConfirmation] = useState(null);
   const download = useMutation({ mutationFn: () => apiFetch(`/api/v1/decks/${id}/export`, { responseType: 'blob' }), onSuccess: blob => saveDownload(blob, `deck-${id}.xlsx`) });
-  const tags = useQuery({ queryKey: ['public-tags'], queryFn: () => fetchAllPages('/api/v1/public/tags') });
+  const tags = useTags();
   const [locating, setLocating] = useState(Boolean(focusId));
   const cards = useQuery({
     enabled: !leaving,
-    queryKey: ['deck-cards', id, locating ? `the-${focusId}` : page, list.search, list.sort],
+    queryKey: ['deck-cards', id, locating ? `the-${focusId}` : page, list.search, list.sort, list.tag],
     placeholderData: previous => previous,
     queryFn: async () => {
-      const result = await apiFetch(`/api/v1/decks/${id}/cards?${cardListParams({ page, search: list.search, sort: list.sort, focusId: locating ? focusId : null })}`);
+      const result = await apiFetch(`/api/v1/decks/${id}/cards?${cardListParams({ page, search: list.search, sort: list.sort, tag: list.tag, focusId: locating ? focusId : null })}`);
       if (locating) { setPage(result.page); setLocating(false); }
       return result;
     },
@@ -128,11 +128,12 @@ export default function DeckDetailPage() {
       {params.get('imported') && <p className="notice notice-success" role="status">Đã nhập {params.get('imported')} thẻ từ Excel.</p>}
       {params.get('saved') && <p className="notice notice-success" role="status">Đã lưu thẻ{params.get('duplicate') ? '. Thẻ có thể trùng với thẻ đã có trong bộ.' : '.'}</p>}
       <div className={styles.listBar}><h2>Thẻ trong bộ <span className="muted num">{cards.data?.totalElements ?? ''}</span></h2><CardImagePreference checked={showImages} onChange={setShowImages} /></div>
-      <CardSearchBar search={list.search} sort={list.sort} onChange={next => { setList(next); setPage(0); setFocusId(null); setLocating(false); }} />
+      <CardSearchBar search={list.search} sort={list.sort} tag={list.tag} tags={tags.data || []} onChange={next => { setList(next); setPage(0); setFocusId(null); setLocating(false); }} />
       {cards.isLoading && <p role="status">Đang tải thẻ…</p>}
       {cards.error && <ErrorState description={cards.error.message} onRetry={cards.refetch} />}
       {deleteCard.error && <ErrorState description={deleteCard.error.message} onRetry={() => deleteCard.reset()} />}
-      {cards.data?.items.length === 0 && <div className="empty"><h2>Chưa có thẻ ở trang này</h2><p>Gõ một từ tiếng Anh hoặc tiếng Việt, từ điển sẽ điền sẵn nghĩa và ví dụ.</p><button type="button" className="btn btn-primary" onClick={() => setAdding(true)}><Icon name="plus" />Thêm thẻ đầu tiên</button></div>}
+      {cards.data?.items.length === 0 && (list.search || list.tag) && <div className="empty"><h2>Không tìm thấy thẻ nào</h2><p>Thử từ khóa hoặc nhãn khác.</p><button type="button" className="btn btn-secondary" onClick={() => { setList({ search: '', sort: list.sort, tag: '' }); setPage(0); }}>Xóa bộ lọc</button></div>}
+      {cards.data?.items.length === 0 && !list.search && !list.tag && <div className="empty"><h2>Chưa có thẻ ở trang này</h2><p>Gõ một từ tiếng Anh hoặc tiếng Việt, từ điển sẽ điền sẵn nghĩa và ví dụ.</p><button type="button" className="btn btn-primary" onClick={() => setAdding(true)}><Icon name="plus" />Thêm thẻ đầu tiên</button></div>}
       <ol className="answer-list">{cards.data?.items.map((card, index) => <CardEntry
         key={card.id}
         card={card}

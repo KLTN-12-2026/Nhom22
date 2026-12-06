@@ -16,9 +16,6 @@ public interface TienDoThuThachRepository extends JpaRepository<TienDoThuThach, 
 
     boolean existsByThuThachId(Long thuThachId);
 
-    Optional<TienDoThuThach> findByNguoiDungIdAndThuThachIdAndTuanBatDau(
-            Long nguoiDungId, Long thuThachId, LocalDate tuanBatDau);
-
     List<TienDoThuThach> findByNguoiDungIdAndTuanBatDau(Long nguoiDungId, LocalDate tuanBatDau);
 
     @Modifying

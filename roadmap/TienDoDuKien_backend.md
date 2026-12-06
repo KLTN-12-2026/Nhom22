@@ -244,7 +244,7 @@ ENTRYPOINT ["java", "-jar", "/app/app.jar"]
 - Bảng `tep_tin`. API: `POST /files/upload-requests` (trả URL ký + fileId), `POST /files/{id}/complete` (kiểm tra kích thước, MIME thực, checksum), `DELETE /files/{id}`.
 - Giới hạn ảnh ≤ 2 MB (jpg/png/webp), âm thanh ≤ 5 MB. Không cho client chỉ định đường dẫn/URL tùy ý.
 - Đã hoàn tất 02/10/2026: MIME thực, SHA-256, kiểm tra ảnh/âm thanh, ảnh đại diện, xóa và retry/dọn tệp nền, CORS bucket cho browser. 22 test FR-03 + 13 test hồi quy pass. Luồng/API: `docs/luong-backend/B1.6-tep-tin-anh-dai-dien.md`.
-- **Sửa lỗi RS-052 (03/11/2026):** `TepTin.objectKey` bị thêm `updatable = false` ở commit `ca5f78d` (20/10), nên `complete` không lưu key `files/…`. Đã bỏ ràng buộc này và thêm 2 test vào `FR03FilesTest`. Trên entity cũ có 3 test fail; sau khi sửa `FR03FilesTest` 15/15 pass. Chạy `FR03*,FR04*,FR05*,FR07*`: 175 test, 1 fail đã biết (`FR05CsvTest.tc04_…`, RS-004). Không đổi API, không migration. Chi tiết: [rà soát](../docs/ra-soat/RA_SOAT_2026-10-31.md).
+- **Sửa lỗi RS-052 (03/11/2026):** `TepTin.objectKey` bị thêm `updatable = false` ở commit `ca5f78d` (20/10), nên `complete` không lưu key `files/…`. Đã bỏ ràng buộc này và thêm 2 test vào `FR03FilesTest`. Trên entity cũ có 3 test fail; sau khi sửa `FR03FilesTest` 15/15 pass. Chạy `FR03*,FR04*,FR05*,FR07*`: 175 test, 1 fail đã biết (`FR05CsvTest.tc04_…`, RS-004). Không đổi API, không migration.
 
 ### [x] B1.7 Chủ đề, nhãn, trình độ — FR-03, FR-13
 - `V4__content.sql`: `chu_de`, `chu_de_yeu_thich`, `nhan`, `bo_the`, `the_tu_vung`, `the_nhan`, `the_tep`, `bo_yeu_thich` (8 bảng). V2/V3 đã dùng cho tệp và cleanup.
@@ -772,6 +772,7 @@ ENTRYPOINT ["java", "-jar", "/app/app.jar"]
 ---
 
 ### [ ] B3.32 Cá nhân hóa theo trình độ và sửa điểm người học không ưng — FR-02, FR-06, FR-07, FR-04, TC-25 (yêu cầu 03/12/2026)
+- **Sửa 06/12/2026:** chủ bộ có quyền công khai ngay vẫn chọn được “Xin công khai”. `POST /decks/{id}/publish-requests` nhận `guiDuyet=true` để vào hàng chờ. `PATCH` công khai bộ đang chờ trả 409. Xem [luồng](../docs/luong-backend/B3.32-ca-nhan-hoa-trinh-do.md) và [bàn giao](../ban-giao-cho%20fe/SPRINT_3_BAO_CAO_BE_BAN_GIAO_CHO_FE.md#b332-cá-nhân-hóa-theo-trình-độ-03122026).
 - **Đã làm 03/12/2026:** chọn thẻ mới theo `doKho` và trình độ (TK §7.3a), gợi ý đổi trình độ, kiểm tra nhanh 10 từ, "Tôi biết từ này rồi", sổ tay đếm Quên ở từ mới, gợi ý `SAI_BAI_LUYEN`, câu bỏ trống không vào sổ tay, bộ tự tạo cần duyệt; `V66__ca_nhan_hoa_trinh_do.sql`; gán lại `doKho` bộ mẫu theo NGSL/TSL/NAWL.
 - **Đã làm thêm 03/12/2026:** nhãn "mô phỏng" theo nhà cung cấp lúc chạy (E33, `YeuCauAiTest`); quét giao diện 78 route ([bảng điểm](../docs/kiem-thu/CHAM_DIEM_GIAO_DIEN.md)); kiểm 9 vai trên localhost ([báo cáo](TRAI_NGHIEM_VA_PHAN_BIEN.md) mục 6); gỡ `react-hook-form`, `@hookform/resolvers`; `R__library_zz_do_kho.sql` đã chạy trên DB dev; thêm 5 request Postman. BE `./mvnw -B test` 708/708.
 - **Còn:** thanh toán qua giao diện bằng cổng giả (backend dev đang cấu hình VNPay sandbox); chạy thử request Postman mới.
@@ -834,6 +835,7 @@ Còn lại: chưa gọi DeepSeek thật với `story-v1`, `conversation-v2`, `re
 - **Đã làm 04/12/2026:** `./mvnw test` 723/723; `npm test` 204/204, lint các tệp sửa, `next build` đạt. Bấm trên DB tạm với bản giả: 16/16 bộ mẫu có chủ đề; gõ sai thì ẩn nút; chấm Quên rồi đánh dấu → 422; sửa sau duyệt hiện 1 thẻ mới, 1 thẻ sửa; nút quản trị không bị khuất ở 1366 px.
 - Truyện hôm nay (prompt `story-v2`): câu hỏi và lựa chọn bằng tiếng Anh, mỗi câu có thêm `dichVi`; FE bấm vào câu hỏi để hiện bản dịch tiếng Việt. Truyện cũ (`story-v1`) không có `dichVi` nên hiện như trước.
 - **Đã làm 04/12/2026 (đợt 2):** `./mvnw test` 723/723 (FR09 kiểm câu hỏi tiếng Anh và `dichVi`); bấm câu hỏi trên `/truyen-hom-nay` hiện bản dịch, `aria-expanded=true`. DB dev được dọn: đã sao lưu vào `backend/k28/backups/dev_before_cleanup_20261204.sql`; xóa 132 tài khoản và 127 bộ thử nghiệm; 50 tài khoản tải `load01..50` được đổi thành người học có tên thật (Gen Y, Gen Z, nước ngoài).
+- **Đã làm 07/12/2026:** seed `R__library_chu_de.sql` (30 bộ chủ đề từ `data/xlsx`, sinh bằng `data/build_topic_seed.py`) và `R__library_zzz_nhan.sql` (nhãn chủ đề, mục tiêu, tần suất theo `do_kho`, dạng cụm từ cho mọi thẻ bộ mẫu); lọc theo nhãn `nhanId` ở `GET /decks/{id}/cards`, `GET /library/decks`, `GET /library/decks/{id}` (entity chỉ đọc `TheNhan`); FE thêm ô Nhãn ở trang bộ thẻ, chi tiết thư viện và bộ lọc thư viện. Test: `FR04LibraryTagSeedTest`, `FR03CardTagFilterTest`, `card-list.test.mjs`.
 - Nhật ký quản trị: `GET /admin/audit-logs?q=` tìm thêm theo email người thực hiện và email tài khoản bị tác động (lỗi do E2E F4.1 phát hiện: link "Nhật ký của …" ở trang tài khoản lọc theo email nên luôn rỗng). Nhật ký vẫn không lưu email. FR13 27/27.
 - **Còn:** chưa đồng bộ Postman; chưa chạy `graphify update`; DB dev sẽ chạy V72 và seed `R__library_starter` khi khởi động lại backend.
 

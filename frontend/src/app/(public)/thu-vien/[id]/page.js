@@ -5,7 +5,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
 import { libraryPage } from '@/lib/library-query.mjs';
-import { cardListParams, parseCardSort } from '@/lib/card-list.mjs';
+import { cardListParams, parseCardSort, parseTagId } from '@/lib/card-list.mjs';
+import { tagNamesOf, useTags } from '@/hooks/useTags';
 import { CardSearchBar } from '@/components/content/CardSearchBar';
 import { clearDeckCopyKey, copyDeck, deckCopyKey } from '@/lib/deck-copy.mjs';
 import { useMe } from '@/hooks/useMe';
@@ -47,6 +48,8 @@ function LibraryDetail({ id }) {
   const requestedPage = libraryPage(search.get('page'));
   const searchText = (search.get('q') || '').slice(0, 100);
   const sortCards = parseCardSort(search.get('sapXep'));
+  const tagFilter = parseTagId(search.get('nhanId'));
+  const tags = useTags();
   const focusId = /^[1-9][0-9]{0,18}$/.test(search.get('the') || '') ? search.get('the') : null;
   const [sharing, setSharing] = useState(null);
   const [reporting, setReporting] = useState(null);
@@ -55,9 +58,9 @@ function LibraryDetail({ id }) {
   const busy = useRef(false);
   const { data: me, isLoading: loadingUser, error: userError } = useMe();
   const { data, isLoading, error, refetch } = useQuery({
-    queryKey: ['library-deck', id, requestedPage, focusId, searchText, sortCards],
+    queryKey: ['library-deck', id, requestedPage, focusId, searchText, sortCards, tagFilter],
     placeholderData: previous => previous,
-    queryFn: () => apiFetch(`/api/v1/library/decks/${encodeURIComponent(id)}?${cardListParams({ page: requestedPage, search: searchText, sort: sortCards, focusId })}`),
+    queryFn: () => apiFetch(`/api/v1/library/decks/${encodeURIComponent(id)}?${cardListParams({ page: requestedPage, search: searchText, sort: sortCards, tag: tagFilter, focusId })}`),
   });
   const usage = useCardUsage(!!me).data;
   const deckName = data?.boThe?.ten;
@@ -131,16 +134,18 @@ function LibraryDetail({ id }) {
   const existingCopyId = copy.error?.status === 409 ? copy.error.data?.details?.boTheId : null;
   const ownDeck = !!me && boThe.chuSoHuuId === me.id;
   const overLimit = !!me && !ownDeck && !boThe.banSao && usage?.gioiHanThe != null && usage.soThe + boThe.soThe > usage.gioiHanThe;
-  const changeList = ({ search: nextSearch, sort }) => {
+  const changeList = ({ search: nextSearch, sort, tag }) => {
     const next = new URLSearchParams();
     if (nextSearch) next.set('q', nextSearch);
     if (sort !== 'MOI_NHAT') next.set('sapXep', sort);
+    if (parseTagId(tag)) next.set('nhanId', tag);
     router.replace(`/thu-vien/${encodeURIComponent(id)}${next.size ? `?${next}` : ''}`, { scroll: false });
   };
   const pageUrl = value => {
     const next = new URLSearchParams({ page: String(value) });
     if (searchText) next.set('q', searchText);
     if (sortCards !== 'MOI_NHAT') next.set('sapXep', sortCards);
+    if (tagFilter) next.set('nhanId', tagFilter);
     return `/thu-vien/${encodeURIComponent(id)}?${next}`;
   };
   const shareDeck = () => setSharing(deckShare(window.location.origin, id, boThe));
@@ -174,8 +179,8 @@ function LibraryDetail({ id }) {
         {userError && userError.status !== 401 && <ErrorState title="Không kiểm tra được đăng nhập" description={userError.message} onRetry={() => client.invalidateQueries({ queryKey: ['me'] })} />}
       </div>
       <div className={`library-card-toolbar ${styles.cardToolbar}`}><div className="library-card-summary"><h2 id="cards-title" className={styles.listTitle}>Thẻ mẫu</h2><p className="muted small" id="sample-note">{searchText ? `Tìm thấy ${the.totalElements}/${boThe.soThe} thẻ` : `Hiển thị ${the.items.length}/${boThe.soThe} thẻ`}</p></div><CardImagePreference checked={showImages} onChange={setShowImages} /></div>
-      <CardSearchBar search={searchText} sort={sortCards} onChange={changeList} />
-      {the.items.length === 0 ? <div className="empty"><h2>{searchText ? 'Không tìm thấy từ nào' : 'Bộ thẻ này chưa có thẻ ở trang này'}</h2><p>{searchText ? 'Thử từ khóa khác hoặc xóa ô tìm kiếm.' : 'Chọn trang trước hoặc quay lại thư viện.'}</p><button type="button" className="btn btn-secondary" onClick={() => router.replace(`/thu-vien/${encodeURIComponent(id)}`, { scroll: false })}>{searchText ? 'Xóa tìm kiếm' : 'Về trang đầu'}</button></div> : <ol className="answer-list" id="cards" role="list" aria-labelledby="cards-title" aria-describedby="sample-note">
+      <CardSearchBar search={searchText} sort={sortCards} tag={tagFilter} tags={tags.data || []} onChange={changeList} />
+      {the.items.length === 0 ? <div className="empty"><h2>{searchText || tagFilter ? 'Không tìm thấy từ nào' : 'Bộ thẻ này chưa có thẻ ở trang này'}</h2><p>{searchText || tagFilter ? 'Thử từ khóa hoặc nhãn khác.' : 'Chọn trang trước hoặc quay lại thư viện.'}</p><button type="button" className="btn btn-secondary" onClick={() => router.replace(`/thu-vien/${encodeURIComponent(id)}`, { scroll: false })}>{searchText || tagFilter ? 'Xóa bộ lọc' : 'Về trang đầu'}</button></div> : <ol className="answer-list" id="cards" role="list" aria-labelledby="cards-title" aria-describedby="sample-note">
         {the.items.map((card, index) => <CardEntry
           key={card.id}
           card={card}
@@ -183,6 +188,7 @@ function LibraryDetail({ id }) {
           deckId={id}
           publicDeck
           showImages={showImages}
+          tagNames={tagNamesOf(card, tags.data)}
           focused={card.id === focusId}
           tools={<CardActions word={card.tu} items={[
             { key: 'snap', icon: 'camera', label: 'Chụp thẻ', onClick: () => setSnapping({ card, number: page * 20 + index + 1 }) },

@@ -142,7 +142,7 @@ public class LibrarySearchService {
 
     private PageResponse<LibraryDeckResponse> publicDecks(String q, int limit) {
         Specification<BoThe> specification = LibraryDeckSpecifications.matching(
-                q, null, null, null, null, null
+                q, null, null, null, null, null, null
         );
         return library.summaries(decks.findAll(
                 specification,

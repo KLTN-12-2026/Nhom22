@@ -38,6 +38,16 @@ public record LibraryDeckQuery(
         String chuSoHuuId,
 
         @Pattern(
+                regexp = "[1-9][0-9]{0,18}",
+                message = "ID nhãn không hợp lệ"
+        )
+        @DecimalMax(
+                value = "9223372036854775807",
+                message = "ID nhãn không hợp lệ"
+        )
+        String nhanId,
+
+        @Pattern(
                 regexp = "updated|name|size|trending|favorites|newest",
                 message = "Sắp xếp phải là updated, name, size, trending, favorites hoặc newest"
         )
@@ -54,6 +64,7 @@ public record LibraryDeckQuery(
                 q = nullableText(q);
                 chuDeId = nullableText(chuDeId);
                 chuSoHuuId = nullableText(chuSoHuuId);
+                nhanId = nullableText(nhanId);
                 sort = nullableText(sort);
                 sort = sort == null ? "updated" : sort;
                 page = page == null ? 0 : page;
@@ -66,6 +77,10 @@ public record LibraryDeckQuery(
 
         public Long ownerId() {
                 return chuSoHuuId == null ? null : Long.valueOf(chuSoHuuId);
+        }
+
+        public Long tagId() {
+                return nhanId == null ? null : Long.valueOf(nhanId);
         }
 
         @AssertTrue(message = "Vị trí phân trang vượt giới hạn hỗ trợ")

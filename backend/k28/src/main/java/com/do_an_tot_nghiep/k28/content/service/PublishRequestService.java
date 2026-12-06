@@ -68,7 +68,7 @@ public class PublishRequestService {
     private final RealtimeService realtime;
     private final CopyDiffService diffs;
 
-    public DeckPublishStatusResponse submit(Long userId, Long deckId, String loiNhan) {
+    public DeckPublishStatusResponse submit(Long userId, Long deckId, String loiNhan, boolean guiDuyet) {
         Instant now = clock.instant();
         BoThe copy = decks.findOwnedForUpdate(deckId, userId).orElseThrow(this::deckNotFound);
         boolean tuTao = copy.getBoNguonId() == null;
@@ -102,9 +102,9 @@ public class PublishRequestService {
 
         NguoiDuyetCongKhai approver = tuTao ? NguoiDuyetCongKhai.ADMIN : approver(source);
         YeuCauCongKhai request = YeuCauCongKhai.create(copy, userId, approver, loiNhan, now.plus(PENDING_TTL));
-        boolean selfApproved = tuTao
+        boolean selfApproved = !guiDuyet && (tuTao
                 ? accounts.adminIds(List.of(userId)).contains(userId)
-                : copyInfo.selfPublishable(copy, source);
+                : copyInfo.selfPublishable(copy, source));
         if (selfApproved) {
             request.resolve(TrangThaiYeuCauCongKhai.DA_DUYET, userId, null, now);
             request.keepSnapshot(diffs.snapshotJson(copy));
@@ -113,7 +113,7 @@ public class PublishRequestService {
         try {
             request = requests.saveAndFlush(request);
         } catch (DataIntegrityViolationException e) {
-            throw new ApiException(ErrorCode.CONFLICT, "Bản sao đang có yêu cầu chờ duyệt");
+            throw new ApiException(ErrorCode.CONFLICT, "Bộ này đang có yêu cầu chờ duyệt");
         }
         if (!selfApproved && approver == NguoiDuyetCongKhai.TAC_GIA) {
             notifications.create(source.getChuSoHuuId(), LoaiThongBao.YEU_CAU_CONG_KHAI, null,

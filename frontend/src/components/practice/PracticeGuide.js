@@ -173,29 +173,3 @@ export function PracticeSample({ type, mini = false }) {
   }
   return <div className={`${styles.sample}${mini ? ` ${styles.mini}` : ''}`} aria-hidden={mini ? 'true' : undefined}>{mini && <small className="muted">Ví dụ minh họa</small>}{body}</div>;
 }
-
-export function PracticeHowTo({ type, name, skill }) {
-  const g = GUIDE[type];
-  if (!g) return null;
-  return (
-    <section className={styles.howto} aria-labelledby="howto-title" aria-live="polite">
-      <div className={styles.howHead}>
-        <h2 id="howto-title"><Icon name="info" />Hướng dẫn: {name}</h2>
-        <span className={styles.skill}>Kỹ năng: {skill}</span>
-      </div>
-      <div className={styles.howGrid}>
-        <div>
-          <p className={styles.label}>Đề mẫu</p>
-          <PracticeSample type={type} />
-        </div>
-        <div className={styles.howText}>
-          <p className={styles.label}>Cách làm</p>
-          <ol className={styles.steps}>{g.steps.map(s => <li key={s}>{s}</li>)}</ol>
-          <p className={styles.label}>Chấm điểm</p>
-          <p className={styles.small}>{g.scoring}</p>
-          <p className={styles.tip}><Icon name="sparkles" />{g.tip}</p>
-        </div>
-      </div>
-    </section>
-  );
-}

@@ -30,4 +30,8 @@ public enum CardSort {
     public static boolean filtered(String q, CardSort sort) {
         return (q != null && !q.isBlank()) || orDefault(sort) != MOI_NHAT;
     }
+
+    public static boolean filtered(String q, CardSort sort, Long tagId) {
+        return tagId != null || filtered(q, sort);
+    }
 }

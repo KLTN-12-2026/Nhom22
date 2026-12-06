@@ -38,5 +38,3 @@ Thiết lập học có chọn vùng giọng Anh-Mỹ/Anh-Anh/Anh-Úc/Anh-Canada
 | GT10 | Khóa nút đang gửi và chỉ cập nhật tiến độ khi máy chủ xác nhận. |
 | GT11 | Bỏ hiệu ứng lật và trượt khi người dùng chọn giảm chuyển động. |
 | GT12 | Có trạng thái đang tải, rỗng, lỗi kèm mã hỗ trợ khi có, và thành công. |
-
-Tài liệu kiểm thử vòng 2 nằm ở gốc repo trong BAO_CAO_TEST_VONG_2.md và PROMPT_TEST_VONG_2.md. Chưa xác định được nơi lưu bản gốc BAO_CAO_TEST_TOAN_DIEN.md và các prompt CODEX vòng 1–7.

@@ -38,10 +38,10 @@ export function canResubmit(status, now = Date.now()) {
   return !status.guiLaiSauAt || Date.parse(status.guiLaiSauAt) <= now;
 }
 
-export function submitPublishRequest(apiFetch, deckId, loiNhan) {
+export function submitPublishRequest(apiFetch, deckId, loiNhan, guiDuyet = false) {
   return apiFetch(`/api/v1/decks/${encodeURIComponent(deckId)}/publish-requests`, {
     method: 'POST',
-    body: JSON.stringify({ loiNhan: loiNhan?.trim() || null }),
+    body: JSON.stringify({ loiNhan: loiNhan?.trim() || null, guiDuyet }),
   });
 }
 

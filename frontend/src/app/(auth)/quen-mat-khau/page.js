@@ -9,13 +9,11 @@ import { apiFetch } from '@/lib/api-client';
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
-  const [demoToken, setDemoToken] = useState(null);
 
   const forgotMutation = useMutation({
     mutationFn: (e) => apiFetch('/api/v1/auth/forgot-password', { method: 'POST', body: JSON.stringify({ email: e }) }),
-    onSuccess: (data) => {
+    onSuccess: () => {
       setSent(true);
-      if (data?.demoToken) setDemoToken(data.demoToken);
     },
     onError: () => {}
   });
@@ -68,18 +66,6 @@ export default function ForgotPasswordPage() {
             <h1 tabIndex="-1">Kiểm tra hộp thư</h1>
             <p>Nếu <strong id="sent-email">{email}</strong> đã đăng ký, thư đặt lại mật khẩu sẽ tới trong vài phút. Để bảo mật, chúng tôi không cho biết email có tồn tại hay không.</p>
           </div>
-
-          {process.env.NEXT_PUBLIC_API_MOCKING === 'enabled' && demoToken && (
-            <div className="notice" id="demo-link">
-              <Icon name="mail" />
-              <div className="stack-sm">
-                <p><strong>Bản mockup:</strong> thư được mô phỏng như trong Mailpit.</p>
-                <Link className="btn btn-secondary" id="open-mail" href={`/dat-lai-mat-khau?token=${demoToken}`}>
-                  Mở thư đặt lại mật khẩu
-                </Link>
-              </div>
-            </div>
-          )}
 
           <button type="button" className="btn btn-quiet" id="again" style={{ justifySelf: 'start' }} onClick={() => setSent(false)}>
             Gửi tới email khác

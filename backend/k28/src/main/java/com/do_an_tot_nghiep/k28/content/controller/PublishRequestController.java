@@ -32,7 +32,7 @@ public class PublishRequestController {
             @Valid @RequestBody(required = false) PublishRequestCreateRequest request
     ) {
         DeckPublishStatusResponse response = service.submit(currentUser.id(), checkedId(id),
-                request == null ? null : request.loiNhan());
+                request == null ? null : request.loiNhan(), request != null && request.guiDuyet());
         return ResponseEntity.created(URI.create("/api/v1/publish-requests/" + response.id())).body(response);
     }
 

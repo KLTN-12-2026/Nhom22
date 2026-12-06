@@ -58,8 +58,11 @@ public interface TheTuVungRepository
               and (c.tu like :pattern escape '\\'
                    or c.nghiaVi like :pattern escape '\\'
                    or c.phienAm like :pattern escape '\\')
+              and (:tagId is null or exists (
+                   select 1 from TheNhan l where l.theId = c.id and l.nhanId = :tagId))
             """)
-    Page<TheTuVung> searchOwned(@Param("deckId") Long deckId, @Param("pattern") String pattern, Pageable pageable);
+    Page<TheTuVung> searchOwned(@Param("deckId") Long deckId, @Param("pattern") String pattern,
+                                @Param("tagId") Long tagId, Pageable pageable);
 
     @Query("""
             select c from TheTuVung c
@@ -69,8 +72,11 @@ public interface TheTuVungRepository
               and (c.tu like :pattern escape '\\'
                    or c.nghiaVi like :pattern escape '\\'
                    or c.phienAm like :pattern escape '\\')
+              and (:tagId is null or exists (
+                   select 1 from TheNhan l where l.theId = c.id and l.nhanId = :tagId))
             """)
-    Page<TheTuVung> searchPublic(@Param("deckId") Long deckId, @Param("pattern") String pattern, Pageable pageable);
+    Page<TheTuVung> searchPublic(@Param("deckId") Long deckId, @Param("pattern") String pattern,
+                                 @Param("tagId") Long tagId, Pageable pageable);
 
     boolean existsByIdAndBoTheIdAndXoaAtIsNullAndAnKiemDuyetFalse(Long id, Long boTheId);
 
