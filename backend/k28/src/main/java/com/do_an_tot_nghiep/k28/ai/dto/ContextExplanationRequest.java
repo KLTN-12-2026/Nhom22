@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public record ContextExplanationRequest(
-        @NotBlank @Size(max = 100) String tu,
-        @Size(max = 1000) String nguCanh
+        @NotBlank(message = "Không được để trống") @Size(max = 100, message = "Độ dài hoặc số lượng không hợp lệ ({min}–{max})") String tu,
+        @Size(max = 1000, message = "Độ dài hoặc số lượng không hợp lệ ({min}–{max})") String nguCanh
 ) {
 }

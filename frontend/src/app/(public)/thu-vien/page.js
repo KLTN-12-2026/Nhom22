@@ -244,9 +244,9 @@ function LibraryContent() {
                   <div className="answer-main">
                     <div className="deck-name-line">
                     <DeckCover deck={deck} priority={i < 2} />
-                    <Link className="answer-title" data-tour="deck-title" href={`/thu-vien/${deck.id}`}>{deck.ten}</Link>
+                    <Link className="answer-title touch-link" data-tour="deck-title" href={`/thu-vien/${deck.id}`}>{deck.ten}</Link>
                     </div>
-                    {deck.moTa && <p className="muted clamp-2 small">{deck.moTa}</p>}
+                    {deck.moTa && <p className={`muted small ${styles.description}`}>{deck.moTa}</p>}
                     <div className="answer-meta">
                       <span className="deck-source" data-source={deck.nguon === 'MAU' ? 'mau' : 'chia-se'}>{deck.nguon === 'MAU' ? 'Bộ mẫu' : 'Người học chia sẻ'}</span>
                       {me && deck.chuSoHuuId === me.id && (

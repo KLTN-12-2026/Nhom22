@@ -110,7 +110,7 @@ export default function AdminAnnouncementsPage() {
   }
 
   const columns = [
-    { key: 'title', header: 'Tiêu đề', sortValue: a => a.tieuDe, render: a => <span style={{ display: 'block', maxWidth: 420 }}><b style={{ fontWeight: 500, overflowWrap: 'anywhere' }}>{a.tieuDe}</b><span className="adm-muted" style={{ display: '-webkit-box', WebkitLineClamp: 1, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{a.noiDung}</span></span> },
+    { key: 'title', header: 'Tiêu đề', sortValue: a => a.tieuDe, render: a => <span style={{ display: 'block', maxWidth: 420 }}><b style={{ fontWeight: 500, overflowWrap: 'anywhere' }}>{a.tieuDe}</b><span className="adm-muted adm-description">{a.noiDung}</span></span> },
     { key: 'level', header: 'Mức độ', sortValue: a => a.mucDo, render: a => { const [label, tone] = MUC_DO[a.mucDo] || [a.mucDo, 'mute']; return <Pill tone={tone}>{label}</Pill>; } },
     { key: 'range', header: 'Hiệu lực', nowrap: true, sortValue: a => Date.parse(a.batDauAt), render: a => <span className="adm-muted">{fmt(a.batDauAt)} → {a.ketThucAt ? fmt(a.ketThucAt) : 'không hạn'}</span> },
     { key: 'state', header: 'Trạng thái', sortValue: a => stateOf(a, now), render: a => { const [label, tone] = STATE[stateOf(a, now)]; return <Pill tone={tone}>{label}</Pill>; } },

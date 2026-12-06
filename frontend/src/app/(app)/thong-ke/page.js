@@ -1,4 +1,5 @@
 'use client';
+import { ScrollableTable } from '@/components/ui/ScrollableTable';
 import { useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
@@ -173,7 +174,7 @@ function CardsPanel({ deckId, basic, lockedTag }) {
       ) : data.tuHayQuen.length === 0 ? (
         <p className="small muted">Chưa có từ nào bị chấm Quên.</p>
       ) : (
-        <div className="table-wrap" role="region" aria-label="Bảng số liệu, cuộn ngang để xem đủ" tabIndex={0}>
+        <ScrollableTable className="table-wrap" label="Bảng số liệu học tập">
           <table className="data-table">
             <caption className="sr-only">Từ hay quên</caption>
             <thead>
@@ -195,7 +196,7 @@ function CardsPanel({ deckId, basic, lockedTag }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollableTable>
       )}
     </>
   );
@@ -339,7 +340,7 @@ function StatsContent() {
     if (!overview || !overview.theoNgay) return null;
     return (
       <div id="table-box">
-        <div className="table-wrap" role="region" aria-label="Bảng số liệu, cuộn ngang để xem đủ" tabIndex={0}>
+        <ScrollableTable className="table-wrap" label="Bảng số liệu học tập">
           <table className="data-table">
             <caption className="sr-only">Số liệu từng ngày</caption>
             <thead>
@@ -368,7 +369,7 @@ function StatsContent() {
               })}
             </tbody>
           </table>
-        </div>
+        </ScrollableTable>
       </div>
     );
   };
@@ -488,7 +489,7 @@ function StatsContent() {
             <div className="skeleton"><div className="sk sk-row"></div><div className="sk sk-row"></div></div>
           </div>
           <div data-when="ready">
-            <div className="table-wrap" role="region" aria-label="Bảng số liệu, cuộn ngang để xem đủ" tabIndex={0}>
+            <ScrollableTable className="table-wrap" label="Bảng số liệu học tập">
               <table className="data-table">
                 <caption className="sr-only">Mức làm chủ theo kỹ năng</caption>
                 <thead>
@@ -524,7 +525,7 @@ function StatsContent() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </ScrollableTable>
             <p className="small muted" style={{ marginTop: 'var(--sp-2)' }}>Mức làm chủ tính trên tối đa 20 lượt gần nhất, lượt mới nặng hơn. Cần ít nhất 5 lượt mới có kết quả.</p>
           </div>
           <div data-when="empty">

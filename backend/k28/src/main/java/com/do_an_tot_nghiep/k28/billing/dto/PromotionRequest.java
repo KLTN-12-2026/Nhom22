@@ -30,7 +30,7 @@ public record PromotionRequest(
         @Max(value = 100000000, message = "Mức giảm tối đa 100.000.000 ₫")
         Long giaTri,
 
-        @Size(max = 20)
+        @Size(max = 20, message = "Độ dài hoặc số lượng không hợp lệ ({min}–{max})")
         String goiMa,
 
         ChuKy chuKy,

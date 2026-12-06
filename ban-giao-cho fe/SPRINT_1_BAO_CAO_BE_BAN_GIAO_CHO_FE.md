@@ -1888,7 +1888,7 @@ FE xin URL khi bấm mở ảnh/nghe âm thanh, tải trực tiếp S3; lỗi th
 
 ### 5.43 `POST /api/v1/decks/{id}/copy` — B1.11
 
-SESSION + CSRF; Idempotency-Key bắt buộc ASCII1–128 `[A-Za-z0-9._:-]`; không có body. Nguồn CONG_KHAI/BINH_THUONG/chưa xóa;201 DeckResponse với ID string, boNguonId, RIENG_TU. Bộ/thẻ độc lập, giữ nhãn/media theo B1.11; không mang tiến độ/lịch sử/điểm. Cùng key/nguồn replay response gốc; khác nguồn409. Lỗi400/401/403/404/409/422 theo [luồng copy](../docs/luong-backend/B1.11-sao-chep-bo.md). FE F1.10/UI03; Postman cloud đã có happy/replay/key conflict/missing key; Newman thực chạy13/10.
+SESSION + CSRF; Idempotency-Key bắt buộc ASCII1–128 `[A-Za-z0-9._:-]`; body tùy chọn, nhận JSON `{}` hoặc không gửi nội dung. Nguồn CONG_KHAI/BINH_THUONG/chưa xóa;201 DeckResponse với ID string, boNguonId, RIENG_TU. Bộ/thẻ độc lập, giữ nhãn/media theo B1.11; không mang tiến độ/lịch sử/điểm. Cùng key/nguồn replay response gốc; khác nguồn409. Lỗi400/401/403/404/409/422 theo [luồng copy](../docs/luong-backend/B1.11-sao-chep-bo.md). FE F1.10/UI03; Postman cloud đã có happy/replay/key conflict/missing key; Newman thực chạy13/10.
 
 ### 5.44 CSV — B1.12 / FR-05 / TC-04 / F1.11 / UI17
 
@@ -2612,7 +2612,7 @@ Các phát hiện06/10 được giữ như lịch sử. Trong phạm vi B1.10 đ
 
 ### B1.11 — sao chép bộ, hoàn tất10/10/2026
 
-POST /api/v1/decks/{id}/copy không có body, Idempotency-Key bắt buộc `[A-Za-z0-9._:-]{1,128}`. Đăng nhập + CSRF; nguồn mới chỉ CONG_KHAI/BINH_THUONG/chưa xóa. Trả201 + Location và DeckResponse.id, không trả DTO demo deckId/cardCount. Bộ mới riêng tư, không mẫu, owner người gọi, nguồn trực tiếp; metadata/mục tiêu nullable giữ từ bộ nguồn. Thẻ/nhãn/link tệp mới, không mang tiến độ/lịch sử/điểm/yêu thích.
+POST /api/v1/decks/{id}/copy nhận JSON `{}` hoặc không có body, Idempotency-Key bắt buộc `[A-Za-z0-9._:-]{1,128}`. Đăng nhập + CSRF; nguồn mới chỉ CONG_KHAI/BINH_THUONG/chưa xóa. Trả201 + Location và DeckResponse.id, không trả DTO demo deckId/cardCount. Bộ mới riêng tư, không mẫu, owner người gọi, nguồn trực tiếp; metadata/mục tiêu nullable giữ từ bộ nguồn. Thẻ/nhãn/link tệp mới, không mang tiến độ/lịch sử/điểm/yêu thích.
 
 V6 lưu key theo người dùng trong bảng riêng và snapshot JSON. Cùng key/source trả kết quả cũ kể cả nguồn/bản sao sửa hoặc xóa; cùng key khác source409. Một transaction READ_COMMITTED ghi reservation/nội dung/response; tệp nguồn lỗi422 rollback toàn bộ. Từ 03/11/2026 (RS-059) mỗi tệp nguồn được sao chép thành tệp mới thuộc người sao chép, nên `anhId/amTuId/amCauId` của thẻ bản sao khác nguồn và tác giả xóa được tệp gốc mà bản sao vẫn còn media; bản sao tạo trước ngày này vẫn dùng chung tệp. GET /api/v1/decks/{id}/cards/{cardId}/files/{role} đọc theo owner bộ đích/link thẻ; files chung vẫn ownership. Sửa thẻ giữ link ngoại sở hữu cũ cùng vai trò; gắn mới hoặc sang thẻ khác vẫn cần tệp thuộc người gọi.
 
@@ -2675,3 +2675,7 @@ Dọn rác: xóa mềm10 bộ fixture đúng tên thuộc tài khoản CSV test.
 ## 11. Báo lỗi cho BE
 
 Gửi đường dẫn API + body + `requestId`; BE tra: `docker compose logs api | grep <requestId>`.
+
+### Cập nhật vòng 8
+
+Giữ mã 409 khi email đăng ký đã tồn tại theo quyết định B1.1. Thư viện gọi hồ sơ tác giả bằng allowMissing=true để nhận 204 khi chưa có hồ sơ công khai. API trả fieldErrors tiếng Việt cho dữ liệu không hợp lệ và ghi tên trường khi giá trị JSON không ánh xạ được.

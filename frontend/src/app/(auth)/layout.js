@@ -20,7 +20,7 @@ export default function AuthLayout({ children }) {
             {children}
           </div>
 
-          <p className="auth-foot"><Link href="/">Về trang chủ</Link></p>
+          <p className="auth-foot"><Link className="touch-link" href="/">Về trang chủ</Link></p>
         </main>
 
         <aside className="auth-aside">

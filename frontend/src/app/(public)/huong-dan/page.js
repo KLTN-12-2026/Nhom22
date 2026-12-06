@@ -25,9 +25,9 @@ export default function Page() {
 
         <h2 id="bat-dau">Bắt đầu trong 3 bước</h2>
         <ol>
-          <li><Link href="/dang-ky">Tạo tài khoản</Link> và bấm liên kết trong thư xác thực.</li>
+          <li><Link className="touch-link" href="/dang-ky">Tạo tài khoản</Link> và bấm liên kết trong thư xác thực.</li>
           <li>Chọn mục tiêu (Giao tiếp hoặc TOEIC), trình độ tự đánh giá và số phút mỗi ngày.</li>
-          <li>Sao chép một bộ trong <Link href="/thu-vien">thư viện</Link>, tự tạo bộ, hoặc nhập từ tệp Excel.</li>
+          <li>Sao chép một bộ trong <Link className="touch-link" href="/thu-vien">thư viện</Link>, tự tạo bộ, hoặc nhập từ tệp Excel.</li>
         </ol>
 
         <h2 id="moi-ngay">Một ngày học</h2>

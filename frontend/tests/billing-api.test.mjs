@@ -4,7 +4,8 @@ import { readFile } from 'node:fs/promises';
 const read = file => readFile(new URL(file, import.meta.url), 'utf8');
 const url = source => `data:text/javascript;base64,${Buffer.from(source).toString('base64')}`;
 const sessionUrl = url(await read('../src/lib/session-hint.js'));
-const apiUrl = url((await read('../src/lib/api-client.js')).replace("'@/lib/session-hint'", JSON.stringify(sessionUrl)));
+const apiUrl = url((await read('../src/lib/api-client.js')).replace("'@/lib/session-hint'", JSON.stringify(sessionUrl))
+  .replace("'./api-error-messages.mjs'", JSON.stringify(new URL('../src/lib/api-error-messages.mjs', import.meta.url).href)));
 const pagesUrl = url((await read('../src/lib/fetch-all-pages.js')).replace("'@/lib/api-client'", JSON.stringify(apiUrl)));
 const billing = await import(url((await read('../src/lib/billing-api.js')).replace("'./api-client'", JSON.stringify(apiUrl)).replace("'./fetch-all-pages'", JSON.stringify(pagesUrl))));
 const originalFetch = globalThis.fetch;

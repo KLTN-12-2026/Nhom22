@@ -9,6 +9,6 @@ import java.util.List;
 public record PlacementRequest(
         @NotEmpty(message = "Chưa có câu trả lời nào")
         @Size(max = 10, message = "Tối đa 10 câu")
-        List<@NotNull @Valid PlacementAnswerRequest> traLoi
+        List<@NotNull(message = "Trường này là bắt buộc") @Valid PlacementAnswerRequest> traLoi
 ) {
 }

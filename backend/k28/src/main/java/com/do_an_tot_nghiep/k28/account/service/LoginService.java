@@ -4,6 +4,7 @@ import com.do_an_tot_nghiep.k28.account.dto.LoginRequest;
 import com.do_an_tot_nghiep.k28.account.dto.UserResponse;
 import com.do_an_tot_nghiep.k28.account.entity.NguoiDung;
 import com.do_an_tot_nghiep.k28.account.entity.VaiTro;
+import com.do_an_tot_nghiep.k28.account.entity.enums.TrangThaiNguoiDung;
 import com.do_an_tot_nghiep.k28.account.repository.NguoiDungRepository;
 import com.do_an_tot_nghiep.k28.common.exception.ApiException;
 import com.do_an_tot_nghiep.k28.common.exception.ErrorCode;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -55,7 +57,8 @@ public class LoginService {
         }
         switch (user.getTrangThai()) {
             case CHUA_XAC_THUC -> throw new ApiException(ErrorCode.EMAIL_NOT_VERIFIED, "Tài khoản chưa xác thực email");
-            case BI_KHOA, DANG_XOA -> throw new ApiException(ErrorCode.ACCOUNT_LOCKED, "Tài khoản đã bị khóa. Liên hệ với quản trị viên để được hỗ trợ");
+            case DANG_XOA -> throw pendingDeletion();
+            case BI_KHOA -> throw new ApiException(ErrorCode.ACCOUNT_LOCKED, "Tài khoản đã bị khóa. Liên hệ với quản trị viên để được hỗ trợ");
             case HOAT_DONG -> {
             }
         }
@@ -64,6 +67,12 @@ public class LoginService {
         rateLimiter.reset(RateLimiter.Policy.LOGIN_EMAIL, emailKey);
         users.recordLogin(user.getId(), clock.instant());
         return new LoginResult(principalOf(user), accountService.toResponse(user));
+    }
+
+    static ApiException pendingDeletion() {
+        return new ApiException(ErrorCode.ACCOUNT_LOCKED,
+                "Tài khoản đang chờ xóa theo yêu cầu của bạn. Liên hệ quản trị viên nếu muốn hủy yêu cầu.",
+                Map.of("trangThai", TrangThaiNguoiDung.DANG_XOA.name()));
     }
 
     static String emailKey(String email) {

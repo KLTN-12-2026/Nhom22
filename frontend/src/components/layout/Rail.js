@@ -1,9 +1,9 @@
 'use client';
+import { learningTodayQuery } from '@/lib/learning-today';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { apiFetch } from '@/lib/api-client';
 import { Icon } from '@/components/ui';
 import { NavQuota } from '@/components/billing/PlanAccess';
 
@@ -70,7 +70,7 @@ function Mark({ text, query }) {
 }
 
 function useDueCount(enabled) {
-  const { data } = useQuery({ queryKey: ['learning-today-count'], queryFn: () => apiFetch('/api/v1/learning/today'), enabled, staleTime: 60000, retry: false });
+  const { data } = useQuery({ ...learningTodayQuery(), enabled, retry: false });
   return data ? (data.soQuaHan || 0) + (data.soDenHan || 0) : 0;
 }
 

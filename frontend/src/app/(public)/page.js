@@ -43,17 +43,15 @@ export default function HomePage() {
 
                 <form className={styles.fillGrid} id="plan" aria-label="Điền thử kế hoạch của bạn">
                   <div className={styles.fillRow}>
-                    <span>Mục tiêu</span>
-                    <fieldset>
-                      <legend>Mục tiêu</legend>
+                    <span id="plan-goal">Mục tiêu</span>
+                    <fieldset aria-labelledby="plan-goal">
                       <label className="choice"><input type="radio" name="goal" value="GIAO_TIEP" /><span className="bubble" aria-hidden="true">A</span><span>Giao tiếp</span></label>
                       <label className="choice"><input type="radio" name="goal" value="TOEIC" defaultChecked /><span className="bubble" aria-hidden="true">B</span><span>TOEIC</span></label>
                     </fieldset>
                   </div>
                   <div className={styles.fillRow}>
-                    <span>Mỗi ngày</span>
-                    <fieldset>
-                      <legend>Thời gian mỗi ngày</legend>
+                    <span id="plan-minutes">Mỗi ngày</span>
+                    <fieldset aria-labelledby="plan-minutes">
                       <label className="choice"><input type="radio" name="minutes" value="5" /><span className="bubble" aria-hidden="true"></span><span>5 phút</span></label>
                       <label className="choice"><input type="radio" name="minutes" value="10" defaultChecked /><span className="bubble" aria-hidden="true"></span><span>10 phút</span></label>
                       <label className="choice"><input type="radio" name="minutes" value="20" /><span className="bubble" aria-hidden="true"></span><span>20 phút</span></label>

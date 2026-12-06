@@ -12,6 +12,9 @@
 .option { position: relative; display: flex; align-items: center; gap: var(--sp-2); min-height: 44px; padding: 8px 14px; border: var(--rule) solid var(--line-2); border-radius: var(--radius-control); background: var(--sheet); cursor: pointer; transition: border-color var(--dur-1), box-shadow var(--dur-1), background-color var(--dur-1); }
 .option:hover { border-color: var(--ink-3); }
 .option input { position: absolute; opacity: 0; pointer-events: none; }
+@media (max-width: 1023px) {
+  .option input { inset: 0; width: 100%; height: 100%; margin: 0; pointer-events: auto; cursor: inherit; }
+}
 .option:has(input:checked) { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); background: var(--primary-tint); }
 .option:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
 .optionText { display: grid; line-height: 1.25; }

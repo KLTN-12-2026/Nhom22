@@ -30,7 +30,12 @@ const GOAL = { GIAO_TIEP: 'Giao tiếp', TOEIC: 'TOEIC' };
 
 export default function LibraryDetailPage({ params }) {
   const { id } = use(params);
+  if (!/^[1-9][0-9]{0,18}$/.test(id) || BigInt(id) > 9223372036854775807n) return <MissingDeck />;
   return <Suspense fallback={<p className="page" role="status">Đang tải bộ thẻ…</p>}><LibraryDetail key={id} id={id} /></Suspense>;
+}
+
+function MissingDeck() {
+  return <div className="page sheet"><ErrorState title="Bộ thẻ không còn công khai" /><Link href="/thu-vien" className="btn btn-secondary">Về thư viện</Link></div>;
 }
 
 function LibraryDetail({ id }) {
@@ -114,7 +119,8 @@ function LibraryDetail({ id }) {
   };
   if (isLoading) return <div className="page"><div className="sheet"><div className="skeleton" role="status" aria-label="Đang tải bộ thẻ"><div className="sk sk-title" /><div className="sk sk-line" /><div className={`sk sk-line ${styles.shortLine}`} /><div className="sk sk-row" /><div className="sk sk-row" /></div></div></div>;
   if (isUnavailableUser(error)) return <div className="page sheet"><div className="empty" role="status"><h1>Người dùng không khả dụng</h1><p>Tác giả của bộ thẻ này đang bị tạm khóa nên bộ thẻ đã được ẩn khỏi thư viện.</p><Link href="/thu-vien" className="btn btn-secondary">Về thư viện</Link></div></div>;
-  if (error) return <div className="page sheet"><ErrorState title={error.status === 404 ? 'Bộ thẻ không còn công khai' : 'Không tải được bộ thẻ'} description={error.message} onRetry={refetch} /><Link href="/thu-vien" className="btn btn-secondary">Về thư viện</Link></div>;
+  if (error?.status === 404) return <MissingDeck />;
+  if (error) return <div className="page sheet"><ErrorState title="Không tải được bộ thẻ" description={error.message} onRetry={refetch} /><Link href="/thu-vien" className="btn btn-secondary">Về thư viện</Link></div>;
   const { boThe, the } = data;
   if (boThe.soThe === 0 && the.items.length === 0) return <div className="page sheet"><div className="empty">
     <h1 className={styles.listTitle}>Bộ thẻ này chưa có thẻ nào</h1>

@@ -73,7 +73,7 @@
   background: var(--sunk);
   color: var(--ink-3);
   font-family: var(--font-form);
-  font-size: 0.6875rem;
+  font-size: var(--fs-caption);
   pointer-events: none;
 }
 

@@ -29,3 +29,11 @@
 .common { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; gap: var(--space-1); }
 .common li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .common button { min-height: 44px; }
+
+.empty { min-width: 0; overflow-wrap: anywhere; }
+.empty button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.results { overflow-wrap: anywhere; }
+
+@media (max-width: 640px) {
+  .chip { display: inline-flex; align-items: center; justify-content: center; min-width: var(--tap); min-height: var(--tap); }
+}

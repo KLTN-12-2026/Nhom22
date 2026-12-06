@@ -1,4 +1,5 @@
 'use client';
+import { AvatarImage } from '@/components/ui/AvatarImage';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
@@ -10,7 +11,6 @@ import { LeaderPerson } from './LeaderPerson';
 import styles from './Leaderboard.module.css';
 
 const WEEKDAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
-const initial = name => (String(name || '?').trim().split(/\s+/).pop()?.[0] || '?').toUpperCase();
 const number = value => Number(value || 0).toLocaleString('vi-VN');
 const shortDay = value => value ? value.split('-').reverse().slice(0, 2).join('/') : '';
 const dayCount = (from, to) => (from && to ? Math.round((Date.parse(to) - Date.parse(from)) / 86400000) + 1 : 30);
@@ -22,7 +22,7 @@ const todayIndex = from => {
 
 function Avatar({ entry }) {
   return <span className={styles.avatar}>
-    {entry.anhDaiDienUrl ? <img src={entry.anhDaiDienUrl} alt="" /> : initial(entry.tenHienThi)}
+    <AvatarImage src={entry.anhDaiDienUrl} name={entry.tenHienThi} size={36} />
   </span>;
 }
 
@@ -146,7 +146,7 @@ export function Leaderboard() {
 
     <footer className={styles.foot}>
       <p>Một ngày được tính khi ôn đủ {data?.luotToiThieu ?? 5} lượt hợp lệ. Bằng số ngày thì xếp theo tổng lượt ôn.{weekly ? ' Bong bóng tô kín là số ngày đã đủ lượt trong tuần.' : ''}</p>
-      <Link href="/ca-nhan/rieng-tu">Ẩn tên trong Quyền riêng tư</Link>
+      <Link className="touch-link" href="/ca-nhan/rieng-tu">Ẩn tên trong Quyền riêng tư</Link>
     </footer>
   </article>;
 }

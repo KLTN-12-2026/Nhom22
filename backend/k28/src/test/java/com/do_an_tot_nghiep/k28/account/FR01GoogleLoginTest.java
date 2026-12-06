@@ -5,11 +5,14 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.startsWith;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.do_an_tot_nghiep.k28.account.controller.GoogleLoginSuccessHandler;
 import com.do_an_tot_nghiep.k28.account.dto.GoogleProfile;
 import com.do_an_tot_nghiep.k28.account.entity.NguoiDung;
 import com.do_an_tot_nghiep.k28.account.entity.enums.TrangThaiNguoiDung;
@@ -22,16 +25,25 @@ import com.do_an_tot_nghiep.k28.common.exception.ErrorCode;
 import com.do_an_tot_nghiep.k28.support.AbstractIntegrationTest;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 class FR01GoogleLoginTest extends AbstractIntegrationTest {
 
     @Autowired
     GoogleLoginService google;
+
+    @Autowired
+    GoogleLoginSuccessHandler successHandler;
 
     @Autowired
     NguoiDungRepository users;
@@ -145,6 +157,29 @@ class FR01GoogleLoginTest extends AbstractIntegrationTest {
 
         assertThatThrownBy(() -> google.login(p))
                 .extracting("errorCode").isEqualTo(ErrorCode.ACCOUNT_LOCKED);
+    }
+
+    @Test
+    void tc01_googlePendingDeletionRedirectsWithAccountStatus() throws Exception {
+        GoogleProfile p = profile(UUID.randomUUID().toString(), randomEmail(), true, Instant.now());
+        Long id = google.login(p).principal().id();
+        jdbc.update("UPDATE nguoi_dung SET trang_thai = 'DANG_XOA', dang_nhap_cuoi_at = NULL WHERE id = ?", id);
+
+        OidcUser principal = mock(OidcUser.class);
+        when(principal.getSubject()).thenReturn(p.subject());
+        when(principal.getEmail()).thenReturn(p.email());
+        when(principal.getEmailVerified()).thenReturn(true);
+        var request = new MockHttpServletRequest();
+        var response = new MockHttpServletResponse();
+        successHandler.onAuthenticationSuccess(request, response,
+                new OAuth2AuthenticationToken(principal, List.of(), "google"));
+
+        assertThat(response.getRedirectedUrl())
+                .isEqualTo("http://localhost:3000/dang-nhap?loi=ACCOUNT_LOCKED&trangThai=DANG_XOA");
+        assertThat(request.getSession().getAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY))
+                .isNull();
+        assertThat(jdbc.queryForObject("SELECT dang_nhap_cuoi_at FROM nguoi_dung WHERE id = ?",
+                java.sql.Timestamp.class, id)).isNull();
     }
 
     private static GoogleProfile profile(String subject, String email, boolean verified, Instant at) {

@@ -82,7 +82,7 @@ export function AnnouncementBanner() {
               <div className={styles.bulletinBody}>
                 <strong>{a.tieuDe}</strong>
                 <p>{a.noiDung}</p>
-                {a.lienKet && <Link href={a.lienKet}>Xem chi tiết</Link>}
+                {a.lienKet && <Link className="touch-link" href={a.lienKet}>Xem chi tiết</Link>}
               </div>
               <button type="button" className={`btn btn-quiet btn-sm ${styles.dismiss}`} onClick={() => dismiss(a.id)} aria-label={`Ẩn thông báo ${a.tieuDe}`}>
                 <Icon name="x" />

@@ -24,7 +24,7 @@ import { RouteTitle } from '@/components/layout/RouteTitle';
 export const metadata = {
   title: { default: 'VocabLearning', template: '%s — VocabLearning' },
   description: 'Học từ vựng tiếng Anh thông minh với hệ thống SRS',
-  icons: { icon: '/mascot.svg', shortcut: '/mascot.svg', apple: '/app-icon.svg' },
+  icons: { icon: '/shared/assets/mascot-mark.svg', apple: '/app-icon.svg' },
   appleWebApp: { capable: true, title: 'VocabLearning', statusBarStyle: 'default' },
 };
 

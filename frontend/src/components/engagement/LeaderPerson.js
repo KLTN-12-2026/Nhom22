@@ -1,4 +1,5 @@
 'use client';
+import { AvatarImage } from '@/components/ui/AvatarImage';
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
@@ -11,7 +12,6 @@ import { BadgeArt } from './BadgeArt';
 import styles from './LeaderPerson.module.css';
 
 const number = value => Number(value || 0).toLocaleString('vi-VN');
-const initial = name => (String(name || '?').trim().split(/\s+/).pop()?.[0] || '?').toUpperCase();
 const joined = iso => (iso ? new Date(iso).toLocaleDateString('vi-VN', { month: '2-digit', year: 'numeric' }) : '');
 const CARD_W = 340;
 const OPEN_DELAY = 220;
@@ -33,7 +33,7 @@ function Card({ entry, context, profile }) {
   return <>
     <div className={styles.top} data-tier={tier}>
       <span className={styles.avatar} data-tier={tier}>
-        <span>{entry.anhDaiDienUrl ? <img src={entry.anhDaiDienUrl} alt="" /> : initial(entry.tenHienThi)}</span>
+        <span><AvatarImage src={entry.anhDaiDienUrl} name={entry.tenHienThi} size={56} /></span>
       </span>
       <span className={styles.who}>
         <b className={styles.name}>{entry.tenHienThi}</b>

@@ -1,4 +1,5 @@
 'use client';
+import { ScrollableTable } from '@/components/ui/ScrollableTable';
 import { Fragment, useMemo, useState } from 'react';
 import { ErrorState, Icon, Pagination, useToast } from '@/components/ui';
 import { nextSort, rangeText, sortRows, toSheet } from '@/lib/admin-table.mjs';
@@ -98,14 +99,16 @@ export function AdminTable({
       {error ? (
         <ErrorState title="Chưa tải được dữ liệu" description={error.message} onRetry={onRetry} />
       ) : (
-        <div role="region" aria-label="Bảng dữ liệu, cuộn ngang để xem đủ" tabIndex={0} className="adm-table-wrap">
+        <ScrollableTable className="adm-table-wrap" label="Bảng quản trị">
           <table className="adm-table adm-dt-table" aria-busy={loading || undefined}>
             {caption && <caption className="sr-only">{caption}</caption>}
             <thead>
               <tr>
                 {selectable && (
                   <th scope="col" className="adm-dt-check">
-                    <input type="checkbox" aria-label="Chọn tất cả dòng trong trang" checked={allChecked} ref={el => { if (el) el.indeterminate = someChecked; }} onChange={toggleAll} disabled={!pickable.length} />
+                    <label className="adm-dt-pick">
+                      <input type="checkbox" aria-label="Chọn tất cả dòng trong trang" checked={allChecked} ref={el => { if (el) el.indeterminate = someChecked; }} onChange={toggleAll} disabled={!pickable.length} />
+                    </label>
                   </th>
                 )}
                 {expand && <th scope="col" className="adm-dt-check"><span className="sr-only">Mở chi tiết</span></th>}
@@ -148,7 +151,11 @@ export function AdminTable({
                     >
                       {selectable && (
                         <td className="adm-dt-check">
-                          {(!isSelectable || isSelectable(row)) && <input type="checkbox" aria-label={`Chọn ${rowLabel ? rowLabel(row) : key}`} checked={checked} onChange={() => toggle(key)} />}
+                          {(!isSelectable || isSelectable(row)) && (
+                            <label className="adm-dt-pick">
+                              <input type="checkbox" aria-label={`Chọn ${rowLabel ? rowLabel(row) : key}`} checked={checked} onChange={() => toggle(key)} />
+                            </label>
+                          )}
                         </td>
                       )}
                       {expand && (
@@ -170,7 +177,7 @@ export function AdminTable({
               })}
             </tbody>
           </table>
-        </div>
+        </ScrollableTable>
       )}
       {pagination && !error && (
         <div className="adm-pager">

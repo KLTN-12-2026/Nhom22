@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
-import { Button, ConfirmDialog, Icon } from '@/components/ui';
+import { Button, ConfirmDialog, EmptyState, Icon } from '@/components/ui';
 import { WaitReview } from '@/components/learning/WaitReview';
 import { fx, RATE_SOUND, nextReviewText, isScheduleKept } from '@/lib/fx';
 import { mucContext, mucReview } from '@/lib/mascot.mjs';
@@ -318,7 +318,11 @@ function FlashcardSessionContent() {
     return () => { clearTimeout(first); clearInterval(timer); window.removeEventListener('online', run); };
   }, [hasOutbox, sessionReady]);
 
-  if (!id) return <div className="flash-note" role="alert">Thiếu mã phiên học. <Link href="/luyen-tap">Chọn bài học / luyện tập</Link></div>;
+  if (!id) return (
+    <main className="session-main" id="main">
+      <EmptyState className="page sheet" role="alert" heading="h1" title="Thiếu mã phiên học." action={{ href: '/hom-nay', label: 'Về trang Hôm nay' }} />
+    </main>
+  );
   if (isLoading) return <div style={{ padding: 'var(--space-8)', textAlign: 'center' }}>Đang tải phiên học...</div>;
   if (error || !session) {
     return (

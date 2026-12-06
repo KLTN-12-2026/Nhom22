@@ -1,10 +1,11 @@
 'use client';
+import { learningTodayQuery } from '@/lib/learning-today';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
-import { Button } from '@/components/ui';
+import { Button, EmptyState } from '@/components/ui';
 import { fx } from '@/lib/fx';
 import { mucActivity, mucCelebrate, mucSay } from '@/lib/mascot.mjs';
 import styles from './page.module.css';
@@ -46,8 +47,7 @@ function SummaryContent() {
   });
 
   const { data: today, error: todayError } = useQuery({
-    queryKey: ['learning-today'],
-    queryFn: () => apiFetch('/api/v1/learning/today'),
+    ...learningTodayQuery(),
     enabled: !!summary
   });
 
@@ -94,7 +94,7 @@ function SummaryContent() {
     onError: (err) => setPracticeError(err.message || 'Chưa tạo được bài luyện.')
   });
 
-  if (!id) return <div className={styles.state} role="alert">Thiếu mã phiên học. <Link href="/luyen-tap">Chọn bài học hoặc luyện tập</Link></div>;
+  if (!id) return <EmptyState className="page sheet" role="alert" heading="h1" title="Thiếu mã phiên học." action={{ href: '/hom-nay', label: 'Về trang Hôm nay' }} />;
   if (isLoading) return <div className={styles.state} role="status">Đang tải kết quả…</div>;
   if (error) {
     return (

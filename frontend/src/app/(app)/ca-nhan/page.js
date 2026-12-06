@@ -22,7 +22,7 @@ export default function ProfileOverviewPage() {
       <section aria-labelledby="pinned-title">
         <div className={styles.sectionHead}>
           <h2 id="pinned-title" className={styles.sectionTitle}>Bộ thẻ nổi bật</h2>
-          <Link href="/bo-the" className={styles.more}>Xem tất cả</Link>
+          <Link href="/bo-the" className={`${styles.more} touch-link`}>Xem tất cả</Link>
         </div>
         {isLoading ? (
           <div className={styles.rows} aria-busy="true">{[0, 1, 2].map(i => <div key={i} className={`${styles.skRow} sk`} />)}</div>
@@ -33,7 +33,7 @@ export default function ProfileOverviewPage() {
                 <span className={styles.num} aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                 <div className={styles.body}>
                   <p className={styles.title}>
-                    <Link href={`/bo-the/${deck.id}`} className={styles.deckName}>{deck.ten}</Link>
+                    <Link href={`/bo-the/${deck.id}`} className={`${styles.deckName} touch-link`}>{deck.ten}</Link>
                     {deck.yeuThich && <span className={styles.fav} title="Yêu thích"><Icon name="heart" /><span className="sr-only">Yêu thích</span></span>}
                     {deck.banSao && <span className={styles.copy}>Bản sao</span>}
                   </p>

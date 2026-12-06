@@ -1,4 +1,5 @@
 'use client';
+import { learningTodayQuery } from '@/lib/learning-today';
 import { BadgeArt } from '@/components/engagement/BadgeArt';
 import { useState } from 'react';
 import Link from 'next/link';
@@ -330,8 +331,7 @@ export default function TodayPage() {
   const qs = params.toString();
 
   const { data: plan, isLoading, isFetching, error, refetch } = useQuery({
-    queryKey: ['learning-today', rescueMinutes, pauseNew],
-    queryFn: () => apiFetch(`/api/v1/learning/today${qs ? `?${qs}` : ''}`),
+    ...learningTodayQuery(qs),
     placeholderData: (prev) => prev
   });
 

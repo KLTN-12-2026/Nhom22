@@ -9,11 +9,7 @@ import com.do_an_tot_nghiep.k28.admin.dto.UserStatusRequest;
 import com.do_an_tot_nghiep.k28.admin.service.AdminUserDetailService;
 import com.do_an_tot_nghiep.k28.admin.service.AdminUserService;
 import com.do_an_tot_nghiep.k28.common.security.CurrentUser;
-import com.do_an_tot_nghiep.k28.common.security.SessionAuthenticator;
 import com.do_an_tot_nghiep.k28.common.web.PageResponse;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -35,16 +31,17 @@ public class AdminUserController {
     private final AdminUserService service;
     private final AdminUserDetailService detailService;
     private final CurrentUser currentUser;
-    private final SessionAuthenticator sessionAuthenticator;
 
     @GetMapping
     public PageResponse<AdminUserResponse> list(
+            @RequestParam(name = "sort", required = false) String sort,
             @RequestParam(required = false) String q,
             @RequestParam(required = false) TrangThaiNguoiDung trangThai,
             @RequestParam(required = false) String vaiTro,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
+        AdminListSort.requireDefault(sort);
         return service.list(q == null || q.isBlank() ? null : q.strip(), trangThai,
                 vaiTro == null || vaiTro.isBlank() ? null : vaiTro.strip(), page, size);
     }
@@ -65,18 +62,7 @@ public class AdminUserController {
     }
 
     @PutMapping("/{id}/roles")
-    public AdminUserResponse changeRoles(
-            @PathVariable Long id,
-            @Valid @RequestBody UserRolesRequest request,
-            HttpServletRequest httpRequest,
-            HttpServletResponse httpResponse
-    ) {
-        HttpSession session = httpRequest.getSession(false);
-        AdminUserService.RolesResult result = service.changeRoles(
-                currentUser.id(), id, request, session == null ? null : session.getId());
-        if (result.banThanMatQuyen()) {
-            sessionAuthenticator.logout(httpRequest, httpResponse);
-        }
-        return result.user();
+    public AdminUserResponse changeRoles(@PathVariable Long id, @Valid @RequestBody UserRolesRequest request) {
+        return service.changeRoles(currentUser.id(), id, request);
     }
 }

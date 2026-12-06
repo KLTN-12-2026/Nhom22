@@ -1,4 +1,5 @@
 'use client';
+import { AvatarImage } from '@/components/ui/AvatarImage';
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -43,12 +44,8 @@ const soundSubscribe = listener => {
 };
 const soundSnapshot = () => { try { return localStorage.getItem('vl-sound') !== 'off'; } catch { return true; } };
 
-function initial(user) {
-  return (user?.tenHienThi || 'U').split(/\s+/).pop()[0].toUpperCase();
-}
-
 function Avatar({ user, avatar }) {
-  return <span className="rail-avatar">{avatar?.downloadUrl ? <img src={avatar.downloadUrl} alt="" /> : initial(user)}</span>;
+  return <span className="rail-avatar"><AvatarImage src={avatar?.downloadUrl} name={user?.tenHienThi || "U"} size={44} /></span>;
 }
 
 export function SettingsMenu({ user, avatar, tier, plan, isAdmin, open, onOpenChange, onLogout }) {

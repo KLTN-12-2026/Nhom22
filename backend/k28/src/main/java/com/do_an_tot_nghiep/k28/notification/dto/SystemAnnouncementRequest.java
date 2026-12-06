@@ -8,14 +8,14 @@ import jakarta.validation.constraints.Size;
 import java.time.Instant;
 
 public record SystemAnnouncementRequest(
-        @NotBlank @Size(max = 200) String tieuDe,
-        @NotBlank @Size(max = 2000) String noiDung,
-        @NotNull MucDoThongBao mucDo,
-        @Size(max = 300) @Pattern(regexp = "^/(?!/).*", message = "Liên kết phải là đường dẫn nội bộ bắt đầu bằng /")
+        @NotBlank(message = "Không được để trống") @Size(max = 200, message = "Độ dài hoặc số lượng không hợp lệ ({min}–{max})") String tieuDe,
+        @NotBlank(message = "Không được để trống") @Size(max = 2000, message = "Độ dài hoặc số lượng không hợp lệ ({min}–{max})") String noiDung,
+        @NotNull(message = "Trường này là bắt buộc") MucDoThongBao mucDo,
+        @Size(max = 300, message = "Độ dài hoặc số lượng không hợp lệ ({min}–{max})") @Pattern(regexp = "^/(?!/).*", message = "Liên kết phải là đường dẫn nội bộ bắt đầu bằng /")
         String lienKet,
-        @NotNull Instant batDauAt,
+        @NotNull(message = "Trường này là bắt buộc") Instant batDauAt,
         Instant ketThucAt,
-        boolean hienThi,
+        @NotNull(message = "Chọn trạng thái hiển thị") Boolean hienThi,
         Long version
 ) {
 }

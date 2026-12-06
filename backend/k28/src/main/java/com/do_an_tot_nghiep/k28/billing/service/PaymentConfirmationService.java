@@ -2,6 +2,7 @@ package com.do_an_tot_nghiep.k28.billing.service;
 
 import com.do_an_tot_nghiep.k28.common.realtime.LoaiSuKien;
 import com.do_an_tot_nghiep.k28.common.realtime.RealtimeService;
+import com.do_an_tot_nghiep.k28.account.service.AccountService;
 import com.do_an_tot_nghiep.k28.billing.config.BillingProperties;
 import com.do_an_tot_nghiep.k28.billing.entity.GiaoDichThanhToan;
 import com.do_an_tot_nghiep.k28.billing.entity.enums.TrangThaiGiaoDich;
@@ -46,6 +47,7 @@ public class PaymentConfirmationService {
 
     private final GiaoDichThanhToanRepository giaoDich;
     private final EntitlementService entitlements;
+    private final AccountService accounts;
     private final PaymentGateway gateway;
     private final BillingProperties props;
     private final JsonMapper jsonMapper;
@@ -58,7 +60,12 @@ public class PaymentConfirmationService {
         if (!cong.chuKyHopLe()) {
             return new XacNhan(KetQuaXacNhan.SAI_CHU_KY, null);
         }
-        Optional<GiaoDichThanhToan> tim = cong.maDon() == null ? Optional.empty() : giaoDich.findForUpdateByMaDon(cong.maDon());
+        Optional<Long> chuDon = cong.maDon() == null ? Optional.empty() : giaoDich.findOwnerIdByMaDon(cong.maDon());
+        if (chuDon.isEmpty()) {
+            return new XacNhan(KetQuaXacNhan.KHONG_THAY_DON, null);
+        }
+        accounts.lockForUpdate(chuDon.get());
+        Optional<GiaoDichThanhToan> tim = giaoDich.findForUpdateByMaDon(cong.maDon());
         if (tim.isEmpty()) {
             return new XacNhan(KetQuaXacNhan.KHONG_THAY_DON, null);
         }

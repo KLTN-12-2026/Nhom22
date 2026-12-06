@@ -26,7 +26,7 @@
 .stats dt { display: flex; align-items: center; gap: 4px; font-size: 0.75rem; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .stats dt :global(.icon) { flex: none; width: 13px; height: 13px; }
 .stats dd { margin: 0; display: grid; font-family: var(--font-form); font-size: 1.125rem; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.stats dd small { font-family: var(--font-body); font-size: 0.6875rem; font-weight: 600; color: var(--ink-3); }
+.stats dd small { font-family: var(--font-body); font-size: var(--fs-caption); font-weight: 600; color: var(--ink-3); }
 .stats [data-tone="warm"] dd, .stats [data-tone="warm"] dt :global(.icon) { color: var(--warning-text); }
 .stats .wide { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; background: color-mix(in srgb, var(--accent-bg) 60%, var(--desk)); }
 .stats .wide dd { font-size: var(--fs-small); }

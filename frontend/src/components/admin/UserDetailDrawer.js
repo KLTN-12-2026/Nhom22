@@ -1,4 +1,5 @@
 'use client';
+import { ScrollableTable } from '@/components/ui/ScrollableTable';
 import { Fragment, useState } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
@@ -96,7 +97,7 @@ function Learning({ detail }) {
       <p className="adm-hint">Ít <span className="adm-heat-key" data-level="1" /><span className="adm-heat-key" data-level="2" /><span className="adm-heat-key" data-level="3" /><span className="adm-heat-key" data-level="4" /> nhiều · tỉ lệ nhớ {h.tyLeNho == null ? '—' : `${h.tyLeNho}%`}</p>
       <h3 className="adm-section-title">Bộ thẻ cập nhật gần đây</h3>
       {detail.boThe.length ? (
-        <div role="region" aria-label="Bảng dữ liệu, cuộn ngang để xem đủ" tabIndex={0} className="adm-table-wrap">
+        <ScrollableTable className="adm-table-wrap" label="Bảng quản trị">
           <table className="adm-table">
             <thead><tr><th>Tên bộ</th><th>Quyền</th><th className="adm-num">Thẻ</th><th>Cập nhật</th></tr></thead>
             <tbody>
@@ -110,7 +111,7 @@ function Learning({ detail }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollableTable>
       ) : <p className="adm-muted">Chưa tạo bộ thẻ nào.</p>}
       <h3 className="adm-section-title">Dịch vụ 30 ngày qua</h3>
       {detail.dichVu.length ? (
@@ -133,7 +134,7 @@ function Billing({ detail }) {
       </div>
       <h3 className="adm-section-title">Giao dịch gần đây</h3>
       {t.ganDay.length ? (
-        <div role="region" aria-label="Bảng dữ liệu, cuộn ngang để xem đủ" tabIndex={0} className="adm-table-wrap">
+        <ScrollableTable className="adm-table-wrap" label="Bảng quản trị">
           <table className="adm-table">
             <thead><tr><th>Mã đơn</th><th>Gói</th><th className="adm-num">Số tiền</th><th>Trạng thái</th><th>Tạo lúc</th></tr></thead>
             <tbody>
@@ -148,11 +149,11 @@ function Billing({ detail }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollableTable>
       ) : <p className="adm-muted">Chưa có giao dịch nào.</p>}
       <h3 className="adm-section-title">Lịch sử gói</h3>
       {detail.lichSuGoi.length ? (
-        <div role="region" aria-label="Bảng dữ liệu, cuộn ngang để xem đủ" tabIndex={0} className="adm-table-wrap">
+        <ScrollableTable className="adm-table-wrap" label="Bảng quản trị">
           <table className="adm-table">
             <thead><tr><th>Gói</th><th>Trạng thái</th><th>Bắt đầu</th><th>Hết hạn</th></tr></thead>
             <tbody>
@@ -166,7 +167,7 @@ function Billing({ detail }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollableTable>
       ) : <p className="adm-muted">Chưa đăng ký gói trả phí nào.</p>}
       <p className="adm-hint"><Link className="adm-a" href="/quan-tri/thanh-toan">Mở trang Thanh toán</Link></p>
     </>
@@ -212,8 +213,8 @@ function Actions({ user, me, busy, onAction }) {
     <div className="adm-head-actions">
       {user.trangThai === 'HOAT_DONG' && !self && <button type="button" className="adm-btn adm-btn-danger" disabled={busy} onClick={() => onAction('lock', user)}><Icon name="lock" />Khóa</button>}
       {user.trangThai === 'BI_KHOA' && <button type="button" className="adm-btn" disabled={busy} onClick={() => onAction('unlock', user)}>Mở khóa</button>}
-      {admin ? <button type="button" className="adm-btn" disabled={busy} onClick={() => onAction('revoke', user)}>Thu quyền quản trị</button>
-        : user.trangThai === 'HOAT_DONG' && <button type="button" className="adm-btn" disabled={busy} onClick={() => onAction('grant', user)}><Icon name="shield" />Cấp quyền quản trị</button>}
+      {!self && (admin ? <button type="button" className="adm-btn" disabled={busy} onClick={() => onAction('revoke', user)}>Thu quyền quản trị</button>
+        : user.trangThai === 'HOAT_DONG' && <button type="button" className="adm-btn" disabled={busy} onClick={() => onAction('grant', user)}><Icon name="shield" />Cấp quyền quản trị</button>)}
     </div>
   );
 }

@@ -9,7 +9,7 @@ import java.text.Normalizer;
 
 public record DictionaryQuery(
         @NotBlank(message = "Nhập từ cần tra")
-        @Size(max = 120, message = "Từ cần tra tối đa 120 ký tự")
+        @Size(max = 150, message = "Từ cần tra tối đa 150 ký tự")
         String q,
 
         ChieuTuDien chieu,

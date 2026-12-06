@@ -312,7 +312,7 @@ Hợp đồng theo mã nguồn và `FR10PronunciationTest` (MockMvc + Testcontai
 
 | Lỗi | Khi nào | FE làm gì |
 |---|---|---|
-| 400 `VALIDATION_FAILED` | Thiếu `file`/`theId`; tệp lớn hơn 1 MB (bị chặn ở tầng multipart trước khi vào kiểm tra 512 KB); `theId` của `/history` không phải ID hợp lệ | – |
+| 400 `VALIDATION_FAILED` | Thiếu `file`/`theId`; tệp lớn hơn 1 MB (bị chặn ở tầng multipart trước khi vào kiểm tra 512 KB); `theId` của `/history` không phải ID hợp lệ | Đọc `fieldErrors`, trường `theId` khi thiếu tham số này |
 | 404 `NOT_FOUND` | Thẻ không đọc được; kết quả/bản ghi của người khác hoặc đã xóa | Quay về danh sách |
 | 422 `BUSINESS_RULE` (`field: file`) | Không phải WAV PCM 16 kHz/16 bit/mono, ngắn hơn 0,3 giây (`app.speech.min-ms`, sửa 14/11/2026), > 15 giây, > 512 KB; `field: theId` khi từ của thẻ dài hơn 100 ký tự | Báo ghi lại; FE nên tự dừng ghi ở 15 giây |
 | 429 `RATE_LIMITED` + `Retry-After` | Hết lượt `PHAT_AM` (PRO 30, PREMIUM 100/ngày) | Hiện giờ dùng lại; vẫn nghe mẫu được |
@@ -335,7 +335,7 @@ Hợp đồng theo mã nguồn và `FR15BillingTest` (MockMvc + Testcontainers, 
 |---|---|---|---|
 | `GET /api/v1/billing/plans` | Công khai | – | 200 `[{ma, ten, giaThang, giaNam, gioiHanThe, phatAm, boMauCaoCap, hanMucAi, hanMucAnh, hanMucPhatAm}]` (`gioiHanThe: null` = không giới hạn; bản 16/11, hiện tại xem `docs/api/openapi.json` `PlanResponse`: không còn `hanMucAnh`) |
 | `GET /api/v1/me/subscription` | Đăng nhập (không cần gói) | – | 200 `{goiMa, tenGoi, trangThai: HIEU_LUC\|HET_HAN\|CHUA_CO_GOI, batDauAt, hetHanAt, soNgayConLai}` |
-| `POST /api/v1/billing/checkouts` | Đăng nhập + CSRF | `{goiMa: PRO\|PREMIUM, chuKy: THANG\|NAM}` | 201 `{maDon, paymentUrl, soTien, hanThanhToanAt, moPhong}` |
+| `POST /api/v1/billing/checkouts` | Đăng nhập + CSRF | `{goiMa: PRO\|PREMIUM, chuKy: THANG\|NAM, maKhuyenMai?}` | 201 `{maDon, paymentUrl, soTien, hanThanhToanAt, moPhong}`; cùng lựa chọn dùng lại đơn chờ còn hạn |
 | `GET /api/v1/billing/transactions/{maDon}` | Chủ đơn | – | 200 `{maDon, goiMa, tenGoi, chuKy, soTien, cong: VNPAY\|MO_PHONG, trangThai: CHO_THANH_TOAN\|THANH_CONG\|THAT_BAI\|HET_HAN, maPhanHoi, taoAt, hoanTatAt}` |
 | `GET /api/v1/billing/vnpay/return` | Cổng gọi qua trình duyệt | `vnp_*` | 302 tới `/thanh-toan-ket-qua?maDon=…` (lỗi chữ ký: `?loi=SAI_CHU_KY`) |
 | `GET /api/v1/billing/vnpay/ipn` | VNPay gọi máy chủ | `vnp_*` | 200 `{RspCode, Message}` — FE không gọi |
@@ -415,7 +415,7 @@ Hợp đồng theo mã nguồn và `FR14AccountDeletionTest` (16/11/2026); HTTP 
 |---|---|---|---|
 | `POST /api/v1/me/deletion-requests` | `{xacNhan: <email tài khoản>, matKhau?}` (`matKhau` bắt buộc nếu tài khoản có mật khẩu) | 202 `{id, phamVi, trangThai: CHO_XU_LY, yeuCauAt}`; cookie phiên bị xóa | Bước 1: hiện chính sách (bộ công khai giữ với tên "Người dùng đã xóa", dữ liệu học và tệp riêng bị xóa, gói kết thúc không hoàn tiền, giao dịch giữ để đối soát). Bước 2: nhập email + mật khẩu. 202 → xóa cache người dùng, chuyển trang thông báo "Đã nhận yêu cầu, email xác nhận sẽ gửi khi hoàn tất" (không gọi API cần đăng nhập nữa) |
 
-Lỗi: 400 `fieldErrors[].field = xacNhan` (email không khớp) hoặc `matKhau` (sai mật khẩu); 422 quản trị viên cuối cùng. Sau đó đăng nhập trả 403 `ACCOUNT_LOCKED`. Không phụ thuộc gói.
+Lỗi: 400 `fieldErrors[].field = xacNhan` (email không khớp) hoặc `matKhau` (sai mật khẩu); 422 quản trị viên cuối cùng. Sau đó đăng nhập khi tài khoản ở `DANG_XOA` trả 403 `ACCOUNT_LOCKED` kèm thông báo riêng và `details.trangThai`. Không phụ thuộc gói.
 
 ### 5.13 B3.8 — Báo cáo nội dung và kiểm duyệt (UI45, UI50)
 
@@ -809,3 +809,6 @@ Không làm: V2-10 (giấu đáp án Việt → Anh), quyết định 03/12/2026
 - FE đã làm: `/truyen-hom-nay`, `/on-tap-ca-nhan` (trả lời và chấm), `/ai-viet-cau` (báo tác động lịch ôn), `/hoi-thoai-ai` (tình huống, nhiệm vụ, nghe/nói), `QuizItem`.
 - Kiểm chứng: test AI và `FR15PersonalizationTest` qua; FE lint, test, build qua; đã thử 4 màn trên trình duyệt với `AI_PROVIDER=fake` và database riêng (628 px và 1280 px).
 - Chưa kiểm: DeepSeek thật, micro thật, 390/768 px, Postman.
+
+Checkout vòng 8 nhận Idempotency-Key tùy chọn. Cùng khóa, cùng nội dung trả cùng mã đơn. Cùng khóa, khác nội dung trả 409 CONFLICT với fieldErrors cho Idempotency-Key.
+Phiên thực hiện chưa có kết nối Postman. Hợp đồng hiện hành nằm trong docs/api/openapi.json.

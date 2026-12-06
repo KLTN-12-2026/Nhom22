@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @RestController
 @RequiredArgsConstructor
@@ -23,7 +24,8 @@ public class AdminAuditLogController {
     private final CurrentUser currentUser;
 
     @GetMapping
-    public PageResponse<AuditLogResponse> list(@Valid @ModelAttribute AuditLogQuery query) {
+    public PageResponse<AuditLogResponse> list(@RequestParam(name = "sort", required = false) String sort, @Valid @ModelAttribute AuditLogQuery query) {
+        AdminListSort.requireDefault(sort);
         return service.page(currentUser.id(), query);
     }
 }

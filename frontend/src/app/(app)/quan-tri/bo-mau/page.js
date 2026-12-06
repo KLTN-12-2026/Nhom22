@@ -320,7 +320,7 @@ function AdminDecksContent() {
   }
 
   const columns = [
-    { key: 'name', header: 'Bộ mẫu', sortValue: d => d.ten, render: d => <span style={{ display: 'block', maxWidth: 420 }}><Link className="adm-a" href={`/quan-tri/bo-mau?id=${d.id}`}>{d.ten}</Link>{d.moTa && <span className="adm-muted" style={{ display: '-webkit-box', WebkitLineClamp: 1, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{d.moTa}</span>}</span> },
+    { key: 'name', header: 'Bộ mẫu', sortValue: d => d.ten, render: d => <span style={{ display: 'block', maxWidth: 420 }}><Link className="adm-a" href={`/quan-tri/bo-mau?id=${d.id}`}>{d.ten}</Link>{d.moTa && <span className="adm-muted adm-description">{d.moTa}</span>}</span> },
     { key: 'state', header: 'Trạng thái', sortValue: d => deckState(d)[0], render: d => <Pill tone={deckState(d)[1]}>{deckState(d)[0]}</Pill> },
     { key: 'meta', header: 'Mục tiêu · Chủ đề', sortValue: d => d.chuDeTen, render: d => <span><span>{GOAL[d.mucTieu] || '—'}</span><br /><span className="adm-muted">{d.chuDeTen || 'Chưa có chủ đề'} · {LEVEL[d.trinhDo] || d.trinhDo}</span></span> },
     { key: 'cards', header: 'Thẻ', align: 'right', sortValue: d => d.soThe, render: d => d.soThe },

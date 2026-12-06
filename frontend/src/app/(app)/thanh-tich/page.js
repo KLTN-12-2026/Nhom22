@@ -1,4 +1,5 @@
 'use client';
+import { learningTodayQuery } from '@/lib/learning-today';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
@@ -38,7 +39,7 @@ export default function AchievementsPage() {
   const rewards = useQuery({ queryKey: ['rewards', page], queryFn: () => apiFetch(`/api/v1/rewards/history?page=${page - 1}&size=20`) });
   const badges = useQuery({ queryKey: ['badges'], queryFn: () => apiFetch('/api/v1/badges') });
   const challenges = useQuery({ queryKey: ['challenges'], queryFn: () => apiFetch('/api/v1/challenges') });
-  const today = useQuery({ queryKey: ['learning-today'], queryFn: () => apiFetch('/api/v1/learning/today'), retry: false });
+  const today = useQuery({ ...learningTodayQuery(), retry: false });
 
   const all = badges.data || [];
   const earned = all.filter(b => b.daNhan);
@@ -53,7 +54,7 @@ export default function AchievementsPage() {
     <div className="page">
       <article className="sheet" aria-labelledby="page-title">
         <nav className={styles.crumb} aria-label="Đường dẫn">
-          <Link href="/hom-nay">Hôm nay</Link><span aria-hidden="true">/</span><span>Thành tích</span>
+          <Link className="touch-link" href="/hom-nay">Hôm nay</Link><span aria-hidden="true">/</span><span>Thành tích</span>
         </nav>
         <div className="form-head">
           <div className="form-code"><span>Học và mở rộng</span><span>Điểm · Huy hiệu · Thử thách</span></div>

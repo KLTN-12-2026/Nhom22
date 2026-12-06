@@ -12,7 +12,7 @@ import java.util.List;
 
 public record UpdateOfferRequest(
         @NotBlank(message = "Chọn gói áp dụng")
-        @Size(max = 20)
+        @Size(max = 20, message = "Độ dài hoặc số lượng không hợp lệ ({min}–{max})")
         String goiMa,
 
         @NotNull(message = "Nhập phần trăm giảm")
@@ -29,7 +29,7 @@ public record UpdateOfferRequest(
         Integer soSuatToiDa,
 
         @Size(max = 30, message = "Tối đa 30 tên miền")
-        List<@NotBlank @Size(max = 60) String> tenMien,
+        List<@NotBlank(message = "Không được để trống") @Size(max = 60, message = "Độ dài hoặc số lượng không hợp lệ ({min}–{max})") String> tenMien,
 
         @NotNull(message = "Chọn trạng thái")
         Boolean hoatDong,

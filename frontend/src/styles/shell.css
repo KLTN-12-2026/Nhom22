@@ -61,7 +61,7 @@
   .rail-group-title { display: flex; align-items: center; gap: 8px; width: 100%; height: 0; padding: 0 6px 0 12px; border: 0; border-radius: 8px; background: none; color: var(--ink-3); font: 700 12px/1 var(--font-form); text-align: left; white-space: nowrap; cursor: pointer; overflow: hidden; opacity: 0; transition: height var(--dur-2) var(--ease), opacity var(--dur-1); }
   .rail[data-open] .rail-group-title { height: 28px; opacity: 1; }
   .rail-group-title:hover { color: var(--ink); }
-  .rail-no { display: inline-grid; flex: none; place-items: center; width: 18px; height: 18px; border: 1.5px solid var(--graphite-soft); border-radius: 50%; font-size: 10px; font-variant-numeric: tabular-nums; }
+  .rail-no { display: inline-grid; flex: none; place-items: center; width: 18px; height: 18px; border: 1.5px solid var(--graphite-soft); border-radius: 50%; font-size: var(--fs-caption); font-variant-numeric: tabular-nums; }
   .rail-group-title .rail-chev { margin-left: auto; width: 16px; height: 16px; transition: transform var(--dur-2) var(--ease); }
   .rail-group[data-closed] .rail-chev { transform: rotate(-90deg); }
   .rail-items { display: grid; gap: 1px; }
@@ -78,7 +78,7 @@
   .rail-extra { margin-left: auto; display: inline-flex; align-items: center; opacity: 0; transition: opacity var(--dur-1); }
   .rail-extra .icon { width: 11px; height: 11px; color: currentColor; stroke-width: 2; }
   .rail[data-open] .rail-label, .rail[data-open] .rail-extra { opacity: 1; transition-delay: 60ms; }
-  .rail-count { min-width: 22px; height: 20px; padding: 0 6px; display: inline-grid; place-items: center; border-radius: 99px; background: var(--accent); color: var(--on-accent); font-size: 11.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .rail-count { min-width: 22px; height: 20px; padding: 0 6px; display: inline-grid; place-items: center; border-radius: 99px; background: var(--accent); color: var(--on-accent); font-size: var(--fs-caption); font-weight: 800; font-variant-numeric: tabular-nums; }
   .rail-dot { position: absolute; left: 38px; top: 8px; z-index: 2; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--desk); transition: opacity var(--dur-1); }
   .rail[data-open] .rail-dot { opacity: 0; }
 
@@ -168,7 +168,7 @@
 .app-menu .nav-group { gap: 1px; }
 .app-menu .nav-group + .nav-group { margin-top: 10px; padding-top: 8px; border-top: var(--rule) dashed var(--line-2); }
 .app-menu .nav-group-title { display: flex; align-items: center; gap: 8px; height: 28px; margin: 0; padding: 0 6px 0 12px; color: var(--ink-3); font: 700 12px/1 var(--font-form); text-transform: none; letter-spacing: 0; }
-.app-menu .rail-no { display: inline-grid; flex: none; place-items: center; width: 18px; height: 18px; border: 1.5px solid var(--graphite-soft); border-radius: 50%; font-size: 10px; font-variant-numeric: tabular-nums; }
+.app-menu .rail-no { display: inline-grid; flex: none; place-items: center; width: 18px; height: 18px; border: 1.5px solid var(--graphite-soft); border-radius: 50%; font-size: var(--fs-caption); font-variant-numeric: tabular-nums; }
 .app-menu .nav-link { position: relative; display: flex; align-items: center; gap: 14px; min-height: 40px; padding: 0 10px 0 12px; border-radius: 10px; color: var(--ink-2); font-weight: 500; background: transparent; box-shadow: none; }
 .app-menu .nav-link .icon { position: relative; z-index: 1; width: 20px; height: 20px; flex: none; color: var(--ink-2); stroke-width: 1.9; }
 .app-menu .nav-link:hover { background: color-mix(in srgb, var(--primary) 7%, transparent); color: var(--ink); text-decoration: none; }

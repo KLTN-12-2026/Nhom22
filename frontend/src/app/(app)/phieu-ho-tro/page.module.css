@@ -29,7 +29,8 @@
 .row + .row { border-top: 1px solid var(--line); }
 .row:hover { background: var(--sunk); }
 .row h2 { font-family: var(--font-body); font-size: var(--fs-body); line-height: 1.5; font-weight: 700; overflow-wrap: anywhere; }
-.ticketTitle { color: var(--primary); text-align: start; font: inherit; overflow-wrap: anywhere; }
+.ticketTitle { padding: 0; border: 0; background: transparent; color: var(--primary); text-align: start; font: inherit; overflow-wrap: anywhere; }
+.ticketTitle:focus-visible { outline: none; box-shadow: var(--focus); }
 .ticketTitle:hover { text-decoration: underline; }
 .description { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; color: var(--ink-2); font-size: var(--fs-small); margin-top: var(--sp-1); overflow-wrap: anywhere; }
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); margin-top: var(--sp-3); font-size: var(--fs-small); color: var(--ink-3); }

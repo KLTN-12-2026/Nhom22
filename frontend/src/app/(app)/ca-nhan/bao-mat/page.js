@@ -111,9 +111,9 @@ export default function SecurityPage() {
             </button>
           </div>
           <ul className="pw-rules" id="pw-rules">
-            <li data-rule="len" data-valid={passwordRules.len}><span className="bubble box" aria-hidden="true"></span>8–72 ký tự</li>
-            <li data-rule="letter" data-valid={passwordRules.letter}><span className="bubble box" aria-hidden="true"></span>Có chữ cái</li>
-            <li data-rule="digit" data-valid={passwordRules.digit}><span className="bubble box" aria-hidden="true"></span>Có chữ số</li>
+            <li data-rule="len" data-valid={passwordRules.len}><span className={`bubble box${passwordRules.len ? ' is-filled' : ''}`} aria-hidden="true"><Icon name="check" className="box-check" /></span>8–72 ký tự</li>
+            <li data-rule="letter" data-valid={passwordRules.letter}><span className={`bubble box${passwordRules.letter ? ' is-filled' : ''}`} aria-hidden="true"><Icon name="check" className="box-check" /></span>Có chữ cái</li>
+            <li data-rule="digit" data-valid={passwordRules.digit}><span className={`bubble box${passwordRules.digit ? ' is-filled' : ''}`} aria-hidden="true"><Icon name="check" className="box-check" /></span>Có chữ số</li>
           </ul>
           <p className="field-error"></p>
         </div>
@@ -138,7 +138,7 @@ export default function SecurityPage() {
           <button type="submit" className="btn btn-primary btn-lg" id="save" disabled={updateMutation.isPending || cooldown > 0}>
             {cooldown > 0 ? `Thử lại sau ${cooldown} giây` : updateMutation.isPending ? 'Đang đổi...' : 'Đổi mật khẩu'}
           </button>
-          <a href="/quen-mat-khau" className="small">Quên mật khẩu hiện tại?</a>
+          <a href="/quen-mat-khau" className="small touch-link">Quên mật khẩu hiện tại?</a>
         </div>
         <div className="saved-at" style={{ marginTop: '8px' }}>{successMsg}</div>
       </form>

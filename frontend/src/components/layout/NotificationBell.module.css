@@ -2,7 +2,7 @@
 .trigger { position: relative; flex-shrink: 0; }
 .trigger[aria-expanded="true"] { background: var(--primary-tint); color: var(--primary); }
 
-.badge { position: absolute; top: 0; right: -3px; min-width: 20px; padding: 1px 4px; border: 2px solid var(--desk); border-radius: 999px; background: var(--danger); color: var(--on-primary); font-size: 0.6875rem; font-weight: 700; line-height: 1.3; text-align: center; }
+.badge { position: absolute; top: 0; right: -3px; min-width: 20px; padding: 1px 4px; border: 2px solid var(--desk); border-radius: 999px; background: var(--danger); color: var(--on-primary); font-size: var(--fs-caption); font-weight: 700; line-height: 1.3; text-align: center; }
 
 .panel { position: absolute; top: calc(100% + 10px); right: -8px; z-index: 320; display: flex; flex-direction: column; width: min(26.5rem, calc(100vw - 16px)); max-height: min(78dvh, 40rem); border: var(--rule) solid var(--line); border-radius: 16px; background: var(--sheet); color: var(--ink); box-shadow: var(--shadow-pop); overflow: hidden; animation: drop var(--dur-2) var(--ease-out); transform-origin: top right; }
 
@@ -22,7 +22,7 @@
 .tabs button:hover { background: var(--sunk); }
 .tabs button[aria-pressed="true"] { background: var(--primary-tint); color: var(--primary); }
 .tabs button:focus-visible { outline: none; box-shadow: var(--focus); }
-.tabCount { min-width: 18px; padding: 0 5px; border-radius: 999px; background: var(--primary-fill); color: var(--on-primary); font-size: 0.6875rem; line-height: 18px; text-align: center; }
+.tabCount { min-width: 18px; padding: 0 5px; border-radius: 999px; background: var(--primary-fill); color: var(--on-primary); font-size: var(--fs-caption); line-height: 18px; text-align: center; }
 
 .scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--sp-2) var(--sp-2) var(--sp-3); scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
 

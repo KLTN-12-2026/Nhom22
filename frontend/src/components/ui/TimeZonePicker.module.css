@@ -20,7 +20,7 @@
 .option.active { background: var(--primary-tint); }
 .option[aria-selected="true"] { background: var(--primary-tint); }
 .option > svg { width: 16px; height: 16px; color: var(--primary); }
-.flag { display: grid; place-items: center; height: 22px; border: var(--rule) solid var(--primary-line); font-family: var(--font-form); font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: var(--primary-strong); background: var(--primary-tint); }
+.flag { display: grid; place-items: center; height: 22px; border: var(--rule) solid var(--primary-line); font-family: var(--font-form); font-size: var(--fs-caption); font-weight: 700; letter-spacing: 0.04em; color: var(--primary-strong); background: var(--primary-tint); }
 .optMain { display: grid; min-width: 0; line-height: 1.25; }
 .optMain strong { font-size: var(--fs-small); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .optMain span { font-size: var(--fs-caption); color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -76,7 +76,7 @@ export default function DecksPage() {
                   <div className="answer-main">
                     <div className="deck-name-line">
                     <DeckCover deck={deck} topicName={topicName(deck.chuDeId)} priority={i < 2} />
-                    <Link className="answer-title" data-tour="deck-title" href={`/bo-the/${deck.id}`}>{deck.ten}</Link>
+                    <Link className="answer-title touch-link" data-tour="deck-title" href={`/bo-the/${deck.id}`}>{deck.ten}</Link>
                     </div>
                     <div className="answer-meta">
                       {deck.banSao

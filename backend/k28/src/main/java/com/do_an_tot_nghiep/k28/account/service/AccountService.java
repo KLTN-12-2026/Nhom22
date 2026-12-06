@@ -48,6 +48,11 @@ public class AccountService {
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
+    public void lockForUpdate(Long userId) {
+        lockedUser(userId);
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
     public void changeAvatar(Long userId, Long fileId) {
         lockedUser(userId).changeAvatar(fileId);
     }

@@ -4,13 +4,14 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
-import { Button, ConfirmDialog, Icon } from '@/components/ui';
+import { Button, ConfirmDialog, EmptyState, Icon } from '@/components/ui';
 import { SoundToggle } from '@/components/ui/SoundToggle';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import styles from './page.module.css';
 import '../../../../public/speech.js';
 import { fx } from '@/lib/fx';
 import { PRACTICE_TYPE, label, splitBlank } from '@/lib/practice-labels.mjs';
+import { normalizeMatchingAnswers, unavailableMeaningIds } from '@/lib/practice-matching.mjs';
 
 const randomPart = () => (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2));
 
@@ -673,7 +674,17 @@ function PracticeSessionContent() {
     enabled: !!id
   });
 
-  const [answers, setAnswers] = useState(() => readAnswers(id));
+  const [draftAnswers, setDraftAnswers] = useState(() => readAnswers(id));
+  const answers = useMemo(() => {
+    if (!session) return draftAnswers;
+    const normalized = { ...draftAnswers };
+    for (const question of session.cauHoi) {
+      if (question.loaiCau === 'GHEP_TU' && Object.hasOwn(draftAnswers, question.id)) {
+        normalized[question.id] = normalizeMatchingAnswers(question.deBai, draftAnswers[question.id]);
+      }
+    }
+    return normalized;
+  }, [draftAnswers, session]);
   const [timer, setTimer] = useState(0);
   const [submitError, setSubmitError] = useState('');
   const [confirm, setConfirm] = useState(null);
@@ -682,8 +693,8 @@ function PracticeSessionContent() {
   useFocusMode(setFull);
 
   useEffect(() => {
-    if (id && !leaving.current) saveAnswers(id, answers);
-  }, [id, answers]);
+    if (id && session && !leaving.current) saveAnswers(id, answers);
+  }, [id, session, answers]);
 
   useEffect(() => {
     startRef.current = now();
@@ -737,7 +748,11 @@ function PracticeSessionContent() {
     return () => window.removeEventListener('beforeunload', warn);
   }, []);
 
-  if (!id) return <FocusShell><p className="notice notice-danger" role="alert">Thiếu mã bài luyện.</p></FocusShell>;
+  if (!id) return (
+    <main className="session-main" id="main">
+      <EmptyState className="page sheet" role="alert" heading="h1" title="Thiếu mã bài luyện." action={{ href: '/luyen-tap', label: 'Về trang Luyện tập' }} />
+    </main>
+  );
   if (error) return <FocusShell><p className="notice notice-danger" role="alert">{error.message || 'Chưa tải được bài luyện.'}</p></FocusShell>;
   if (isLoading || !session) return <FocusShell><div className="skeleton" role="status" aria-label="Đang tải bài"><div className="sk sk-title" /><div className="sk sk-row" /><div className="sk sk-row" /></div></FocusShell>;
 
@@ -745,15 +760,17 @@ function PracticeSessionContent() {
     return <HiniGameView session={session} id={id} />;
   }
 
-  const handleInputChange = (questionId, value, subId = null) => {
-    setAnswers(prev => {
-      const next = { ...prev };
-      if (subId) {
-        next[questionId] = { ...(next[questionId] || {}), [subId]: value };
-      } else {
-        next[questionId] = value;
-      }
-      return next;
+  const handleInputChange = (questionId, value) => {
+    setDraftAnswers(prev => ({ ...prev, [questionId]: value }));
+  };
+
+  const handleMatchChange = (question, leftId, meaningId) => {
+    setDraftAnswers(prev => {
+      const matches = normalizeMatchingAnswers(question.deBai, prev[question.id]);
+      if (unavailableMeaningIds(matches, leftId).has(meaningId)) return prev;
+      if (meaningId) matches[leftId] = meaningId;
+      else delete matches[leftId];
+      return { ...prev, [question.id]: matches };
     });
   };
 
@@ -825,24 +842,28 @@ function PracticeSessionContent() {
     }
 
     if (q.loaiCau === 'GHEP_TU' && q.deBai?.cotTrai) {
+      const matches = answers[q.id] || {};
       return (
         <div className={styles.match}>
-          {q.deBai.cotTrai.map(left => (
-            <div key={left.id} className={styles.matchRow}>
-              <label className={styles.matchWord} htmlFor={`${q.id}-${left.id}`} lang="en">{left.noiDung}</label>
-              <select
-                id={`${q.id}-${left.id}`}
-                className={`select${answers[q.id]?.[left.id] ? ` ${styles.selected}` : ''}`}
-                value={answers[q.id]?.[left.id] || ''}
-                onChange={(e) => handleInputChange(q.id, e.target.value, left.id)}
-              >
-                <option value="">Chọn nghĩa…</option>
-                {q.deBai.cotPhai?.map(right => (
-                  <option key={right.id} value={right.id}>{right.noiDung}</option>
-                ))}
-              </select>
-            </div>
-          ))}
+          {q.deBai.cotTrai.map(left => {
+            const unavailable = unavailableMeaningIds(matches, left.id);
+            return (
+              <div key={left.id} className={styles.matchRow}>
+                <label className={styles.matchWord} htmlFor={`${q.id}-${left.id}`} lang="en">{left.noiDung}</label>
+                <select
+                  id={`${q.id}-${left.id}`}
+                  className={`select${matches[left.id] ? ` ${styles.selected}` : ''}`}
+                  value={matches[left.id] || ''}
+                  onChange={(e) => handleMatchChange(q, left.id, e.target.value)}
+                >
+                  <option value="">Chọn nghĩa…</option>
+                  {q.deBai.cotPhai?.map(right => (
+                    <option key={right.id} value={right.id} disabled={unavailable.has(right.id)}>{right.noiDung}</option>
+                  ))}
+                </select>
+              </div>
+            );
+          })}
         </div>
       );
     }

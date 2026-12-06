@@ -1,5 +1,6 @@
 package com.do_an_tot_nghiep.k28.billing.controller;
 
+import com.do_an_tot_nghiep.k28.admin.controller.AdminListSort;
 import com.do_an_tot_nghiep.k28.billing.dto.AdminPaymentDetailResponse;
 import com.do_an_tot_nghiep.k28.billing.dto.AdminPaymentQuery;
 import com.do_an_tot_nghiep.k28.billing.dto.AdminPaymentResponse;
@@ -29,6 +30,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @RestController
 @RequiredArgsConstructor
@@ -41,7 +43,8 @@ public class AdminBillingController {
     private final CurrentUser currentUser;
 
     @GetMapping("/payments")
-    public PageResponse<AdminPaymentResponse> payments(@Valid @ModelAttribute AdminPaymentQuery query) {
+    public PageResponse<AdminPaymentResponse> payments(@RequestParam(name = "sort", required = false) String sort, @Valid @ModelAttribute AdminPaymentQuery query) {
+        AdminListSort.requireDefault(sort);
         return billing.payments(query);
     }
 
@@ -51,7 +54,8 @@ public class AdminBillingController {
     }
 
     @GetMapping("/subscriptions")
-    public PageResponse<AdminSubscriptionResponse> subscriptions(@Valid @ModelAttribute AdminSubscriptionQuery query) {
+    public PageResponse<AdminSubscriptionResponse> subscriptions(@RequestParam(name = "sort", required = false) String sort, @Valid @ModelAttribute AdminSubscriptionQuery query) {
+        AdminListSort.requireDefault(sort);
         return billing.subscriptions(query);
     }
 

@@ -168,12 +168,42 @@ class FR04DeckCopyTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void tc03_requiresKeyAndRejectsOverlengthAndNonemptyBody() throws Exception {
+    void tc03_requiresKeyAndEnforcesItsLength() throws Exception {
         send(learner, post(copyPath(sourceId))).andExpect(status().isBadRequest());
         copy(learner, sourceId, "a".repeat(129)).andExpect(status().isBadRequest());
-        send(learner, post(copyPath(sourceId)).header("Idempotency-Key", "body")
-                .contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isBadRequest());
         copy(learner, sourceId, "a".repeat(128)).andExpect(status().isCreated());
+    }
+
+    @Test
+    void tc03_acceptsEmptyJsonObjectAndReplaysWithNoBody() throws Exception {
+        String copyId = body(send(learner, post(copyPath(sourceId)).header("Idempotency-Key", "body")
+                .contentType(MediaType.APPLICATION_JSON).content("{ }"))
+                .andExpect(status().isCreated()).andReturn()).get("id").asText();
+
+        copy(learner, sourceId, "body")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(copyId));
+        assertThat(countCopies()).isEqualTo(1);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "{\"extra\":true}", "[]", "null", "\"text\"" })
+    void tc03_rejectsJsonOtherThanEmptyObject(String body) throws Exception {
+        send(learner, post(copyPath(sourceId)).header("Idempotency-Key", "body")
+                .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("body"));
+        assertThat(countCopies()).isZero();
+    }
+
+    @Test
+    void tc03_rejectsTrailingJsonValues() throws Exception {
+        send(learner, post(copyPath(sourceId)).header("Idempotency-Key", "body")
+                .contentType(MediaType.APPLICATION_JSON).content("{} {}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+        assertThat(countCopies()).isZero();
     }
 
     @ParameterizedTest

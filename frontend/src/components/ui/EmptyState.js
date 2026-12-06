@@ -1,12 +1,15 @@
+import Link from 'next/link';
 import { Button } from './Button';
 
-export function EmptyState({ icon, title, description, action }) {
+export function EmptyState({ icon, title, description, action, className = '', role, heading: Heading = 'h3' }) {
   return (
-    <div className="empty-state">
+    <div className={`empty-state ${className}`.trimEnd()} role={role}>
       {icon && <div className="empty-state__icon" aria-hidden="true">{icon}</div>}
-      <h3 className="empty-state__title">{title}</h3>
+      <Heading className="empty-state__title">{title}</Heading>
       {description && <p className="empty-state__desc">{description}</p>}
-      {action && (
+      {action?.href ? (
+        <Link className="btn btn-primary" href={action.href}>{action.label}</Link>
+      ) : action && (
         <Button variant="primary" onClick={action.onClick}>
           {action.label}
         </Button>

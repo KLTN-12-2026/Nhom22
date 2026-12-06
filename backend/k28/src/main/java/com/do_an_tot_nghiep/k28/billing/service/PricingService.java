@@ -66,8 +66,9 @@ public class PricingService {
 
         KhuyenMai apDung = null;
         long giamGia = 0;
-        if (maKhuyenMai != null && !maKhuyenMai.isBlank()) {
-            KhuyenMai theoMa = khuyenMai.findByMa(maKhuyenMai.strip().toUpperCase(Locale.ROOT))
+        String maChuanHoa = normalizePromotionCode(maKhuyenMai);
+        if (maChuanHoa != null) {
+            KhuyenMai theoMa = khuyenMai.findByMa(maChuanHoa)
                     .orElseThrow(() -> new ApiException(ErrorCode.BUSINESS_RULE, "maKhuyenMai",
                             "Mã khuyến mãi không tồn tại"));
             String loi = ineligible(theoMa, nguoiDungId, goi.getMa(), chuKy, now);
@@ -102,6 +103,10 @@ public class PricingService {
             soTien = toiThieu;
         }
         return new Quote(goi, chuKy, giaGoc, giamGia, khauTru, soTien, apDung, uuDaiHssv, nangCap);
+    }
+
+    static String normalizePromotionCode(String code) {
+        return code == null || code.isBlank() ? null : code.strip().toUpperCase(Locale.ROOT);
     }
 
     private String ineligible(KhuyenMai km, Long nguoiDungId, String goiMa, ChuKy chuKy, Instant now) {

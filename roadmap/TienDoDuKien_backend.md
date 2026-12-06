@@ -288,7 +288,7 @@ ENTRYPOINT ["java", "-jar", "/app/app.jar"]
 
 
 ### [x] B1.11 Sao chép bộ — FR-04, TC-03
-- API: `POST /decks/{id}/copy` với header `Idempotency-Key`.
+- API: `POST /decks/{id}/copy` với header `Idempotency-Key`, body tùy chọn (JSON `{}` hoặc không có body).
 - Tạo bộ + thẻ mới, giữ `bo_nguon_id`; **không** sao chép tiến độ/lịch sử/điểm. Gửi lại cùng key → trả kết quả cũ.
 - **Sửa 03/11/2026 (RS-059):** copy bộ sao chép từng tệp thành `tep_tin` mới của người gọi (S3 CopyObject); `countCardReferences` chỉ đếm thẻ và bộ chưa xóa; snapshot cũ không có `soThe` được bù khi replay. Test `FR04DeckCopyTest.tc03_copyOwnsItsMediaSoAuthorCanDeleteSourceFile`, `tc03_copyResponseCountsCardsAndOldSnapshotsStillReplay`.
 - **Triển khai10/10:** V6 ghi key theo người dùng và snapshot DeckResponse; copy chỉ nguồn công khai bình thường chưa xóa, bộ mới riêng tư/không mẫu. Nhãn dùng liên kết mới, tệp dùng chung có kiểm tra quyền qua bộ đích. Gửi cùng key khác nguồn409; rollback toàn bộ khi tệp nguồn lỗi. FE nối API thật, giữ key khi retry/reload, mở và sửa/xóa thẻ bản sao; bố cục theo mockup.
@@ -486,7 +486,7 @@ ENTRYPOINT ["java", "-jar", "/app/app.jar"]
 
 ### [ ] B3.4b Đánh giá phát âm — FR-10, TC-14 (code xong 14/11/2026, chờ 1 lượt gọi Azure Speech thật)
 - `V20__speaking.sql`: `ket_qua_phat_am`, hạn mức `PHAT_AM`.
-- API: `POST /pronunciation/assessments` (multipart, ≤ 15 giây), `GET /pronunciation/assessments/{id}`, `GET /pronunciation/history`, `DELETE /pronunciation/recordings/{id}`.
+- API: `POST /pronunciation/assessments` (multipart, ≤ 15 giây, thiếu `theId` trả 400 kèm `fieldErrors`), `GET /pronunciation/assessments/{id}`, `GET /pronunciation/history`, `DELETE /pronunciation/recordings/{id}`.
 - Interface `SpeechClient` + Azure Speech adapter + Fake (gắn nhãn "Mô phỏng"). Chỉ số thiếu → `null`, không sinh điểm giả.
 - **Gọn** (S9): so sánh trước–sau = 2 lần gần nhất cùng từ; không có biểu đồ tiến bộ. Mốc 16/11/2026: Azure Speech không chạy được thì dùng Fake gắn nhãn (TK §20.1).
 - **Quyết định (14/11/2026, người dùng chọn):** Azure Speech REST short audio + Fake mặc định (`SPEECH_PROVIDER=azure`, khóa `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`), không thêm SDK; hạn mức `PHAT_AM` PRO 30 / PREMIUM 100 lượt/ngày; chỉ nhận WAV PCM 16 kHz/16 bit/mono ≤ 15 giây (FE ghi bằng Web Audio). **Đề xuất:** gọi đồng bộ, mọi lỗi nhà cung cấp → 503 `SPEECH_UNAVAILABLE` + hoàn lượt + không lưu gì; `KHONG_NHAN_DIEN` vẫn tốn lượt; văn bản mẫu chỉ là `tu`; `DELETE /recordings/{id}` nhận `ghiAm.id`, giữ chỉ số; so sánh `null` khi khác thang đo hoặc thiếu chỉ số. Cờ gói `phat_am` chưa kiểm vì `goi_dich_vu` thuộc B3.12a.
@@ -562,7 +562,7 @@ ENTRYPOINT ["java", "-jar", "/app/app.jar"]
 ### [ ] B3.12a Gói dịch vụ & thanh toán VNPay — FR-15, TC-21 (bổ sung 07/11/2026)
 - Thiết kế: TK §6.9, §12.2 (`goi_dich_vu`, `dang_ky_goi`, `giao_dich_thanh_toan`), §13.2. Nguồn: UI55, UI56 nhóm FE làm ngày 07/11/2026 (commit `ff3c54e`).
 - `V<n>__billing.sql` (số kế tiếp chưa dùng; sau B3.4b là V21): 3 bảng + seed 2 gói `PRO`/`PREMIUM` theo bảng giá TK §6.9 (không có gói miễn phí, sửa 10/11/2026).
-- API: `GET /billing/plans` (công khai), `GET /me/subscription`, `POST /billing/checkouts {goiMa, chuKy}` → `{maDon, paymentUrl}`, `GET /billing/vnpay/ipn`, `GET /billing/vnpay/return` (chuyển về FE `/thanh-toan-ket-qua?maDon=`), `GET /billing/transactions/{maDon}`.
+- API: `GET /billing/plans` (công khai), `GET /me/subscription`, `POST /billing/checkouts {goiMa, chuKy, maKhuyenMai?}` → `{maDon, paymentUrl}` (gửi lại cùng lựa chọn dùng lại đơn chờ còn hạn), `GET /billing/vnpay/ipn`, `GET /billing/vnpay/return` (chuyển về FE `/thanh-toan-ket-qua?maDon=`), `GET /billing/transactions/{maDon}`.
 - `PaymentGateway` + `VnpayGateway` (ký/kiểm HMAC-SHA512, `RestClient` không cần) + `FakePaymentGateway` (test, demo không mạng). Số tiền lấy từ `goi_dich_vu`; xác nhận IPN/return dùng một hàm, khóa hàng đơn, chuyển trạng thái một lần; kiểm chữ ký, số tiền, chủ đơn. Không nhận, không lưu dữ liệu thẻ.
 - `EntitlementService.current(userId)` → `Optional` gói hiệu lực (`HIEU_LUC` và `het_han_at > now`); B3.12a thay `ProGoiResolver` (B3.1) bằng bản đọc `EntitlementService` để `QuotaService` lấy `goi_ma`; hạn mức AI/ảnh đọc từ `han_muc_dich_vu(goi_ma, loai)` (V15, đã seed `PRO`/`PREMIUM`), `goi_dich_vu` không có cột `han_muc_*`.
 - **Bắt buộc có gói (10/11/2026):** `SubscriptionGuard` (interceptor) trả 402 `SUBSCRIPTION_REQUIRED` `{lyDo, goiGanNhat, hetHanAt}` cho API của User khi không có gói hiệu lực; danh sách được phép theo TK §6.9 (auth, public, xem thư viện, `/me` và cài đặt, `/billing/**`, `/notifications/**`, xuất CSV, yêu cầu xóa dữ liệu); Admin bỏ qua. Thêm `ErrorCode.SUBSCRIPTION_REQUIRED` → 402. Thanh toán xong: chưa có gói/đã hết hạn thì bắt đầu ngay, cùng gói thì cộng dồn.

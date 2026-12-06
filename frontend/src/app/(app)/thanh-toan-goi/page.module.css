@@ -13,7 +13,7 @@
 .backButton { min-width:44px; min-height:44px; border:0; background:none; color:var(--ink-2); cursor:pointer; font-size:2rem; line-height:1; }
 .cycleToggle { display:flex; gap:var(--sp-3); margin-bottom:var(--sp-5); }
 .cycleOption { position:relative; display:flex; flex:1; flex-direction:column; gap:2px; padding:var(--sp-3) var(--sp-4); border:2px solid var(--primary-line); border-radius:var(--radius-field); cursor:pointer; }
-.cycleOption input { position:absolute; opacity:0; }
+.cycleOption input, .pick input { position:absolute; inset:0; z-index:1; width:100%; height:100%; margin:0; opacity:0; cursor:inherit; }
 .cycleOption:focus-within { outline:2px solid var(--primary); outline-offset:2px; }
 .cycleOption.selected { border-color:var(--primary); background:var(--primary-tint); }
 .cycleOption span { font-size:var(--fs-small); font-weight:600; }
@@ -52,7 +52,6 @@
 .planCol { min-width:150px; }
 .picked { background:color-mix(in srgb, var(--primary-tint) 70%, transparent); }
 .pick { position:relative; display:flex; min-height:var(--tap); flex-wrap:wrap; align-items:center; gap:var(--sp-2) var(--sp-3); cursor:pointer; }
-.pick input { position:absolute; opacity:0; pointer-events:none; }
 .pickBubble { width:24px; height:24px; flex:none; border-radius:50%; border:1.5px solid var(--ink-3); background:var(--field); }
 .pick input:checked + .pickBubble { background:var(--ink); border-color:var(--ink); }
 .pick input:focus-visible + .pickBubble { box-shadow:var(--focus); }

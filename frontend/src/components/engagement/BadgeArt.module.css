@@ -15,7 +15,7 @@
 .emblem .soft { fill: color-mix(in srgb, var(--b) 35%, var(--b-bg)); }
 .emblem .cut { stroke: var(--b-bg); }
 .band { fill: color-mix(in srgb, var(--b) 70%, var(--ink)); }
-.num { fill: var(--sheet); font-family: var(--font-form); font-weight: 800; font-size: 11px; letter-spacing: 0.02em; }
+.num { fill: var(--sheet); font-family: var(--font-form); font-weight: 800; font-size: var(--fs-caption); letter-spacing: 0.02em; }
 
 .locked .rosette { fill: color-mix(in srgb, var(--ink-3) 30%, var(--sheet)); }
 .locked .ribbon, .locked .band { fill: color-mix(in srgb, var(--ink-3) 45%, var(--sheet)); }

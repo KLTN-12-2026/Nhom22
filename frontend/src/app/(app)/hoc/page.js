@@ -1,4 +1,5 @@
 'use client';
+import { learningTodayQuery } from '@/lib/learning-today';
 import { NEW_CARD_ORDERS } from '@/lib/level.mjs';
 import { useState, Suspense } from 'react';
 import Link from 'next/link';
@@ -12,10 +13,7 @@ function HocContent() {
   const searchParams = useSearchParams();
   const defaultDeckId = searchParams.get('boTheId') || '';
 
-  const { data, isLoading, error, refetch } = useQuery({
-    queryKey: ['learning-today'],
-    queryFn: () => apiFetch('/api/v1/learning/today')
-  });
+  const { data, isLoading, error, refetch } = useQuery(learningTodayQuery());
 
   const [boTheId, setBoTheId] = useState(defaultDeckId);
   const [thuTuTuMoi, setThuTuTuMoi] = useState('THEO_TRINH_DO');

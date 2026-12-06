@@ -1,4 +1,5 @@
 'use client';
+import { useScrollableTabs } from '@/hooks/useScrollableTabs';
 import { useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -42,6 +43,7 @@ function NotebookContent() {
 
   const page = parseInt(searchParams.get('page') || '0', 10);
   const nhomLoi = searchParams.get('nhomLoi') || '';
+  const tabs = useScrollableTabs(nhomLoi);
 
   const [editingNote, setEditingNote] = useState(null);
   const [noteContent, setNoteContent] = useState('');
@@ -134,7 +136,7 @@ function NotebookContent() {
           <p>Từ tự vào sổ khi bạn làm sai trong bài luyện, quên nhiều lần khi ôn hoặc hay nhầm với từ khác. Bạn cũng có thể tự đánh dấu và ghi chú.</p>
         </div>
 
-        <div className="tabs" role="tablist" aria-label="Lọc theo nhóm lỗi" id="tabs">
+        <div ref={tabs} className="tabs scroll-tabs" role="tablist" aria-label="Lọc theo nhóm lỗi" id="tabs">
           {GROUPS.map(g => {
             const count = notebook?.tongHop?.[g.key || g.id] || 0;
             const active = nhomLoi === g.id;
@@ -253,7 +255,7 @@ function NotebookContent() {
                     )}
 
                     <div className={styles.nbMeta}>
-                      <Link href={`/bo-the/${it.boTheId}/tien-do`} title={deckName}><Icon name="decks" />{deckName.length > 60 ? `${deckName.slice(0, 60)}…` : deckName}</Link>
+                      <Link className="touch-link" href={`/bo-the/${it.boTheId}/tien-do`} title={deckName}><Icon name="decks" />{deckName.length > 60 ? `${deckName.slice(0, 60)}…` : deckName}</Link>
                       {it.soLanQuen > 0 && <span>Quên {it.soLanQuen} lần khi ôn</span>}
                       {it.lanGanNhatAt && <span>Cập nhật {new Date(it.lanGanNhatAt).toLocaleDateString('vi-VN')}</span>}
                     </div>

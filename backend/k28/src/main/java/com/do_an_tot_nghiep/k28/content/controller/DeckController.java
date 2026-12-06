@@ -14,13 +14,17 @@ import com.do_an_tot_nghiep.k28.content.service.DeckCopyService;
 import com.do_an_tot_nghiep.k28.content.service.DeckMediaService;
 import com.do_an_tot_nghiep.k28.content.dto.FileResponse;
 import com.do_an_tot_nghiep.k28.content.entity.enums.VaiTroTep;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import com.do_an_tot_nghiep.k28.content.dto.OwnCopyResponse;
 import java.net.URI;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import tools.jackson.databind.JsonNode;
 
 @RestController
 @RequiredArgsConstructor
@@ -49,11 +53,15 @@ public class DeckController {
     public ResponseEntity<DeckResponse> copy(
             @PathVariable("id") Long id,
             @RequestHeader(value = "Idempotency-Key", required = false) String key,
-            @RequestBody(required = false) byte[] body
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(type = "object", additionalProperties = Schema.AdditionalPropertiesValue.FALSE)))
+            @RequestBody(required = false) JsonNode body
     ) {
         Long userId = currentUser.id();
-        if (body != null && body.length > 0) {
-            throw new ApiException(ErrorCode.VALIDATION_FAILED, "body", "API sao chép không nhận request body");
+        if (body != null && (!body.isObject() || !body.isEmpty())) {
+            throw new ApiException(ErrorCode.VALIDATION_FAILED, "body",
+                    "Chỉ chấp nhận đối tượng JSON rỗng hoặc không gửi nội dung");
         }
         DeckResponse response = copies.copy(userId, checkedId(id), key);
         return ResponseEntity.created(URI.create("/api/v1/decks/" + response.id())).body(response);

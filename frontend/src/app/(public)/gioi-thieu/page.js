@@ -1,6 +1,7 @@
 import Link from 'next/link';
-import { readdirSync } from 'node:fs';
-import path from 'node:path';
+import Image from 'next/image';
+import qr from '../../../../public/qr/qr.jpg';
+import { MucArtwork } from '@/components/mascot/MucFigure';
 import { Icon } from '@/components/ui';
 import home from '../page.module.css';
 import styles from './page.module.css';
@@ -38,20 +39,9 @@ function initialsOf(name) {
   return name.split(' ').slice(-2).map(part => part[0]).join('').toUpperCase();
 }
 
-function findQrImage() {
-  try {
-    const dir = path.join(process.cwd(), 'public', 'qr');
-    const file = readdirSync(dir).filter(name => /\.(png|jpe?g|webp|svg)$/i.test(name)).sort()[0];
-    return file ? `/qr/${encodeURIComponent(file)}` : null;
-  } catch {
-    return null;
-  }
-}
-
 export default function AboutPage() {
   const feedbackUrl = process.env.NEXT_PUBLIC_FEEDBACK_FORM_URL;
   const showDonate = process.env.NEXT_PUBLIC_SHOW_DONATE !== 'false';
-  const qrSrc = showDonate ? findQrImage() : null;
 
   const routes = [
     feedbackUrl && { icon: 'message', tone: 'primary', title: 'Góp ý, phàn nàn, đề xuất', text: 'Điều gì chưa ổn, tính năng muốn có, bộ từ muốn thêm. Một phút, không cần đăng nhập.', cta: 'Mở biểu mẫu góp ý', href: feedbackUrl, external: true },
@@ -81,7 +71,7 @@ export default function AboutPage() {
                 </div>
               </div>
               <aside className={styles.facts} aria-label="Thông tin tác giả">
-                <img className={styles.mascot} src="/mascot.svg" alt="" width={84} height={84} />
+                <MucArtwork className={styles.mascot} />
                 <dl>
                   {AUTHOR.facts.map(([label, value]) => <div key={label} className={styles.factRow}><dt>{label}</dt><dd>{value}</dd></div>)}
                   <div className={styles.factRow}><dt>Công nghệ</dt><dd><ul className={styles.stack} role="list">{AUTHOR.stack.map(item => <li key={item}>{item}</li>)}</ul></dd></div>
@@ -132,9 +122,7 @@ export default function AboutPage() {
             <p className={styles.donateNote}><Icon name="info" />Ủng hộ là tự nguyện và không mở khóa tính năng. Cần thêm tính năng, xem <Link href="/thanh-toan-goi">Gói dịch vụ</Link>.</p>
           </div>
           <figure className={styles.qr}>
-            {qrSrc
-              ? <img src={qrSrc} alt="Mã QR chuyển khoản ủng hộ tác giả" width={240} height={240} loading="lazy" />
-              : <span className={styles.qrEmpty}><Icon name="heart" />Mã QR đang được cập nhật</span>}
+            <Image src={qr} alt="Mã QR chuyển khoản ủng hộ tác giả" loading="eager" unoptimized />
             <figcaption>Quét để ủng hộ · cảm ơn bạn</figcaption>
           </figure>
         </div>

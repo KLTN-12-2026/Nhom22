@@ -103,7 +103,7 @@ function AuditContent() {
       const name = l.doiTuong?.ten || (l.doiTuong?.id ? `#${l.doiTuong.id}` : '(không rõ)');
       return <span style={{ display: 'block', maxWidth: 340 }}><span className="adm-muted">{KIND[l.doiTuong?.loai] || l.doiTuong?.loai}</span><br />{link ? <Link className="adm-a" href={link}>{name}</Link> : name}</span>;
     } },
-    { key: 'reason', header: 'Lý do', excel: l => l.lyDo || '', render: l => (l.lyDo ? <span className="adm-muted" style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', maxWidth: 320 }}>{l.lyDo}</span> : <span className="adm-muted">—</span>) },
+    { key: 'reason', header: 'Lý do', excel: l => l.lyDo || '', render: l => (l.lyDo ? <span className="adm-muted adm-description" style={{ maxWidth: 320 }}>{l.lyDo}</span> : <span className="adm-muted">—</span>) },
     { key: 'before', header: 'Trước', hidden: true, excel: l => (l.truoc ? JSON.stringify(l.truoc) : '') },
     { key: 'after', header: 'Sau', hidden: true, excel: l => (l.sau ? JSON.stringify(l.sau) : '') },
   ];

@@ -156,7 +156,7 @@ class FR16DictionaryTest extends AbstractIntegrationTest {
 
     @Test
     void lookupUnknownWordReturnsEmptyResult() throws Exception {
-        mockMvc.perform(get(PATH + "/lookup").param("q", "zzzz"))
+        mockMvc.perform(get(PATH + "/lookup").param("q", "x".repeat(150)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ketQua.length()").value(0))
                 .andExpect(jsonPath("$.goiY.length()").value(0));
@@ -171,6 +171,9 @@ class FR16DictionaryTest extends AbstractIntegrationTest {
 
     @Test
     void invalidQueriesAreRejected() throws Exception {
+        mockMvc.perform(get(PATH + "/lookup").param("q", "x".repeat(151)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("q"));
         mockMvc.perform(get(PATH + "/suggest").param("q", " "))
                 .andExpect(status().isBadRequest());
         mockMvc.perform(get(PATH + "/suggest").param("q", "run").param("limit", "50"))

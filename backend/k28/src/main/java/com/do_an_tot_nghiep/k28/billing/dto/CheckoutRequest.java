@@ -6,8 +6,8 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public record CheckoutRequest(
-        @NotBlank @Size(max = 20) String goiMa,
-        @NotNull ChuKy chuKy,
-        @Size(max = 30) String maKhuyenMai
+        @NotBlank(message = "Không được để trống") @Size(max = 20, message = "Độ dài hoặc số lượng không hợp lệ ({min}–{max})") String goiMa,
+        @NotNull(message = "Trường này là bắt buộc") ChuKy chuKy,
+        @Size(max = 30, message = "Độ dài hoặc số lượng không hợp lệ ({min}–{max})") String maKhuyenMai
 ) {
 }

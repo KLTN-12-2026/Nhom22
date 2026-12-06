@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 export default function NotFound() {
   return (
-    <div className="page">
+    <div className="page page-not-found">
       <header>
         <Link className="brand" href="/">
           <img className="brand-mark" src="/shared/assets/mascot-mark.svg" alt="" width="28" height="28" />

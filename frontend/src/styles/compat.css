@@ -214,3 +214,9 @@ fieldset:disabled { opacity:.75; }
 .adm-top .theme-toggle:hover, .adm-top .theme-picker[open] .theme-toggle, .theme-auth .theme-toggle:hover, .theme-auth[open] .theme-toggle { background: var(--chrome-hover); color: var(--ink); }
 .adm-top .theme-track, .theme-auth .theme-track { display: none; }
 [data-theme="dark"] .adm-top .theme-toggle, [data-theme="dark"] .theme-auth .theme-toggle, [data-theme="dark"] .theme-session.theme-toggle, [data-theme="dark"] .theme-session .theme-toggle { justify-content: center; }
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .page.page-not-found {
+    padding-inline: var(--sp-3);
+  }
+}

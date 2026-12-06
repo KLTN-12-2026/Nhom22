@@ -5,6 +5,8 @@ import com.do_an_tot_nghiep.k28.account.repository.NguoiDungRepository;
 import com.do_an_tot_nghiep.k28.account.repository.VaiTroRepository;
 import com.do_an_tot_nghiep.k28.billing.gateway.VnpaySigner;
 import com.do_an_tot_nghiep.k28.billing.dto.CancelSubscriptionRequest;
+import com.do_an_tot_nghiep.k28.billing.dto.CheckoutRequest;
+import com.do_an_tot_nghiep.k28.billing.entity.enums.ChuKy;
 import com.do_an_tot_nghiep.k28.billing.service.BillingService;
 import com.do_an_tot_nghiep.k28.common.quota.GoiDichVuResolver;
 import com.do_an_tot_nghiep.k28.support.AbstractIntegrationTest;
@@ -288,6 +290,67 @@ class FR15BillingTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void checkoutReplaysPendingOrderAndCreatesAnotherAfterExpiry() throws Exception {
+        Learner learner = learner();
+        JsonNode first = checkout(learner, "PRO", "THANG");
+        assertThat(checkout(learner, "PRO", "THANG")).isEqualTo(first);
+        assertThat(orderRows(learner.id)).isEqualTo(1);
+
+        jdbc.update("UPDATE giao_dich_thanh_toan SET tao_at = UTC_TIMESTAMP(3) - INTERVAL 16 MINUTE WHERE ma_don = ?",
+                first.get("maDon").asString());
+
+        JsonNode next = checkout(learner, "PRO", "THANG");
+        assertThat(next.get("maDon")).isNotEqualTo(first.get("maDon"));
+        assertThat(orderRows(learner.id)).isEqualTo(2);
+    }
+
+    @Test
+    void concurrentCheckoutRequestsReuseOneOrderWithTheSamePaymentUrl() throws Exception {
+        Learner learner = learner();
+        CheckoutRequest request = new CheckoutRequest("PRO", ChuKy.THANG, null);
+
+        try (var executor = Executors.newFixedThreadPool(2)) {
+            var first = executor.submit(() -> billing.checkout(learner.id, request, "127.0.0.1", null));
+            var second = executor.submit(() -> billing.checkout(learner.id, request, "127.0.0.2", null));
+
+            assertThat(first.get(15, TimeUnit.SECONDS)).isEqualTo(second.get(15, TimeUnit.SECONDS));
+        }
+        assertThat(orderRows(learner.id)).isEqualTo(1);
+    }
+
+    @Test
+    void pendingOrderCreatedBeforeUpgradeRetainsOrderNumberDuringReplay() throws Exception {
+        Learner learner = learner();
+        JsonNode first = checkout(learner, "PRO", "THANG");
+        jdbc.update("UPDATE giao_dich_thanh_toan SET payment_url = NULL WHERE ma_don = ?",
+                first.get("maDon").asString());
+
+        JsonNode resumed = checkout(learner, "PRO", "THANG");
+        assertThat(resumed.get("maDon")).isEqualTo(first.get("maDon"));
+        assertThat(checkout(learner, "PRO", "THANG")).isEqualTo(resumed);
+        assertThat(orderRows(learner.id)).isEqualTo(1);
+    }
+
+    @Test
+    void cancellationRejectsAnOldVersionUntilTheSubscriptionIsCancelled() throws Exception {
+        Learner learner = learner();
+        pay(learner, checkout(learner, "PRO", "THANG"));
+        JsonNode stale = subscription(learner);
+        jdbc.update("UPDATE dang_ky_goi SET version = version + 1 WHERE id = ?", stale.get("id").asLong());
+
+        cancel(learner, stale).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("VERSION_CONFLICT"));
+        JsonNode current = subscription(learner);
+        assertThat(current.get("trangThai").asString()).isEqualTo("HIEU_LUC");
+        String cancelled = cancel(learner, current).andExpect(status().isOk())
+                .andExpect(jsonPath("$.trangThai").value("DA_HUY"))
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        String replay = cancel(learner, stale).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertThat(jsonMapper.readTree(replay)).isEqualTo(jsonMapper.readTree(cancelled));
+    }
+
+    @Test
     void cancellationFallsBackToFreeAndPreservesDataAndReceipts() throws Exception {
         Learner learner = learner();
         JsonNode paid = checkout(learner, "PRO", "THANG");
@@ -431,6 +494,26 @@ class FR15BillingTest extends AbstractIntegrationTest {
         return mockMvc.perform(request);
     }
 
+    @Test
+    void checkoutKeyReplaysOnlyTheSamePayload() throws Exception {
+        Learner learner = learner();
+        String key = "checkout-key";
+        String first = mockMvc.perform(post("/api/v1/billing/checkouts").cookie(learner.session).with(xsrf())
+                        .header("Idempotency-Key", key).contentType(MediaType.APPLICATION_JSON)
+                        .content(toJson(Map.of("goiMa", "PRO", "chuKy", "THANG"))))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        mockMvc.perform(post("/api/v1/billing/checkouts").cookie(learner.session).with(xsrf())
+                        .header("Idempotency-Key", key).contentType(MediaType.APPLICATION_JSON)
+                        .content(toJson(Map.of("goiMa", "PRO", "chuKy", "NAM"))))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("Idempotency-Key"));
+        mockMvc.perform(post("/api/v1/billing/checkouts").cookie(learner.session).with(xsrf())
+                        .header("Idempotency-Key", key).contentType(MediaType.APPLICATION_JSON)
+                        .content(toJson(Map.of("goiMa", "PRO", "chuKy", "THANG"))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.maDon").value(jsonMapper.readTree(first).get("maDon").asString()));
+    }
+
     private JsonNode checkout(Learner learner, String goiMa, String chuKy) throws Exception {
         String body = mockMvc.perform(post("/api/v1/billing/checkouts").cookie(learner.session).with(xsrf())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -455,6 +538,11 @@ class FR15BillingTest extends AbstractIntegrationTest {
 
     private static Map<String, String> signed(Map<String, String> unsigned) {
         return params("http://localhost/?" + SIGNER.query(unsigned));
+    }
+
+    private int orderRows(Long userId) {
+        return jdbc.queryForObject("SELECT COUNT(*) FROM giao_dich_thanh_toan WHERE nguoi_dung_id = ?",
+                Integer.class, userId);
     }
 
     private Integer subscriptionRows(Long userId) {

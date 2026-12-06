@@ -1,5 +1,6 @@
 package com.do_an_tot_nghiep.k28.billing.controller;
 
+import com.do_an_tot_nghiep.k28.admin.controller.AdminListSort;
 import com.do_an_tot_nghiep.k28.billing.dto.AdminStudentVerificationResponse;
 import com.do_an_tot_nghiep.k28.billing.dto.OfferResponse;
 import com.do_an_tot_nghiep.k28.billing.dto.PromotionQuery;
@@ -27,6 +28,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @RestController
 @RequiredArgsConstructor
@@ -66,7 +68,9 @@ public class AdminOfferController {
 
     @GetMapping("/student-verifications")
     public PageResponse<AdminStudentVerificationResponse> studentVerifications(
+            @RequestParam(name = "sort", required = false) String sort,
             @Valid @ModelAttribute StudentVerificationQuery query) {
+        AdminListSort.requireDefault(sort);
         return students.page(query);
     }
 
