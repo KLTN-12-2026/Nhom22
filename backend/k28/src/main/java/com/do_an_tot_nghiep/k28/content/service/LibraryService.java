@@ -75,7 +75,8 @@ public class LibraryService {
                         request.trinhDo(),
                         request.mucTieu(),
                         request.nguon(),
-                        request.ownerId()
+                        request.ownerId(),
+                        request.tagId()
                 ).and(
                         LibraryDeckSpecifications.ordered(
                                 request.sort(),
@@ -123,13 +124,14 @@ public class LibraryService {
                 .map(found -> UnavailableUser.error())
                 .orElseGet(() -> new ApiException(ErrorCode.NOT_FOUND, "Không tìm thấy bộ thẻ")));
 
-        boolean filtered = CardSort.filtered(request.q(), request.sapXep());
+        boolean filtered = CardSort.filtered(request.q(), request.sapXep(), request.tagId());
         Page<TheTuVung> cardPage;
         long totalCards;
         if (filtered) {
             cardPage = cards.searchPublic(
                     deck.getId(),
                     CardSort.likePattern(request.q()),
+                    request.tagId(),
                     PageRequest.of(request.page(), request.size(), request.sapXep().sort())
             );
             totalCards = cards.countByBoTheIdAndXoaAtIsNullAndAnKiemDuyetFalse(deck.getId());

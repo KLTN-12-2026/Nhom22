@@ -13,7 +13,6 @@ const eslintConfig = defineConfig([
   globalIgnores([
     ".next/**",
     ".next-*/**",
-    "public/mockServiceWorker.js",
     "out/**",
     "build/**",
     "next-env.d.ts",

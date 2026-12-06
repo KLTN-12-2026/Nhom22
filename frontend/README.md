@@ -27,13 +27,11 @@ File `.env.local` sử dụng các giá trị:
 
 ```dotenv
 API_URL=http://localhost:8080
-NEXT_PUBLIC_API_MOCKING=disabled
 ```
 
 | Biến | Ý nghĩa |
 |---|---|
 | `API_URL` | Địa chỉ gốc của backend, không bao gồm `/api/v1` |
-| `NEXT_PUBLIC_API_MOCKING` | Đặt `disabled` để sử dụng backend thật |
 
 Frontend gọi `/api/*` trên cùng địa chỉ website. Next.js chuyển tiếp yêu cầu tới backend, giữ cookie phiên đăng nhập và cơ chế CSRF.
 
@@ -88,7 +86,7 @@ FE và mockup dùng SVG cùng nét, không dùng emoji. Thanh bên desktop có n
 
 ### Mock và kiểm tra
 
-`NEXT_PUBLIC_API_MOCKING=enabled` chỉ mock endpoint nền `GET /api/v1/public/ping` với `{ status, serverTime }`. Auth/nội dung đi tới backend thật; các handler demo cũ không được nạp. `npm test` dùng Node test runner, không dùng Vitest. `/_ui` chỉ mở ở dev; production trả404.
+`npm test` dùng Node test runner, không dùng Vitest.
 
 ### Bản xem trước cổng 3100
 
@@ -129,7 +127,7 @@ Linh vật hỗ trợ kéo bằng chuột/cảm ứng, Alt + phím mũi tên và
 
 ## Kết nối API đợt 3 (17/11/2026)
 
-Đã thay fixture của 9 trang AI/phát âm/gợi ý/bản đồ kỹ năng/tổng kết tuần/thành tích bằng API backend. [Bảng rà soát và giới hạn](../docs/frontend/API_AUDIT_2026-11-17.md). Tác vụ AI được theo dõi theo requestId; lưu thẻ có Idempotency-Key khi retry; phát âm gửi WAV PCM mono 16 kHz/16 bit. Không tự tạo điểm hoặc phản hồi mẫu ở frontend. Nếu backend dùng provider fake, giao diện vẫn ghi rõ nguồn mô phỏng theo phản hồi máy chủ.
+Đã thay fixture của 9 trang AI/phát âm/gợi ý/bản đồ kỹ năng/tổng kết tuần/thành tích bằng API backend. Tác vụ AI được theo dõi theo requestId; lưu thẻ có Idempotency-Key khi retry; phát âm gửi WAV PCM mono 16 kHz/16 bit. Không tự tạo điểm hoặc phản hồi mẫu ở frontend. Nếu backend dùng provider fake, giao diện vẫn ghi rõ nguồn mô phỏng theo phản hồi máy chủ.
 
 ## Quản trị huy hiệu và thử thách (UI54)
 

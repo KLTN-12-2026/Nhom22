@@ -766,6 +766,9 @@ Gửi đường dẫn API + body + `requestId`; BE tra: `docker compose logs api
 
 ## B3.32 Cá nhân hóa theo trình độ (03/12/2026)
 
+- Sửa 06/12/2026, FR-04/TC-25. Trang chi tiết bộ thẻ gửi `guiDuyet=true` khi bấm **Xin công khai**, kể cả khi chủ bộ có quyền công khai trực tiếp. API trả `CHO_DUYET`, bộ giữ riêng tư và hiện **Rút yêu cầu**. **Công khai ngay** gửi `guiDuyet=false` và vẫn kiểm tra quyền ở backend. Khi đang chờ, cả nút công khai trực tiếp và tùy chọn công khai trong trang sửa bộ đều bị khóa. Backend trả 409 cho thao tác công khai trực tiếp trong trạng thái này.
+- Postman chưa đồng bộ vì phiên làm việc thiếu trình kết nối Postman.
+
 - Trạng thái: đã code BE và FE; chi tiết API ở [docs/luong-backend/B3.32](../docs/luong-backend/B3.32-ca-nhan-hoa-trinh-do.md).
 - FE đã nối: `LevelPanel` (Hôm nay), thứ tự từ mới (`/hoc`, Hôm nay), `PlacementTest` và "Bỏ qua, cho tôi học luôn" (`/bat-dau`), "Tôi biết từ này rồi" kèm hoàn tác (`/hoc-phien`), gợi ý `SAI_BAI_LUYEN` (`/goi-y`), yêu cầu công khai bộ tự tạo.
 - Đổi hành vi: người học không tự đặt `CONG_KHAI` (422 `CAN_DUYET_CONG_KHAI`); câu bỏ trống không vào sổ tay; mọi lượt Quên kể cả từ mới được đếm vào sổ tay.

@@ -9,6 +9,8 @@ import { ErrorState, Icon, Pagination } from '@/components/ui';
 import { libraryPage } from '@/lib/library-query.mjs';
 import styles from './page.module.css';
 import { useTopics } from '@/hooks/useTopics';
+import { useTags } from '@/hooks/useTags';
+import { parseTagId } from '@/lib/card-list.mjs';
 import { useLibraryDecks } from '@/hooks/useLibraryDecks';
 import { DeckCover } from '@/components/ui/DeckCover';
 import { AuthorTag } from '@/components/content/AuthorTag';
@@ -46,9 +48,10 @@ function LibraryContent() {
   const goal = search.get('mucTieu') || '';
   const level = search.get('trinhDo') || '';
   const source = search.get('nguon') || '';
+  const tagId = parseTagId(search.get('nhanId'));
   const sort = search.get('sort') || 'trending';
   const [showFilters, setShowFilters] = useState(false);
-  const activeFilters = [goal, topicId, level, source].filter(Boolean).length;
+  const activeFilters = [goal, topicId, level, source, tagId].filter(Boolean).length;
   const page = libraryPage(search.get('page'));
   const requestedSize = Number(search.get('size') || 8);
   const size = Number.isInteger(requestedSize) && requestedSize >= 1 && requestedSize <= 100 ? requestedSize : 8;
@@ -80,12 +83,14 @@ function LibraryContent() {
   const setGoal = value => change('mucTieu', value);
   const setLevel = value => change('trinhDo', value);
   const setSource = value => change('nguon', value);
+  const setTagId = value => change('nhanId', value);
   const setSort = value => change('sort', value);
   
   const { data: topics = [], error: topicsError, refetch: reloadTopics } = useTopics();
+  const { data: tags = [] } = useTags();
   const { data: me } = useQuery({ queryKey: ['me'], queryFn: loadMe, retry: false, staleTime: 60000 });
   const forYou = sort === 'forYou' && !!me;
-  const libraryResult = useLibraryDecks({ chuDeId: topicId, q, mucTieu: goal, trinhDo: level, nguon: source, sort: sort === 'forYou' ? 'trending' : sort, page, size }, { enabled: !forYou });
+  const libraryResult = useLibraryDecks({ chuDeId: topicId, q, mucTieu: goal, trinhDo: level, nguon: source, nhanId: tagId, sort: sort === 'forYou' ? 'trending' : sort, page, size }, { enabled: !forYou });
   const forYouResult = useForYouDecks(20, { enabled: forYou });
   const { data: decksData, isLoading, error, refetch } = forYou ? forYouResult : libraryResult;
   const viewTabs = me ? [FOR_YOU_TAB, ...VIEW_TABS] : VIEW_TABS;
@@ -180,6 +185,16 @@ function LibraryContent() {
               <option value="CHIA_SE">Người học chia sẻ</option>
             </select>
           </div>
+
+          {tags.length > 0 && <div className="field">
+            <label className="field-label" htmlFor="tagId">Nhãn thẻ</label>
+            <select className="select" id="tagId" name="tagId" value={tagId} onChange={e => setTagId(e.target.value)}>
+              <option value="">Tất cả</option>
+              {tags.map(t => (
+                <option key={t.id} value={t.id}>{t.ten}</option>
+              ))}
+            </select>
+          </div>}
         </form>
 
         <div className={styles.tabs} role="group" aria-label="Xem theo">

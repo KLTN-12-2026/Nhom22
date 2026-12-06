@@ -36,9 +36,15 @@ test('requests hit the BE paths with the BE field names', async () => {
     ['POST', '/api/v1/publish-requests/9/decision'],
     ['POST', '/api/v1/admin/publish-requests/9/decision'],
   ]);
-  assert.deepEqual(JSON.parse(calls[0].body), { loiNhan: null });
+  assert.deepEqual(JSON.parse(calls[0].body), { loiNhan: null, guiDuyet: false });
   assert.deepEqual(JSON.parse(calls[4].body), { quyetDinh: 'TU_CHOI', lyDo: 'Nội dung chưa đủ', version: 2 });
   assert.deepEqual(JSON.parse(calls[5].body), { quyetDinh: 'DUYET', lyDo: null, version: 0 });
+});
+
+test('explicit review sends the review flag and the owner note', async () => {
+  const { calls, fetcher } = recorder();
+  await submitPublishRequest(fetcher, '7', '  Nhờ duyệt bộ thẻ  ', true);
+  assert.deepEqual(JSON.parse(calls[0].body), { loiNhan: 'Nhờ duyệt bộ thẻ', guiDuyet: true });
 });
 
 test('the business reason is read from error details', () => {

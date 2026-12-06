@@ -3,7 +3,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-ENV NEXT_TELEMETRY_DISABLED=1 NEXT_PUBLIC_API_MOCKING=disabled NEXT_PUBLIC_DOT2_MOCK=disabled
+ENV NEXT_TELEMETRY_DISABLED=1 NEXT_PUBLIC_DOT2_MOCK=disabled
 RUN npm run build && npm prune --omit=dev
 
 FROM node:22.21-alpine

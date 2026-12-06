@@ -311,6 +311,47 @@ class FR04PublishRequestTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void tc25_adminCanRequestReviewOrPublishImmediately() throws Exception {
+        Actor owner = actor(true);
+        Actor reviewer = actor(true);
+        Long deckId = decks.saveAndFlush(BoThe.create(owner.id(), null, "Bộ chờ duyệt", "Mô tả",
+                TrinhDo.CO_BAN, QuyenTruyCap.RIENG_TU)).getId();
+        card(deckId);
+        String deckPath = "/api/v1/decks/" + deckId;
+        JsonNode pending = json(send(owner, post(deckPath + "/publish-requests")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(toJson(Map.of("guiDuyet", true, "loiNhan", "Nhờ duyệt bộ thẻ"))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.trangThai").value("CHO_DUYET"))
+                .andExpect(jsonPath("$.nguoiDuyet").value("ADMIN"))
+                .andExpect(jsonPath("$.loiNhan").value("Nhờ duyệt bộ thẻ")));
+        JsonNode deck = json(send(owner, get(deckPath)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.quyenTruyCap").value("RIENG_TU"))
+                .andExpect(jsonPath("$.yeuCauCongKhai.id").value(pending.get("id").asText())));
+        submitAsIs(owner, deckId).andExpect(status().isConflict());
+        patchDeck(owner, deckPath, Map.of("quyenTruyCap", "CONG_KHAI", "version", deck.get("version").asLong()))
+                .andExpect(status().isConflict());
+        send(reviewer, get("/api/v1/admin/publish-requests").param("trangThai", "CHO_DUYET"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[?(@.id == '%s')]", pending.get("id").asText()).isNotEmpty());
+        send(reviewer, post("/api/v1/admin/publish-requests/" + pending.get("id").asText() + "/decision")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(toJson(Map.of("quyetDinh", "DUYET", "version", pending.get("version").asLong()))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.trangThai").value("DA_DUYET"));
+        send(owner, get(deckPath)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.quyenTruyCap").value("CONG_KHAI"));
+
+        Long directId = decks.saveAndFlush(BoThe.create(owner.id(), null, "Bộ công khai ngay", "Mô tả",
+                TrinhDo.CO_BAN, QuyenTruyCap.RIENG_TU)).getId();
+        card(directId);
+        submitAsIs(owner, directId).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.trangThai").value("DA_DUYET"));
+        send(owner, get("/api/v1/decks/" + directId)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.quyenTruyCap").value("CONG_KHAI"));
+    }
+
+    @Test
     void tc25_editingAnApprovedDeckFlagsItForTheAdmin() throws Exception {
         Actor admin = actor(true);
         Long deckId = decks.saveAndFlush(BoThe.create(learner.id(), null, "Bộ tự tạo " + UUID.randomUUID(), "Mô tả",

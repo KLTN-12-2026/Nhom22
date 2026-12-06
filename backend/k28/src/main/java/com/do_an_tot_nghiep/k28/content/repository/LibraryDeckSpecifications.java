@@ -9,6 +9,7 @@ import com.do_an_tot_nghiep.k28.common.exception.ApiException;
 import com.do_an_tot_nghiep.k28.common.exception.ErrorCode;
 import com.do_an_tot_nghiep.k28.content.entity.BoThe;
 import com.do_an_tot_nghiep.k28.content.entity.BoYeuThich;
+import com.do_an_tot_nghiep.k28.content.entity.TheNhan;
 import com.do_an_tot_nghiep.k28.content.entity.TheTuVung;
 import com.do_an_tot_nghiep.k28.content.entity.enums.NguonBo;
 import com.do_an_tot_nghiep.k28.content.entity.enums.QuyenTruyCap;
@@ -65,7 +66,8 @@ public final class LibraryDeckSpecifications {
             TrinhDo trinhDo,
             MucTieu mucTieu,
             NguonBo nguon,
-            Long chuSoHuuId
+            Long chuSoHuuId,
+            Long nhanId
     ) {
         String pattern = searchPattern(q);
 
@@ -116,6 +118,20 @@ public final class LibraryDeckSpecifications {
                         root.get("boMau"),
                         nguon == NguonBo.MAU
                 ));
+            }
+
+            if (nhanId != null) {
+                Subquery<Long> tagged = query.subquery(Long.class);
+                Root<TheTuVung> card = tagged.from(TheTuVung.class);
+                Root<TheNhan> link = tagged.from(TheNhan.class);
+                tagged.select(card.get("id")).where(
+                        cb.equal(card.get("boTheId"), root.get("id")),
+                        cb.isNull(card.get("xoaAt")),
+                        cb.isFalse(card.get("anKiemDuyet")),
+                        cb.equal(link.get("theId"), card.get("id")),
+                        cb.equal(link.get("nhanId"), nhanId)
+                );
+                predicates.add(cb.exists(tagged));
             }
 
             return cb.and(predicates.toArray(Predicate[]::new));

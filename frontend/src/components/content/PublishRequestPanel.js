@@ -50,21 +50,22 @@ export function PublishRequestPanel({ deck, isAdmin = false }) {
   const [message, setMessage] = useState('');
   const [showChanges, setShowChanges] = useState(false);
   const status = deck.yeuCauCongKhai;
-  const refresh = () => {
-    client.invalidateQueries({ queryKey: ['deck', deck.id] });
-    client.invalidateQueries({ queryKey: ['my-decks'] });
-  };
+  const refresh = () => Promise.all([
+    client.invalidateQueries({ queryKey: ['deck', deck.id] }),
+    client.invalidateQueries({ queryKey: ['my-decks'] }),
+    client.invalidateQueries({ queryKey: ['publish-requests'] }),
+  ]);
   const submit = useMutation({
-    mutationFn: () => submitPublishRequest(apiFetch, deck.id, loiNhan),
+    mutationFn: guiDuyet => submitPublishRequest(apiFetch, deck.id, guiDuyet ? loiNhan : null, guiDuyet),
     onSuccess: response => {
       setLoiNhan('');
       setMessage(response.trangThai === 'DA_DUYET' ? 'Đã công khai bộ thẻ' : 'Đã gửi yêu cầu công khai');
-      refresh();
+      return refresh();
     },
   });
   const withdraw = useMutation({
     mutationFn: () => withdrawPublishRequest(apiFetch, status.id),
-    onSuccess: () => { setMessage('Đã rút yêu cầu'); refresh(); },
+    onSuccess: () => { setMessage('Đã rút yêu cầu'); return refresh(); },
   });
   const pending = submit.isPending || withdraw.isPending;
   const error = submit.error || withdraw.error;
@@ -89,7 +90,7 @@ export function PublishRequestPanel({ deck, isAdmin = false }) {
       {status && <span className={`stamp ${PUBLISH_STAMP[status.trangThai]}`}>{PUBLISH_STATUS[status.trangThai]}</span>}
     </div>
     <p className={styles.lead}>{direct
-      ? 'Bạn có quyền duyệt nên công khai được ngay, không cần gửi yêu cầu.'
+      ? 'Gửi yêu cầu để bộ thẻ được duyệt, hoặc công khai ngay bằng quyền của bạn.'
       : copy
         ? `Bản sao chỉ hiện trong thư viện khi ${approver} duyệt. Bạn vẫn sửa bản sao tự do.`
         : 'Bộ chỉ hiện trong thư viện khi quản trị viên duyệt. Sửa thẻ sau khi được duyệt không cần duyệt lại.'}</p>
@@ -125,12 +126,13 @@ export function PublishRequestPanel({ deck, isAdmin = false }) {
       : <ErrorState title="Chưa gửi được yêu cầu" description={error.message} onRetry={() => submit.reset()} />)}
 
     {waiting && <button type="button" className={`btn btn-secondary btn-sm ${styles.full}`} disabled={pending} aria-busy={withdraw.isPending} onClick={() => withdraw.mutate()}><Icon name="x" />{withdraw.isPending ? 'Đang rút…' : 'Rút yêu cầu'}</button>}
-    {allowed && <form className={styles.form} onSubmit={event => { event.preventDefault(); if (!pending && ready) submit.mutate(); }}>
-      {!direct && <div className="field">
+    {allowed && <form className={styles.form} onSubmit={event => { event.preventDefault(); if (!pending && ready) submit.mutate(true); }}>
+      <div className="field">
         <label className="field-label" htmlFor="publish-note">Lời nhắn cho người duyệt<span className="optional">Không bắt buộc</span></label>
         <textarea className="textarea" id="publish-note" rows={3} maxLength={500} value={loiNhan} onChange={event => setLoiNhan(event.target.value)} placeholder="Ví dụ: mình đã bổ sung câu ví dụ và âm thanh" />
-      </div>}
-      <button type="submit" className={`btn btn-primary ${styles.full}`} disabled={pending || !ready} aria-busy={submit.isPending}><Icon name="globe" />{submit.isPending ? 'Đang xử lý…' : direct ? 'Công khai ngay' : 'Xin công khai'}</button>
+      </div>
+      <button type="submit" className={`btn btn-primary ${styles.full}`} disabled={pending || !ready} aria-busy={submit.isPending && submit.variables === true}><Icon name="globe" />{submit.isPending && submit.variables === true ? 'Đang gửi…' : 'Xin công khai'}</button>
+      {direct && <button type="button" className={`btn btn-secondary ${styles.full}`} disabled={pending || !ready} aria-busy={submit.isPending && submit.variables === false} onClick={() => submit.mutate(false)}>{submit.isPending && submit.variables === false ? 'Đang công khai…' : 'Công khai ngay'}</button>}
     </form>}
   </section>;
 }

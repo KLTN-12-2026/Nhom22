@@ -32,7 +32,8 @@ function DeckForm({ deck }) {
   const { data: me } = useMe();
   const isAdmin = !!me?.vaiTro?.includes('ADMIN');
   const published = deck?.quyenTruyCap === 'CONG_KHAI';
-  const publicLocked = !published && (!!deck?.boNguonId || !isAdmin);
+  const waitingForPublish = deck?.yeuCauCongKhai?.trangThai === 'CHO_DUYET';
+  const publicLocked = !published && (!!deck?.boNguonId || !isAdmin || waitingForPublish);
 
   const createMutation = useMutation({
     mutationFn: (data) => apiFetch(deck ? `/api/v1/decks/${deck.id}` : '/api/v1/decks', { method: deck ? 'PATCH' : 'POST', body: JSON.stringify(data) }),
@@ -148,7 +149,7 @@ function DeckForm({ deck }) {
             <p className="field-error"></p>
           </fieldset>
 
-          <fieldset className="fieldset field" data-field="visibility">
+          <fieldset className="fieldset field" data-field="visibility" aria-describedby={!published ? 'publish-help' : undefined}>
             <legend>Ai xem được bộ này?</legend>
             <div className="choice-grid">
               <label className="choice choice-card">
@@ -160,17 +161,21 @@ function DeckForm({ deck }) {
                 </span>
               </label>
               <label className="choice choice-card" aria-disabled={publicLocked || undefined}>
-                <input type="radio" name="visibility" value="CONG_KHAI" checked={visibility === 'CONG_KHAI'} disabled={publicLocked} aria-describedby={publicLocked ? 'publish-lock-note' : undefined} onChange={() => setVisibility('CONG_KHAI')} />
+                <input type="radio" name="visibility" value="CONG_KHAI" checked={visibility === 'CONG_KHAI'} disabled={publicLocked} onChange={() => setVisibility('CONG_KHAI')} />
                 <span className="bubble" aria-hidden="true">B</span>
                 <span className="choice-body">
                   <span className="choice-title">Công khai</span>
-                  <span className="choice-desc">Hiện trong thư viện để người khác xem và sao chép. Bộ bị ẩn sẽ không xuất hiện.</span>
+                  <span className="choice-desc">{published
+                    ? 'Hiện trong thư viện để người khác xem và sao chép.'
+                    : publicLocked ? 'Bộ hiện trong thư viện sau khi được duyệt.' : 'Đưa bộ lên thư viện ngay khi lưu.'}</span>
                 </span>
               </label>
             </div>
-            {publicLocked && <p className="notice" id="publish-lock-note"><Icon name="info" /><span>{deck
-              ? <>Muốn công khai, hãy gửi yêu cầu ở <Link href={`/bo-the/${deck.id}`}>trang bộ thẻ</Link> để được duyệt.</>
-              : 'Lưu bộ ở chế độ riêng tư, thêm thẻ rồi gửi yêu cầu công khai ở trang bộ thẻ.'}</span></p>}
+            {!published && <p className="notice" id="publish-help"><Icon name="info" /><span>{waitingForPublish
+              ? <>Bộ thẻ đang chờ duyệt. Xem trạng thái ở <Link href={`/bo-the/${deck.id}`}>trang bộ thẻ</Link>.</>
+              : deck
+                ? <>Để gửi duyệt, chọn <strong>Xin công khai</strong> ở <Link href={`/bo-the/${deck.id}`}>trang bộ thẻ</Link>.</>
+                : <>Để gửi duyệt, chọn <strong>Riêng tư</strong>, tạo bộ và thêm ít nhất một thẻ. Sau đó bấm <strong>Xin công khai</strong> ở trang bộ thẻ.</>}</span></p>}
           </fieldset>
 
           {errorMsg && <p role="alert" className="notice notice-error">{errorMsg}</p>}

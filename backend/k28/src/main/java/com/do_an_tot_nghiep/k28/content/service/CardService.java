@@ -59,7 +59,7 @@ public class CardService {
             int page,
             int size
     ) {
-        return list(userId, deckId, page, size, null, null, null);
+        return list(userId, deckId, page, size, null, null, null, null);
     }
 
     public PageResponse<CardResponse> list(
@@ -70,6 +70,19 @@ public class CardService {
             Long theId,
             String q,
             CardSort sapXep
+    ) {
+        return list(userId, deckId, page, size, theId, q, sapXep, null);
+    }
+
+    public PageResponse<CardResponse> list(
+            Long userId,
+            Long deckId,
+            int page,
+            int size,
+            Long theId,
+            String q,
+            CardSort sapXep,
+            Long nhanId
     ) {
         BoThe deck = ownedDeck(userId, deckId);
 
@@ -89,10 +102,19 @@ public class CardService {
         }
 
         Page<TheTuVung> result;
-        if (CardSort.filtered(q, sapXep)) {
+        if (nhanId != null && nhanId <= 0) {
+            throw new ApiException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "nhanId",
+                    "ID nhãn không hợp lệ"
+            );
+        }
+
+        if (CardSort.filtered(q, sapXep, nhanId)) {
             result = cards.searchOwned(
                     deck.getId(),
                     CardSort.likePattern(q),
+                    nhanId,
                     PageRequest.of(page, size, CardSort.orDefault(sapXep).sort())
             );
         } else {

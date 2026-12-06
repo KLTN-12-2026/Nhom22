@@ -1,31 +1,15 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { ToastProvider } from '@/components/ui/Toast';
 import { queryClient } from '@/lib/query-client';
 
-let mockingPromise;
+const subscribe = () => () => {};
 
 export function Providers({ children }) {
-  const [mswReady, setMswReady] = useState(false);
+  const mounted = useSyncExternalStore(subscribe, () => true, () => false);
 
-  useEffect(() => {
-    if (!mockingPromise) {
-      if (typeof window !== 'undefined' && process.env.NEXT_PUBLIC_API_MOCKING === 'enabled') {
-        mockingPromise = import('@/mocks/browser').then(({ worker }) => {
-          return worker.start({ onUnhandledRequest: 'bypass' }).catch(() => { });
-        });
-      } else {
-        mockingPromise = Promise.resolve();
-      }
-    }
-
-    mockingPromise.then(() => {
-      setMswReady(true);
-    });
-  }, []);
-
-  if (!mswReady) {
+  if (!mounted) {
     return null;
   }
 

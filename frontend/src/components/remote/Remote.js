@@ -7,4 +7,3 @@ export function RemoteState({ queries, children }) {
   return children;
 }
 export function EmptyData({ children = 'Chưa có dữ liệu.' }) { return <p className="notice" role="status">{children}</p>; }
-export function PageSheet({ title, description, children }) { return <div className="page"><article className="sheet"><div className="form-head"><h1>{title}</h1><p>{description}</p></div>{children}</article></div>; }

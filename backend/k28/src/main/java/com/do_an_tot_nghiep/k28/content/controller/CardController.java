@@ -38,10 +38,11 @@ public class CardController {
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(name = "theId", required = false) Long theId,
             @RequestParam(name = "q", required = false) String q,
-            @RequestParam(name = "sapXep", required = false) CardSort sapXep
+            @RequestParam(name = "sapXep", required = false) CardSort sapXep,
+            @RequestParam(name = "nhanId", required = false) Long nhanId
     ) {
         return service.list(
-                currentUser.id(), checkedId(id, "bộ thẻ"), page, size, theId, q, sapXep
+                currentUser.id(), checkedId(id, "bộ thẻ"), page, size, theId, q, sapXep, nhanId
         );
     }
 

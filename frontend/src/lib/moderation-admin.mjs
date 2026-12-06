@@ -1,10 +1,5 @@
 export const REPORT_KINDS = { BO_THE: 'Bộ thẻ', THE_TU_VUNG: 'Thẻ từ vựng', YEU_CAU_AI: 'Đầu ra AI' };
 export const REPORT_REASONS = { SAI_NOI_DUNG: 'Nghĩa hoặc giải thích sai', KHONG_PHU_HOP: 'Nội dung không phù hợp', KHAC: 'Lý do khác' };
-export const REPORT_STATES = {
-  CHO_XU_LY: { label: 'Chờ xử lý', style: 'stamp-warning' },
-  DA_GIU: { label: 'Đã giữ', style: 'stamp-quiet' },
-  DA_AN: { label: 'Đã ẩn', style: 'stamp-danger' },
-};
 export const SNAPSHOT_LABELS = {
   moTa: 'Mô tả', boMau: 'Bộ mẫu', tu: 'Từ', tuLoai: 'Từ loại', nghiaVi: 'Nghĩa tiếng Việt', phienAm: 'Phiên âm',
   viDuEn: 'Ví dụ tiếng Anh', dichVi: 'Dịch ví dụ', viDuThem: 'Ví dụ thêm', loai: 'Loại AI', inputRef: 'Đầu vào', nhaCungCap: 'Nhà cung cấp',

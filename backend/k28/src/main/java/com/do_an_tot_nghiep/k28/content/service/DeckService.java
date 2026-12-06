@@ -12,6 +12,7 @@ import com.do_an_tot_nghiep.k28.content.dto.UpdateDeckRequest;
 import com.do_an_tot_nghiep.k28.content.entity.BoThe;
 import com.do_an_tot_nghiep.k28.content.entity.enums.QuyenTruyCap;
 import com.do_an_tot_nghiep.k28.content.entity.enums.TrangThaiKiemDuyet;
+import com.do_an_tot_nghiep.k28.content.entity.enums.TrangThaiYeuCauCongKhai;
 import com.do_an_tot_nghiep.k28.content.mapper.DeckMapper;
 import com.do_an_tot_nghiep.k28.content.repository.BoTheRepository;
 import com.do_an_tot_nghiep.k28.content.repository.ChuDeRepository;
@@ -110,7 +111,9 @@ public class DeckService {
             Long id,
             UpdateDeckRequest request
     ) {
-        BoThe deck = ownedDeck(userId, id);
+        BoThe deck = request.quyenTruyCap() == QuyenTruyCap.CONG_KHAI
+                ? decks.findOwnedForUpdate(id, userId).orElseThrow(this::notFound)
+                : ownedDeck(userId, id);
         checkVersion(deck, request.version());
         if (request.quyenTruyCap() == QuyenTruyCap.CONG_KHAI
                 && deck.getQuyenTruyCap() != QuyenTruyCap.CONG_KHAI) {
@@ -118,6 +121,10 @@ public class DeckService {
                 throw needsApproval("Bản sao chỉ được công khai khi tác giả bộ gốc duyệt, hãy gửi yêu cầu công khai");
             }
             requireDirectPublish(userId);
+            DeckPublishStatusResponse publishStatus = copyInfo.statuses(List.of(deck)).get(id);
+            if (publishStatus != null && publishStatus.trangThai() == TrangThaiYeuCauCongKhai.CHO_DUYET) {
+                throw new ApiException(ErrorCode.CONFLICT, "Bộ này đang có yêu cầu chờ duyệt");
+            }
         }
 
         Long topicId = deck.getChuDeId();
