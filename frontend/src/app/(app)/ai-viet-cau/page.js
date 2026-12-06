@@ -25,7 +25,7 @@ export default function AiSentencePage() {
   };
 
   return (
-    <AiShell title="Viết câu dùng thử" description="Dùng từ mới trong một câu của chính bạn. Gói Pro trở lên: hệ thống nhớ lỗi bạn hay lặp." quota="AI_SUA_CAU" wide>
+    <AiShell title="Luyện viết câu" description="Dùng từ mới trong một câu của chính bạn. Gói Pro trở lên: hệ thống nhớ lỗi bạn hay lặp." quota="AI_SUA_CAU" wide>
 
         {request.error && <p role="alert" className="notice">{request.error}{request.id && <button type="button" className="btn btn-quiet" onClick={() => request.refetch()}>Kiểm tra lại</button>}</p>}
         {request.data && <p role="status">{AI_STATUS[request.data.trangThai]}{request.data.moPhong ? ' · Bản mô phỏng' : ''}</p>}

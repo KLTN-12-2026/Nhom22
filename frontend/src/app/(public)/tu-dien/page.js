@@ -128,7 +128,7 @@ function DictionaryView({ q, dir }) {
       </div>
         : lookup.isPending ? <div className="skeleton" role="status" aria-label="Đang tra"><div className="sk sk-title" /><div className="sk sk-line" /><div className="sk sk-line" /></div>
           : lookup.isError ? <ErrorState description={lookup.error.message || 'Chưa tra được từ này.'} onRetry={lookup.refetch} />
-            : result.ketQua.length === 0 ? <div className={styles.empty}>
+            : result.ketQua.length === 0 && !result.nghiaVi?.length ? <div className={styles.empty}>
               <p className="notice notice-warning" role="status">Từ điển chưa có “{q}” ({dir.label}).</p>
               {result.goiY.length > 0 ? <>
                 <p className="small muted">Có phải bạn muốn tra:</p>
@@ -137,6 +137,18 @@ function DictionaryView({ q, dir }) {
               <button type="button" className="btn btn-secondary" onClick={() => switchDir(dir.id === 'ANH_VIET' ? 'VIET_ANH' : 'ANH_VIET')}>Tra “{q}” theo chiều {dir.id === 'ANH_VIET' ? 'Việt → Anh' : 'Anh → Việt'}</button>
             </div>
               : <div className={styles.results}>
+                {result.nghiaVi?.length > 0 && <section className={`notice ${styles.commonBox}`} aria-label="Nghĩa trong bộ thẻ mẫu">
+                  <div>
+                    <p className="small muted">Nghĩa trong bộ thẻ mẫu</p>
+                    <ul className={styles.common} role="list">
+                      {result.nghiaVi.map(meaning => <li key={meaning}>
+                        <strong>{meaning}</strong>
+                        {me && <button type="button" className="link-btn" onClick={() => pick(result.ketQua[0] || { tu: q, phienAm: '' }, { noiDung: meaning })}>Tạo thẻ</button>}
+                      </li>)}
+                    </ul>
+                  </div>
+                </section>}
+                {result.ketQua.length === 0 && <p className="notice notice-warning" role="status">Từ điển chưa có “{q}” ({dir.label}). Bạn vẫn lưu được nghĩa trong bộ thẻ mẫu.</p>}
                 {result.ketQua.map(entry => <DictionaryEntry key={entry.id} entry={entry} onPick={me ? sense => pick(entry, sense) : undefined} />)}
                 {!me && dir.id === 'ANH_VIET' && <p className="notice"><Link href={`/dang-nhap?next=${encodeURIComponent(dictionaryHref(q, dir.id))}`}>Đăng nhập</Link> để lưu từ này thành thẻ học.</p>}
               </div>}

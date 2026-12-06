@@ -483,6 +483,9 @@ function FlashcardSessionContent() {
                         </button>
                       ))}
                     </div>
+                    {allowed.includes('KHO') && allowed.includes('NHO') && previewSeconds('KHO') != null && previewSeconds('KHO') === previewSeconds('NHO') && (
+                      <p className="small muted">Với thẻ này, Khó và Nhớ đang hẹn cùng lúc. Khi thẻ ôn theo ngày, hai mức sẽ giãn khác nhau.</p>
+                    )}
                   </div>
                 )}
               </div>

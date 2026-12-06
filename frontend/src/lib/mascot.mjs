@@ -68,8 +68,7 @@ export const COLLAPSED_KEY = 'vocab:mascot:collapsed';
 export function readMucSettings() {
   try {
     const stored = localStorage.getItem(COLLAPSED_KEY);
-    const mid = window.innerWidth >= 640 && window.innerWidth < 1100;
-    return { selectLookup: localStorage.getItem(SELECT_KEY) !== 'false', collapsed: stored === null ? mid : stored === 'true' };
+    return { selectLookup: localStorage.getItem(SELECT_KEY) !== 'false', collapsed: stored === null ? true : stored === 'true' };
   } catch {
     return { selectLookup: true, collapsed: false };
   }

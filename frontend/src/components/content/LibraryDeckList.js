@@ -31,9 +31,7 @@ export function LibraryDeckList({ decks = [], offset = 0, query = '', showAuthor
               </div>
               {deck.moTa && <p className="muted clamp-2"><Highlight text={deck.moTa} query={query} /></p>}
               <div className="answer-meta">
-                {deck.nguon === 'MAU'
-                  ? <span className="stamp stamp-solid">Bộ mẫu</span>
-                  : <span className="stamp stamp-graphite">Người học chia sẻ</span>}
+                <span className="deck-source" data-source={deck.nguon === 'MAU' ? 'mau' : 'chia-se'}>{deck.nguon === 'MAU' ? 'Bộ mẫu' : 'Người học chia sẻ'}</span>
                 {me && deck.chuSoHuuId === me.id && <Link className="stamp stamp-accent" href={`/bo-the/${deck.id}`}>Bộ của bạn</Link>}
                 {deck.banSao && <CopyBadge banSao={deck.banSao} compact />}
                 <span>{deck.tenChuDe || 'Chưa phân chủ đề'}</span>

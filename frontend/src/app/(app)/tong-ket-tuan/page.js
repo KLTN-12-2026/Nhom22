@@ -112,7 +112,7 @@ export default function WeeklySummaryPage() {
         {r && !empty && <>
           <dl className={`tally cols-2 ${styles.tally}`}>
             <Tally title="Từ mới đã học" note={`${r.soTuDaHoc} từ có lượt ôn`} value={r.soTuMoi} unit="từ" />
-            <Tally title="Lượt ôn hợp lệ" note={`tỷ lệ nhớ ${pct(r.tyLeNho)}`} value={r.soLuotOn} unit="lượt" meter={r.tyLeNho} />
+            <Tally title="Lượt ôn" note={`tỷ lệ nhớ ${pct(r.tyLeNho)}`} value={r.soLuotOn} unit="lượt" meter={r.tyLeNho} />
             <Tally title="Ngày học hợp lệ" note={`${r.tongPhut} phút trong tuần`} value={r.soNgayCoHoc} unit="/7 ngày" meter={Math.round(r.soNgayCoHoc * 100 / 7)} />
             <Tally title="Câu luyện đã làm" note="câu đã nộp trong bài luyện" value={r.soCauLuyen} unit="câu" />
           </dl>

@@ -450,7 +450,7 @@ function StatsContent() {
               <Tally title="Lượt ôn" note="mỗi chiều tính riêng" value={overview?.soLuotOn || 0} unit="lượt" />
               <Tally title="Tỷ lệ nhớ" note="Khó, Nhớ, Dễ trên tổng lượt" value={percent(overview?.tyLeNho)} meter={overview?.tyLeNho} />
               <Tally title="Bài luyện" note={`${overview?.baiLuyen?.soBai || 0} bài, ${overview?.baiLuyen?.soCauDung || 0}/${overview?.baiLuyen?.tongSoCau || 0} câu đúng`} value={percent(overview?.baiLuyen?.tyLeDung)} unit="đúng" meter={overview?.baiLuyen?.tyLeDung} />
-              <Tally title="Thời gian học" note={`mục tiêu ${overview?.phutMoiNgay || 0} phút mỗi ngày`} value={overview?.tongPhut || 0} unit="phút" meter={goalShare(overview)} />
+              <Tally title="Thời gian học" note={`mục tiêu ${overview?.phutMoiNgay || 0} phút mỗi ngày`} value={!overview?.tongPhut && (overview?.soLuotOn > 0 || overview?.baiLuyen?.soBai > 0) ? 'Dưới 1' : overview?.tongPhut || 0} unit="phút" meter={goalShare(overview)} />
               <Tally title="Ngày đạt mục tiêu" note={`có học ${overview?.soNgayCoHoc || 0}/${dayCount} ngày`} value={overview?.soNgayDatMucTieu || 0} unit={`/${dayCount} ngày`} meter={dayCount ? Math.round((overview?.soNgayDatMucTieu || 0) * 100 / dayCount) : null} />
               <Tally title="Chuỗi ngày hiện tại" note="tính đến hôm nay" value={overview?.chuoiNgay || 0} unit="ngày" />
             </dl>
@@ -541,8 +541,8 @@ function StatsContent() {
             <li><strong>Từ đã học</strong>: số thẻ khác nhau có ít nhất một lượt ôn trong khoảng đã chọn.</li>
             <li><strong>Tỷ lệ nhớ</strong>: lượt chấm Khó, Nhớ hoặc Dễ trên tổng lượt ôn.</li>
             <li><strong>Thời gian học</strong>: tổng thời gian trả lời thẻ và làm bài luyện.</li>
-            <li><strong>Chuỗi ngày</strong>: số ngày liên tiếp có ít nhất một phiên ôn từ 5 thẻ trở lên.</li>
-            <li><strong>Từ mới</strong>: thẻ có lượt ôn đầu tiên rơi vào khoảng đã chọn.</li>
+            <li><strong>Chuỗi ngày</strong>: số ngày liên tiếp có ít nhất 5 lượt ôn trong ngày, gộp mọi phiên.</li>
+            <li><strong>Từ mới</strong>: thẻ được ôn lần đầu trong khoảng đã chọn. Thẻ đã ôn từ trước không tính, dù được ôn lại.</li>
             <li><strong>Thuộc lâu</strong>: thẻ đang ôn với khoảng cách từ 21 ngày trở lên.</li>
             <li><strong>Dự báo</strong>: số lượt thẻ đến hạn mỗi ngày nếu bạn ôn đúng lịch; thẻ tạm ngưng không tính.</li>
             <li id="tz-note">Ngày được chia theo múi giờ của bạn.</li>

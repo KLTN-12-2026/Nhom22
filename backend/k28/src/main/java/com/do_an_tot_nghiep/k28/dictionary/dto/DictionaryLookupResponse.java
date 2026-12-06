@@ -7,6 +7,7 @@ public record DictionaryLookupResponse(
         String q,
         ChieuTuDien chieu,
         List<DictionaryEntryResponse> ketQua,
-        List<DictionarySuggestionResponse> goiY
+        List<DictionarySuggestionResponse> goiY,
+        List<String> nghiaVi
 ) {
 }

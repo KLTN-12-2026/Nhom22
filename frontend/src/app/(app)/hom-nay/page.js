@@ -12,6 +12,9 @@ import { LeaderboardMini } from '@/components/engagement/LeaderboardMini';
 import { TodayRoadmap } from '@/components/dashboard/TodayRoadmap';
 import { StudyCountdown } from '@/components/dashboard/StudyCountdown';
 import { ReviewSchedule } from '@/components/dashboard/ReviewSchedule';
+import { StreakChip } from '@/components/engagement/StreakChip';
+import { useMe } from '@/hooks/useMe';
+import { MobileFold } from '@/components/dashboard/MobileFold';
 import { OnboardingChecklist } from '@/components/onboarding/OnboardingChecklist';
 import { LevelPanel } from '@/components/dashboard/LevelPanel';
 import { NEW_CARD_ORDERS } from '@/lib/level.mjs';
@@ -312,6 +315,7 @@ const errorText = (err, fallback) => {
 };
 
 export default function TodayPage() {
+  const { data: me } = useMe();
   const router = useRouter();
   const [pickedDirection, setChieuHoc] = useState(null);
   const [deckId, setDeckId] = useState('');
@@ -420,13 +424,14 @@ export default function TodayPage() {
           <section className="sheet" data-when="ready" aria-labelledby="page-title">
             <div className="form-head">
               <div className="form-code"><span>Hôm nay</span><span>{todayStr}</span></div>
+              {me?.id && <div className={styles.streakSlot}><StreakChip key={`streak-${me.id}`} userId={me.id} /></div>}
               <h1 id="page-title" tabIndex={-1}>Hôm nay học gì?</h1>
               <p id="lead">
                 {rescue
                   ? 'Bạn nghỉ một thời gian nên có nhiều thẻ trễ hạn. Không cần ôn hết trong một ngày.'
                   : totalCardsToday === 0
                     ? 'Không còn thẻ nào cần học hôm nay.'
-                    : `Có ${(plan.soQuaHan || 0) + (plan.soDenHan || 0)} thẻ cần ôn và ${plan.soMoiConLai || 0} từ mới, cần khoảng ${plan.uocTinhPhut || 0} phút (ước tính).`}
+                    : `Có ${(plan.soQuaHan || 0) + (plan.soDenHan || 0)} thẻ cần ôn và ${plan.soMoiConLai || 0} từ mới. Làm hết ước tính khoảng ${plan.uocTinhPhut || 0} phút.`}
               </p>
             </div>
 
@@ -461,7 +466,7 @@ export default function TodayPage() {
                   <form className={`${styles.start} today-plan`} onSubmit={handleStart} noValidate>
                     <div className={styles.quick}>
                       <Button type="submit" data-tour="start-session" variant={resumeOpen ? 'secondary' : 'accent'} size="lg" disabled={sessionMutation.isPending}>
-                        <Icon name="play" />{sessionMutation.isPending ? 'Đang tạo phiên…' : `Học ${chosenMinutes} phút`}
+                        <Icon name="play" />{sessionMutation.isPending ? 'Đang tạo phiên…' : `Bắt đầu phiên ${chosenMinutes} phút`}
                       </Button>
                       <p className="small muted">{deckId ? 'Học riêng bộ đã chọn' : 'Trộn thẻ đến hạn và từ mới'} · {DIR[chieuHoc]}</p>
                     </div>
@@ -544,7 +549,9 @@ export default function TodayPage() {
                 <StudyCountdown soLuot={plan.daHocHomNay?.soLuot || 0} done={!!plan.homNayDaTinhChuoi} />
                 <OnboardingChecklist />
                 <AnnouncementBanner />
-                <ReviewSchedule decks={plan.boThe || []} />
+                <MobileFold label="lịch ôn từng từ">
+                  <ReviewSchedule decks={plan.boThe || []} />
+                </MobileFold>
 
                 {totalCardsToday === 0 && (
                   <div className={`${styles.done} today-done`} style={{ marginTop: 'var(--space-6)' }}>
@@ -567,7 +574,9 @@ export default function TodayPage() {
               </>
             )}
 
-            <WeekBlock plan={plan} activity={activity} />
+            <MobileFold label="biểu đồ tuần này">
+              <WeekBlock plan={plan} activity={activity} />
+            </MobileFold>
           </section>
 
           <aside className="side-col" data-when="ready">
@@ -636,8 +645,10 @@ export default function TodayPage() {
 
           </aside>
 
-          <ForYouSection />
-          <CommunitySection />
+          <MobileFold label="gợi ý bộ thẻ và cộng đồng">
+            <ForYouSection />
+            <CommunitySection />
+          </MobileFold>
         </>
       )}
     </div>

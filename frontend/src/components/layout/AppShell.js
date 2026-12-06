@@ -14,7 +14,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Icon, useToast } from '@/components/ui';
 import { isPendingRoute } from './FeatureGate';
-import { StreakChip } from '@/components/engagement/StreakChip';
 import { useTier, useTierAttribute } from '@/components/tier/useTier';
 import { TierAvatarOrnament, TierHeader } from '@/components/tier/TierHeader';
 import { UpgradeDialog } from '@/components/billing/PlanAccess';
@@ -75,7 +74,6 @@ export function AppShell({ children, user, isAdmin = false }) {
           <div className="header-tools"><SoundToggle /><ThemeToggle /></div>
           {user && <div className="header-status">
             <TierHeader tier={tier} plan={plan} user={user} />
-            <StreakChip key={`streak-${user.id}`} userId={user.id} />
             <NotificationBell key={user.id} userId={user.id} />
           </div>}
           {user && (

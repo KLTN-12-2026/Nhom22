@@ -24,3 +24,8 @@
 @media (max-width: 520px) {
   .search { flex-direction: column; }
 }
+
+.commonBox { display: block; }
+.common { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; gap: var(--space-1); }
+.common li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.common button { min-height: 44px; }

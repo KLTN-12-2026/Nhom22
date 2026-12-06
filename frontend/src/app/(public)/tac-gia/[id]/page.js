@@ -12,7 +12,7 @@ import { useMe } from '@/hooks/useMe';
 import { libraryPage } from '@/lib/library-query.mjs';
 import { ProfileAvatar } from '@/components/profile/ProfileParts';
 import { MemberActions, MemberFields, MemberHero, monthText } from '@/components/profile/MemberSheet';
-import { MembershipCard } from '@/components/tier/MembershipCard';
+import { MembershipSlip } from '@/components/tier/MembershipSlip';
 import { TierPlate } from '@/components/tier/TierPlate';
 import { ActivityHeatmap } from '@/components/stats/ActivityHeatmap';
 import { TIERS, tierFromCode } from '@/lib/tier.mjs';
@@ -86,7 +86,7 @@ function AuthorContent() {
     <div className={`page ${styles.profile}`}>
       <p className={styles.back}><Link href="/thu-vien"><Icon name="arrow-left" />Về thư viện</Link></p>
       <MemberHero
-        card={tier && profile ? <MembershipCard tier={tier} name={profile.tenHienThi} since={profile.thamGiaAt} /> : null}
+        card={tier && profile ? <MembershipSlip tier={tier} name={profile.tenHienThi} since={profile.thamGiaAt} /> : null}
         avatar={<ProfileAvatar src={profile?.anhDaiDienUrl} name={profile?.tenHienThi} tier={tier} size="md" />}
         name={profile ? profile.tenHienThi : 'Đang tải…'}
         sub={<>{tier && <TierPlate tier={tier} />}<span>{isMe ? 'Hồ sơ công khai của bạn' : 'Tác giả bộ thẻ công khai'}</span></>}

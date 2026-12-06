@@ -204,8 +204,9 @@ div.tier-card { cursor: default; }
 .tier-showcase-card .tier-card-stage { justify-items: start; }
 .tier-showcase-side { display: grid; gap: var(--sp-4); align-content: center; min-width: 0; }
 .tier-showcase-side .tier-actions { justify-content: flex-start; }
-.tier-card-skeleton { width: min(400px, 100%); aspect-ratio: 1.586; border-radius: 18px; }
+.tier-card-skeleton { width: 100%; height: 150px; border-radius: 14px; }
 @container (min-width: 600px) {
   .tier-showcase-grid { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: var(--sp-5); }
   .tier-showcase-card { justify-items: start; }
 }
+a.tier-badge { text-decoration: none; }

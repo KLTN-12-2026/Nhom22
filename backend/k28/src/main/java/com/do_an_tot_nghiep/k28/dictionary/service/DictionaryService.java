@@ -2,6 +2,7 @@ package com.do_an_tot_nghiep.k28.dictionary.service;
 
 import com.do_an_tot_nghiep.k28.common.exception.ApiException;
 import com.do_an_tot_nghiep.k28.common.exception.ErrorCode;
+import com.do_an_tot_nghiep.k28.content.repository.TheTuVungRepository;
 import com.do_an_tot_nghiep.k28.dictionary.dto.DictionaryEntryResponse;
 import com.do_an_tot_nghiep.k28.dictionary.dto.DictionaryLookupResponse;
 import com.do_an_tot_nghiep.k28.dictionary.dto.DictionaryQuery;
@@ -24,9 +25,12 @@ public class DictionaryService {
 
     private static final int MAX_EXACT = 10;
     private static final int LOOKUP_SUGGESTIONS = 8;
+    private static final int SAMPLE_CARDS = 30;
+    private static final int SAMPLE_MEANINGS = 3;
 
     private final TuDienRepository repository;
     private final DictionaryMapper mapper;
+    private final TheTuVungRepository cards;
 
     public List<DictionarySuggestionResponse> suggest(DictionaryQuery query) {
         String exact = DictionaryText.normalize(query.q());
@@ -85,7 +89,20 @@ public class DictionaryService {
                 .filter(s -> found.stream().noneMatch(f -> f.getId().toString().equals(s.id())))
                 .limit(LOOKUP_SUGGESTIONS)
                 .toList();
-        return new DictionaryLookupResponse(query.q(), query.chieu(), mapper.toResponses(found), related);
+        return new DictionaryLookupResponse(
+                query.q(), query.chieu(), mapper.toResponses(found), related, sampleMeanings(query));
+    }
+
+    private List<String> sampleMeanings(DictionaryQuery query) {
+        String term = query.q().strip();
+        if (query.chieu() != ChieuTuDien.ANH_VIET || term.isEmpty()) {
+            return List.of();
+        }
+        return cards.findSampleMeanings(term, PageRequest.of(0, SAMPLE_CARDS)).stream()
+                .map(String::strip)
+                .distinct()
+                .limit(SAMPLE_MEANINGS)
+                .toList();
     }
 
     public DictionaryEntryResponse get(Long id) {
