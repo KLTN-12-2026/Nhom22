@@ -131,7 +131,7 @@ function PracticeForm() {
             <span>Chấm và giải thích từng câu</span>
           </div>
           <h1 id="page-title">Chọn dạng bài</h1>
-          <p>Làm xong là có kết quả và giải thích từng câu. Từ trả lời sai vào sổ tay; từ đã ôn theo ngày được hỏi lại trong 24 giờ. Muốn lật thẻ theo lịch, vào <Link href="/hoc">Học flashcard</Link>.</p>
+          <p>Làm xong là có kết quả và giải thích từng câu. Từ trả lời sai vào sổ tay; từ đã ôn theo ngày được hỏi lại trong 24 giờ. Muốn lật thẻ theo lịch, vào <Link className="touch-link" href="/hoc">Học flashcard</Link>.</p>
         </div>
 
         <form id="form" className="stack-lg" noValidate onSubmit={handleSubmit}>
@@ -327,7 +327,7 @@ function PracticeForm() {
               <ul className={styles.recent} id="recent" role="list">
                 {history?.items?.map(a => (
                   <li key={a.baiLuyenId}>
-                    <Link href={`/luyen-tap-ket-qua?id=${a.baiLuyenId}`}>
+                    <Link className="touch-link" href={`/luyen-tap-ket-qua?id=${a.baiLuyenId}`}>
                       {TYPES.find(t => t.id === a.loaiBai)?.name || a.loaiBai} {a.laLuyenLai && "(luyện lại)"}
                     </Link>
                     <span className={styles.meta}>

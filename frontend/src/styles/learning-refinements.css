@@ -163,7 +163,7 @@
 .theme-session { margin-left:auto; }
 [data-theme="dark"] .auth-aside .brand-accent { color:var(--on-primary-soft); }
 [data-theme="dark"] .close { background:var(--brand-surface); }
-[data-theme="dark"] .box-check { stroke:var(--desk); }
+[data-theme="dark"] .bubble.box::after { inset:0; background:var(--sunk); }
 [data-theme="dark"] .choice-card:has(input:checked) { border-color:var(--primary); box-shadow:inset 0 0 0 1px var(--primary); }
 @media(max-width:479px) { .app-header { gap:var(--sp-2); padding-inline:var(--sp-3); } .app-header .brand { font-size:1rem; gap:var(--sp-1); } .header-actions { gap:var(--sp-1); } }
 @media(prefers-reduced-motion:reduce) { .btn, .rate { transition:none; } }
@@ -304,6 +304,18 @@ h1 { font-weight: 800; letter-spacing: -0.025em; }
 @media (prefers-reduced-motion: reduce) { .nav-fold > summary .icon, .choice-card { transition: none; } }
 .bottom-nav { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .personal-decks .answer-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; }
+@media (max-width: 1023px) {
+  .personal-decks a.answer-title { display: block; align-content: center; -webkit-line-clamp: unset; overflow: visible; }
+  .personal-decks .answer-meta > .small > a {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
 .personal-decks .level .bubble.is-filled::after { background: var(--primary); }
 .personal-decks .level .bubble { border-color: var(--line-2); }
 .personal-decks .level .bubble.is-filled { border-color: var(--primary); }
@@ -346,7 +358,7 @@ h1 { font-weight: 800; letter-spacing: -0.025em; }
 .side-col > .panel, aside > .panel { border-color: transparent; box-shadow: none; }
 ::selection { background: var(--primary-tint-2); color: var(--ink); }
 @media (max-width: 640px) {
-  a.answer-title { display: inline-block; padding-block: 4px; }
+  a.answer-title:not(.touch-link) { display: inline-block; padding-block: var(--sp-1); }
   .adm-a, .adm-head-actions .adm-btn { display: inline-flex; align-items: center; min-height: 32px; }
   .adm-dt-sort { min-height: 32px; }
 }

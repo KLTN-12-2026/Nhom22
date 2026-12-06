@@ -1,4 +1,5 @@
 'use client';
+import { ScrollableTable } from '@/components/ui/ScrollableTable';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -39,7 +40,7 @@ function UsageCard() {
       {isLoading ? <div className="adm-empty" role="status">Đang tải lượt dùng…</div> : isError ? (
         <ErrorState title="Chưa tải được lượt dùng" description={error?.message} onRetry={() => refetch()} />
       ) : (
-        <div role="region" aria-label="Bảng dữ liệu, cuộn ngang để xem đủ" tabIndex={0} className="adm-table-wrap" style={{ marginTop: 12 }}>
+        <ScrollableTable className="adm-table-wrap" style={{ marginTop: 12 }} label="Bảng quản trị">
           <table className="adm-table">
             <thead><tr><th>Dịch vụ</th><th className="adm-num">Lượt dùng</th><th style={{ width: '22%' }}><span className="sr-only">Tỷ trọng</span></th><th className="adm-num">Đang giữ</th><th className="adm-num">Người dùng</th><th className="adm-num">Lỗi</th><th className="adm-num">Chưa rõ</th><th className="adm-num">Tỷ lệ lỗi</th></tr></thead>
             <tbody>
@@ -61,7 +62,7 @@ function UsageCard() {
               })}
             </tbody>
           </table>
-        </div>
+        </ScrollableTable>
       )}
       <p className="adm-hint" style={{ padding: '8px 16px 14px' }}>“Đang giữ” là lượt đã trừ hạn mức nhưng yêu cầu chưa xong. Lỗi và chưa rõ kết quả chỉ ghi nhận cho Trợ lý AI và Ảnh thẻ AI.</p>
     </section>
@@ -123,7 +124,7 @@ function QuotaCard() {
         <ErrorState title="Chưa tải được hạn mức" description={error?.message} onRetry={() => refetch()} />
       ) : (
         <form onSubmit={save} noValidate>
-          <div role="region" aria-label="Bảng dữ liệu, cuộn ngang để xem đủ" tabIndex={0} className="adm-table-wrap" style={{ marginTop: 12 }}>
+          <ScrollableTable className="adm-table-wrap" style={{ marginTop: 12 }} label="Bảng quản trị">
             <table className="adm-table">
               <thead><tr><th>Dịch vụ</th>{plans.map(plan => <th key={plan} className="adm-num">Gói {plan}</th>)}</tr></thead>
               <tbody>
@@ -156,7 +157,7 @@ function QuotaCard() {
                 })}
               </tbody>
             </table>
-          </div>
+          </ScrollableTable>
           <div className="adm-card-body" style={{ borderTop: '1px solid var(--line)', display: 'grid', gap: 10 }}>
             <div>
               <label className="adm-label" htmlFor="quota-reason">Lý do thay đổi</label>

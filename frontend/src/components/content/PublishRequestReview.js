@@ -9,6 +9,7 @@ import {
   listPublishRequests, reasonOf,
 } from '@/lib/publish-requests.mjs';
 import { handledId } from '@/lib/realtime.mjs';
+import { useScrollableTabs } from '@/hooks/useScrollableTabs';
 import { useRealtimeEvent } from '@/hooks/useEventStream';
 import { CopyChanges } from '@/components/content/CopyChanges';
 import { requestChanges, summarize } from '@/lib/copy-diff.mjs';
@@ -22,6 +23,7 @@ const DONE = { DUYET: 'Đã duyệt công khai', TU_CHOI: 'Đã từ chối yêu
 export function PublishRequestReview({ admin = false }) {
   const client = useQueryClient();
   const [trangThai, setTrangThai] = useState('CHO_DUYET');
+  const tabs = useScrollableTabs(trangThai);
   const [page, setPage] = useState(0);
   const [selected, setSelected] = useState(null);
   const [notice, setNotice] = useState('');
@@ -115,7 +117,7 @@ export function PublishRequestReview({ admin = false }) {
         <p>Người khác đã sao chép bộ của bạn và muốn chia sẻ bản sao trong thư viện. Bạn là người duyệt.</p>
         {notices}
       </div>
-      <div className="tabs" role="tablist" aria-label="Lọc theo trạng thái">
+      <div ref={tabs} className="tabs scroll-tabs" role="tablist" aria-label="Lọc theo trạng thái">
         {FILTERS.map(([value, label]) => <button key={value || 'all'} type="button" className="tab" role="tab"
           aria-selected={trangThai === value} onClick={() => { setTrangThai(value); setPage(0); setNotice(''); }}>{label}</button>)}
       </div>

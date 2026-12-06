@@ -108,7 +108,7 @@ export function PublishRequestPanel({ deck, isAdmin = false }) {
     {copy && !isPublic && <div className={`${styles.changes}${unchanged ? ` ${styles.changesNone}` : ''}`}>
       <div className={styles.changesHead}>
         <span className={styles.changesTitle}>So với bộ gốc</span>
-        {changes.data && <button type="button" className={styles.linkBtn} onClick={() => setShowChanges(true)}>Xem chi tiết</button>}
+        {changes.data && <button type="button" className={`${styles.linkBtn} touch-link`} onClick={() => setShowChanges(true)}>Xem chi tiết</button>}
       </div>
       {changes.isLoading && <p className={styles.changesText} role="status">Đang so sánh với bộ gốc…</p>}
       {changes.error && <p className={styles.changesText} role="alert">Chưa so sánh được: {changes.error.message}</p>}

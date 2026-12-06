@@ -1,5 +1,6 @@
 package com.do_an_tot_nghiep.k28.moderation.controller;
 
+import com.do_an_tot_nghiep.k28.admin.controller.AdminListSort;
 import com.do_an_tot_nghiep.k28.common.security.CurrentUser;
 import com.do_an_tot_nghiep.k28.common.web.PageResponse;
 import com.do_an_tot_nghiep.k28.moderation.dto.AdminReportResponse;
@@ -30,11 +31,13 @@ public class AdminReportController {
 
     @GetMapping
     public PageResponse<AdminReportResponse> list(
+            @RequestParam(name = "sort", required = false) String sort,
             @RequestParam(required = false) TrangThaiBaoCao trangThai,
             @RequestParam(required = false) LoaiDoiTuongBaoCao loaiDoiTuong,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size
     ) {
+        AdminListSort.requireDefault(sort);
         return service.list(trangThai, loaiDoiTuong, page, size);
     }
 

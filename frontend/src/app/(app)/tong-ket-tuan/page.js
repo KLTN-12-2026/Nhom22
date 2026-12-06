@@ -1,4 +1,5 @@
 'use client';
+import { ScrollableTable } from '@/components/ui/ScrollableTable';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
@@ -56,7 +57,7 @@ export default function WeeklySummaryPage() {
     <div className="page">
       <article className="sheet" aria-labelledby="page-title">
         <nav className={styles.crumb} aria-label="Đường dẫn">
-          <Link href="/hom-nay">Hôm nay</Link><span aria-hidden="true">/</span><span>Tổng kết tuần</span>
+          <Link className="touch-link" href="/hom-nay">Hôm nay</Link><span aria-hidden="true">/</span><span>Tổng kết tuần</span>
         </nav>
         <div className="form-head">
           <div className="form-code">
@@ -126,7 +127,7 @@ export default function WeeklySummaryPage() {
           <section className={styles.section} aria-labelledby="skill-title">
             <h2 id="skill-title">Kỹ năng trong tuần</h2>
             {r.kyNang.length ? (
-              <div className="table-wrap">
+              <ScrollableTable className="table-wrap" label="Bảng số liệu học tập">
                 <table className="data-table">
                   <caption className="sr-only">Tỷ lệ đúng bài luyện so với tuần trước</caption>
                   <thead>
@@ -161,7 +162,7 @@ export default function WeeklySummaryPage() {
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </ScrollableTable>
             ) : <p className="notice">Tuần này chưa làm bài luyện nào.</p>}
             {improved.length === 0 && r.kyNang.length > 0 && <p className="small muted">Chưa có kỹ năng nào tiến bộ rõ so với tuần trước.</p>}
             {thin.length > 0 && <p className="small muted">Chưa đủ dữ liệu để so sánh (cần ít nhất 5 câu mỗi tuần): {thin.join(', ')}.</p>}

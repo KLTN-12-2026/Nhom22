@@ -3,7 +3,7 @@
 .heroSheet { display: grid; gap: var(--sp-6); }
 .sheetTop { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--sp-2) var(--sp-4); padding: var(--sp-3) var(--sp-4); background: var(--primary-fill); color: var(--on-primary); font-family: var(--font-form); font-stretch: 80%; }
 .sheetTop strong { font-size: clamp(1.125rem, 0.9rem + 1vw, 1.5rem); font-weight: 800; letter-spacing: -0.01em; }
-.sheetTop span { font-size: var(--fs-small); font-weight: 650; color: var(--on-primary-soft); }
+.sheetTop span { font-size: var(--fs-small); font-weight: 650; color: var(--on-primary); }
 .heroGrid { display: grid; gap: var(--sp-6); }
 .heroGrid h1 { font-size: var(--fs-home-title); font-stretch: 85%; font-weight: 820; letter-spacing: -0.02em; line-height: 1.12; max-width: 18ch; }
 .lead { font-size: var(--fs-lead); color: var(--ink-2); max-width: 46ch; margin-top: var(--sp-4); }
@@ -14,7 +14,6 @@
 .fillRow:last-child { border-bottom: 0; }
 .fillRow > span { padding: var(--sp-3); background: var(--primary-tint); color: var(--primary); font-family: var(--font-form); font-stretch: var(--stretch-form); font-weight: 700; font-size: var(--fs-small); border-right: var(--rule) solid var(--primary-line); display: flex; align-items: center; }
 .fillRow fieldset { border: 0; margin: 0; padding: var(--sp-2) var(--sp-3); display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); }
-.fillRow legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .fillRow :global(.choice) { padding: var(--sp-1) var(--sp-2) var(--sp-1) var(--sp-1); align-items: center; }
 
 .quiz { border: var(--rule) solid var(--primary); background: var(--field); display: grid; }
@@ -68,7 +67,7 @@
 .close::before { content: ""; position: absolute; left: 12px; top: var(--sp-6); bottom: var(--sp-6); width: 8px; background: repeating-linear-gradient(to bottom, #fff 0 5px, transparent 5px 22px); opacity: 0.5; }
 .close .wrap { padding-top: var(--sp-7); padding-bottom: var(--sp-7); padding-left: calc(var(--sp-4) + 24px); display: grid; gap: var(--sp-4); }
 .close h2 { color: #fff; font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.75rem); font-stretch: 80%; font-weight: 800; max-width: 20ch; }
-.close p { color: var(--on-primary-soft); max-width: 50ch; }
+.close p { color: var(--on-primary); max-width: 50ch; }
 .btnOnDark { background: var(--field); color: var(--primary-strong); }
 .btnOnDark:hover { background: var(--primary-tint); }
 

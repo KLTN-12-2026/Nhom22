@@ -8,7 +8,7 @@ import { AdminTable } from '@/components/admin/AdminTable';
 import { AdminPageHead, Pill, Who } from '@/components/admin/AdminPageHead';
 import { useAdminConfirm } from '@/components/admin/AdminConfirm';
 import { UserDetailDrawer } from '@/components/admin/UserDetailDrawer';
-import { apiFetch, resetCsrf } from '@/lib/api-client';
+import { apiFetch } from '@/lib/api-client';
 import { useMe } from '@/hooks/useMe';
 import { relativeTime } from '@/lib/admin-dashboard.mjs';
 import { fetchAllPages, runSequential, setParams } from '@/lib/admin-table.mjs';
@@ -65,32 +65,25 @@ function UsersContent() {
 
   async function act(kind, user) {
     if (busy) return;
-    const self = user.id === me?.id;
+    if ((kind === 'grant' || kind === 'revoke') && user.id === me?.id) return;
     const options = {
       lock: { title: 'Khóa tài khoản', message: `${user.tenHienThi} sẽ bị đăng xuất khỏi mọi thiết bị, không đăng nhập được, hồ sơ và bộ thẻ công khai bị ẩn cho tới khi mở khóa. Người dùng nhận email kèm lý do.`, confirmLabel: 'Khóa tài khoản', tone: 'danger' },
       hideAvatar: { title: 'Ẩn ảnh đại diện', message: `Ảnh đại diện hiện tại của ${user.tenHienThi} sẽ thay bằng ảnh mặc định ở mọi nơi. Người dùng được báo và có thể tải ảnh khác.`, confirmLabel: 'Ẩn ảnh đại diện', tone: 'danger' },
       showAvatar: { title: 'Hiện lại ảnh đại diện', message: `Ảnh đại diện của ${user.tenHienThi} sẽ hiển thị lại như cũ.`, confirmLabel: 'Hiện ảnh đại diện' },
       unlock: { title: 'Mở khóa tài khoản', message: `${user.tenHienThi} sẽ đăng nhập lại được.`, confirmLabel: 'Mở khóa' },
       grant: { title: 'Cấp quyền quản trị', message: `${user.tenHienThi} sẽ vào được toàn bộ trang quản trị.`, confirmLabel: 'Cấp quyền' },
-      revoke: { title: 'Thu quyền quản trị', message: self ? 'Bạn đang thu quyền của chính mình. Sau khi lưu, bạn sẽ rời trang quản trị.' : `${user.tenHienThi} sẽ không vào được trang quản trị nữa.`, confirmLabel: 'Thu quyền', tone: 'danger' },
+      revoke: { title: 'Thu quyền quản trị', message: `${user.tenHienThi} sẽ không vào được trang quản trị nữa.`, confirmLabel: 'Thu quyền', tone: 'danger' },
     }[kind];
     const answer = await confirm({ ...options, reason: true });
     if (!answer) return;
     setBusy(true);
     try {
-      let result;
-      if (kind === 'lock') result = await setStatus(user, 'BI_KHOA', answer.lyDo);
-      if (kind === 'unlock') result = await setStatus(user, 'HOAT_DONG', answer.lyDo);
-      if (kind === 'hideAvatar') result = await setAvatar(user, true, answer.lyDo);
-      if (kind === 'showAvatar') result = await setAvatar(user, false, answer.lyDo);
-      if (kind === 'grant') result = await setRoles(user, ['USER', 'ADMIN'], answer.lyDo);
-      if (kind === 'revoke') result = await setRoles(user, ['USER'], answer.lyDo);
-      if (result?.banThanMatQuyen || (kind === 'revoke' && self)) {
-        resetCsrf();
-        client.clear();
-        window.location.assign('/dang-nhap');
-        return;
-      }
+      if (kind === 'lock') await setStatus(user, 'BI_KHOA', answer.lyDo);
+      if (kind === 'unlock') await setStatus(user, 'HOAT_DONG', answer.lyDo);
+      if (kind === 'hideAvatar') await setAvatar(user, true, answer.lyDo);
+      if (kind === 'showAvatar') await setAvatar(user, false, answer.lyDo);
+      if (kind === 'grant') await setRoles(user, ['USER', 'ADMIN'], answer.lyDo);
+      if (kind === 'revoke') await setRoles(user, ['USER'], answer.lyDo);
       toast(`${options.confirmLabel}: ${user.tenHienThi}.`, { variant: 'success' });
     } catch (err) {
       toast(err.message, { variant: 'error' });
@@ -149,8 +142,8 @@ function UsersContent() {
         {u.trangThai === 'BI_KHOA' && <button type="button" className="adm-btn adm-btn-sm" disabled={busy} onClick={() => act('unlock', u)}>Mở khóa</button>}
         {u.anhDaiDienBiAn ? <button type="button" className="adm-btn adm-btn-sm" disabled={busy} onClick={() => act('showAvatar', u)}>Hiện ảnh</button>
           : u.anhDaiDienId && <button type="button" className="adm-btn adm-btn-sm" disabled={busy} onClick={() => act('hideAvatar', u)}><Icon name="eye-off" />Ẩn ảnh</button>}
-        {isAdmin(u) ? <button type="button" className="adm-btn adm-btn-sm" disabled={busy} onClick={() => act('revoke', u)}>Thu quyền</button>
-          : u.trangThai === 'HOAT_DONG' && <button type="button" className="adm-btn adm-btn-sm" disabled={busy} onClick={() => act('grant', u)}><Icon name="shield" />Cấp quyền</button>}
+        {u.id !== me?.id && (isAdmin(u) ? <button type="button" className="adm-btn adm-btn-sm" disabled={busy} onClick={() => act('revoke', u)}>Thu quyền</button>
+          : u.trangThai === 'HOAT_DONG' && <button type="button" className="adm-btn adm-btn-sm" disabled={busy} onClick={() => act('grant', u)}><Icon name="shield" />Cấp quyền</button>)}
         <Link className="adm-btn adm-btn-sm" href={`/quan-tri/nhat-ky?loai=NGUOI_DUNG&q=${encodeURIComponent(u.email)}`} title="Nhật ký của tài khoản" aria-label={`Nhật ký của ${u.tenHienThi}`}><Icon name="clock" /></Link>
       </div>
     ) },

@@ -97,3 +97,7 @@ Danh sách hiện có 29 tài liệu giai đoạn và một tài liệu Redis. B
 [B5.6 Sửa đợt 2](B5.6-sua-dot-hai.md) thêm ngày 03/12/2026; dạng bảng, không có sơ đồ.
 
 [B5.7 Vòng lặp học với AI](B5.7-vong-lap-hoc-voi-ai.md) thêm ngày 03/12/2026; dạng bảng, không có sơ đồ.
+
+Các ràng buộc DTO trả thông báo tiếng Việt trong fieldErrors. Giá trị JSON không ánh xạ được vào DTO trả 400 VALIDATION_FAILED với đường dẫn trường khi xác định được. JSON sai cú pháp trả “Yêu cầu không đúng định dạng” và fieldErrors rỗng.
+
+Các API từ điển dùng chung giới hạn 150 ký tự cho q. Tra từ hợp lệ mà không có kết quả trả 200 với danh sách rỗng.

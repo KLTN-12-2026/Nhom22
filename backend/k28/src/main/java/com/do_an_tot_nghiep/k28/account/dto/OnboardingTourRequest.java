@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 
 public record OnboardingTourRequest(
-        @NotNull BuocHuongDan buocHuongDan,
+        @NotNull(message = "Trường này là bắt buộc") BuocHuongDan buocHuongDan,
         @Pattern(regexp = "[1-9][0-9]{0,18}", message = "ID bộ thẻ phải là số nguyên dương") String boSaoChepId
 ) {
 }

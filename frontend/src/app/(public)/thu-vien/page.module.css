@@ -9,7 +9,8 @@
 .tabs button[aria-pressed="true"] { color: var(--primary-strong); border-bottom-color: var(--primary); }
 .tabs button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
 .tabHint { margin: 0 0 var(--sp-3); color: var(--ink-2); }
-@media (max-width: 600px) { .tabs { flex-wrap: nowrap; overflow-x: auto; } .tabs button { padding: 0 var(--sp-3); } }
+@media (max-width: 600px) { .tabs button { padding: 0 var(--sp-3); } }
+.description { overflow-wrap: anywhere; }
 
 .copied { background: var(--secondary-bg); }
 .copiedStamp { display: inline-flex; align-items: center; gap: 4px; text-decoration: none; }
@@ -17,10 +18,10 @@
 .copiedStamp:hover { text-decoration: underline; }
 
 .resultBar { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); flex-wrap: wrap; margin-bottom: var(--sp-3); }
-.resultControls { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
-.resultControl { display: flex; align-items: center; gap: var(--sp-2); }
+.resultControls { max-width: 100%; display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
+.resultControl { min-width: 0; flex-wrap: wrap; display: flex; align-items: center; gap: var(--sp-2); }
 .resultControl label { white-space: nowrap; }
-.resultControl select { width: auto; min-height: var(--tap); }
+.resultControl select { width: auto; max-width: 100%; min-height: var(--tap); }
 .pager { margin-top: var(--sp-5); }
 
 .topicLinks { list-style: none; margin: 0; padding: 0; display: grid; }

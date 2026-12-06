@@ -1,4 +1,5 @@
 'use client';
+import { learningTodayQuery } from '@/lib/learning-today';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -84,7 +85,7 @@ function Muc({ pathname }) {
   const skinRef = useRef('muc');
 
   const { tier } = useTier(!!user);
-  const today = useQuery({ queryKey: ['learning-today'], queryFn: () => apiFetch('/api/v1/learning/today'), enabled: !!user, staleTime: 60000 });
+  const today = useQuery({ ...learningTodayQuery(), enabled: !!user });
   const notebook = useQuery({ queryKey: ['notebook', 'muc'], queryFn: () => apiFetch('/api/v1/notebook?size=50'), enabled: !!user && open, staleTime: 60000 });
   const challenges = useQuery({ queryKey: ['challenges'], queryFn: () => apiFetch('/api/v1/challenges'), enabled: !!user && open, staleTime: 60000 });
   const badges = useQuery({ queryKey: ['badges'], queryFn: () => apiFetch('/api/v1/badges'), enabled: !!user, staleTime: 60000 });
@@ -445,7 +446,7 @@ function Muc({ pathname }) {
 
         <section className="muc-sec" aria-label="Tra từ nhanh">
           <span className="muc-label">Tra từ nhanh</span>
-          <WordCombobox id="muc-lookup" label="Tra từ điển"value={lookupDraft} onChange={setLookupDraft} onPick={option => { setLookupDraft(option.tu); setLookupTerm(option.tu); mucContext({ tu: option.tu, nghiaVi: option.nghiaVi, nguon: 'tra' }); }} placeholder="Gõ từ tiếng Anh hoặc tiếng Việt…" />
+          <WordCombobox id="muc-lookup" label="Tra từ điển"value={lookupDraft} onChange={setLookupDraft} onPick={option => { setLookupDraft(option.tu); setLookupTerm(option.tu); mucContext({ tu: option.tu, nghiaVi: option.nghiaVi, nguon: 'tra' }); }} />
           {lookupTerm && <MucLookupResult term={lookupTerm} onSave={user ? saveCard : undefined} />}
           {!lookupTerm && <p className="small muted">Mẹo: bôi đen từ tiếng Anh trên trang, {name} tra giúp ngay.</p>}
         </section>

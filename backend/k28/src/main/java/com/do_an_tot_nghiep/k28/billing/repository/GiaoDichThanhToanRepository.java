@@ -21,8 +21,11 @@ public interface GiaoDichThanhToanRepository extends JpaRepository<GiaoDichThanh
 
     Optional<GiaoDichThanhToan> findByMaDonAndNguoiDungId(String maDon, Long nguoiDungId);
 
-    boolean existsByNguoiDungIdAndTrangThaiAndGoiMaNotAndTaoAtAfter(Long nguoiDungId, TrangThaiGiaoDich trangThai,
-                                                                    String goiMa, Instant taoAt);
+    @Query("select g.nguoiDungId from GiaoDichThanhToan g where g.maDon = :maDon")
+    Optional<Long> findOwnerIdByMaDon(@Param("maDon") String maDon);
+
+    List<GiaoDichThanhToan> findByNguoiDungIdAndTrangThaiAndTaoAtAfterOrderByTaoAtDescIdDesc(
+            Long nguoiDungId, TrangThaiGiaoDich trangThai, Instant taoAt);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("""

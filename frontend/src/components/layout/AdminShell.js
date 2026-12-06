@@ -1,4 +1,5 @@
 'use client';
+import { AvatarImage } from '@/components/ui/AvatarImage';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -39,7 +40,6 @@ export const ADMIN_NAV = [
 
 const ENV = process.env.NEXT_PUBLIC_APP_ENV || (process.env.NODE_ENV === 'production' ? '' : 'DEV');
 const isActive = (pathname, href, exact) => pathname === href || (!exact && pathname.startsWith(href + '/'));
-const initials = name => (name || 'A').trim().split(/\s+/).slice(-2).map(word => word[0]).join('').toUpperCase();
 
 function useAdminQueue() {
   const { data } = useQuery({
@@ -145,7 +145,7 @@ export function AdminShell({ children, user }) {
         <SideNav pathname={pathname} badges={badges} />
         <div className="adm-side-foot">
           <div className="adm-me">
-            <span className="adm-avatar">{avatar?.downloadUrl ? <img src={avatar.downloadUrl} alt="" /> : initials(name)}</span>
+            <span className="adm-avatar"><AvatarImage src={avatar?.downloadUrl} name={name} size={36} /></span>
             <span className="adm-me-text"><b>{name}</b><small>{user?.email || 'ADMIN'}</small></span>
             <button type="button" className="adm-icon-btn adm-icon-quiet" aria-label="Đăng xuất" title="Đăng xuất" onClick={handleLogout}><Icon name="logout" /></button>
           </div>

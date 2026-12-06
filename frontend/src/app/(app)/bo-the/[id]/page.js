@@ -35,7 +35,8 @@ export default function DeckDetailPage() {
   const params = useSearchParams();
   const client = useQueryClient();
   const [showImages, setShowImages] = useCardImages();
-  const { data: deck, isLoading, error, refetch } = useDeck(id);
+  const [leaving, setLeaving] = useState(false);
+  const { data: deck, isLoading, error, refetch } = useDeck(id, { enabled: !leaving });
   const { data: me } = useMe();
   const { data: topics = [] } = useTopics();
   const [page, setPage] = useState(0);
@@ -50,6 +51,7 @@ export default function DeckDetailPage() {
   const tags = useQuery({ queryKey: ['public-tags'], queryFn: () => fetchAllPages('/api/v1/public/tags') });
   const [locating, setLocating] = useState(Boolean(focusId));
   const cards = useQuery({
+    enabled: !leaving,
     queryKey: ['deck-cards', id, locating ? `the-${focusId}` : page, list.search, list.sort],
     placeholderData: previous => previous,
     queryFn: async () => {
@@ -70,7 +72,20 @@ export default function DeckDetailPage() {
   });
   const remove = useMutation({
     mutationFn: () => apiFetch(`/api/v1/decks/${id}?version=${deck.version}`, { method: 'DELETE' }),
-    onSuccess: () => { client.removeQueries({ queryKey: ['deck', id] }); client.invalidateQueries({ queryKey: ['my-decks'] }); router.push('/bo-the'); }
+    onMutate: async () => {
+      setLeaving(true);
+      await Promise.all([
+        client.cancelQueries({ queryKey: ['deck', id] }),
+        client.cancelQueries({ queryKey: ['deck-cards', id] }),
+      ]);
+    },
+    onError: () => setLeaving(false),
+    onSuccess: () => {
+      client.invalidateQueries({ queryKey: ['deck', id], refetchType: 'none' });
+      client.invalidateQueries({ queryKey: ['deck-cards', id], refetchType: 'none' });
+      client.invalidateQueries({ queryKey: ['my-decks'] });
+      router.replace('/bo-the');
+    },
   });
   if (isLoading) return <div className="page sheet skeleton"><div className="sk sk-title" /><div className="sk sk-row" /></div>;
   if (error) return <div className="page sheet"><ErrorState description={error.message} onRetry={refetch} /></div>;

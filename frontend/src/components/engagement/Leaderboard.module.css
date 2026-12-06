@@ -29,7 +29,7 @@
 .honorList { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); margin: 0; padding: 0; list-style: none; min-width: 0; }
 .honorList > li { min-width: 0; max-width: 100%; }
 .honorPerson { gap: 6px; padding: 2px 4px; }
-.honorRank { display: inline-grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); color: var(--sheet); font: 800 11px/1 var(--font-form); }
+.honorRank { display: inline-grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); color: var(--sheet); font: 800 var(--fs-caption)/1 var(--font-form); }
 .honorName { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
 .honorMeta { color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .honorPerson:hover .honorName { color: var(--primary); }
@@ -67,11 +67,11 @@
 .name { display: inline-flex; align-items: center; gap: var(--sp-2); min-width: 0; color: var(--ink); font-weight: 700; }
 .nameText { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .table tr[data-top="1"] .nameText { font-family: var(--font-form); font-size: 1.15rem; }
-.you { flex: none; padding: 1px 6px; border-radius: 4px; background: var(--accent-bg); color: var(--accent-text); font-size: 11.5px; font-weight: 800; }
+.you { flex: none; padding: 1px 6px; border-radius: 4px; background: var(--accent-bg); color: var(--accent-text); font-size: var(--fs-caption); font-weight: 800; }
 .table tr[data-me] td { background: color-mix(in srgb, var(--accent) 12%, var(--sheet)); }
 
 .week { display: flex; gap: 5px; }
-.week i { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1.4px solid var(--ink-3); color: var(--ink-3); font: 700 9.5px/1 var(--font-form); font-style: normal; }
+.week i { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1.4px solid var(--ink-3); color: var(--ink-3); font: 700 var(--fs-caption)/1 var(--font-form); font-style: normal; }
 .week i[data-on] { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
 .week i[data-today] { outline: 1.5px dashed var(--ink-3); outline-offset: 2px; }
 .month { display: flex; align-items: center; gap: var(--sp-2); }

@@ -49,7 +49,7 @@ export default function PrivacyPage() {
         <legend>Hiển thị công khai</legend>
         {OPTIONS.map(option => <label key={option.name} className="choice choice-card">
           <input type="checkbox" name={option.name} checked={!!data[option.name]} onChange={() => toggle(option.name)} />
-          <span className="bubble box" aria-hidden="true"><Icon name="check" size={16} /></span>
+          <span className="bubble box" aria-hidden="true"><Icon name="check" className="box-check" /></span>
           <span className="choice-body">
             <span className="choice-title">{option.title}</span>
             <span className="choice-desc">{option.desc}</span>

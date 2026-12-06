@@ -84,7 +84,7 @@ export default function NotificationsPage() {
         <p>Thông báo quan trọng về tài khoản (xác thực, đổi mật khẩu) luôn được gửi qua email.</p>
       </div>
 
-      <form id="form" className="settings-form" onSubmit={handleSubmit}>
+      <form id="form" className="settings-form" data-touch-labels onSubmit={handleSubmit}>
         <div data-form-error hidden={!errorMsg}>{errorMsg}</div>
         {updateMutation.error?.status === 409 && <button type="button" className="btn btn-secondary" onClick={async () => { const result = await refetch(); if (result.data) { setFormState(null); setErrorMsg(''); updateMutation.reset(); } }}>Tải lại cài đặt</button>}
 
@@ -97,7 +97,7 @@ export default function NotificationsPage() {
               checked={formState.nhanTrongUngDung}
               onChange={e => setFormState({...formState, nhanTrongUngDung: e.target.checked})}
             />
-            <span className="bubble box" aria-hidden="true"><Icon name="check" size={16} /></span>
+            <span className="bubble box" aria-hidden="true"><Icon name="check" className="box-check" /></span>
             <span className="choice-body">
               <span className="choice-title">Trong ứng dụng</span>
               <span className="choice-desc">Hiện ở chuông, bật thông báo nổi khi đang mở trang và thông báo của trình duyệt khi bạn ở tab khác.</span>
@@ -110,7 +110,7 @@ export default function NotificationsPage() {
               checked={formState.nhanEmail}
               onChange={e => setFormState({...formState, nhanEmail: e.target.checked})}
             />
-            <span className="bubble box" aria-hidden="true"><Icon name="check" size={16} /></span>
+            <span className="bubble box" aria-hidden="true"><Icon name="check" className="box-check" /></span>
             <span className="choice-body">
               <span className="choice-title">Email</span>
               <span className="choice-desc">Nhắc học qua email ở mốc trước 30 phút và trễ 10 phút nếu bạn chọn; bỏ cả hai thì gửi ở mốc sớm nhất. Mỗi email có liên kết ngừng nhận.</span>
@@ -128,7 +128,7 @@ export default function NotificationsPage() {
               checked={formState.nhacHoc}
               onChange={e => setFormState({...formState, nhacHoc: e.target.checked})}
             />
-            <span className="bubble box" aria-hidden="true"><Icon name="check" size={16} /></span>
+            <span className="bubble box" aria-hidden="true"><Icon name="check" className="box-check" /></span>
             <span className="choice-body">
               <span className="choice-title">Nhắc tôi học</span>
               <span className="choice-desc">Chọn các mốc nhắc quanh giờ học bên dưới. Chuông chỉ giữ lời nhắc mới nhất. Dừng nhắc khi hôm đó bạn đã học xong.</span>

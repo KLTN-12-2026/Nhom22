@@ -711,7 +711,7 @@ Contract từ code (MockMvc), chưa gọi HTTP thật. Flow: [B2.11](../docs/luo
 
 **`PATCH /admin/users/{id}/status`** body `{trangThai: "HOAT_DONG"|"BI_KHOA", lyDo}` → item như trên + `soPhienDaHuy`. Khóa hủy mọi phiên của người bị khóa (họ bị 401 ngay, đăng nhập lại nhận 403 `ACCOUNT_LOCKED`). Gửi trùng trạng thái → 200, không ghi nhật ký (`BI_KHOA` lặp lại vẫn hủy phiên).
 
-**`PUT /admin/users/{id}/roles`** body `{vaiTro: ["USER"] | ["USER","ADMIN"], lyDo}` → item + `soPhienDaHuy`, `banThanMatQuyen`. Đổi cờ ADMIN hủy mọi phiên của người bị đổi (đăng nhập lại để nhận quyền mới). `banThanMatQuyen = true` (tự bỏ quyền) → phiên hiện tại đã bị đăng xuất: FE xóa trạng thái người dùng và chuyển `/dang-nhap`.
+**`PUT /admin/users/{id}/roles`** body `{vaiTro: ["USER"] | ["USER","ADMIN"], lyDo}` → item + `soPhienDaHuy`, `banThanMatQuyen`. Đổi cờ ADMIN hủy mọi phiên của người bị đổi (đăng nhập lại để nhận quyền mới). Tự đổi quyền trả 422 BUSINESS_RULE, giữ phiên và không ghi nhật ký. Trường banThanMatQuyen luôn là false.
 
 **Bộ mẫu** — UI49.
 

@@ -95,7 +95,7 @@ export default function LearningSettingsPage() {
 
       <TourRestart />
 
-      <form id="form" className="settings-form" onSubmit={handleSubmit}>
+      <form id="form" className="settings-form" data-touch-labels onSubmit={handleSubmit}>
         <div data-form-error hidden={!errorMsg}>{errorMsg}</div>
         {updateMutation.error?.status === 409 && <button type="button" className="btn btn-secondary" onClick={async () => { const result = await refetch(); if (result.data) { setFormState(null); setErrorMsg(''); updateMutation.reset(); } }}>Tải lại thiết lập</button>}
 
@@ -162,7 +162,7 @@ export default function LearningSettingsPage() {
                   checked={formState.chuDeIds.includes(t.id)}
                   onChange={(e) => handleTopicChange(e, t.id)}
                 />
-                <span className="bubble box" aria-hidden="true"><Icon name="check" size={16} /></span>
+                <span className="bubble box" aria-hidden="true"><Icon name="check" className="box-check" /></span>
                 <span>{t.ten}</span>
               </label>
             ))}

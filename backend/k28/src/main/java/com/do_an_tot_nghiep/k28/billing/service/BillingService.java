@@ -35,7 +35,10 @@ import com.do_an_tot_nghiep.k28.common.exception.ErrorCode;
 import com.do_an_tot_nghiep.k28.common.quota.QuotaService;
 import com.do_an_tot_nghiep.k28.common.web.PageResponse;
 import com.do_an_tot_nghiep.k28.common.quota.entity.enums.LoaiDichVu;
+import com.do_an_tot_nghiep.k28.account.service.TokenService;
 import java.security.SecureRandom;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import tools.jackson.databind.json.JsonMapper;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -44,6 +47,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
@@ -72,6 +76,8 @@ public class BillingService {
     private final Clock clock;
     private final RealtimeService realtime;
     private final PricingService pricing;
+    private final JdbcClient jdbc;
+    private final JsonMapper json;
     private final ChuongTrinhUuDaiRepository uuDai;
     private final DailyUsageService dailyUsage;
 
@@ -162,17 +168,52 @@ public class BillingService {
     }
 
     @Transactional
-    public CheckoutResponse checkout(Long nguoiDungId, CheckoutRequest request, String ipKhach) {
+    public CheckoutResponse checkout(Long nguoiDungId, CheckoutRequest request, String ipKhach, String key) {
+        accounts.lockForUpdate(nguoiDungId);
         requireNotAdmin(nguoiDungId);
-        Instant now = clock.instant();
-        PricingService.Quote quote = pricing.quote(nguoiDungId, request.goiMa(), request.chuKy(), request.maKhuyenMai(), now);
+        String hash = null;
+        if (key != null) {
+            if (!key.matches("[A-Za-z0-9._:-]{1,128}")) {
+                throw new ApiException(ErrorCode.VALIDATION_FAILED, "Idempotency-Key",
+                        "Khóa yêu cầu không đúng định dạng");
+            }
+            hash = TokenService.sha256(json.writeValueAsString(request));
+            Optional<CheckoutKey> previous = jdbc.sql("""
+                    SELECT giao_dich_id, payload_hash FROM khoa_thanh_toan WHERE nguoi_dung_id = ? AND khoa = ?
+                    """).params(nguoiDungId, key)
+                    .query((rs, rowNum) -> new CheckoutKey(rs.getLong(1), rs.getString(2))).optional();
+            if (previous.isPresent()) {
+                CheckoutKey saved = previous.get();
+                if (!saved.payloadHash().equals(hash)) {
+                    throw new ApiException(ErrorCode.CONFLICT, "Idempotency-Key",
+                            "Khóa yêu cầu đã được dùng với nội dung thanh toán khác");
+                }
+                return checkoutResponse(giaoDich.findById(saved.transactionId()).orElseThrow(), ipKhach);
+            }
+        }
+        Instant now = clock.instant().truncatedTo(ChronoUnit.MILLIS);
+        String maKhuyenMai = PricingService.normalizePromotionCode(request.maKhuyenMai());
+        List<GiaoDichThanhToan> dangCho = giaoDich.findByNguoiDungIdAndTrangThaiAndTaoAtAfterOrderByTaoAtDescIdDesc(
+                nguoiDungId, TrangThaiGiaoDich.CHO_THANH_TOAN, now.minus(props.orderTtl()));
+        boolean coDonGoiKhac = dangCho.stream().anyMatch(don -> !don.getGoiMa().equalsIgnoreCase(request.goiMa()));
+        if (!coDonGoiKhac) {
+            Optional<GiaoDichThanhToan> donCu = dangCho.stream()
+                    .filter(don -> don.getChuKy() == request.chuKy()
+                            && Objects.equals(don.getMaKhuyenMaiYeuCau(), maKhuyenMai))
+                    .findFirst();
+            if (donCu.isPresent()) {
+                GiaoDichThanhToan don = donCu.get();
+                saveCheckoutKey(nguoiDungId, key, hash, don.getId());
+                return checkoutResponse(don, ipKhach);
+            }
+        }
+        PricingService.Quote quote = pricing.quote(nguoiDungId, request.goiMa(), request.chuKy(), maKhuyenMai, now);
         GoiDichVu goi = quote.goi();
-        if (giaoDich.existsByNguoiDungIdAndTrangThaiAndGoiMaNotAndTaoAtAfter(nguoiDungId,
-                TrangThaiGiaoDich.CHO_THANH_TOAN, goi.getMa(), now.minus(props.orderTtl()))) {
+        if (coDonGoiKhac && dangCho.stream().anyMatch(don -> !don.getGoiMa().equals(goi.getMa()))) {
             throw new ApiException(ErrorCode.CONFLICT,
                     "Bạn đang có đơn thanh toán gói khác chưa hoàn tất. Hãy hoàn tất đơn đó hoặc thử lại sau 15 phút");
         }
-        GiaoDichThanhToan don = giaoDich.save(GiaoDichThanhToan.builder()
+        GiaoDichThanhToan don = GiaoDichThanhToan.builder()
                 .maDon(maDon(now))
                 .nguoiDungId(nguoiDungId)
                 .goiMa(goi.getMa())
@@ -183,14 +224,39 @@ public class BillingService {
                 .khauTru(quote.khauTru())
                 .khuyenMaiId(quote.khuyenMai() == null ? null : quote.khuyenMai().getId())
                 .maKhuyenMai(quote.khuyenMai() == null ? null : quote.khuyenMai().getMa())
+                .maKhuyenMaiYeuCau(maKhuyenMai)
                 .uuDaiHssv(quote.uuDaiHssv())
                 .nangCap(quote.nangCap())
                 .cong(gateway.cong())
                 .trangThai(TrangThaiGiaoDich.CHO_THANH_TOAN)
                 .taoAt(now)
-                .build());
-        Instant hanThanhToan = now.plus(props.orderTtl());
-        return new CheckoutResponse(don.getMaDon(), gateway.taoUrl(don, ipKhach, hanThanhToan), don.getSoTien(),
+                .build();
+        CheckoutResponse response = checkoutResponse(don, ipKhach);
+        giaoDich.saveAndFlush(don);
+        saveCheckoutKey(nguoiDungId, key, hash, don.getId());
+        return response;
+    }
+
+    private void saveCheckoutKey(Long userId, String key, String hash, Long transactionId) {
+        if (key != null) {
+            jdbc.sql("INSERT INTO khoa_thanh_toan (nguoi_dung_id, khoa, payload_hash, giao_dich_id) VALUES (?, ?, ?, ?)")
+                    .params(userId, key, hash, transactionId).update();
+        }
+    }
+
+    private record CheckoutKey(Long transactionId, String payloadHash) {
+    }
+
+    private CheckoutResponse checkoutResponse(GiaoDichThanhToan don, String ipKhach) {
+        Instant hanThanhToan = don.getTaoAt().plus(props.orderTtl());
+        if (don.getPaymentUrl() == null) {
+            if (don.getCong() != gateway.cong()) {
+                throw new ApiException(ErrorCode.CONFLICT,
+                        "Cổng thanh toán đã thay đổi. Vui lòng thử lại sau khi đơn hiện tại hết hạn");
+            }
+            don.ganUrlThanhToan(gateway.taoUrl(don, ipKhach, hanThanhToan));
+        }
+        return new CheckoutResponse(don.getMaDon(), don.getPaymentUrl(), don.getSoTien(),
                 don.getGiaGoc(), don.getGiamGia(), don.getKhauTru(), don.getMaKhuyenMai(),
                 hanThanhToan, don.getCong() == CongThanhToan.MO_PHONG);
     }

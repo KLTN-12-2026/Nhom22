@@ -1,5 +1,6 @@
 'use client';
 
+import { ScrollableTable } from '@/components/ui/ScrollableTable';
 import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -167,7 +168,7 @@ function ThanhToanGoiContent() {
 
         <h2 className={styles.sectionHeading} id="compare-title">So sánh gói</h2>
         {error && <p className="notice" role="alert">{error}</p>}
-        <div className={styles.tableScroll}>
+        <ScrollableTable className={styles.tableScroll} label="Bảng so sánh gói" hint="Vuốt ngang để xem đủ Free, Pro và Premium.">
           <table className={styles.planTable} aria-labelledby="compare-title">
             <thead><tr>
               <th scope="col"><span className="sr-only">Quyền lợi</span></th>
@@ -195,7 +196,7 @@ function ThanhToanGoiContent() {
               })}</tr>)}
             </tbody>
           </table>
-        </div>
+        </ScrollableTable>
         <div className={`${styles.pickFoot} cta-dock`}>
           <p>{pickNote}</p>
           <button type="button" className="btn btn-primary" disabled={!pickPaid || current?.quanTri} onClick={() => { selectPlan(pickCode); requestAnimationFrame(() => document.getElementById('payment-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }}>{pickLabel}</button>

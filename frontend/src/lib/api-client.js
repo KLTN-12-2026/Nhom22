@@ -1,15 +1,12 @@
 import { writeSessionHint } from '@/lib/session-hint';
 
-function sentence(message, followed) {
-  const text = message?.trim();
-  return followed && text && !/[.!?…:]$/.test(text) ? `${text}.` : text;
-}
+import { apiErrorMessages } from './api-error-messages.mjs';
 
 export class ApiError extends Error {
   constructor(status, data = {}, retryAfter) {
-    const fields = Array.isArray(data.fieldErrors) ? data.fieldErrors.map(e => e.message).join('; ') : '';
-    super([sentence(data.message, Boolean(fields || data.requestId || data.traceId)) || (!fields && 'Không thể kết nối. Vui lòng thử lại.'), fields, (data.requestId || data.traceId) && `Mã lỗi: ${data.requestId || data.traceId}`].filter(Boolean).join(' '));
-    this.plainMessage = data.message?.trim() || fields || this.message;
+    const { message, plainMessage } = apiErrorMessages(data);
+    super(message);
+    this.plainMessage = plainMessage;
     this.status = status;
     this.code = data.code;
     this.data = data;

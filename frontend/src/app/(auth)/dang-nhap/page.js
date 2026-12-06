@@ -54,7 +54,10 @@ export default function LoginPage() {
 
   const cooldown = useCooldown(loginMutation.error);
   const googleError = searchParams.get('loi');
-  const oauthMessage = googleError ? GOOGLE_ERRORS[googleError] || GOOGLE_ERRORS.GOOGLE_THAT_BAI : '';
+  const pendingDeletion = googleError === 'ACCOUNT_LOCKED' && searchParams.get('trangThai') === 'DANG_XOA';
+  const oauthMessage = pendingDeletion
+    ? 'Tài khoản đang chờ xóa theo yêu cầu của bạn. Liên hệ quản trị viên nếu muốn hủy yêu cầu.'
+    : googleError ? GOOGLE_ERRORS[googleError] || GOOGLE_ERRORS.GOOGLE_THAT_BAI : '';
 
   const handleLogin = (e) => {
     e.preventDefault();
@@ -129,7 +132,7 @@ export default function LoginPage() {
         <div className="field">
           <label className="field-label" htmlFor="password">
             <span>Mật khẩu</span>
-            <Link href="/quen-mat-khau" className="small" style={{ fontWeight: 550 }}>Quên mật khẩu?</Link>
+            <Link href="/quen-mat-khau" className="small touch-link" style={{ fontWeight: 550 }}>Quên mật khẩu?</Link>
           </label>
           <div className="input-group">
             <input
@@ -165,7 +168,7 @@ export default function LoginPage() {
       </form>
 
       <p className="auth-foot" style={{ marginTop: 0 }}>
-        Chưa có tài khoản? <Link href="/dang-ky">Tạo tài khoản</Link>
+        Chưa có tài khoản? <Link className="touch-link" href="/dang-ky">Tạo tài khoản</Link>
       </p>
     </>
   );

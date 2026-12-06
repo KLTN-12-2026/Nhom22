@@ -4,6 +4,7 @@ import com.do_an_tot_nghiep.k28.common.web.RequestIdFilter;
 
 import java.util.List;
 import java.util.Map;
+import tools.jackson.databind.DatabindException;
 
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
@@ -16,6 +17,8 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingPathVariableException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -51,6 +54,23 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
     ResponseEntity<ErrorResponse> handleBadRequest(Exception ex) {
+        if (ex instanceof HttpMessageNotReadableException && ex.getCause() instanceof DatabindException mapping) {
+            StringBuilder field = new StringBuilder();
+            for (var part : mapping.getPath()) {
+                if (part.getPropertyName() != null) {
+                    if (!field.isEmpty()) {
+                        field.append('.');
+                    }
+                    field.append(part.getPropertyName());
+                } else if (part.getIndex() >= 0) {
+                    field.append('[').append(part.getIndex()).append(']');
+                }
+            }
+            if (!field.isEmpty()) {
+                return build(ErrorCode.VALIDATION_FAILED, "Dữ liệu không hợp lệ",
+                        List.of(new ErrorResponse.FieldErrorItem(field.toString(), "Giá trị không hợp lệ")));
+            }
+        }
         return build(ErrorCode.VALIDATION_FAILED, "Yêu cầu không đúng định dạng", List.of());
     }
 
@@ -88,6 +108,23 @@ public class GlobalExceptionHandler {
     ResponseEntity<ErrorResponse> handleUnexpected(Exception ex) {
         log.error("Unhandled error", ex);
         return build(ErrorCode.INTERNAL_ERROR, "Hệ thống đang gặp sự cố, vui lòng thử lại sau", List.of());
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    ResponseEntity<ErrorResponse> handleMissingParameter(MissingServletRequestParameterException ex) {
+        String message = "Thiếu tham số bắt buộc";
+        return build(ErrorCode.VALIDATION_FAILED, message,
+                List.of(new ErrorResponse.FieldErrorItem(ex.getParameterName(), message)));
+    }
+
+    @ExceptionHandler(MissingPathVariableException.class)
+    ResponseEntity<ErrorResponse> handleMissingPathVariable(MissingPathVariableException ex) {
+        if (!ex.isMissingAfterConversion()) {
+            return handleUnexpected(ex);
+        }
+        String message = "Giá trị tham số đường dẫn không hợp lệ";
+        return build(ErrorCode.VALIDATION_FAILED, message,
+                List.of(new ErrorResponse.FieldErrorItem(ex.getVariableName(), message)));
     }
 
     @ExceptionHandler(MissingRequestHeaderException.class)

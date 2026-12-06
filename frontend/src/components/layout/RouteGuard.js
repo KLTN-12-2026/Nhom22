@@ -9,7 +9,8 @@ export function RouteGuard({ children, requireAuth = true, requireAdmin = false 
   const router = useRouter();
   const pathname = usePathname();
   const { data: user, isLoading, error, refetch } = useMe();
-  const needsOnboarding = user && !user.daHoanTatKhoiDau && !(pathname.startsWith('/quan-tri') && user.vaiTro?.includes('ADMIN'));
+  const needsOnboarding = user && !user.daHoanTatKhoiDau
+    && pathname !== '/tiep-nhan-ho-tro' && !(pathname.startsWith('/quan-tri') && user.vaiTro?.includes('ADMIN'));
 
   useEffect(() => {
     if (isLoading || !requireAuth || (error && error.status !== 401)) return;

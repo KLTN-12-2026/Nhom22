@@ -22,8 +22,8 @@
 .wrap { position: relative; }
 .scroll { overflow-x: auto; padding-bottom: var(--sp-1); scrollbar-width: thin; }
 .grid { display: grid; grid-template-columns: 22px repeat(var(--weeks), minmax(9px, 1fr)); grid-template-rows: 16px; gap: var(--gap); min-width: calc(22px + var(--weeks) * (10px + var(--gap))); max-width: calc(22px + var(--weeks) * (16px + var(--gap))); }
-.month { grid-row: 1; font-size: 11px; line-height: 16px; color: var(--ink-3); white-space: nowrap; }
-.row { grid-column: 1; position: sticky; left: 0; z-index: 1; align-self: stretch; display: flex; align-items: center; background: var(--sheet); font-size: 10px; line-height: 1; color: var(--ink-3); }
+.month { grid-row: 1; font-size: var(--fs-caption); line-height: 16px; color: var(--ink-3); white-space: nowrap; }
+.row { grid-column: 1; position: sticky; left: 0; z-index: 1; align-self: stretch; display: flex; align-items: center; background: var(--sheet); font-size: var(--fs-caption); line-height: 1; color: var(--ink-3); }
 .grid .cell { width: auto; height: auto; aspect-ratio: 1; }
 
 .cell { display: inline-block; width: var(--cell); height: var(--cell); border-radius: 2px; background: var(--empty); outline: 1px solid color-mix(in srgb, var(--ink) 5%, transparent); outline-offset: -1px; transition: transform var(--dur-1); }
@@ -37,7 +37,7 @@
 .tip { position: absolute; z-index: 5; transform: translate(-50%, calc(-100% - 8px)); display: grid; gap: 2px; padding: 6px 10px; border-radius: 8px; background: var(--ink); color: var(--sheet); font-size: 12px; white-space: nowrap; pointer-events: none; box-shadow: var(--shadow-pop); }
 .tip span { opacity: .8; }
 
-.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); margin-top: var(--sp-3); font-size: 11.5px; color: var(--ink-3); }
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); margin-top: var(--sp-3); font-size: var(--fs-caption); color: var(--ink-3); }
 .legend { display: inline-flex; align-items: center; gap: var(--gap); }
 .legend .cell { width: 11px; height: 11px; }
 .legend .cell:first-child { margin-left: 4px; }

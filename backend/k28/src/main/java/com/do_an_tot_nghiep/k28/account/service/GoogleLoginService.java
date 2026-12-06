@@ -47,6 +47,9 @@ public class GoogleLoginService {
         NguoiDung user = identities.findByNhaCungCapAndSubject(NhaCungCap.GOOGLE, google.subject())
                 .flatMap(identity -> users.findById(identity.getNguoiDungId()))
                 .orElseGet(() -> register(google));
+        if (user.getTrangThai() == TrangThaiNguoiDung.DANG_XOA) {
+            throw LoginService.pendingDeletion();
+        }
         if (user.getTrangThai() != TrangThaiNguoiDung.HOAT_DONG) {
             throw new ApiException(ErrorCode.ACCOUNT_LOCKED, "Tài khoản đã bị khóa. Liên hệ với quản trị viên để được hỗ trợ");
         }

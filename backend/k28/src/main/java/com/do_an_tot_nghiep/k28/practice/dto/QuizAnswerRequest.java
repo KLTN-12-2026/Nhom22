@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public record QuizAnswerRequest(
-        @NotNull @Min(0) Integer viTri,
-        @NotBlank @Size(max = 200) String traLoi
+        @NotNull(message = "Trường này là bắt buộc") @Min(value = 0, message = "Giá trị tối thiểu là {value}") Integer viTri,
+        @NotBlank(message = "Không được để trống") @Size(max = 200, message = "Độ dài hoặc số lượng không hợp lệ ({min}–{max})") String traLoi
 ) {
 }

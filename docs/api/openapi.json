@@ -652,6 +652,16 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "BUSINESS_RULE khi tự đổi quyền, thu quyền admin đang hoạt động cuối cùng hoặc cấp quyền cho tài khoản không hoạt động. Tự đổi quyền giữ phiên và không ghi nhật ký.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1219,6 +1229,16 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED kèm fieldErrors tiếng Việt. JSON sai cú pháp trả danh sách lỗi trường rỗng.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1328,6 +1348,16 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED kèm fieldErrors tiếng Việt. JSON sai cú pháp trả danh sách lỗi trường rỗng.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1427,23 +1457,21 @@
           "pronunciation-controller"
         ],
         "operationId": "assess",
-        "parameters": [
-          {
-            "name": "theId",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          }
-        ],
         "requestBody": {
+          "required": true,
           "content": {
             "multipart/form-data": {
               "schema": {
                 "type": "object",
+                "required": [
+                  "theId",
+                  "file"
+                ],
                 "properties": {
+                  "theId": {
+                    "type": "integer",
+                    "format": "int64"
+                  },
                   "file": {
                     "type": "string",
                     "format": "binary"
@@ -1463,6 +1491,9 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED khi dữ liệu không hợp lệ. Thiếu theId có fieldErrors với field là theId."
           }
         },
         "security": [
@@ -1764,7 +1795,7 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Đăng ký đã hủy. Gửi lại yêu cầu cho đăng ký đã hủy vẫn trả 200 kể cả khi version cũ.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1772,6 +1803,9 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "VERSION_CONFLICT khi version cũ và đăng ký chưa hủy."
           }
         },
         "security": [
@@ -2259,6 +2293,16 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED kèm fieldErrors tiếng Việt. JSON sai cú pháp trả danh sách lỗi trường rỗng.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -2392,25 +2436,36 @@
           {
             "name": "Idempotency-Key",
             "in": "header",
-            "required": false,
+            "required": true,
             "schema": {
               "type": "string"
             }
           }
         ],
         "requestBody": {
+          "description": "Có thể bỏ body hoặc gửi đối tượng JSON rỗng.",
+          "required": false,
           "content": {
             "application/json": {
               "schema": {
-                "type": "string",
-                "format": "byte"
+                "type": "object",
+                "maxProperties": 0,
+                "additionalProperties": false
               }
             }
           }
         },
         "responses": {
-          "200": {
-            "description": "OK",
+          "201": {
+            "description": "Đã sao chép bộ thẻ.",
+            "headers": {
+              "Location": {
+                "description": "Đường dẫn tới bộ thẻ bản sao.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -2418,6 +2473,9 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED khi ID, Idempotency-Key hoặc body không hợp lệ."
           }
         },
         "security": [
@@ -2633,6 +2691,16 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED kèm fieldErrors tiếng Việt. JSON sai cú pháp trả danh sách lỗi trường rỗng.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -2650,6 +2718,7 @@
         ],
         "operationId": "checkout",
         "requestBody": {
+          "description": "Mã khuyến mãi yêu cầu được chuẩn hóa khoảng trắng và chữ hoa trước khi đối chiếu đơn.",
           "content": {
             "application/json": {
               "schema": {
@@ -2661,11 +2730,31 @@
         },
         "responses": {
           "201": {
-            "description": "Created",
+            "description": "Tạo đơn mới hoặc trả lại mã đơn và URL thanh toán của đơn chờ còn hạn khi cùng gói, chu kỳ và mã khuyến mãi yêu cầu.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CheckoutResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CONFLICT khi dùng lại khóa với nội dung khác hoặc có đơn đang chờ cho gói khác.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED kèm fieldErrors tiếng Việt. JSON sai cú pháp trả danh sách lỗi trường rỗng.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -2675,6 +2764,18 @@
           {
             "sessionCookie": [],
             "csrfHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "description": "Cùng người dùng, khóa và nội dung trả cùng mã đơn.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+            },
+            "in": "header"
           }
         ]
       }
@@ -2834,7 +2935,7 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Đăng nhập thành công.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2842,6 +2943,9 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "EMAIL_NOT_VERIFIED hoặc ACCOUNT_LOCKED. Tài khoản chờ xóa trả ACCOUNT_LOCKED với thông báo riêng và details.trangThai = DANG_XOA."
           }
         },
         "security": [
@@ -2902,6 +3006,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AiRequestAcceptedResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED kèm fieldErrors tiếng Việt. JSON sai cú pháp trả danh sách lỗi trường rỗng.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -3082,6 +3196,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AiRequestAcceptedResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED kèm fieldErrors tiếng Việt. JSON sai cú pháp trả danh sách lỗi trường rỗng.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -4065,6 +4189,16 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED kèm fieldErrors tiếng Việt. JSON sai cú pháp trả danh sách lỗi trường rỗng.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -4417,6 +4551,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AdminUserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED kèm fieldErrors tiếng Việt. JSON sai cú pháp trả danh sách lỗi trường rỗng.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -5933,6 +6077,16 @@
               "type": "integer",
               "format": "int64"
             }
+          },
+          {
+            "name": "allowMissing",
+            "description": "Cho phép phản hồi rỗng khi thiếu hồ sơ công khai.",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "in": "query"
           }
         ],
         "responses": {
@@ -5945,6 +6099,9 @@
                 }
               }
             }
+          },
+          "204": {
+            "description": "Không có hồ sơ tác giả khả dụng với allowMissing=true."
           }
         },
         "security": []
@@ -7308,6 +7465,18 @@
               "format": "int32",
               "default": 10
             }
+          },
+          {
+            "name": "sort",
+            "description": "Thứ tự mặc định của danh sách.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "default"
+              ]
+            },
+            "in": "query"
           }
         ],
         "responses": {
@@ -7317,6 +7486,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PageResponseAdminUserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED với fieldErrors cho sort khi giá trị không hợp lệ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -7466,6 +7645,18 @@
             "schema": {
               "$ref": "#/components/schemas/AdminSubscriptionQuery"
             }
+          },
+          {
+            "name": "sort",
+            "description": "Thứ tự mặc định của danh sách.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "default"
+              ]
+            },
+            "in": "query"
           }
         ],
         "responses": {
@@ -7475,6 +7666,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PageResponseAdminSubscriptionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED với fieldErrors cho sort khi giá trị không hợp lệ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -7501,6 +7702,18 @@
             "schema": {
               "$ref": "#/components/schemas/StudentVerificationQuery"
             }
+          },
+          {
+            "name": "sort",
+            "description": "Thứ tự mặc định của danh sách.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "default"
+              ]
+            },
+            "in": "query"
           }
         ],
         "responses": {
@@ -7510,6 +7723,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PageResponseAdminStudentVerificationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED với fieldErrors cho sort khi giá trị không hợp lệ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -7654,6 +7877,18 @@
               "format": "int32",
               "default": 20
             }
+          },
+          {
+            "name": "sort",
+            "description": "Thứ tự mặc định của danh sách.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "default"
+              ]
+            },
+            "in": "query"
           }
         ],
         "responses": {
@@ -7663,6 +7898,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PageResponseAdminReportResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED với fieldErrors cho sort khi giá trị không hợp lệ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -7844,6 +8089,18 @@
             "schema": {
               "$ref": "#/components/schemas/AdminPaymentQuery"
             }
+          },
+          {
+            "name": "sort",
+            "description": "Thứ tự mặc định của danh sách.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "default"
+              ]
+            },
+            "in": "query"
           }
         ],
         "responses": {
@@ -7853,6 +8110,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PageResponseAdminPaymentResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED với fieldErrors cho sort khi giá trị không hợp lệ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -7942,6 +8209,18 @@
             "schema": {
               "$ref": "#/components/schemas/AdminJobQuery"
             }
+          },
+          {
+            "name": "sort",
+            "description": "Thứ tự mặc định của danh sách.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "default"
+              ]
+            },
+            "in": "query"
           }
         ],
         "responses": {
@@ -7951,6 +8230,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PageResponseAdminJobResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED với fieldErrors cho sort khi giá trị không hợp lệ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -8099,6 +8388,18 @@
             "schema": {
               "$ref": "#/components/schemas/AuditLogQuery"
             }
+          },
+          {
+            "name": "sort",
+            "description": "Thứ tự mặc định của danh sách.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "default"
+              ]
+            },
+            "in": "query"
           }
         ],
         "responses": {
@@ -8108,6 +8409,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PageResponseAuditLogResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "VALIDATION_FAILED với fieldErrors cho sort khi giá trị không hợp lệ.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -11835,6 +12146,30 @@
             "items": {
               "$ref": "#/components/schemas/Row"
             }
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "fieldErrors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldErrorItem"
+            }
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": true
           }
         }
       },
@@ -16241,7 +16576,7 @@
         "properties": {
           "q": {
             "type": "string",
-            "maxLength": 120,
+            "maxLength": 150,
             "minLength": 0
           },
           "chieu": {

@@ -144,17 +144,18 @@ class FR13AdminTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void tc17_lastActiveAdminCannotDropOwnRoleOrLockSelf() throws Exception {
+    void tc17_adminCannotChangeOwnRoleOrLockSelf() throws Exception {
         Actor admin = actor(true);
-        onlyAdmins(admin.id());
+        onlyAdmins(admin.id(), actor(true).id());
 
         roles(admin, admin.id(), List.of("USER"))
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.code").value("BUSINESS_RULE"));
         changeStatus(admin, admin.id(), "BI_KHOA", REASON).andExpect(status().isUnprocessableContent());
         assertThat(auditCount(admin.id())).isZero();
-        mockMvc.perform(get("/api/v1/admin/users").cookie(admin.session()))
-                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/me").cookie(admin.session()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.vaiTro[?(@ == 'ADMIN')]").isNotEmpty());
     }
 
     @Test
@@ -204,9 +205,9 @@ class FR13AdminTest extends AbstractIntegrationTest {
         Cookie promoted = session(learner.email());
         mockMvc.perform(get("/api/v1/admin/users").cookie(promoted)).andExpect(status().isOk());
 
-        roles(new Actor(learner.id(), learner.email(), promoted), learner.id(), List.of("USER"))
+        roles(admin, learner.id(), List.of("USER"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.banThanMatQuyen").value(true));
+                .andExpect(jsonPath("$.banThanMatQuyen").value(false));
         mockMvc.perform(get("/api/v1/admin/users").cookie(promoted)).andExpect(status().isUnauthorized());
         Cookie demoted = session(learner.email());
         mockMvc.perform(get("/api/v1/admin/users").cookie(demoted)).andExpect(status().isForbidden());
@@ -220,7 +221,7 @@ class FR13AdminTest extends AbstractIntegrationTest {
         JsonNode grant = find(logs, learner.id(), "CAP_QUYEN_QUAN_TRI");
         assertThat(grant.get("sau").get("vaiTro").toString()).isEqualTo("[\"ADMIN\",\"USER\"]");
         JsonNode revoke = find(logs, learner.id(), "THU_QUYEN_QUAN_TRI");
-        assertThat(revoke.get("nguoiThucHien").get("id").asText()).isEqualTo(String.valueOf(learner.id()));
+        assertThat(revoke.get("nguoiThucHien").get("id").asText()).isEqualTo(String.valueOf(admin.id()));
     }
 
     @Test
@@ -372,6 +373,45 @@ class FR13AdminTest extends AbstractIntegrationTest {
 
     private ResultActions changeStatus(Actor admin, Long id, String trangThai, String lyDo) throws Exception {
         return send(admin, patch("/api/v1/admin/users/" + id + "/status"), Map.of("trangThai", trangThai, "lyDo", lyDo));
+    }
+
+    @Test
+    void unsupportedSortReturnsFieldErrorForAdminLists() throws Exception {
+        Actor admin = actor(true);
+        for (String resource : List.of("users", "payments", "audit-logs", "subscriptions", "student-verifications", "reports", "jobs")) {
+            mockMvc.perform(get("/api/v1/admin/" + resource).cookie(admin.session()).param("sort", "zzz"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+                    .andExpect(jsonPath("$.fieldErrors[0].field").value("sort"));
+        }
+    }
+
+    @Test
+    void requestBodiesUseVietnameseValidationAndNameInvalidEnumFields() throws Exception {
+        Actor learner = actor(false);
+        Actor admin = actor(true);
+        for (String path : List.of("ai/context-explanations", "ai/sentence-feedback", "billing/quotes", "billing/checkouts")) {
+            send(learner, post("/api/v1/" + path), Map.of())
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.fieldErrors").isNotEmpty())
+                    .andExpect(result -> assertThat(body(result).get("fieldErrors").toString())
+                            .containsAnyOf("Không được để trống", "Trường này là bắt buộc")
+                            .doesNotContain("must not"));
+        }
+        for (var request : List.of(post("/api/v1/admin/announcements"), put("/api/v1/admin/announcements/1"))) {
+            send(admin, request, Map.of()).andExpect(status().isBadRequest())
+                    .andExpect(result -> assertThat(body(result).get("fieldErrors").toString())
+                            .contains("batDauAt", "Trường này là bắt buộc").doesNotContain("must not"));
+        }
+        send(learner, post("/api/v1/decks"), Map.of("ten", "a", "trinhDo", "XX"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("trinhDo"));
+        send(learner, post("/api/v1/support-tickets"), Map.of("loaiVanDe", "X"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("loaiVanDe"));
+        send(admin, patch("/api/v1/admin/users/" + learner.id() + "/status"), Map.of("trangThai", "XYZ"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("trangThai"));
     }
 
     private ResultActions roles(Actor admin, Long id, List<String> vaiTro) throws Exception {

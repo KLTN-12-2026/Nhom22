@@ -8,9 +8,9 @@ import jakarta.validation.constraints.Size;
 import java.util.Map;
 
 public record ExcelMappingRequest(
-        @NotNull
-        @Size(min = 2, max = 13)
-        Map<@NotBlank String, @NotBlank @Size(max = 200) String> columns
+        @NotNull(message = "Trường này là bắt buộc")
+        @Size(min = 2, max = 13, message = "Độ dài hoặc số lượng không hợp lệ ({min}–{max})")
+        Map<@NotBlank(message = "Không được để trống") String, @NotBlank(message = "Không được để trống") @Size(max = 200, message = "Độ dài hoặc số lượng không hợp lệ ({min}–{max})") String> columns
 ) {
 
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)

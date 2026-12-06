@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test, verificationToken } from './learner-fixture.mjs';
 import { buildXlsx, XLSX_TYPE, xlsxHeaders } from '../src/lib/xlsx.mjs';
 
 test.skip(!process.env.E2E_REAL, 'Đặt E2E_REAL=1 khi BE (bản giả AI và thanh toán) và Mailpit đang chạy');
 
-const MAILPIT = process.env.MAILPIT_URL || 'http://localhost:8025';
 const DEMO_PASSWORD = process.env.E2E_DEMO_PASSWORD
   || readFileSync(new URL('../../backend/k28/scripts/demo/seed_demo.py', import.meta.url), 'utf8').match(/^PASSWORD\s*=\s*["'](.+?)["']/m)?.[1];
 
@@ -25,20 +25,14 @@ async function api(page, method, path, body) {
   }, [method, path, body]);
 }
 
-async function newLearner(page, request, prefix) {
+async function newLearner(page, request, trackLearner, prefix) {
   const email = `${prefix}-${Date.now()}@test.local`;
   const password = `Hoc${Date.now()}tu`;
   await page.goto('/dang-nhap');
   const created = await api(page, 'POST', '/auth/register', { tenHienThi: 'Người thử E2E', email, password, acceptTerms: true, muiGio: 'Asia/Ho_Chi_Minh' });
   expect(created.status).toBe(201);
-  let token;
-  await expect.poll(async () => {
-    const found = await (await request.get(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`)).json();
-    if (!found.messages?.length) return false;
-    const mail = await (await request.get(`${MAILPIT}/api/v1/message/${found.messages[0].ID}`)).json();
-    token = mail.HTML.match(/token=([^"&]+)/)?.[1];
-    return !!token;
-  }, { timeout: 30000 }).toBe(true);
+  trackLearner({ email, password });
+  const token = await verificationToken(request, email);
   await page.goto(`/xac-thuc-email?token=${token}`);
   await expect(page.locator('h1')).toHaveText('Email đã được xác thực', { timeout: 30000 });
   await login(page, email, password);
@@ -58,8 +52,8 @@ async function createDeck(page, words = []) {
   return deck.body.id;
 }
 
-test('Excel: preview valid and invalid rows, import and download the deck', async ({ page, request }) => {
-  await newLearner(page, request, 'e2e-excel');
+test('Excel: preview valid and invalid rows, import and download the deck', async ({ page, request, trackLearner }) => {
+  await newLearner(page, request, trackLearner, 'e2e-excel');
   const deckId = await createDeck(page);
   await page.goto(`/bo-the/${deckId}/nhap-excel`);
   await expect(page.getByRole('heading', { name: 'Nhập thẻ từ tệp Excel' })).toBeVisible();
@@ -87,8 +81,8 @@ test('Excel: preview valid and invalid rows, import and download the deck', asyn
   expect(await xlsxHeaders(readFileSync(await download.path()))).toEqual(expect.arrayContaining(['tu', 'nghiaVi']));
 });
 
-test('practice: answer a meaning quiz and read the graded result', async ({ page, request }) => {
-  await newLearner(page, request, 'e2e-practice');
+test('practice: answer a meaning quiz and read the graded result', async ({ page, request, trackLearner }) => {
+  await newLearner(page, request, trackLearner, 'e2e-practice');
   const deckId = await createDeck(page, [
     ['lantern', 'đèn lồng'], ['harbor', 'bến cảng'], ['garden', 'khu vườn'],
     ['pencil', 'bút chì'], ['window', 'cửa sổ'], ['bridge', 'cây cầu'],
@@ -118,8 +112,74 @@ test('practice: answer a meaning quiz and read the graded result', async ({ page
   expect(after).toBe(before + 1);
 });
 
-test('statistics: overview matches the API and switches range and table view', async ({ page, request }) => {
-  await newLearner(page, request, 'e2e-statistics');
+test('practice matching: each meaning is unique after changes and draft reload', async ({ page, request, trackLearner }, testInfo) => {
+  await newLearner(page, request, trackLearner, 'e2e-matching');
+  const deckId = await createDeck(page, [
+    ['jog', 'đi chạy bộ'], ['harbor', 'bến cảng'], ['garden', 'khu vườn'],
+    ['pencil', 'bút chì'], ['window', 'cửa sổ'],
+  ]);
+  const created = await api(page, 'POST', '/practice/sessions', { loaiBai: 'GHEP_TU', soCau: 5, boTheId: deckId });
+  expect(created.status).toBe(201);
+  const { id, cauHoi: [question] } = created.body;
+  const { cotTrai, cotPhai } = question.deBai;
+  const jog = cotPhai.find(option => option.noiDung === 'đi chạy bộ').id;
+  const other = cotPhai.find(option => option.id !== jog).id;
+  const draftKey = 'practice-answers:' + id;
+  const rows = page.locator('main form select');
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/luyen-tap-lam-bai?id=' + id);
+  await expect(rows).toHaveCount(5);
+  await rows.first().selectOption(jog);
+  await expect(rows.first().locator('option[value="' + jog + '"]')).toBeEnabled();
+  for (let index = 1; index < 5; index += 1) {
+    await expect(rows.nth(index).locator('option[value="' + jog + '"]')).toBeDisabled();
+  }
+  await rows.nth(1).press('ArrowDown');
+  await expect(rows.nth(1)).not.toHaveValue('');
+  await expect(rows.nth(1)).not.toHaveValue(jog);
+  await rows.nth(1).selectOption('');
+  await rows.first().selectOption(other);
+  await expect(rows.nth(1).locator('option[value="' + jog + '"]')).toBeEnabled();
+  await rows.first().selectOption('');
+  await expect(rows.nth(1).locator('option[value="' + other + '"]')).toBeEnabled();
+  await expect.poll(() => page.evaluate(key => JSON.parse(sessionStorage.getItem(key)), draftKey))
+    .toEqual({ [question.id]: {} });
+
+  await page.evaluate(({ key, questionId, first, second, meaning }) => {
+    sessionStorage.setItem(key, JSON.stringify({ [questionId]: { [second]: meaning, [first]: meaning } }));
+  }, { key: draftKey, questionId: question.id, first: cotTrai[0].id, second: cotTrai[1].id, meaning: jog });
+  await page.reload();
+  await expect(rows.first()).toHaveValue(jog);
+  await expect(rows.nth(1)).toHaveValue('');
+  await expect.poll(() => page.evaluate(key => JSON.parse(sessionStorage.getItem(key)), draftKey))
+    .toEqual({ [question.id]: { [cotTrai[0].id]: jog } });
+
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate(theme => {
+      localStorage.setItem('vocab:theme', theme);
+      document.documentElement.dataset.theme = theme;
+    }, theme);
+    for (const width of [390, 768, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      await page.screenshot({ path: testInfo.outputPath(theme + '-' + width + '.png') });
+    }
+  }
+
+  const remaining = cotPhai.filter(option => option.id !== jog);
+  for (const [index, option] of remaining.entries()) {
+    await rows.nth(index + 1).selectOption(option.id);
+  }
+  const submission = page.waitForResponse(response =>
+    response.request().method() === 'POST' && response.url().endsWith('/practice/sessions/' + id + '/submissions'));
+  await page.getByRole('button', { name: 'Nộp bài', exact: true }).press('Enter');
+  expect((await submission).status()).toBe(201);
+  await expect(page).toHaveURL(/luyen-tap-ket-qua\?id=\d+/);
+});
+
+test('statistics: overview matches the API and switches range and table view', async ({ page, request, trackLearner }) => {
+  await newLearner(page, request, trackLearner, 'e2e-statistics');
   await upgradeToPro(page);
   const deckId = await createDeck(page, [['lantern', 'đèn lồng']]);
   const session = await api(page, 'POST', '/learning/sessions', { boTheId: deckId, chieuHoc: 'EN_VI', quyThoiGian: 5, hocTuDo: true });
@@ -172,9 +232,9 @@ async function upgradeToPro(page) {
   expect(subscription.body.goiMa).toBe('PRO');
 }
 
-test('payment: a free learner upgrades to Pro through the mock gateway', async ({ page, request }) => {
+test('payment: a free learner upgrades to Pro through the mock gateway', async ({ page, request, trackLearner }) => {
   test.setTimeout(120000);
-  await newLearner(page, request, 'e2e-pay');
+  await newLearner(page, request, trackLearner, 'e2e-pay');
   await upgradeToPro(page);
   await page.goto('/thanh-toan-lich-su');
   await expect(page.getByText(/Pro/).first()).toBeVisible();

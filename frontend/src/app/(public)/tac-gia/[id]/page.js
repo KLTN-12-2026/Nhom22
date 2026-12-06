@@ -30,7 +30,7 @@ function AuthorContent() {
   const search = useSearchParams();
   const sort = ['updated', 'name', 'size'].includes(search.get('sort')) ? search.get('sort') : 'updated';
   const page = libraryPage(search.get('page'));
-  const validId = /^[1-9][0-9]{0,18}$/.test(String(id || ''));
+  const validId = /^[1-9][0-9]{0,18}$/.test(String(id || '')) && BigInt(id) <= 9223372036854775807n;
 
   const { data: me } = useMe();
   const [reporting, setReporting] = useState(false);
@@ -58,7 +58,7 @@ function AuthorContent() {
     );
   }
 
-  if (!validId || author.error?.status === 404) {
+  if (!validId || author.data === null || author.error?.status === 404) {
     return (
       <div className="page">
         <section className="sheet">

@@ -126,7 +126,16 @@ class FR15OffersTest extends AbstractIntegrationTest {
         send(learner, post("/api/v1/billing/quotes"), Map.of("goiMa", "PRO", "chuKy", "THANG", "maKhuyenMai", "KHONGCO"))
                 .andExpect(status().isUnprocessableContent());
 
-        pay(checkout(learner, Map.of("goiMa", "PRO", "chuKy", "THANG", "maKhuyenMai", code)));
+        JsonNode pending = checkout(learner, Map.of("goiMa", "PRO", "chuKy", "THANG", "maKhuyenMai", code));
+        JsonNode retry = checkout(learner, Map.of("goiMa", "PRO", "chuKy", "THANG",
+                "maKhuyenMai", " " + code.toLowerCase(java.util.Locale.ROOT) + " "));
+        assertThat(retry).isEqualTo(pending);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM giao_dich_thanh_toan WHERE nguoi_dung_id = ?",
+                Integer.class, learner.id())).isEqualTo(1);
+        send(learner, post("/api/v1/billing/quotes"), Map.of("goiMa", "PRO", "chuKy", "THANG", "maKhuyenMai", code))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.soTien").value(55300));
+        pay(pending);
         assertThat(jdbc.queryForObject("SELECT gia_goc - giam_gia FROM giao_dich_thanh_toan WHERE nguoi_dung_id = ? "
                 + "AND trang_thai = 'THANH_CONG'", Long.class, learner.id())).isEqualTo(55300);
         send(learner, post("/api/v1/billing/quotes"), Map.of("goiMa", "PRO", "chuKy", "THANG", "maKhuyenMai", code))

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
-import { Button, Icon } from '@/components/ui';
+import { Button, EmptyState, Icon } from '@/components/ui';
 import { AiMistakeExplain } from '@/components/practice/AiMistakeExplain';
 import { fx } from '@/lib/fx';
 import { mucActivity, mucCelebrate, mucSay } from '@/lib/mascot.mjs';
@@ -95,7 +95,7 @@ function PracticeResultContent() {
     onError: (err) => setRetryError(err.message || 'Chưa tạo được bài luyện lại. Hãy thử lại.')
   });
 
-  if (!id) return <div className={styles.state}>Thiếu mã bài làm. <Link href="/luyen-tap-lich-su">Mở lịch sử bài làm</Link></div>;
+  if (!id) return <EmptyState className="page sheet" role="alert" heading="h1" title="Thiếu mã bài làm." action={{ href: '/luyen-tap-lich-su', label: 'Mở lịch sử bài làm' }} />;
   if (isLoading) return <div className={styles.state} role="status">Đang tải kết quả…</div>;
   if (error) return <div className={`notice notice-danger ${styles.stateNotice}`} role="alert">{error.message || 'Chưa tải được kết quả.'}</div>;
 

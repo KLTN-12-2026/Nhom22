@@ -161,6 +161,23 @@ class FR01LoginTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void tc01_pendingDeletionReturnsItsOwnMessageWithoutCreatingSession() throws Exception {
+        String email = newUser(true);
+        jdbc.update("UPDATE nguoi_dung SET trang_thai = 'DANG_XOA' WHERE email = ?", email);
+
+        login(email, PASSWORD)
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("ACCOUNT_LOCKED"))
+                .andExpect(jsonPath("$.details.trangThai").value("DANG_XOA"))
+                .andExpect(jsonPath("$.message").value(
+                        "Tài khoản đang chờ xóa theo yêu cầu của bạn. Liên hệ quản trị viên nếu muốn hủy yêu cầu."))
+                .andExpect(cookie().doesNotExist("SESSION"));
+        login(email, "saimatkhau999")
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("INVALID_CREDENTIALS"));
+    }
+
+    @Test
     void tc01_tooManyFailuresReturns429() throws Exception {
         String email = newUser(true);
         for (int i = 0; i < 5; i++) {

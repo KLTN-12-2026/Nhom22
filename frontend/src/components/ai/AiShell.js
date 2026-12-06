@@ -1,5 +1,6 @@
 'use client';
 
+import { useScrollableTabs } from '@/hooks/useScrollableTabs';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Icon } from '@/components/ui';
@@ -20,9 +21,10 @@ const GROUPS = ['Soạn', 'Luyện', 'Sổ'];
 
 export function AiShell({ section = 'Học với AI', title, description, quota, wide = false, children }) {
   const path = usePathname();
+  const tabs = useScrollableTabs(path);
   return (
     <div className={`page ${styles.page}${wide ? ` ${styles.wide}` : ''}`}>
-      <nav className={styles.rail} aria-label="Công cụ AI">
+      <nav ref={tabs} className={`${styles.rail} scroll-tabs`} aria-label="Công cụ AI">
         <p className={styles.railTitle}>{section}</p>
         {GROUPS.map(group => (
           <div key={group} className={styles.group}>

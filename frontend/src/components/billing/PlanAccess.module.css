@@ -7,7 +7,7 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--plan-soft) 70%, var(--sheet));
   color: var(--plan-ink);
-  font-size: 11px;
+  font-size: var(--fs-caption);
   font-weight: 700;
   letter-spacing: .04em;
   line-height: 1.5;
@@ -24,7 +24,7 @@
   border-radius: 999px;
   background: var(--secondary-bg);
   color: var(--ink);
-  font-size: 11px;
+  font-size: var(--fs-caption);
   font-weight: 700;
 }
 .navCount[data-empty] { background: var(--danger-bg); color: var(--danger); }

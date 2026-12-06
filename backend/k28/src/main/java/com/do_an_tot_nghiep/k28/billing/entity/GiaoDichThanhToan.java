@@ -54,6 +54,10 @@ public class GiaoDichThanhToan extends BaseEntity {
     private Long khuyenMaiId;
     @Column(updatable = false, length = 30)
     private String maKhuyenMai;
+    @Column(updatable = false, length = 30)
+    private String maKhuyenMaiYeuCau;
+    @Column(columnDefinition = "text")
+    private String paymentUrl;
     @Column(nullable = false, updatable = false)
     private boolean uuDaiHssv;
     @Column(nullable = false, updatable = false)
@@ -78,6 +82,10 @@ public class GiaoDichThanhToan extends BaseEntity {
 
     @Version
     private Long version;
+
+    public void ganUrlThanhToan(String url) {
+        this.paymentUrl = url;
+    }
 
     public void ketThuc(TrangThaiGiaoDich ketQua, String maGiaoDichCong, String maPhanHoi,
                         String duLieuCongJson, Instant now) {

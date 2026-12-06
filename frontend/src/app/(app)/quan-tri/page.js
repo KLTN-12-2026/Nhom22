@@ -1,4 +1,5 @@
 'use client';
+import { ScrollableTable } from '@/components/ui/ScrollableTable';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
@@ -123,7 +124,7 @@ function Ledger({ data, soNgay, setSoNgay }) {
         </div>
       }
     >
-      <div role="region" aria-label="Bảng dữ liệu, cuộn ngang để xem đủ" tabIndex={0} className="adm-table-wrap">
+      <ScrollableTable className="adm-table-wrap" label="Bảng quản trị">
         <table className={`adm-table ${styles.ledger}`}>
           <caption className="sr-only">Số liệu {soNgay} ngày so với kỳ trước</caption>
           <thead>
@@ -137,7 +138,7 @@ function Ledger({ data, soNgay, setSoNgay }) {
             <LedgerRow label="Tỷ lệ nhớ" now={k.tyLeNho} prev={null} format={v => `${num(v)}%`} />
           </tbody>
         </table>
-      </div>
+      </ScrollableTable>
       <p className={styles.key}><span className={styles.keyBar} />Kỳ này <span className={styles.keyTick} />Kỳ trước</p>
     </Card>
   );
@@ -307,14 +308,14 @@ export default function AdminDashboardPage() {
           </Card>
           <Card id="top-h" title="Bộ mẫu được học nhiều" note={`${soNgay} ngày, tính cả bản sao`} action={<Link href="/quan-tri/bo-mau" className="adm-a">Quản lý bộ mẫu</Link>}>
             {data.boMauNoiBat.length ? (
-              <div role="region" aria-label="Bảng dữ liệu, cuộn ngang để xem đủ" tabIndex={0} className="adm-table-wrap">
+              <ScrollableTable className="adm-table-wrap" label="Bảng quản trị">
                 <table className="adm-table">
                   <thead><tr><th scope="col">Bộ mẫu</th><th scope="col" className="adm-num">Người học</th><th scope="col" className="adm-num">Lượt ôn</th><th scope="col" className="adm-num">Tỷ lệ nhớ</th></tr></thead>
                   <tbody>{data.boMauNoiBat.map(d => (
                     <tr key={d.id}><td><Link className="adm-a" href={`/quan-tri/bo-mau?id=${d.id}`}>{d.ten}</Link></td><td className="adm-num">{num(d.soNguoiHoc)}</td><td className="adm-num">{num(d.soLuotOn)}</td><td className="adm-num">{d.tyLeNho == null ? '—' : `${num(d.tyLeNho)}%`}</td></tr>
                   ))}</tbody>
                 </table>
-              </div>
+              </ScrollableTable>
             ) : <p className="adm-muted">Chưa có lượt ôn nào trên bộ mẫu trong {soNgay} ngày qua.</p>}
           </Card>
         </div>

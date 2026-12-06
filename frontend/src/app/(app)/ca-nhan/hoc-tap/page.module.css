@@ -1,5 +1,8 @@
 .numRow { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
 .numRow .input { width: 7.5rem; text-align: center; font-family: var(--font-form); font-stretch: 85%; font-weight: 700; font-size: 1.125rem; }
+@media (max-width: 1023px) {
+  .numRow .input { min-height: var(--tap); }
+}
 .quick { display: flex; gap: 6px; flex-wrap: wrap; }
 .quick button { min-width: var(--tap); min-height: var(--tap); border-radius: 22px; border: 1.5px solid var(--primary-line); background: var(--field); font-family: var(--font-form); font-stretch: 85%; font-weight: 700; color: var(--primary); }
 .quick button:hover { border-color: var(--primary); background: var(--primary-tint); }

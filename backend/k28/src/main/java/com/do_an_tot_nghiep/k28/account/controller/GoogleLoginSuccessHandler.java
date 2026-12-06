@@ -1,6 +1,7 @@
 package com.do_an_tot_nghiep.k28.account.controller;
 
 import com.do_an_tot_nghiep.k28.account.dto.GoogleProfile;
+import com.do_an_tot_nghiep.k28.account.entity.enums.TrangThaiNguoiDung;
 import com.do_an_tot_nghiep.k28.account.service.GoogleLoginService;
 import com.do_an_tot_nghiep.k28.account.service.LoginService;
 import com.do_an_tot_nghiep.k28.common.exception.ApiException;
@@ -59,7 +60,13 @@ public class GoogleLoginSuccessHandler implements AuthenticationSuccessHandler {
             if (ex.getErrorCode() == ErrorCode.OAUTH_LINK_REQUIRED) {
                 session.setAttribute(GoogleLoginService.PENDING_LINK, profile);
             }
-            response.sendRedirect(frontendUrl + "/dang-nhap?loi=" + ex.getErrorCode().name());
+            String redirect = frontendUrl + "/dang-nhap?loi=" + ex.getErrorCode().name();
+            String dangXoa = TrangThaiNguoiDung.DANG_XOA.name();
+            if (ex.getErrorCode() == ErrorCode.ACCOUNT_LOCKED && ex.getDetails() != null
+                    && dangXoa.equals(ex.getDetails().get("trangThai"))) {
+                redirect += "&trangThai=" + dangXoa;
+            }
+            response.sendRedirect(redirect);
         }
     }
 }

@@ -5,6 +5,10 @@ const nextConfig = {
   async headers() {
     return [
       {
+        source: '/shared/assets/mascot-mark.svg',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }],
+      },
+      {
         source: '/:path*',
         headers: [
           { key: 'X-Frame-Options', value: 'DENY' },

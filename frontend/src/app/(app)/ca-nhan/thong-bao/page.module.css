@@ -5,6 +5,10 @@
 .stepSet legend { font-size: 14px; font-weight: 600; margin-bottom: 4px; padding: 0; }
 .steps li { border: 1px solid var(--line); border-radius: 10px; font-size: 14px; }
 .steps li label { display: flex; align-items: flex-start; gap: 8px; padding: 8px 12px; cursor: pointer; }
+@media (max-width: 1023px) {
+  .timeField :global(.input) { min-height: var(--tap); }
+  .steps li label { width: 100%; min-height: var(--tap); }
+}
 .steps li label input { margin-top: 3px; accent-color: var(--primary); }
 .steps li label span { flex: 1; }
 .steps li span small { display: block; font-size: 12px; color: var(--accent); }

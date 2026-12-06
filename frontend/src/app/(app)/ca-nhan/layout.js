@@ -1,4 +1,5 @@
 'use client';
+import { useScrollableTabs } from '@/hooks/useScrollableTabs';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
@@ -21,6 +22,8 @@ export default function ProfileLayout({ children }) {
   const pathname = usePathname();
   const { data: me, isLoading } = useQuery({ queryKey: ['me'], queryFn: () => apiFetch('/api/v1/me') });
 
+  const tabs = useScrollableTabs(isLoading ? null : pathname);
+
   if (isLoading) {
     return <div className="page"><div className="sheet"><div className="skeleton"><div className="sk sk-title"></div><div className="sk sk-row"></div><div className="sk sk-row"></div></div></div></div>;
   }
@@ -30,7 +33,7 @@ export default function ProfileLayout({ children }) {
   return (
     <div className={`page ${styles.profile}`}>
       {overview ? <MemberSheet me={me} /> : <ProfileStrip me={me} />}
-      <nav className={styles.tabs} aria-label="Tài khoản">
+      <nav ref={tabs} className={`${styles.tabs} scroll-tabs`} aria-label="Tài khoản">
         {TABS.map(tab => (
           <Link key={tab.href} href={tab.href} className={styles.tab} aria-current={pathname === tab.href ? 'page' : undefined}>
             <Icon name={tab.icon} />{tab.label}

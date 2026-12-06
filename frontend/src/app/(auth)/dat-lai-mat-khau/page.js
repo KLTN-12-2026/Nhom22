@@ -106,7 +106,7 @@ export default function ResetPasswordPage() {
       )}
 
       <p className="auth-foot">
-        <Link href="/dang-nhap">Quay lại đăng nhập</Link>
+        <Link className="touch-link" href="/dang-nhap">Quay lại đăng nhập</Link>
       </p>
     </>
   );

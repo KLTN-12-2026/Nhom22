@@ -1,4 +1,5 @@
 'use client';
+import { AvatarImage } from '@/components/ui/AvatarImage';
 import { useState } from 'react';
 import { MobileNavigation } from './MobileNavigation';
 import { SettingsMenu, SETTINGS_LINKS, ADMIN_LINK } from './SettingsMenu';
@@ -80,11 +81,7 @@ export function AppShell({ children, user, isAdmin = false }) {
             <Link href="/ca-nhan" className="user-chip" aria-label={`Hồ sơ của ${user.tenHienThi || 'User'}`}>
               <span className="tier-avatar">
                 <span className="avatar">
-                  {avatar?.downloadUrl ? (
-                    <img src={avatar?.downloadUrl} alt="" />
-                  ) : (
-                    (user.tenHienThi || 'U').split(/\s+/).pop()[0].toUpperCase()
-                  )}
+                  <AvatarImage src={avatar?.downloadUrl} name={user.tenHienThi || "U"} size={32} />
                 </span>
                 <TierAvatarOrnament tier={tier} />
               </span>

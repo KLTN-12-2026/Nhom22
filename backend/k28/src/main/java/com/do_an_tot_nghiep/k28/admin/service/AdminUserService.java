@@ -58,8 +58,6 @@ public class AdminUserService {
     @Value("${app.mail.support}")
     private String supportMail;
 
-    public record RolesResult(AdminUserResponse user, boolean banThanMatQuyen) {
-    }
 
     public PageResponse<AdminUserResponse> list(String q, TrangThaiNguoiDung trangThai, String vaiTro, int page, int size) {
         if (page < 0 || size < 1 || size > 100) {
@@ -195,14 +193,16 @@ public class AdminUserService {
         return new ApiException(ErrorCode.BUSINESS_RULE, "Bạn không thể tự khóa hoặc mở khóa tài khoản của mình");
     }
 
-    public RolesResult changeRoles(Long actorId, Long id, UserRolesRequest request, String currentSessionId) {
+    public AdminUserResponse changeRoles(Long actorId, Long id, UserRolesRequest request) {
+        if (id.equals(actorId)) {
+            throw new ApiException(ErrorCode.BUSINESS_RULE, "Bạn không thể tự thay đổi quyền của mình");
+        }
         Set<String> requested = new HashSet<>(request.vaiTro());
         if (requested.size() != request.vaiTro().size() || !requested.contains(VaiTro.USER)
                 || !ROLES.containsAll(requested)) {
             throw new ApiException(ErrorCode.VALIDATION_FAILED, "vaiTro", "Vai trò phải gồm USER, có thể thêm ADMIN");
         }
         boolean will = requested.contains(VaiTro.ADMIN);
-        boolean self = id.equals(actorId);
         boolean[] changed = new boolean[1];
         UserAdminView view = new TransactionTemplate(txManager).execute(status -> {
             UserAdminView target = accounts.lockForChange(id);
@@ -228,16 +228,8 @@ public class AdminUserService {
             }
             return after;
         });
-        int revoked = 0;
-        boolean lostAdmin = false;
-        if (changed[0]) {
-            revoked = sessions.revokeAll(id, self ? currentSessionId : null);
-            lostAdmin = self && !will;
-            if (lostAdmin && currentSessionId != null) {
-                revoked++;
-            }
-        }
-        return new RolesResult(mapper.toResponse(view, soBoThe(id), revoked, lostAdmin), lostAdmin);
+        int revoked = changed[0] ? sessions.revokeAll(id, null) : 0;
+        return mapper.toResponse(view, soBoThe(id), revoked, false);
     }
 
     private int soBoThe(Long id) {

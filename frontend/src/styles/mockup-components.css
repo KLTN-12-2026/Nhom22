@@ -112,7 +112,10 @@
   cursor: pointer;
 }
 .choice:hover { background: var(--primary-tint); }
+.choice a.touch-link { position: relative; z-index: 2; }
+.choice:has(a.touch-link) > input:is([type="checkbox"], [type="radio"]) { inset-inline-end: auto; width: var(--tap); height: var(--tap); }
 .choice input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.choice > input:is([type="checkbox"], [type="radio"]) { inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; cursor: inherit; }
 .choice-body { display: grid; gap: 2px; padding-top: 1px; }
 .choice-title { font-weight: 600; }
 .choice-desc { font-size: var(--fs-small); color: var(--ink-2); }
@@ -145,8 +148,8 @@
 .choice input:focus-visible + .bubble { box-shadow: var(--focus); }
 .choice input:disabled + .bubble { opacity: 0.45; }
 .choice input:checked ~ .choice-body .choice-title { color: var(--ink); }
-.box-check { position: absolute; z-index: 1; width: 14px; height: 14px; stroke: #fff; stroke-width: 3; fill: none; opacity: 0; transition: opacity var(--dur-1) var(--ease) 80ms; }
-.choice input:checked + .box .box-check { opacity: 1; }
+.box-check { position: absolute; z-index: 1; width: 14px; height: 14px; color: var(--on-primary); stroke: currentColor; stroke-width: 3; fill: none; opacity: 0; transition: opacity var(--dur-1) var(--ease) 80ms; }
+.choice input:checked + .box .box-check, .box.is-filled .box-check { opacity: 1; }
 
 .choice-grid { display: grid; gap: var(--sp-2); }
 @media (min-width: 640px) { .choice-grid.cols-2 { grid-template-columns: 1fr 1fr; } .choice-grid.cols-3 { grid-template-columns: repeat(3, 1fr); } }
@@ -353,6 +356,7 @@ a.answer-title:hover { color: var(--primary); text-decoration: underline; text-d
 .empty h2, .error-state h2 { font-size: var(--fs-h3); }
 .error-state { border-color: var(--danger); border-style: solid; background: var(--danger-bg); }
 .error-state .icon { color: var(--danger); }
+.empty-state.sheet { display: grid; gap: var(--sp-4); justify-items: start; }
 .request-id { font-family: var(--font-form); font-stretch: var(--stretch-form); font-size: var(--fs-caption); color: var(--ink-3); }
 
 /* ---------- Toast ---------- */
@@ -422,6 +426,7 @@ a.answer-title:hover { color: var(--primary); text-decoration: underline; text-d
 .dropzone input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 
 .table-wrap { overflow-x: auto; border: var(--rule) solid var(--primary-line); background: var(--field); }
+.table-scroll-hint { margin: 0 0 var(--sp-2); color: var(--ink-2); font-size: var(--fs-caption); }
 .data-table { width: 100%; border-collapse: collapse; font-size: var(--fs-small); }
 .data-table th {
   position: sticky; top: 0; z-index: 1;
@@ -435,6 +440,24 @@ a.answer-title:hover { color: var(--primary); text-decoration: underline; text-d
 .data-table tr[data-row="dup"] td { background: var(--warning-bg); }
 .data-table .cell-error { color: var(--danger); font-weight: 600; }
 .data-table td.en { font-family: var(--font-word); font-size: 1rem; white-space: nowrap; }
+
+@media (max-width: 1023px) {
+  .scroll-tabs { scroll-snap-type: x proximity; }
+  .scroll-tabs :is(a, [role="tab"]) { min-height: var(--tap); scroll-snap-align: center; }
+  .scroll-tabs[data-scroll-start], .scroll-tabs[data-scroll-end] {
+    mask-image: linear-gradient(to right, transparent, black var(--scroll-start, 0), black calc(100% - var(--scroll-end, 0px)), transparent);
+  }
+  .scroll-tabs[data-scroll-start] { --scroll-start: var(--sp-3); }
+  .scroll-tabs[data-scroll-end] { --scroll-end: var(--sp-3); }
+  a.brand, .touch-link { display: inline-flex; align-items: center; min-width: var(--tap); min-height: var(--tap); }
+  label:has(input:is([type="checkbox"], [type="radio"])) { min-block-size: var(--tap); align-content: center; }
+  [data-touch-labels] .choice > input:is([type="checkbox"], [type="radio"]) {
+    inset: auto;
+    width: var(--bubble);
+    height: var(--bubble);
+  }
+  label:not([class]):has(> input:is([type="checkbox"], [type="radio"])) { display: inline-flex; align-items: center; }
+}
 
 .img-slot {
   position: relative; margin: 0;
@@ -495,8 +518,7 @@ a.answer-title:hover { color: var(--primary); text-decoration: underline; text-d
 .pw-rules { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); font-size: var(--fs-small); color: var(--ink-2); }
 .pw-rules li { display: inline-flex; align-items: center; gap: 6px; }
 .pw-rules .bubble { width: 14px; height: 14px; margin: 0; border-width: 1.25px; }
-.pw-rules li[data-ok] { color: var(--ink); }
-.pw-rules li[data-ok] .bubble::after { clip-path: inset(0 0 0 0 round 3px); }
+.pw-rules li[data-valid="true"] { color: var(--ink); }
 
 .auth-title { display: grid; gap: var(--sp-2); }
 .auth-title p { color: var(--ink-2); }

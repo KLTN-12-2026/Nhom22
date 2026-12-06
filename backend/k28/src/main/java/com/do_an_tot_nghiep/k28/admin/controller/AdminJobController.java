@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @RestController
 @RequiredArgsConstructor
@@ -28,7 +29,8 @@ public class AdminJobController {
     private final CurrentUser currentUser;
 
     @GetMapping
-    public PageResponse<AdminJobResponse> list(@Valid @ModelAttribute AdminJobQuery query) {
+    public PageResponse<AdminJobResponse> list(@RequestParam(name = "sort", required = false) String sort, @Valid @ModelAttribute AdminJobQuery query) {
+        AdminListSort.requireDefault(sort);
         return service.page(query);
     }
 

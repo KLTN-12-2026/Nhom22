@@ -45,7 +45,7 @@ export function useSearchAuthors(q, page = 0, size = 20, enabled = true) {
 export function useLibraryAuthor(id) {
   return useQuery({
     queryKey: ['library-author', id],
-    queryFn: () => apiFetch(`/api/v1/library/authors/${encodeURIComponent(id)}`),
+    queryFn: () => apiFetch(`/api/v1/library/authors/${encodeURIComponent(id)}?allowMissing=true`),
     enabled: Boolean(id),
     staleTime: 5 * 60 * 1000,
     retry: (count, error) => error?.status !== 404 && count < 2,

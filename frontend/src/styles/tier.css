@@ -113,16 +113,16 @@ div.tier-card { cursor: default; }
 .tier-card-chip::after { content: ""; position: absolute; inset: 0 14px; border-left: 1px solid rgba(0, 0, 0, .25); border-right: 1px solid rgba(0, 0, 0, .25); }
 .tier-card-bottom { display: grid; gap: 4px; min-width: 0; }
 .tier-card-name { font-family: var(--font-word); font-size: 1.45rem; letter-spacing: .02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tier-card-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; letter-spacing: .06em; opacity: .85; }
+.tier-card-meta { display: flex; justify-content: space-between; gap: 8px; font-size: var(--fs-caption); letter-spacing: .06em; opacity: .85; }
 
 .tier-card-stripe { height: 34px; margin-top: 18px; background: linear-gradient(180deg, #1c1c1c, #3a3a3a 50%, #161616); }
 .tier-card-back-head { display: flex; justify-content: space-between; align-items: center; padding: 4px 20px 0; font: 900 12px/1 var(--font-form); letter-spacing: .2em; text-transform: uppercase; }
 .tier-card-perks { display: grid; align-content: center; gap: 6px; padding: 0 20px; }
 .tier-card-perk { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 9px; font-size: 13px; }
 .tier-card-perk-title { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tier-card-perk-state { font-size: 11.5px; font-weight: 800; letter-spacing: .02em; }
+.tier-card-perk-state { font-size: var(--fs-caption); font-weight: 800; letter-spacing: .02em; }
 .tier-card-perk.is-locked { opacity: .7; }
-.tier-card-status { padding: 0 20px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; opacity: .8; }
+.tier-card-status { padding: 0 20px; font-size: var(--fs-caption); letter-spacing: .06em; text-transform: uppercase; opacity: .8; }
 
 :root[data-theme="dark"] .tier-card[data-card-tier="free"] .tier-card-face { background: linear-gradient(150deg, #2e333d, #22262e); color: var(--ink); }
 .tier-card[data-card-tier="free"] .tier-card-pattern { color: #6b7280; }
@@ -210,3 +210,7 @@ div.tier-card { cursor: default; }
   .tier-showcase-card { justify-items: start; }
 }
 a.tier-badge { text-decoration: none; }
+
+@media (max-width: 640px) {
+  .tier-cta-buy { min-width: var(--tap); min-height: var(--tap); justify-content: center; }
+}

@@ -31,14 +31,14 @@ export async function backendJson(req, path) {
   }
 }
 
-function relay(res, body) {
+export function relay(res, body, status = res.status) {
   const headers = new Headers();
   RESPONSE_HEADERS.forEach(name => {
     const value = res.headers.get(name);
     if (value) headers.set(name, value);
   });
   (res.headers.getSetCookie?.() || []).forEach(cookie => headers.append('set-cookie', cookie));
-  return new NextResponse([204, 304].includes(res.status) ? null : body, { status: res.status, headers });
+  return new NextResponse([204, 304].includes(status) ? null : body, { status, headers });
 }
 
 function parse(text) {

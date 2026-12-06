@@ -96,7 +96,7 @@ function DictionaryView({ q, dir }) {
             autoComplete="off"
             autoCapitalize="off"
             spellCheck={false}
-            maxLength={120}
+            maxLength={150}
             placeholder={dir.placeholder}
             aria-label={`Từ cần tra, ${dir.label}`}
             role="combobox"

@@ -48,7 +48,7 @@ export function StudyCountdown({ soLuot = 0, done = false }) {
           {info.state !== 'done' && ` Đã ôn ${Math.min(soLuot, GOAL_REVIEWS)}/${GOAL_REVIEWS} lượt để giữ chuỗi.`}
         </span>
       </span>
-      <Link className={styles.edit} href="/ca-nhan/thong-bao">Đổi giờ</Link>
+      <Link className={`${styles.edit} touch-link`} href="/ca-nhan/thong-bao">Đổi giờ</Link>
     </div>
   );
 }

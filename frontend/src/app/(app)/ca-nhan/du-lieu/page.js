@@ -123,7 +123,7 @@ function DeletionSection({ me }) {
         <Policy />
         <label className="choice choice-card">
           <input type="checkbox" checked={understood} onChange={event => setUnderstood(event.target.checked)} />
-          <span className="bubble box" aria-hidden="true"><Icon name="check" size={16} /></span>
+          <span className="bubble box" aria-hidden="true"><Icon name="check" className="box-check" /></span>
           <span className="choice-body"><span className="choice-title">Tôi hiểu dữ liệu trên sẽ bị xóa và không khôi phục được</span></span>
         </label>
         <div className={styles.actions}>
@@ -163,7 +163,7 @@ export default function DataPage() {
     <div className="form-head">
       <div className="form-code"><span>Tài khoản</span><span>Dữ liệu</span></div>
       <h1 id="page-title">Dữ liệu và tài khoản</h1>
-      <p>Tải bản sao dữ liệu của bạn hoặc xóa hẳn tài khoản. <Link href="/chinh-sach">Đọc chính sách dữ liệu</Link></p>
+      <p>Tải bản sao dữ liệu của bạn hoặc xóa hẳn tài khoản. <Link className="touch-link" href="/chinh-sach">Đọc chính sách dữ liệu</Link></p>
     </div>
     <ExportSection />
     <DeletionSection me={me} />

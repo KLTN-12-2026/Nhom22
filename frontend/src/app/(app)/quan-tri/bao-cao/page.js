@@ -1,4 +1,5 @@
 'use client';
+import { AvatarImage } from '@/components/ui/AvatarImage';
 import { Fragment, Suspense, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -145,7 +146,7 @@ function ReportDetail({ report, onDone }) {
       {report.moTa ? <p className="adm-quote">{report.moTa}</p> : <p className="adm-muted">Người báo cáo không ghi thêm mô tả.</p>}
       <p className="adm-section-title">Nội dung lúc bị báo cáo</p>
       {report.loaiDoiTuong === 'NGUOI_DUNG' && (report.anhDaiDienUrl
-        ? <img src={report.anhDaiDienUrl} alt={`Ảnh đại diện lúc bị báo cáo của ${report.noiDung?.ten || 'người dùng'}`} width={96} height={96} style={{ display: 'block', objectFit: 'cover', borderRadius: 'var(--radius-control)', border: '1px solid var(--line)', margin: '0 0 8px' }} />
+        ? <AvatarImage src={report.anhDaiDienUrl} name={report.noiDung?.ten} alt={`Ảnh đại diện lúc bị báo cáo của ${report.noiDung?.ten || 'người dùng'}`} size={96} className="adm-report-avatar" />
         : <p className="adm-muted">Không có ảnh đại diện lúc bị báo cáo.</p>)}
       <p style={{ margin: '0 0 8px', fontWeight: 600 }}>{report.noiDung?.ten || '—'}</p>
       {rows.length ? <dl className="adm-kv">{rows.map(([key, value]) => <Fragment key={key}><dt>{SNAPSHOT_LABELS[key] || key}</dt><dd><SnapshotValue value={value} /></dd></Fragment>)}</dl> : <p className="adm-muted">Không có thêm trường nào.</p>}

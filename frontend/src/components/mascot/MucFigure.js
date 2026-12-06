@@ -41,3 +41,8 @@ export function MucFigure({ skin, svg, tier = null }) {
   if (skin === 'robot') return <RobotMuc />;
   return <span className="muc-svg muc-svg-smooth" dangerouslySetInnerHTML={{ __html: svg }} />;
 }
+
+export function MucArtwork({ className }) {
+  const svg = useMucSvg();
+  return <span className={className} aria-hidden="true" dangerouslySetInnerHTML={{ __html: svg }} />;
+}

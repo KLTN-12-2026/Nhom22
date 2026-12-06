@@ -118,6 +118,23 @@ class FR10PronunciationTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void tc14_missingCardIdReturnsValidationErrorWithoutQuota() throws Exception {
+        Learner learner = learner("RIENG_TU");
+
+        mockMvc.perform(multipart("/api/v1/pronunciation/assessments")
+                        .file(recording(wav(16000, 1, 16, 500, 1)))
+                        .cookie(learner.session()).with(xsrf()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("theId"))
+                .andExpect(jsonPath("$.fieldErrors[0].message").value("Thiếu tham số bắt buộc"))
+                .andExpect(jsonPath("$.requestId").isNotEmpty());
+        assertThat(used(learner)).isZero();
+        assertThat(reserved(learner)).isZero();
+        assertThat(rows(learner)).isZero();
+    }
+
+    @Test
     void tc14_invalidRecordingsAndForeignCardsAreRejectedWithoutQuota() throws Exception {
         Learner learner = learner("RIENG_TU");
         Learner owner = learner("RIENG_TU");

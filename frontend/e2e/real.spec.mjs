@@ -1,10 +1,9 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test, verificationToken } from './learner-fixture.mjs';
 
 test.skip(!process.env.E2E_REAL, 'Đặt E2E_REAL=1 khi BE và Mailpit đang chạy');
 
-const MAILPIT = process.env.MAILPIT_URL || 'http://localhost:8025';
-
-test('register, verify by mail, study one session and see the summary', async ({ page, request }) => {
+test('register, verify by mail, study one session and see the summary', async ({ page, request, trackLearner }) => {
   test.setTimeout(120000);
   const email = `e2e-${Date.now()}@test.local`;
   const password = `Hoc${Date.now()}tu`;
@@ -15,16 +14,13 @@ test('register, verify by mail, study one session and see the summary', async ({
   await page.locator('#password').fill(password);
   await page.locator('#confirm').fill(password);
   await page.locator('input[name="acceptTerms"]').check({ force: true });
+  const registration = page.waitForResponse(response => response.url().endsWith('/api/v1/auth/register')
+    && response.request().method() === 'POST');
   await page.locator('form button[type="submit"]').click();
+  expect((await registration).status()).toBe(201);
+  trackLearner({ email, password });
 
-  let token;
-  await expect.poll(async () => {
-    const found = await (await request.get(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`)).json();
-    if (!found.messages?.length) return false;
-    const mail = await (await request.get(`${MAILPIT}/api/v1/message/${found.messages[0].ID}`)).json();
-    token = mail.HTML.match(/token=([^"&]+)/)?.[1];
-    return !!token;
-  }, { timeout: 30000 }).toBe(true);
+  const token = await verificationToken(request, email);
   await page.goto(`/xac-thuc-email?token=${token}`);
   await expect(page.locator('h1')).toHaveText('Email đã được xác thực', { timeout: 30000 });
 
