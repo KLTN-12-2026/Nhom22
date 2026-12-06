@@ -230,7 +230,14 @@ function PracticeForm() {
                     {recentMatched > 8 && <p className="field-hint">Và {recentMatched - 8} từ khác.</p>}
                   </div>
                   <div data-when="empty">
-                    <p className="notice">Không có từ nào khớp mức đã chọn. Chọn thêm mức chấm hoặc đổi nguồn.</p>
+                    <div className="notice">
+                      <p>Không có từ nào khớp mức đã chọn. Chọn thêm mức chấm hoặc đổi nguồn.</p>
+                      {RATINGS.filter(r => !ratings.includes(r.id) && recent?.theoDanhGia?.[r.id] > 0).map(r => (
+                        <button key={r.id} type="button" className="btn btn-secondary" onClick={() => { setRatings(list => toggleRating(list, r.id)); setErrorMsg(''); }}>
+                          Thêm {recent.theoDanhGia[r.id]} từ mức {r.label}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>

@@ -9,24 +9,16 @@ import { useAvatar } from '@/hooks/useAvatar';
 import { useCooldown } from '@/hooks/useCooldown';
 import { Icon } from '@/components/ui';
 import { BadgeArt } from '@/components/engagement/BadgeArt';
-import { MembershipCard } from '@/components/tier/MembershipCard';
+import { MembershipSlip } from '@/components/tier/MembershipSlip';
 import { MetalIcon } from '@/components/tier/MetalIcon';
 import { TierPlate } from '@/components/tier/TierPlate';
 import { useTier } from '@/components/tier/useTier';
 import { TimeZonePicker } from '@/components/ui/TimeZonePicker';
 import { describeZone } from '@/lib/time-zones.mjs';
-import { TIERS, cardDate, rosette } from '@/lib/tier.mjs';
+import { TIERS, cardDate } from '@/lib/tier.mjs';
 import { ProfileAvatar } from './ProfileParts';
 import styles from './MemberSheet.module.css';
 
-const ROSE_A = rosette(130, 48, 82, 2000);
-const ROSE_B = rosette(130, 34, 56, 1600);
-const WAVES = Array.from({ length: 24 }, (_, row) => {
-  const y = 20 + row * 13;
-  let d = `M-10 ${y}`;
-  for (let x = 0; x <= 1120; x += 10) d += `L${x} ${(y + Math.sin((x + row * 14) / 26) * 6).toFixed(1)}`;
-  return d;
-});
 const MEDALS = 3;
 
 export const monthText = value => (value ? new Date(value).toLocaleDateString('vi-VN', { month: 'long', year: 'numeric' }) : '—');
@@ -37,15 +29,6 @@ function expiryText(tier, plan) {
   if (!plan?.hetHanAt) return 'Không giới hạn';
   const left = plan.soNgayConLai != null ? ` · còn ${plan.soNgayConLai} ngày` : '';
   return `${cardDate(plan.hetHanAt)}${left}`;
-}
-
-function Guilloche() {
-  return (
-    <svg className={styles.guilloche} viewBox="0 0 1100 330" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">
-      <g>{WAVES.map((d, i) => <path key={i} d={d} />)}</g>
-      <g transform="translate(960 120)"><path d={ROSE_A} /><path d={ROSE_B} /></g>
-    </svg>
-  );
 }
 
 function BadgeStub({ earned, total, href }) {
@@ -62,16 +45,14 @@ function BadgeStub({ earned, total, href }) {
     : <p className={styles.badges} aria-label={`Huy hiệu: đã nhận ${count}`}>{medals}{text}</p>;
 }
 
-export function MemberHero({ card, cardHint = true, avatar, name, headingLevel = 'h1', sub, children, stats, statsLoading, statsLabel, badges, footer }) {
+export function MemberHero({ card, avatar, name, headingLevel = 'h1', sub, children, stats, statsLoading, statsLabel, badges, footer }) {
   const Heading = headingLevel;
   return (
     <section className={`sheet ${styles.sheet}`} aria-labelledby="profile-name">
       <div className={styles.head} data-card={card ? 'true' : 'false'}>
-        <Guilloche />
         {card && (
           <div className={styles.holder}>
             {card}
-            {cardHint && <p className={styles.hint}>Bấm vào thẻ để lật xem quyền lợi</p>}
           </div>
         )}
         <div className={styles.who}>
@@ -174,7 +155,7 @@ export function MemberSheet({ me }) {
 
   return (
     <MemberHero
-      card={tier ? <MembershipCard tier={tier} plan={plan} name={me?.tenHienThi} since={plan?.batDauAt} /> : <div className="sk tier-card-skeleton" aria-busy="true" />}
+      card={tier ? <MembershipSlip tier={tier} plan={plan} name={me?.tenHienThi} since={plan?.batDauAt} /> : <div className="sk tier-card-skeleton" aria-busy="true" />}
       avatar={<ProfileAvatar src={avatar?.downloadUrl} name={name} tier={tier} size="md" />}
       name={name}
       sub={<>{tier && <TierPlate tier={tier} />}<span>{me?.email}</span></>}

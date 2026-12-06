@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo đề xuất giao diện 06/12/2026</title>
+<style>
+:root {
+  color-scheme: light;
+  --sheet: #fffdf8;
+  --desk: #f3f1ea;
+  --sunk: #f7f5ee;
+  --line: #e6e2d6;
+  --line-2: #d8d3c4;
+  --radius-sheet: 20px;
+  --radius-card: 14px;
+  --radius-control: 12px;
+  --shadow-soft: 0 1px 2px rgba(21, 22, 26, 0.05), 0 12px 32px -18px rgba(21, 22, 26, 0.22);
+  --field: #ffffff;
+  --ink: #24262c;
+  --ink-2: #474b55;
+  --ink-3: #62677a;
+  --graphite: #2b2d33;
+  --graphite-soft: #55585f;
+  --timing: #15161a;
+
+  --primary: #3549bb;
+  --primary-strong: #23337f;
+  --primary-hover: #293b9f;
+  --primary-tint: #eceef9;
+  --primary-tint-2: #dfe2f4;
+  --primary-line: #d5dae5;
+  --on-primary: #ffffff;
+  --on-primary-soft: #c9cdf0;
+
+  --secondary: #1e8a5a;
+  --secondary-bg: #e3f2ea;
+  --secondary-text: #14603f;
+
+  --accent: #f2b32b;
+  --accent-hover: #e4a119;
+  --accent-bg: #fcf1d6;
+  --accent-text: #6b4a00;
+  --on-accent: #24262c;
+
+  --danger: #b42318;
+  --danger-bg: #fdecea;
+  --warning: #b07d12;
+  --warning-bg: #fbf4e2;
+  --warning-text: #6e4600;
+
+  --font-form: var(--ff-archivo, "Archivo"), "Segoe UI", system-ui, sans-serif;
+  --font-body: var(--ff-archivo, "Archivo"), "Segoe UI", system-ui, sans-serif;
+  --font-word: var(--ff-gentium, "Gentium Book Plus"), "Gentium Plus", "Charis SIL", "Noto Serif", Georgia, serif;
+  --stretch-form: 100%;
+
+  --fs-caption: 0.8125rem;
+  --fs-small: 0.875rem;
+  --fs-body: 1rem;
+  --fs-lead: 1.125rem;
+  --fs-h3: 1.25rem;
+  --fs-h2: 1.5rem;
+  --fs-h1: clamp(1.75rem, 1.4rem + 1.4vw, 2.375rem);
+  --fs-word: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem);
+  --fs-display: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem);
+  --lh-tight: 1.15;
+  --lh-body: 1.6;
+
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+  --sp-8: 4.5rem;
+
+  --rule: 1px;
+  --rule-strong: 2px;
+  --radius-field: 6px;
+  --radius-btn: 8px;
+  --bubble: 1.375rem;
+  --bubble-lg: 2.75rem;
+
+  --tap: 44px;
+  --tap-primary: 48px;
+  --sidebar-w: 240px;
+  --side-col: 304px;
+  --header-h: 68px;
+  --bottom-nav-h: 64px;
+  --measure: 68ch;
+
+  --shadow-sheet: 0 1px 2px rgba(21, 22, 26, 0.06), 0 8px 24px -12px rgba(21, 22, 26, 0.18);
+  --shadow-pop: 0 2px 6px rgba(21, 22, 26, 0.08), 0 18px 40px -16px rgba(21, 22, 26, 0.28);
+  --shadow-press: inset 0 2px 0 rgba(21, 22, 26, 0.18);
+
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+  --dur-3: 320ms;
+  --dur-flip: 460ms;
+  --dur-celebrate: 900ms;
+  --dur-ripple: 520ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --focus: 0 0 0 2px var(--sheet), 0 0 0 4px var(--primary);
+  --fs-home-title: clamp(2.25rem, 1.8rem + 2.4vw, 3.75rem);
+  --fs-meaning: clamp(1.375rem, 1.1rem + 1.4vw, 2rem);
+  --fs-word-mobile: clamp(1.75rem, 7vw, 2.25rem);
+  --icon-nav: 22px;
+  --dur-pending: 1400ms;
+  --sidebar-compact: calc(var(--tap) + var(--sp-3) * 2);
+  --deck-context-w: 96px;
+  --deck-context-h: 72px;
+  --deck-context-mobile-w: 80px;
+  --deck-context-mobile-h: 60px;
+  --deck-thumb-w: 64px;
+  --deck-thumb-h: 48px;
+  --deck-thumb-mobile-w: 56px;
+  --deck-thumb-mobile-h: 42px;
+  --app-page-max: 1440px;
+
+  --primary-fill: #3549bb;
+  --primary-fill-hover: #293b9f;
+  --brand-surface: #23337f;
+  --edit: #1762ad;
+  --edit-bg: #e5f0ff;
+  --edit-hover: #124c88;
+  --on-edit: #ffffff;
+  --favorite: #cf2938;
+  --favorite-bg: #ffedf1;
+  --media-ink: #096f74;
+  --media-bg: #e5f4f2;
+  --media-line: #81b9b6;
+  --media-fill: #096f74;
+  --media-hover: #07595d;
+  --danger-fill: #a62b38;
+  --on-danger: #ffffff;
+  --control-line: #8c93a6;
+  --overlay: rgba(15, 19, 28, .55);
+  --toast-surface: #303541;
+  --on-toast: #ffffff;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --desk: #171a20;
+  --sheet: #20252d;
+  --field: #272d37;
+  --sunk: #1b1f26;
+  --line: #2f3641;
+  --line-2: #3a424f;
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.2), 0 16px 40px -20px rgba(0, 0, 0, 0.55);
+  --ink: #f1f0eb;
+  --ink-2: #c2c7d1;
+  --ink-3: #a2aabc;
+  --graphite: #c5cad4;
+  --graphite-soft: #8e97aa;
+  --timing: #7c8598;
+  --primary: #aab8ff;
+  --primary-strong: #d9dfff;
+  --primary-hover: #c5ceff;
+  --primary-tint: #2d344b;
+  --primary-tint-2: #353e5c;
+  --primary-line: #46515f;
+  --primary-fill: #5262c9;
+  --primary-fill-hover: #4759c4;
+  --brand-surface: #2e375b;
+  --on-primary: #ffffff;
+  --on-primary-soft: #d8deff;
+  --secondary: #73d5a3;
+  --secondary-bg: #243c32;
+  --secondary-text: #9ce8be;
+  --accent: #edb439;
+  --accent-hover: #dda228;
+  --accent-bg: #3c3422;
+  --accent-text: #f3cd79;
+  --on-accent: #231e14;
+  --edit: #226eb8;
+  --edit-bg: #243a54;
+  --edit-hover: #2065a8;
+  --on-edit: #ffffff;
+  --favorite: #ff8b87;
+  --favorite-bg: #432b2f;
+  --media-ink: #84ddd7;
+  --media-bg: #203c3e;
+  --media-line: #446d70;
+  --media-fill: #137479;
+  --media-hover: #09666b;
+  --danger: #ffa0aa;
+  --danger-bg: #412b33;
+  --danger-fill: #a62b38;
+  --on-danger: #ffffff;
+  --warning: #e5be6b;
+  --warning-bg: #3c3422;
+  --warning-text: #f3cd79;
+  --control-line: #6e788e;
+  --overlay: rgba(6, 8, 12, .72);
+  --toast-surface: #303541;
+  --shadow-sheet: 0 2px 12px rgba(0, 0, 0, .14);
+  --shadow-pop: 0 8px 32px rgba(0, 0, 0, .35);
+}
+
+</style>
+<style>
+*{box-sizing:border-box}
+html{font-family:var(--font-body);color:var(--ink);background:var(--desk);font-size:16px}
+body{margin:0;line-height:var(--lh-body)}
+[data-theme=dark]{--sheet:#24252a;--desk:#18191c;--sunk:#1e1f23;--line:#34363c;--line-2:#43454c;--field:#1e1f23;--ink:#ecebe6;--ink-2:#cfcdc6;--ink-3:#a9a89f;--timing:#ecebe6;--primary:#aab8ff;--primary-fill:#4a5dd0;--primary-tint:#2c3052;--primary-tint-2:#363b66;--primary-line:#454b7a;--on-primary:#fff;--danger:#ff9a8f;--danger-bg:#3b2523;--accent-bg:#3d3418;--accent-text:#f2d58a;--secondary-bg:#1f3a2e;--secondary-text:#8fd8b3;--warning-bg:#3d3418;--warning-text:#f2d58a;--shadow-soft:none;--shadow-sheet:none}
+:root{--primary-fill:#3549bb}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--primary)}
+:focus-visible{outline:none;box-shadow:var(--focus)}
+.k{font-family:var(--font-word)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+.bar{position:sticky;top:0;z-index:20;background:var(--sheet);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:var(--sp-3);align-items:center;padding:var(--sp-3) var(--sp-5)}
+.bar h1{font-size:var(--fs-lead);margin:0 var(--sp-4) 0 0}
+.tabs{display:flex;flex-wrap:wrap;gap:var(--sp-1);flex:1}
+.tab,.seg button{min-height:var(--tap);padding:0 var(--sp-4);border:1px solid var(--line-2);background:var(--sheet);border-radius:var(--radius-btn)}
+.tab[aria-selected=true],.seg button[aria-pressed=true]{background:var(--primary-fill);border-color:var(--primary-fill);color:var(--on-primary)}
+.seg{display:flex;gap:var(--sp-1)}
+.note{max-width:var(--measure);margin:var(--sp-5) auto var(--sp-4);padding:0 var(--sp-5);color:var(--ink-2);font-size:var(--fs-small)}
+.note b{color:var(--ink)}
+.note .fix{display:block;margin-top:var(--sp-2);padding:var(--sp-2) var(--sp-3);border-left:3px solid var(--primary);background:var(--primary-tint)}
+
+.frame{container-type:inline-size;margin:0 auto var(--sp-8);width:min(1240px,calc(100% - 2*var(--sp-5)));background:var(--desk);border:1px solid var(--line-2);border-radius:var(--radius-card);overflow:hidden}
+.frame.m{width:390px}
+.hidden{display:none!important}
+
+.app{display:grid;grid-template-columns:68px 1fr;min-height:640px;position:relative}
+.rail{border-right:1px solid var(--line);padding:var(--sp-3) 0;display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);background:var(--desk)}
+.rail i{width:40px;height:40px;border-radius:var(--radius-control);display:grid;place-items:center;font-style:normal;font-size:var(--fs-small);color:var(--ink-3);border:1px solid transparent}
+.rail i[aria-current]{background:var(--primary-tint);color:var(--primary-strong);border-color:var(--primary-line)}
+[data-theme=dark] .rail i[aria-current]{color:var(--primary)}
+.main{min-width:0}
+.head{display:flex;align-items:center;gap:var(--sp-3);min-height:var(--header-h);padding:0 var(--sp-5);border-bottom:1px solid var(--line);background:var(--desk)}
+.head .sp{flex:1}
+.head .name{font-weight:600}
+.btn{min-height:var(--tap);padding:0 var(--sp-4);border-radius:var(--radius-btn);border:1px solid var(--line-2);background:var(--sheet);display:inline-flex;align-items:center;gap:var(--sp-2);text-decoration:none;color:var(--ink)}
+.btn.pri{background:var(--primary-fill);border-color:var(--primary-fill);color:var(--on-primary);min-height:var(--tap-primary);font-weight:600}
+.btn.sm{min-height:36px;padding:0 var(--sp-3);font-size:var(--fs-small)}
+.stampPlan{min-height:var(--tap);padding:0 var(--sp-3);border:2px solid var(--primary);color:var(--primary-strong);border-radius:var(--radius-field);font-weight:700;letter-spacing:.04em;font-size:var(--fs-small);background:transparent;transform:rotate(-1.5deg)}
+[data-theme=dark] .stampPlan{color:var(--primary)}
+.bell{position:relative;width:var(--tap);height:var(--tap);border:1px solid var(--line-2);border-radius:var(--radius-btn);background:var(--sheet);display:grid;place-items:center}
+.bell span{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:var(--danger);color:#fff;font-size:12px;display:grid;place-items:center;padding:0 4px}
+[data-theme=dark] .bell span{background:#c8473b}
+
+.page{padding:var(--sp-5);display:grid;gap:var(--sp-5)}
+.pagehead{display:flex;align-items:baseline;gap:var(--sp-4);flex-wrap:wrap;border-bottom:var(--rule-strong) solid var(--timing);padding-bottom:var(--sp-3)}
+.pagehead h2{margin:0;font-size:var(--fs-h1);line-height:var(--lh-tight)}
+.pagehead .crumb{color:var(--ink-3);font-size:var(--fs-small)}
+.pagehead .meta{margin-left:auto;color:var(--ink-3);font-size:var(--fs-small)}
+
+.sheet{position:relative;background:var(--sheet);border:1px solid var(--line);border-radius:var(--radius-sheet);box-shadow:var(--shadow-soft);padding:var(--sp-5) var(--sp-5) var(--sp-5) calc(var(--sp-5) + 14px)}
+.sheet::before{content:"";position:absolute;left:12px;top:18px;bottom:18px;width:4px;background:repeating-linear-gradient(to bottom,var(--timing) 0 8px,transparent 8px 16px)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:var(--sp-5);align-items:start}
+@container (max-width:1023px){.cols{grid-template-columns:1fr}}
+
+.resume{display:flex;gap:var(--sp-4);align-items:center;flex-wrap:wrap}
+.resume .big{font-size:var(--fs-h3);font-weight:600;flex:1;min-width:200px}
+.resume .big small{display:block;font-size:var(--fs-small);font-weight:400;color:var(--ink-3)}
+.prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden;flex-basis:100%}
+.prog i{display:block;height:100%;width:62%;background:var(--primary-fill)}
+
+.rows{list-style:none;margin:0;padding:0}
+.rows li{display:grid;grid-template-columns:var(--bubble-lg) 1fr auto;gap:var(--sp-3);align-items:center;min-height:64px;border-top:1px solid var(--line);padding:var(--sp-2) 0}
+.rows li:first-child{border-top:0}
+.no{width:var(--bubble);height:var(--bubble);border-radius:50%;border:2px solid var(--timing);display:grid;place-items:center;font-size:var(--fs-caption);font-weight:700}
+.no.on{background:var(--timing);color:var(--sheet)}
+.no.done{background:var(--secondary);border-color:var(--secondary);color:#fff}
+.rows .t{font-weight:600}
+.rows .s{color:var(--ink-3);font-size:var(--fs-small)}
+.rows .r{color:var(--ink-2);font-size:var(--fs-small);text-align:right;font-variant-numeric:tabular-nums}
+
+.fold{border-top:1px solid var(--line);margin-top:var(--sp-4)}
+.fold button{width:100%;min-height:var(--tap);display:flex;justify-content:space-between;align-items:center;background:none;border:0;padding:0;font-weight:600}
+.fold .body{padding-bottom:var(--sp-3)}
+.chart{display:flex;gap:var(--sp-2);align-items:end;height:90px}
+.chart i{flex:1;background:var(--primary-tint-2);border-top:2px solid var(--primary);display:block;position:relative}
+.chart i b{position:absolute;bottom:-22px;left:0;right:0;text-align:center;font-weight:400;font-size:var(--fs-caption);color:var(--ink-3)}
+
+.side h3{margin:0 0 var(--sp-3);font-size:var(--fs-lead)}
+.stat{display:flex;justify-content:space-between;gap:var(--sp-3);border-top:1px solid var(--line);padding:var(--sp-2) 0;font-size:var(--fs-small)}
+.stat:first-of-type{border-top:0}
+.stat b{font-variant-numeric:tabular-nums}
+
+.mark{position:absolute;right:0;bottom:var(--sp-5);z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:var(--sp-2)}
+.mark .bub{max-width:240px;background:var(--sheet);border:1px solid var(--line-2);border-radius:var(--radius-card) var(--radius-card) 4px var(--radius-card);padding:var(--sp-3);font-size:var(--fs-small);box-shadow:var(--shadow-pop)}
+.mark .bub p{margin:0 0 var(--sp-2)}
+.mark .bub button{border:0;background:none;color:var(--primary);padding:0;min-height:32px;text-decoration:underline}
+.muc{width:var(--tap);height:var(--tap);border-radius:50%;border:2px solid var(--timing);background:var(--sheet);display:grid;place-items:center;padding:0;margin-right:var(--sp-3)}
+.muc svg{width:28px;height:28px}
+.mark .dot{position:absolute;right:calc(var(--sp-3) - 3px);top:-3px;width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid var(--desk)}
+.mark.old{position:absolute;right:var(--sp-4);bottom:var(--sp-4)}
+.mark.old .muc{width:84px;height:84px;margin:0;background:var(--primary-tint);border-color:var(--primary)}
+.mark.old .muc svg{width:60px;height:60px}
+
+.comp{display:flex;gap:var(--sp-3);flex-wrap:wrap;align-items:center;padding:var(--sp-3) var(--sp-5);border-bottom:1px dashed var(--line-2);font-size:var(--fs-small);color:var(--ink-3)}
+
+.slip{display:grid;grid-template-columns:1fr auto;gap:var(--sp-4);align-items:center;position:relative;background:var(--sheet);border:1px solid var(--line-2);border-radius:var(--radius-card);padding:var(--sp-5);box-shadow:var(--shadow-sheet)}
+.slip::after{content:"";position:absolute;top:12px;bottom:12px;right:210px;border-right:2px dotted var(--line-2)}
+.slip .id{display:grid;grid-template-columns:auto 1fr;gap:var(--sp-1) var(--sp-4);font-size:var(--fs-small)}
+.slip dt{color:var(--ink-3)}
+.slip dd{margin:0;font-weight:600}
+.slip .nm{font-family:var(--font-word);font-size:var(--fs-h2);grid-column:1/-1;margin-bottom:var(--sp-2)}
+.emboss{font-family:var(--font-form);letter-spacing:.2em;text-transform:uppercase;font-size:var(--fs-caption);color:var(--ink-3);text-shadow:0 1px 0 var(--sheet),0 -1px 0 var(--line-2)}
+.slip .right{width:180px;text-align:center}
+.slip .until{font-size:var(--fs-small);color:var(--ink-2);margin-top:var(--sp-2)}
+@container (max-width:700px){.slip{grid-template-columns:1fr}.slip::after{display:none}.slip .right{width:auto;text-align:left;display:flex;align-items:center;gap:var(--sp-3);border-top:2px dotted var(--line-2);padding-top:var(--sp-3)}.slip .until{margin:0}}
+
+.auth{min-height:640px;display:grid;place-items:center;padding:var(--sp-6) var(--sp-4)}
+.authslip{width:min(440px,100%);background:var(--sheet);border:1px solid var(--line-2);border-radius:var(--radius-card);box-shadow:var(--shadow-sheet);overflow:hidden}
+.authslip .top{background:var(--primary-fill);color:var(--on-primary);padding:var(--sp-3) var(--sp-5);display:flex;justify-content:space-between;font-size:var(--fs-small);letter-spacing:.04em}
+.authslip .in{padding:var(--sp-5) var(--sp-5) var(--sp-5) calc(var(--sp-5) + 12px);position:relative}
+.authslip .in::before{content:"";position:absolute;left:12px;top:20px;bottom:20px;width:4px;background:repeating-linear-gradient(to bottom,var(--timing) 0 8px,transparent 8px 16px)}
+.authslip h2{margin:0 0 var(--sp-1);font-size:var(--fs-h2)}
+.field{display:grid;gap:var(--sp-1);margin-top:var(--sp-4)}
+.field label{font-size:var(--fs-small);color:var(--ink-2)}
+.field input{min-height:var(--tap);border:0;border-bottom:2px solid var(--line-2);background:var(--field);padding:0 var(--sp-3);font:inherit;color:var(--ink);border-radius:var(--radius-field) var(--radius-field) 0 0}
+.field input:focus{outline:none;border-color:var(--primary);box-shadow:none}
+.authslip .btn.pri{width:100%;justify-content:center;margin-top:var(--sp-5)}
+.authslip .alt{margin-top:var(--sp-4);font-size:var(--fs-small);color:var(--ink-2);display:flex;justify-content:space-between;gap:var(--sp-3);flex-wrap:wrap}
+.perf{border-top:2px dotted var(--line-2);margin:var(--sp-4) calc(-1*var(--sp-5)) 0 calc(-1*var(--sp-5) - 12px);padding:var(--sp-3) var(--sp-5) 0 calc(var(--sp-5) + 12px);font-size:var(--fs-caption);color:var(--ink-3)}
+
+.types{list-style:none;margin:0;padding:0}
+.types>li{border-top:1px solid var(--line)}
+.types>li:first-child{border-top:0}
+.types .row{width:100%;display:grid;grid-template-columns:var(--bubble-lg) 1fr auto;gap:var(--sp-3);align-items:center;min-height:68px;background:none;border:0;padding:var(--sp-2) 0;text-align:left}
+.types .row .t{font-weight:600;display:block}
+.types .row .s{color:var(--ink-3);font-size:var(--fs-small)}
+.types .row[aria-expanded=true] .no{background:var(--timing);color:var(--sheet)}
+.types .row .go{color:var(--ink-3);font-size:var(--fs-small)}
+.ex{margin:0 0 var(--sp-3) calc(var(--bubble-lg) + var(--sp-3));padding:var(--sp-3) var(--sp-4);background:var(--sunk);border:1px solid var(--line);border-radius:var(--radius-card)}
+.ex .q{font-family:var(--font-word);font-size:var(--fs-lead);margin:0 0 var(--sp-2)}
+.opts{display:grid;gap:var(--sp-2);margin:0 0 var(--sp-3);padding:0;list-style:none}
+.opts li{display:flex;gap:var(--sp-3);align-items:center;min-height:var(--tap);padding:0 var(--sp-3);border:1px solid var(--line-2);border-radius:var(--radius-field);background:var(--sheet)}
+.opts .no{width:var(--bubble);height:var(--bubble)}
+.ex .act{display:flex;gap:var(--sp-3);align-items:center;flex-wrap:wrap}
+
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:var(--fs-caption);font-weight:600;color:var(--ink-3);text-align:left;border-bottom:var(--rule-strong) solid var(--timing);padding:var(--sp-2) var(--sp-3)}
+.tbl td{padding:var(--sp-3);border-bottom:1px solid var(--line);vertical-align:top}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl .n1{font-weight:600;display:block}
+.tbl .n2{font-size:var(--fs-small);color:var(--ink-3)}
+.cover{width:44px;height:56px;border:1px solid var(--line-2);border-radius:3px;background:var(--sunk);display:grid;place-items:center;font-family:var(--font-word);font-weight:700;color:var(--ink-2)}
+.tbl td.c{width:64px}
+.stampRed{display:inline-block;border:2px solid var(--danger);color:var(--danger);border-radius:var(--radius-field);padding:1px var(--sp-2);font-weight:700;font-size:var(--fs-caption);transform:rotate(-2deg);letter-spacing:.03em}
+.plain{color:var(--ink-3);font-size:var(--fs-small)}
+.filter{display:grid;gap:0;margin-bottom:var(--sp-4);border:1px solid var(--line-2);border-radius:var(--radius-card);overflow:hidden}
+.filter label{display:flex;align-items:center;gap:var(--sp-3);min-height:var(--tap);padding:0 var(--sp-4);border-top:1px solid var(--line);cursor:pointer;background:var(--sheet)}
+.filter label:first-child{border-top:0}
+.filter .rb{width:var(--bubble);height:var(--bubble);border-radius:50%;border:2px solid var(--timing);display:grid;place-items:center}
+.filter input{position:absolute;opacity:0}
+.filter input:checked+.rb{background:var(--timing)}
+.filter input:checked+.rb::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--sheet)}
+.filter input:focus-visible+.rb{box-shadow:var(--focus)}
+.filter label:has(input:checked){background:var(--primary-tint)}
+
+@container (max-width:700px){
+ .app{grid-template-columns:1fr;padding-bottom:var(--bottom-nav-h)}
+ .rail{display:none}
+ .page{padding:var(--sp-4)}
+ .head{padding:0 var(--sp-4)}
+ .head .hide-m{display:none}
+ .bnav{display:grid!important}
+ .rows li{grid-template-columns:var(--bubble-lg) 1fr}
+ .rows .r{grid-column:2;text-align:left}
+ .tbl .hide-m{display:none}
+}
+.bnav{display:none;position:sticky;bottom:0;grid-template-columns:repeat(5,1fr);height:var(--bottom-nav-h);background:var(--desk);border-top:1px solid var(--line)}
+.bnav span{display:grid;place-items:center;font-size:var(--fs-caption);color:var(--ink-3)}
+.bnav span[aria-current]{color:var(--primary-strong);font-weight:700}
+[data-theme=dark] .bnav span[aria-current]{color:var(--primary)}
+@media (prefers-reduced-motion:no-preference){.bub{animation:pop var(--dur-2) var(--ease-out)}@keyframes pop{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>Demo đề xuất giao diện</h1>
+  <div class="tabs" role="tablist" aria-label="Màn demo">
+    <button class="tab" role="tab" aria-selected="true" data-tab="today">1 Hôm nay, Mực, header</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="profile">2 Hồ sơ</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="auth">3 Đăng nhập</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="practice">4 Luyện tập</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="lib">5 Thư viện và admin</button>
+  </div>
+  <div class="seg" aria-label="Khung xem">
+    <button aria-pressed="true" data-w="d">Desktop</button>
+    <button aria-pressed="false" data-w="m">Mobile 390</button>
+  </div>
+  <div class="seg" aria-label="Giao diện">
+    <button aria-pressed="true" data-th="light">Sáng</button>
+    <button aria-pressed="false" data-th="dark">Tối</button>
+  </div>
+</div>
+
+<section data-pane="today">
+  <p class="note"><b>Thay đổi:</b> Mực thu thành dấu nhỏ ở lề (bấm mới mở, chấm vàng khi có việc thật); header chỉ còn tên, một tem gói, chuông; chuỗi ngày chuyển xuống Hôm nay; phiên dở nằm ngay dưới tiêu đề; việc là hàng đánh số; lịch ôn và biểu đồ gập dưới đường kẻ.
+    <span class="fix">Chuyển "Free / Pro" để thấy header theo gói. "Cũ / Mới" so sánh Mực và header.</span></p>
+  <div class="note" style="margin-top:0"><div class="seg" style="flex-wrap:wrap">
+    <button aria-pressed="false" data-old="1">Cũ</button><button aria-pressed="true" data-old="0">Mới</button>
+    <button aria-pressed="true" data-plan="free" style="margin-left:var(--sp-4)">Gói Free</button><button aria-pressed="false" data-plan="pro">Gói Pro</button>
+  </div></div>
+  <div class="frame" data-frame>
+    <div class="app">
+      <nav class="rail" aria-label="Menu"><i aria-current="page">Nay</i><i>Học</i><i>Thư</i><i>Luy</i><i>Sổ</i></nav>
+      <div class="main">
+        <header class="head">
+          <span class="name">Chi</span>
+          <span class="sp"></span>
+          <span class="hide-m" data-old-only style="display:none;gap:8px;align-items:center;display:none">
+            <a class="btn" href="#" onclick="return false">Lên Premium</a><span class="stampPlan">PRO</span><span class="btn">12 ngày</span>
+          </span>
+          <a class="btn sm" data-free href="#" onclick="return false">Nâng cấp</a>
+          <button class="stampPlan hidden" data-pro aria-label="Gói Pro, xem quyền lợi">PRO</button>
+          <button class="bell" aria-label="Thông báo, 17 chưa đọc">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15zM10 21h4"/></svg><span>17</span>
+          </button>
+        </header>
+        <div class="page">
+          <div class="pagehead"><h2>Hôm nay</h2><span class="crumb">Thứ Bảy, 06/12</span><span class="meta" data-new-only>Chuỗi 12 ngày · hôm nay 3/5 lượt</span></div>
+          <div class="cols">
+            <div style="display:grid;gap:var(--sp-5)">
+              <div class="sheet">
+                <div class="resume">
+                  <div class="big">Tiếp tục phiên đang dở<small>Phiên 10 phút · còn 6 thẻ · dừng lúc 08:42</small></div>
+                  <button class="btn pri">Tiếp tục học</button>
+                  <div class="prog" aria-label="Đã học 62%"><i></i></div>
+                </div>
+              </div>
+              <div class="sheet">
+                <div class="pagehead" style="border:0;padding:0;margin-bottom:var(--sp-2)"><h2 style="font-size:var(--fs-h3)">Việc hôm nay</h2><span class="meta">Làm hết khoảng 5 phút</span></div>
+                <ol class="rows">
+                  <li><span class="no done">1</span><span><span class="t">Ôn 8 thẻ đến hạn</span><br><span class="s">Từ cũ cần nhắc lại hôm nay</span></span><span class="r">8 thẻ</span></li>
+                  <li><span class="no on">2</span><span><span class="t">Học 5 từ mới</span><br><span class="s">Bộ "Tiếng Anh văn phòng"</span></span><span class="r">5 từ</span></li>
+                  <li><span class="no">3</span><span><span class="t">Làm bài Chọn nghĩa</span><br><span class="s">Mở khoá sau khi ôn xong</span></span><span class="r">10 câu</span></li>
+                </ol>
+                <div class="fold"><button aria-expanded="false" data-fold="a"><span>Lịch ôn từng từ</span><span class="plain">Xem</span></button><div class="body hidden" data-fb="a"><p class="plain">Hôm nay 8 · Ngày mai 5 · Tuần này 21 thẻ</p></div></div>
+                <div class="fold"><button aria-expanded="false" data-fold="b"><span>Biểu đồ tuần này</span><span class="plain">Xem</span></button><div class="body hidden" data-fb="b" style="padding-bottom:var(--sp-6)"><div class="chart"><i style="height:30%"><b>T2</b></i><i style="height:55%"><b>T3</b></i><i style="height:40%"><b>T4</b></i><i style="height:80%"><b>T5</b></i><i style="height:65%"><b>T6</b></i><i style="height:20%"><b>T7</b></i><i style="height:0"><b>CN</b></i></div></div></div>
+              </div>
+            </div>
+            <aside class="sheet side">
+              <h3>Thử thách tuần</h3>
+              <div class="stat"><span>Ôn 50 thẻ</span><b>32/50</b></div>
+              <div class="stat"><span>Học 3 ngày liên tiếp</span><b>2/3</b></div>
+              <div class="stat"><span>Còn lại</span><b>3 ngày</b></div>
+              <p class="plain" style="margin-bottom:0">Đạt cả hai để nhận tem tuần.</p>
+            </aside>
+          </div>
+        </div>
+        <div class="bnav"><span aria-current="page">Hôm nay</span><span>Học</span><span>Thư viện</span><span>Luyện tập</span><span>Tôi</span></div>
+      </div>
+      <div class="mark old hidden" data-mark-old>
+        <div class="bub"><p>Chào Chi! Hôm nay còn 8 thẻ cần ôn, cố lên nhé!</p></div>
+        <button class="muc" aria-label="Mực">
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M16 4c-6 0-9 4-9 9 0 3 1 5 1 7l-2 7M24 20c0-2 1-4 1-7 0-5-3-9-9-9M12 22l-1 6M16 22v6M20 22l1 6"/><circle cx="13" cy="13" r="1.3" fill="currentColor"/><circle cx="19" cy="13" r="1.3" fill="currentColor"/></svg>
+        </button>
+      </div>
+      <div class="mark" data-mark-new>
+        <div class="bub hidden" data-bub>
+          <p>Còn 8 thẻ đến hạn. Ôn xong sẽ đạt mục tiêu ngày.</p>
+          <button data-close>Để sau</button>
+        </div>
+        <span style="position:relative">
+          <button class="muc" data-muc aria-expanded="false" aria-label="Mực, có 1 gợi ý">
+            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M16 4c-6 0-9 4-9 9 0 3 1 5 1 7l-2 7M24 20c0-2 1-4 1-7 0-5-3-9-9-9M12 22l-1 6M16 22v6M20 22l1 6"/><circle cx="13" cy="13" r="1.3" fill="currentColor"/><circle cx="19" cy="13" r="1.3" fill="currentColor"/></svg>
+          </button><i class="dot" data-dot></i>
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section data-pane="profile" class="hidden">
+  <p class="note"><b>Thay đổi:</b> bỏ thẻ ngân hàng bóng và vân guilloche. Phiếu thành viên nằm ngang: tên và thông tin bên trái, đường chấm đục lỗ, tem gói và hạn dùng bên phải; trên mobile tem xuống dưới cùng một hàng. Chiều cao khoảng 150px thay vì chiếm gần cả màn hình.</p>
+  <div class="frame" data-frame><div class="app"><nav class="rail"><i>Nay</i><i>Học</i><i>Thư</i><i>Luy</i><i aria-current="page">Tôi</i></nav>
+    <div class="main"><header class="head"><span class="name">Chi</span><span class="sp"></span><button class="stampPlan">PRO</button><button class="bell" aria-label="Thông báo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15zM10 21h4"/></svg></button></header>
+    <div class="page"><div class="pagehead"><h2>Hồ sơ</h2><span class="crumb">Cá nhân</span></div>
+      <div class="slip">
+        <dl class="id" style="margin:0"><div class="nm" style="grid-column:1/-1">Nguyễn Thị Chi</div>
+          <dt>Mã thành viên</dt><dd>VL-0004217</dd><dt>Tham gia</dt><dd>12/09/2026</dd><dt>Email</dt><dd>chi@vocab.local</dd></dl>
+        <div class="right"><div class="emboss">Thành viên</div><button class="stampPlan" style="margin-top:var(--sp-2)">PRO</button><div class="until">Đến 12/03/2027</div></div>
+      </div>
+      <div class="sheet"><div class="pagehead" style="border:0;padding:0"><h2 style="font-size:var(--fs-h3)">Bộ thẻ của tôi</h2></div>
+        <ol class="rows"><li><span class="no">1</span><span><span class="t">Tiếng Anh văn phòng</span><br><span class="s">120 thẻ</span></span><span class="r">Hạn ôn 8</span></li><li><span class="no">2</span><span><span class="t">TOEIC 600</span><br><span class="s">340 thẻ</span></span><span class="r">Hạn ôn 0</span></li></ol></div>
+    </div></div><div class="bnav"><span>Hôm nay</span><span>Học</span><span>Thư viện</span><span>Luyện tập</span><span aria-current="page">Tôi</span></div></div></div></div>
+</section>
+
+<section data-pane="auth" class="hidden">
+  <p class="note"><b>Thay đổi:</b> bỏ nửa trái chàm và thẻ receipt lặp lại. Một phiếu giữa trang: dải chàm đầu phiếu ghi loại phiếu, lề timing mark bên trái, đường đục lỗ trước dòng chân. Nhận diện giữ nguyên, ít chữ hơn.</p>
+  <div class="frame" data-frame><div class="auth">
+    <div class="authslip"><div class="top"><span>Phiếu đăng nhập</span><span>VocabLearning</span></div>
+      <form class="in" onsubmit="return false">
+        <h2>Chào mừng trở lại</h2><p class="plain" style="margin:0">Đăng nhập để tiếp tục phiên học.</p>
+        <div class="field"><label for="e">Email</label><input id="e" type="email" value="chi@vocab.local"></div>
+        <div class="field"><label for="p">Mật khẩu</label><input id="p" type="password" value="matkhau123"></div>
+        <button class="btn pri">Đăng nhập</button>
+        <div class="alt"><a href="#" onclick="return false">Quên mật khẩu</a><span>Chưa có tài khoản? <a href="#" onclick="return false">Đăng ký</a></span></div>
+        <div class="perf">Không dùng máy công cộng khi chọn ghi nhớ đăng nhập.</div>
+      </form></div></div></div>
+</section>
+
+<section data-pane="practice" class="hidden">
+  <p class="note"><b>Thay đổi:</b> bỏ lưới thẻ có hình minh hoạ giả. Mỗi dạng bài là một hàng kẻ đánh số; bấm hàng thì ví dụ mở ngay bên dưới, có nút Làm bài. Mỗi lần mở một hàng.</p>
+  <div class="frame" data-frame><div class="app"><nav class="rail"><i>Nay</i><i>Học</i><i>Thư</i><i aria-current="page">Luy</i><i>Sổ</i></nav>
+    <div class="main"><header class="head"><span class="name">Chi</span><span class="sp"></span><a class="btn sm" href="#" onclick="return false">Nâng cấp</a><button class="bell" aria-label="Thông báo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15zM10 21h4"/></svg></button></header>
+    <div class="page"><div class="pagehead"><h2>Luyện tập</h2><span class="crumb">Chọn dạng bài</span><span class="meta">4 dạng · 1 cần Premium</span></div>
+      <div class="sheet"><ol class="types">
+        <li><button class="row" aria-expanded="true" data-ex><span class="no on">1</span><span><span class="t">Chọn nghĩa</span><span class="s">Chọn nghĩa đúng của từ trong 4 đáp án</span></span><span class="go">Đang chọn</span></button>
+          <div class="ex"><p class="q">compliance</p><ul class="opts"><li><span class="no">A</span>sự tuân thủ</li><li><span class="no">B</span>sự thương lượng</li><li><span class="no">C</span>bản hợp đồng</li><li><span class="no">D</span>sự giao hàng</li></ul><div class="act"><button class="btn pri">Làm bài</button><span class="plain">10 câu · khoảng 4 phút</span></div></div></li>
+        <li><button class="row" aria-expanded="false" data-ex><span class="no">2</span><span><span class="t">Điền từ</span><span class="s">Gõ từ còn thiếu trong câu</span></span><span class="go">Xem ví dụ</span></button>
+          <div class="ex hidden"><p class="q">We must follow the ______ rules.</p><ul class="opts"><li><span class="no">_</span>Gõ đáp án vào đây</li></ul><div class="act"><button class="btn pri">Làm bài</button><span class="plain">8 câu · khoảng 5 phút</span></div></div></li>
+        <li><button class="row" aria-expanded="false" data-ex><span class="no">3</span><span><span class="t">Nghe và chọn</span><span class="s">Nghe phát âm rồi chọn từ</span></span><span class="go">Xem ví dụ</span></button>
+          <div class="ex hidden"><p class="q">Nghe, rồi chọn từ đúng</p><ul class="opts"><li><span class="no">A</span>receipt</li><li><span class="no">B</span>recipe</li></ul><div class="act"><button class="btn pri">Làm bài</button><span class="plain">10 câu · khoảng 4 phút</span></div></div></li>
+        <li><button class="row" aria-expanded="false" data-ex><span class="no">4</span><span><span class="t">Luyện viết câu</span><span class="s">Viết câu với từ đã học, được chấm gợi ý</span></span><span class="go">Premium</span></button>
+          <div class="ex hidden"><p class="q">Viết một câu với "procurement"</p><div class="act"><button class="btn">Xem gói Premium</button><span class="plain">Gói Free chưa dùng được dạng này</span></div></div></li>
+      </ol></div>
+    </div></div><div class="bnav"><span>Hôm nay</span><span>Học</span><span>Thư viện</span><span aria-current="page">Luyện tập</span><span>Tôi</span></div></div></div></div>
+</section>
+
+<section data-pane="lib" class="hidden">
+  <p class="note"><b>Thay đổi:</b> hàng hai tầng (tên lớn, mô tả nhỏ dưới), số căn phải, bỏ ảnh bìa cực nhỏ bằng ô chữ cái lớn hơn. Bộ lọc ngày là hàng đầy chiều rộng. Tem đỏ chỉ dành cho việc chờ xử lý, còn trạng thái thường chỉ là chữ.</p>
+  <div class="frame" data-frame><div class="app"><nav class="rail"><i>Nay</i><i>Học</i><i aria-current="page">Thư</i><i>Luy</i><i>Sổ</i></nav>
+    <div class="main"><header class="head"><span class="name">Quản trị</span><span class="sp"></span><button class="bell" aria-label="Thông báo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15zM10 21h4"/></svg></button></header>
+    <div class="page"><div class="pagehead"><h2>Duyệt bộ thẻ</h2><span class="crumb">Sổ trực ban</span><span class="meta">2 bộ chờ duyệt</span></div>
+      <div class="sheet">
+        <div class="filter" role="radiogroup" aria-label="Khoảng thời gian">
+          <label><input type="radio" name="d" checked><span class="rb"></span>7 ngày gần nhất</label>
+          <label><input type="radio" name="d"><span class="rb"></span>30 ngày gần nhất</label>
+          <label><input type="radio" name="d"><span class="rb"></span>Tự chọn khoảng</label>
+        </div>
+        <table class="tbl"><thead><tr><th></th><th>Bộ thẻ</th><th class="num">Thẻ</th><th class="num hide-m">Người học</th><th>Trạng thái</th></tr></thead><tbody>
+          <tr><td class="c"><div class="cover">TC</div></td><td><span class="n1">TOEIC 600 từ vựng cốt lõi</span><span class="n2">Bởi Minh Anh · gửi 05/12</span></td><td class="num">340</td><td class="num hide-m">1.204</td><td><span class="stampRed">Chờ duyệt</span></td></tr>
+          <tr><td class="c"><div class="cover">MB</div></td><td><span class="n1">Từ vựng ngành ngân hàng</span><span class="n2">Bởi Quốc Bảo · gửi 04/12</span></td><td class="num">96</td><td class="num hide-m">38</td><td><span class="stampRed">Chờ duyệt</span></td></tr>
+          <tr><td class="c"><div class="cover">VP</div></td><td><span class="n1">Tiếng Anh văn phòng</span><span class="n2">Bộ mẫu · duyệt 01/12</span></td><td class="num">120</td><td class="num hide-m">2.310</td><td class="plain">Công khai</td></tr>
+          <tr><td class="c"><div class="cover">IE</div></td><td><span class="n1">IELTS Academic Word List</span><span class="n2">Bởi Thu Hà · duyệt 28/11</span></td><td class="num">570</td><td class="num hide-m">915</td><td class="plain">Công khai</td></tr>
+        </tbody></table>
+      </div>
+    </div></div><div class="bnav"><span>Hôm nay</span><span>Học</span><span aria-current="page">Thư viện</span><span>Luyện tập</span><span>Tôi</span></div></div></div></div>
+</section>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+$$('.tab').forEach(t=>t.onclick=()=>{$$('.tab').forEach(x=>x.setAttribute('aria-selected',x===t));$$('[data-pane]').forEach(p=>p.classList.toggle('hidden',p.dataset.pane!==t.dataset.tab))});
+$$('[data-w]').forEach(b=>b.onclick=()=>{$$('[data-w]').forEach(x=>x.setAttribute('aria-pressed',x===b));$$('[data-frame]').forEach(f=>f.classList.toggle('m',b.dataset.w==='m'))});
+$$('[data-th]').forEach(b=>b.onclick=()=>{$$('[data-th]').forEach(x=>x.setAttribute('aria-pressed',x===b));document.documentElement.dataset.theme=b.dataset.th==='dark'?'dark':''});
+$$('[data-fold]').forEach(b=>b.onclick=()=>{const o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',!o);$(`[data-fb=${b.dataset.fold}]`).classList.toggle('hidden',o);b.lastElementChild.textContent=o?'Xem':'Ẩn'});
+const muc=$('[data-muc]'),bub=$('[data-bub]');
+function bubble(open){bub.classList.toggle('hidden',!open);muc.setAttribute('aria-expanded',open);$('[data-dot]').classList.toggle('hidden',open)}
+muc.onclick=()=>bubble(bub.classList.contains('hidden'));$('[data-close]').onclick=()=>bubble(false);
+$$('[data-old]').forEach(b=>b.onclick=()=>{const old=b.dataset.old==='1';$$('[data-old]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('[data-mark-old]').classList.toggle('hidden',!old);$('[data-mark-new]').classList.toggle('hidden',old);$('[data-old-only]').style.display=old?'inline-flex':'none';$('[data-free]').classList.toggle('hidden',old||plan!=='free');$('[data-pro]').classList.toggle('hidden',old||plan!=='pro');$('[data-new-only]').classList.toggle('hidden',old)});
+let plan='free';
+$$('[data-plan]').forEach(b=>b.onclick=()=>{plan=b.dataset.plan;$$('[data-plan]').forEach(x=>x.setAttribute('aria-pressed',x===b));const old=$('[data-old][aria-pressed=true]').dataset.old==='1';$('[data-free]').classList.toggle('hidden',old||plan!=='free');$('[data-pro]').classList.toggle('hidden',old||plan!=='pro')});
+$$('[data-ex]').forEach(b=>b.onclick=()=>{$$('[data-ex]').forEach(x=>{const on=x===b;x.setAttribute('aria-expanded',on);x.nextElementSibling.classList.toggle('hidden',!on);x.querySelector('.no').classList.toggle('on',on);x.querySelector('.go').textContent=on?'Đang chọn':(x.querySelector('.go').textContent==='Premium'?'Premium':'Xem ví dụ')})});
+</script>
+</body>
+</html>

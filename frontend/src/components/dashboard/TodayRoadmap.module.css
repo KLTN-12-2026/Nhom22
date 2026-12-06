@@ -8,7 +8,7 @@
 .step[data-state="now"] { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 6%, var(--field)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 12%, transparent); }
 .step[data-state="done"] { opacity: .7; background: transparent; }
 .mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--line-2); color: var(--ink-3); font-family: var(--font-form); font-weight: 800; }
-.step[data-state="now"] .mark { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
+.step[data-state="now"] .mark { border-color: var(--primary-fill); background: var(--primary-fill); color: var(--on-primary); }
 .step[data-state="done"] .mark { border-color: var(--secondary); background: var(--secondary-bg); color: var(--secondary-text); }
 .mark :global(.icon) { width: 16px; height: 16px; stroke-width: 2.4; }
 .body { min-width: 0; }

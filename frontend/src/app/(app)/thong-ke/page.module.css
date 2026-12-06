@@ -62,3 +62,7 @@
 .lockedBox p { margin: 0; }
 @media (prefers-reduced-motion: reduce) { .fcCol i { transition: none; } }
 .filters .choiceGrid :global(.choice-title) { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1); }
+
+@media (max-width: 480px) {
+  .filters .choiceGrid { grid-template-columns: minmax(0, 1fr); }
+}

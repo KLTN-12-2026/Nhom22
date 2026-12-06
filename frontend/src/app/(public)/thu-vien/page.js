@@ -248,11 +248,7 @@ function LibraryContent() {
                     </div>
                     {deck.moTa && <p className="muted clamp-2 small">{deck.moTa}</p>}
                     <div className="answer-meta">
-                      {deck.nguon === 'MAU' ? (
-                        <span className="stamp stamp-solid">Bộ mẫu</span>
-                      ) : (
-                        <span className="stamp stamp-graphite">Người học chia sẻ</span>
-                      )}
+                      <span className="deck-source" data-source={deck.nguon === 'MAU' ? 'mau' : 'chia-se'}>{deck.nguon === 'MAU' ? 'Bộ mẫu' : 'Người học chia sẻ'}</span>
                       {me && deck.chuSoHuuId === me.id && (
                         <Link className={`stamp stamp-accent ${styles.copiedStamp}`} href={`/bo-the/${deck.id}`} title="Mở trong Bộ của tôi">
                           <Icon name="user" />Bộ của bạn
@@ -265,7 +261,6 @@ function LibraryContent() {
                       )}
                       <AuthorTag id={deck.chuSoHuuId} name={deck.tenTacGia} prefix="" />
                       <span>{deck.tenChuDe || 'Chưa phân chủ đề'}</span>
-                      {deck.tenTacGia && <span>{deck.tenTacGia}</span>}
                       <span className="muted">Cập nhật {new Date(deck.updatedAt).toLocaleDateString('vi-VN')}</span>
                     </div>
                   </div>

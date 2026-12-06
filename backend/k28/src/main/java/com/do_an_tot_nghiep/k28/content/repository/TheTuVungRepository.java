@@ -35,6 +35,20 @@ public interface TheTuVungRepository
 
     Optional<TheTuVung> findByIdAndXoaAtIsNull(Long id);
 
+    @Query("""
+            select c.nghiaVi from TheTuVung c, BoThe d
+            where c.boTheId = d.id
+              and d.boMau = true
+              and d.xoaAt is null
+              and d.quyenTruyCap = com.do_an_tot_nghiep.k28.content.entity.enums.QuyenTruyCap.CONG_KHAI
+              and d.trangThaiKiemDuyet = com.do_an_tot_nghiep.k28.content.entity.enums.TrangThaiKiemDuyet.BINH_THUONG
+              and c.xoaAt is null
+              and c.anKiemDuyet = false
+              and c.tu = :tu
+            order by c.id
+            """)
+    List<String> findSampleMeanings(@Param("tu") String tu, Pageable pageable);
+
     long countByBoTheIdAndXoaAtIsNullAndAnKiemDuyetFalse(Long boTheId);
 
     @Query("""

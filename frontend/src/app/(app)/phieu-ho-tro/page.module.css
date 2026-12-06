@@ -10,7 +10,7 @@
 .toolbar { display: flex; gap: var(--sp-3); }
 .search { flex: 1; min-width: 0; }
 .toolbar > button { min-height: var(--tap-primary); }
-.filterCount { display: inline-grid; place-items: center; min-width: 1.4rem; height: 1.4rem; padding-inline: 4px; border-radius: 50%; background: var(--primary); color: var(--on-primary); font-size: var(--fs-caption); }
+.filterCount { display: inline-grid; place-items: center; min-width: 1.4rem; height: 1.4rem; padding-inline: 4px; border-radius: 50%; background: var(--primary-fill); color: var(--on-primary); font-size: var(--fs-caption); }
 .filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: var(--sp-4); padding: var(--sp-5); background: var(--sunk); border: 1px solid var(--line); border-radius: var(--radius-card); }
 .filters > button { min-height: var(--tap-primary); }
 .tabs { margin-top: var(--sp-2); }

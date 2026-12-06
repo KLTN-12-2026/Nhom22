@@ -42,3 +42,9 @@
   .personal-decks .deck-row { grid-template-columns: 1.5rem minmax(0, 1fr); }
   .personal-decks .deck-actions { grid-column: 2; grid-row: 3; justify-self: end; }
 }
+
+.deck-source { font-weight: 700; color: var(--primary-strong); }
+.deck-source[data-source="chia-se"] { color: var(--ink-2); }
+[data-theme="dark"] .deck-source[data-source="mau"] { color: var(--primary); }
+.deck-size { display: block; text-align: right; }
+.deck-size .col-count { font-variant-numeric: tabular-nums; }

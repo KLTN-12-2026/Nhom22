@@ -31,16 +31,17 @@ export function TierHeader({ tier, plan, user }) {
     : plan?.soNgayConLai != null ? `Gói ${info.label}, còn ${plan.soNgayConLai} ngày` : `Gói ${info.label}`;
 
   return <>
-    {tier === 'free' && <Link href="/thanh-toan-goi" className="tier-cta tier-cta-buy" aria-label="Mua gói">
-      <MetalIcon name="spark" metal="gold-dark" size={18} /><span className="tier-cta-text">Mua gói</span>
+    {tier === 'free' && <Link href="/thanh-toan-goi" className="tier-cta tier-cta-buy" aria-label="Nâng cấp gói">
+      <MetalIcon name="spark" metal="gold-dark" size={18} /><span className="tier-cta-text">Nâng cấp</span>
     </Link>}
-    {tier === 'pro' && <Link href="/thanh-toan-goi" className="tier-cta tier-cta-up" aria-label="Nâng cấp lên Premium">
-      <MetalIcon name="crown" metal="gold" size={18} /><span className="tier-cta-text">Lên Premium</span>
-    </Link>}
-    <button type="button" className="tier-badge" data-plate={tier} title={title} aria-label={title} onClick={ringBadge(tier)} onAnimationEnd={event => { if (event.animationName === 'tier-ring') event.currentTarget.classList.remove('is-ringing'); }}>
+    {tier === 'pro' && <Link href="/thanh-toan-goi" className="tier-badge" data-plate={tier} title="Gói Pro, xem quyền lợi hoặc nâng cấp lên Premium" aria-label="Gói Pro, xem quyền lợi hoặc nâng cấp lên Premium">
       <TierBadgeIcon name={info.icon} />
       <span className="tier-badge-text">{info.label}</span>
-    </button>
+    </Link>}
+    {tier !== 'free' && tier !== 'pro' && <button type="button" className="tier-badge" data-plate={tier} title={title} aria-label={title} onClick={ringBadge(tier)} onAnimationEnd={event => { if (event.animationName === 'tier-ring') event.currentTarget.classList.remove('is-ringing'); }}>
+      <TierBadgeIcon name={info.icon} />
+      <span className="tier-badge-text">{info.label}</span>
+    </button>}
     {celebrate && <TierCelebration tier={celebrate} plan={plan} name={user?.tenHienThi} since={plan?.batDauAt} onClose={close} />}
   </>;
 }

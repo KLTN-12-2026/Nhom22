@@ -82,7 +82,7 @@ export function TodayRoadmap({ plan, onStart, starting = false, chieuHoc = 'EN_V
   ];
   const currentIndex = steps.findIndex(step => step.count > 0);
   const next = nextReview(plan);
-  const totalMinutes = steps.reduce((sum, step) => sum + (step.count ? minutesFor(step.count, seconds) : 0), 0);
+  const totalMinutes = plan.uocTinhPhut || minutesFor(steps.reduce((sum, step) => sum + step.count, 0), seconds);
 
   return (
     <section className={styles.roadmap} aria-labelledby="roadmap-title">
@@ -114,7 +114,6 @@ export function TodayRoadmap({ plan, onStart, starting = false, chieuHoc = 'EN_V
               </div>
               <div className={styles.side}>
                 {step.count > 0 && <span className={styles.count}><b>{step.count}</b> {step.unit}</span>}
-                {step.count > 0 && <span className={styles.time}>~{minutesFor(step.count, seconds)} phút</span>}
               </div>
             </li>
           );

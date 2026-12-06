@@ -1,10 +1,21 @@
 package com.do_an_tot_nghiep.k28.dictionary;
 
+import com.do_an_tot_nghiep.k28.content.entity.BoThe;
+import com.do_an_tot_nghiep.k28.content.entity.TheTuVung;
+import com.do_an_tot_nghiep.k28.content.entity.enums.QuyenTruyCap;
+import com.do_an_tot_nghiep.k28.account.entity.enums.TrinhDo;
+import com.do_an_tot_nghiep.k28.content.repository.BoTheRepository;
+import com.do_an_tot_nghiep.k28.content.repository.TheTuVungRepository;
+import com.do_an_tot_nghiep.k28.account.entity.NguoiDung;
+import com.do_an_tot_nghiep.k28.account.repository.NguoiDungRepository;
 import com.do_an_tot_nghiep.k28.dictionary.entity.enums.ChieuTuDien;
 import com.do_an_tot_nghiep.k28.dictionary.repository.DictionaryImportRepository;
 import com.do_an_tot_nghiep.k28.dictionary.service.DictionaryImporter;
 import com.do_an_tot_nghiep.k28.dictionary.service.DictionaryText;
 import com.do_an_tot_nghiep.k28.support.AbstractIntegrationTest;
+import java.util.UUID;
+import com.do_an_tot_nghiep.k28.account.entity.VaiTro;
+import com.do_an_tot_nghiep.k28.account.repository.VaiTroRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +34,10 @@ class FR16DictionaryTest extends AbstractIntegrationTest {
 
     @Autowired DictionaryImporter importer;
     @Autowired DictionaryImportRepository imports;
+    @Autowired NguoiDungRepository users;
+    @Autowired VaiTroRepository roles;
+    @Autowired BoTheRepository decks;
+    @Autowired TheTuVungRepository cards;
 
     @BeforeEach
     void loadDictionary() {
@@ -110,6 +125,33 @@ class FR16DictionaryTest extends AbstractIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.tu").value("run"))
                 .andExpect(jsonPath("$.noiDung.nhom").isArray());
+    }
+
+    @Test
+    void lookupListsMeaningsFromPublishedSampleDecks() throws Exception {
+        Long ownerId = users.saveAndFlush(NguoiDung.register(
+                "dict-" + UUID.randomUUID() + "@test.local", "Dictionary tester", "hash", "Asia/Ho_Chi_Minh",
+                roles.findByMa(VaiTro.USER).orElseThrow())).getId();
+        String term = "run";
+        sampleCard(ownerId, term, "chạy bộ", true);
+        sampleCard(ownerId, term, "bản nháp chưa xuất bản", false);
+
+        mockMvc.perform(get(PATH + "/lookup").param("q", "Run"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nghiaVi", hasItem("chạy bộ")))
+                .andExpect(jsonPath("$.nghiaVi", not(hasItem("bản nháp chưa xuất bản"))));
+        mockMvc.perform(get(PATH + "/lookup").param("q", "chạy").param("chieu", "VIET_ANH"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nghiaVi.length()").value(0));
+    }
+
+    private void sampleCard(Long ownerId, String term, String meaning, boolean published) {
+        BoThe deck = BoThe.createSample(ownerId, null, "Bộ mẫu " + UUID.randomUUID(), "Mô tả", TrinhDo.CO_BAN, null);
+        if (published) {
+            deck.updateDetails(null, deck.getTen(), deck.getMoTa(), deck.getTrinhDo(), QuyenTruyCap.CONG_KHAI);
+        }
+        Long deckId = decks.saveAndFlush(deck).getId();
+        cards.saveAndFlush(TheTuVung.create(deckId, term, "noun", meaning, null, null, null, 2, "Test"));
     }
 
     @Test

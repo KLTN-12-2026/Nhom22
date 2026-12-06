@@ -1,0 +1,8 @@
+.toggle { display: none; }
+.body { display: contents; }
+
+@media (max-width: 1023px) {
+  .toggle { display: flex; width: 100%; min-height: 48px; justify-content: center; margin-block: var(--space-4); grid-column: 1 / -1; }
+  .body { display: none; }
+  .body[data-open] { display: contents; }
+}
