@@ -15,10 +15,11 @@ export function RouteGuard({ children, requireAuth = true, requireAdmin = false 
   useEffect(() => {
     if (isLoading || !requireAuth || (error && error.status !== 401)) return;
 
+    const here = pathname + window.location.search;
     if (requireAuth && (!user || error?.status === 401)) {
-      router.replace(`/dang-nhap?next=${encodeURIComponent(pathname)}`);
+      router.replace(`/dang-nhap?next=${encodeURIComponent(here)}`);
     } else if (needsOnboarding && !requireAdmin && pathname !== '/bat-dau') {
-      router.replace(`/bat-dau?next=${encodeURIComponent(pathname)}`);
+      router.replace(`/bat-dau?next=${encodeURIComponent(here)}`);
     }
   }, [user, isLoading, requireAuth, requireAdmin, router, error, pathname, needsOnboarding]);
 

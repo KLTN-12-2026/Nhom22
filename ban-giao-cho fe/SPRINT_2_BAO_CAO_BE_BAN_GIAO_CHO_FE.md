@@ -915,7 +915,7 @@ Khối "Hoạt động 7 ngày" dùng `theoNgay[{ngay, soLuotOn, soPhut}]`; `soP
 
 ### 10a. Việc phía FE cần sửa (rà soát 03/11/2026)
 
-BE không sửa `frontend/`. Các mục dưới đây đã kiểm lại trên mã FE ngày 03/11/2026 và vẫn còn; RS-068…RS-072 thêm theo rà soát 06/11/2026 (`docs/BAO_CAO_RA_SOAT_DOT2.md`, `docs/KE_HOACH_SUA_DOT2.md`).
+BE không sửa `frontend/`. Các mục dưới đây đã kiểm lại trên mã FE ngày 03/11/2026 và vẫn còn; RS-068…RS-072 thêm theo rà soát 06/11/2026 (rà soát và kế hoạch sửa Đợt 2).
 
 **07/11/2026 (được phép sửa FE):** đã sửa RS-060, RS-066 (tắt mock mặc định), RS-067, RS-068…RS-072 trong `frontend/`; `npm test` 46/46, `npm run build` qua; kiểm trên BE Docker qua Next.js dev (`NEXT_PUBLIC_DOT2_MOCK=disabled`): UI49 GET `/admin/decks/30/cards` 200, POST 201, PATCH 200, DELETE `?version=` 204; câu `NGHE_VIET` gọi `.../questions/1/audio` 200, không lỗi console; nộp bài 201, UI25/UI26 hiện `0p 21s`; UI27 "Nhầm 1 lần · Gần nhất 07/11/2026"; UI35 "Mục tiêu 10p", số ngày đạt khớp `soNgayDatMucTieu`; `/quan-tri/tai-khoan`, `/quan-tri/nhat-ky`, `/quan-tri/bo-mau` không còn trang chặn. Chưa kiểm 360px, chưa thử nhánh BE tắt (lỗi 502). Còn RS-018 (README FE).
 

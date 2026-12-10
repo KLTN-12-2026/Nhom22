@@ -59,6 +59,55 @@ async function fixtureLearner(page) {
   }));
 }
 
+
+test('payment result waits for IPN and stops polling after one minute', async ({ page }) => {
+  await fixtureLearner(page);
+  await page.clock.install();
+  let checks = 0;
+  let paid = false;
+  await page.route('**/api/v1/billing/transactions/DHTEST01', route => {
+    checks++;
+    return route.fulfill({
+      json: { tenGoi: 'Pro', soTien: 79000, cong: 'VNPAY', trangThai: paid ? 'THANH_CONG' : 'CHO_THANH_TOAN' },
+    });
+  });
+
+  await page.goto('/thanh-toan-ket-qua?maDon=DHTEST01');
+  await expect(page.getByText('Đang chờ cổng thanh toán xác nhận…')).toBeVisible();
+  await expect(page.getByText('Gói dịch vụ đã được cập nhật cho tài khoản.')).toHaveCount(0);
+  await page.clock.fastForward(2100);
+  await expect.poll(() => checks).toBeGreaterThan(1);
+  await page.clock.fastForward(61000);
+  const refresh = page.getByRole('button', { name: 'Kiểm tra lại' });
+  await expect(refresh).toBeEnabled();
+  const checksAtTimeout = checks;
+  await page.clock.fastForward(5000);
+  expect(checks).toBe(checksAtTimeout);
+  paid = true;
+  await refresh.press('Enter');
+  await expect(page.getByText('Gói dịch vụ đã được cập nhật cho tài khoản.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Học hôm nay' })).toBeVisible();
+  for (const colorScheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    for (const width of [390, 768, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect(page.getByRole('link', { name: 'Học hôm nay' })).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+  }
+});
+
+test('expired payment and invalid return have distinct feedback', async ({ page }) => {
+  await fixtureLearner(page);
+  await page.route('**/api/v1/billing/transactions/DHTEST02', route => route.fulfill({
+    json: { tenGoi: 'Pro', soTien: 79000, cong: 'VNPAY', trangThai: 'HET_HAN' },
+  }));
+  await page.goto('/thanh-toan-ket-qua?maDon=DHTEST02');
+  await expect(page.getByText(/kiểm tra giao dịch trong lịch sử trước khi thanh toán lại/)).toBeVisible();
+  await page.goto('/thanh-toan-ket-qua?loi=SAI_CHU_KY');
+  await expect(page.getByRole('alert').filter({ hasText: 'Không xác minh được thông báo' })).toBeVisible();
+});
+
 test('deleting an open deck does not refetch its detail', async ({ page }) => {
   await fixtureLearner(page);
   const deckId = '341';

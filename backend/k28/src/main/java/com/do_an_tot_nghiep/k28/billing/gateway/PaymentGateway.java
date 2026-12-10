@@ -11,5 +11,9 @@ public interface PaymentGateway {
 
     String taoUrl(GiaoDichThanhToan giaoDich, String ipKhach, Instant hetHanAt);
 
+    default boolean laUrlHienTai(String url) {
+        return true;
+    }
+
     KetQuaCong xacMinh(Map<String, String> thamSo);
 }

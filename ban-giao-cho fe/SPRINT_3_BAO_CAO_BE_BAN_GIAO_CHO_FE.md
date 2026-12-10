@@ -33,7 +33,7 @@
 | B3.5 Gợi ý có lý do (FR-08, R-04) | ✅ `GET /learning/recommendations`; 5 mã lý do (`PHAT_AM_THAP` tắt chờ B3.4b); ngưỡng `app.recommendations.*` + `app.notebook.*`; không migration; 21 test mới pass, toàn bộ 452/452 (12/11); chưa HTTP thật | F3.4 UI28 trên UI12, UI27 | Nối API thật (mục 5.4); ẩn khối khi mảng rỗng; thẻ `TIEN_BO` là lời khen, không có nút hành động |
 | B3.6 Điểm, chuỗi ngày, huy hiệu, thử thách (gọn, FR-12, TC-15) | ✅ 3 API + mở rộng `/learning/today`; `V16__engagement.sql`; thưởng ghi trong cùng transaction với lượt ôn/nộp bài; `mvnw test` 427/427 pass (11/11); chưa HTTP thật | F3.6 UI38 `/thanh-tich`, thẻ chuỗi UI12 | Nối 3 API thật (mục 5.2); hiện trạng thái ngày nghỉ tuần trên UI12; invalidate sau khi ôn/nộp bài |
 | B3.7 Thông báo, nhắc học (gọn, FR-12, TC-15) | ✅ 2 API + `ReminderWorker` mỗi phút, 6 mốc/ngày, email ở −30/+10 (30/11); `V17`, `V56` (`moc_nhac`); chống trùng `(user, loại, ngày địa phương, mốc)`; `FR12NotificationTest` 6/6 pass (30/11); đã thử trên trình duyệt dev | F3.7 UI39 chuông + `/thong-bao` | Nối 2 API thật (mục 5.3); số chưa đọc trên chuông; mở `lienKet` rồi `PATCH` đã đọc |
-| B3.12a Gói dịch vụ & thanh toán VNPay | 🟡 Code xong 16/11; HTTP thật với cổng Fake pass 16/11 (402, 201, 302, IPN `02`/`97`); mockup UI55, UI57 đúng DTO 16/11; chờ 1 lượt VNPay sandbox thật | F3.12 UI55, UI57 | Nối API thật (mục 5.8); bắt 402 `SUBSCRIPTION_REQUIRED` → `/thanh-toan-goi?lyDo=` |
+| B3.12a Gói dịch vụ & thanh toán VNPAY | Đã tách IPN và Return ngày 10/12/2026; trang VNPAY sandbox nhận URL tạo đơn; chờ bằng chứng IPN `00` của giao dịch thử | F3.12 UI55, UI57 | UI55 gọi checkout, UI57 đọc trạng thái đơn và làm mới quyền lợi khi thành công |
 | B3.4b Đánh giá phát âm (gọn, FR-10, TC-14) | 🟡 4 API mới; `V20__speaking.sql` (`ket_qua_phat_am`, hạn mức `PHAT_AM`); `FakeSpeechClient` (mặc định) + `AzureSpeechClient`; `FR10PronunciationTest` 5 + `AzureSpeechClientTest` 3 pass (14/11); **chưa gọi Azure thật**, chưa HTTP thật | F3.5 UI33, UI34 | Ghi âm Web Audio → WAV 16 kHz mono, chỉ hiện chỉ số khác `null`, nhãn "Mô phỏng" khi `moPhong` (mục 5.7) |
 | B3.10 Xóa tài khoản (gọn, FR-14, TC-16) | 🟡 Code xong 16/11 (test pass); HTTP thật trên dev pass 16/11 (tài khoản thử, email Mailpit); Postman đồng bộ 16/11; mockup UI44 đúng DTO 16/11; ✅ xong | F3.10 UI44 | Nối API thật (mục 5.12) |
 | B3.8 Báo cáo nội dung, kiểm duyệt (gọn, FR-13) | 🟡 3 API; `V25__moderation.sql`; `FR13ModerationTest` 4/4, toàn bộ 540/540 (16/11); HTTP thật trên dev pass, Postman (16/11); ✅ xong | F3.8 UI45, UI50 | Nối API thật (mục 5.13); bỏ "Yêu cầu sửa", "Từ chối", lịch sử báo cáo của người dùng |
@@ -68,7 +68,7 @@ Giữ nguyên cách chạy ở [Đợt 2 mục 2](SPRINT_2_BAO_CAO_BE_BAN_GIAO_C
 
 **B3.6 — `GET /learning/today` thêm 2 trường** (cuối response, không đổi trường cũ): `daDungNgayNghiTuanNay` (boolean) và `ngayNghiDaDung` (`YYYY-MM-DD` hoặc `null`). `chuoiNgay` giờ tính có ngày đóng băng (mỗi tuần thứ Hai–Chủ nhật được bỏ qua 1 ngày không đủ 5 lượt; ngày đóng băng không cộng vào số chuỗi), nên có thể lớn hơn trước với cùng dữ liệu. `GET /statistics/overview.chuoiNgay` dùng cùng cách tính. Response của `POST /learning/sessions/{id}/reviews` và `POST /practice/sessions/{id}/submissions` **không đổi**; điểm đọc qua `/rewards/history`.
 
-Mã lỗi mới của Đợt 3: `TTS_UNAVAILABLE` (503, B3.4a, mục 5.6), `SPEECH_UNAVAILABLE` (503, B3.4b, mục 5.7) và `SUBSCRIPTION_REQUIRED` (402, B3.12a, mục 5.8); B3.1 không thêm mã lỗi. **B3.12a — `ErrorResponse` thêm trường `details`** (object, có ở 402 `SUBSCRIPTION_REQUIRED` và, từ B3.12b, ở 422 vượt quyền lợi gói; các lỗi khác không có trường này). **Từ B3.12a mọi API học của User cần gói hiệu lực**: tài khoản mới đăng ký nhận 402 cho tới khi mua gói (tài khoản demo đã có gói, mục 7). Hợp đồng mới cho FE (theo mã nguồn và test MockMvc, chưa kiểm chứng bằng HTTP thật):
+Đợt 3 bổ sung `TTS_UNAVAILABLE` (503, B3.4a) và `SPEECH_UNAVAILABLE` (503, B3.4b). Từ 22/11/2026, người chưa mua, hết hạn hoặc đã hủy dùng FREE. FE đọc `GET /me/plan` và dùng `details.goiCanNangCap` ở lỗi quyền lợi 422 để dẫn tới trang gói.
 
 | Mục | Chi tiết |
 |---|---|
@@ -329,22 +329,26 @@ Hợp đồng theo mã nguồn và `FR10PronunciationTest` (MockMvc + Testcontai
 
 ### 5.8 B3.12a — Gói dịch vụ và thanh toán (UI55, UI57)
 
-Hợp đồng theo mã nguồn và `FR15BillingTest` (MockMvc + Testcontainers, 16/11/2026); HTTP thật trên dev với `FakePaymentGateway` pass 16/11/2026; chưa thanh toán VNPay sandbox thật. Luồng: [B3.12a](../docs/luong-backend/B3.12a-goi-va-thanh-toan.md).
+**Kiểm chứng 10/12/2026.** Backend biên dịch và đạt 51/51 ca FR-15/HMAC. Hai ca bổ sung kiểm tra gửi lại checkout sau khi đổi cổng hoặc khóa VNPAY. Frontend lint, build, 213 unit test, luồng Playwright mua gói qua cổng giả và 4 ca UI57 trên desktop và mobile đều đạt.
+
+**Sandbox.** Checkout trả 201 cho đơn `DH20261210NCNQ96CG` lúc 19:24:02 GMT+7, số tiền 79.000 ₫. Trang VNPAY trả HTTP 200 và hiển thị phương thức thanh toán. Chờ phiên đăng nhập merchant để xác minh IPN đã đăng ký và chạy giao dịch thử. Postman chưa đồng bộ vì phiên này thiếu connector.
+
+Cập nhật 10/12/2026. Checkout tính giá trên BE; khi bật VNPAY, mỗi chu kỳ phải từ 5.000 ₫, cấu hình cũ dưới mức trả 422 ở báo giá và checkout. Người chưa có gói hiệu lực dùng FREE. Xem [luồng B3.12a](../docs/luong-backend/B3.12a-goi-va-thanh-toan.md).
 
 | Method / path | Quyền | Request | Response |
 |---|---|---|---|
 | `GET /api/v1/billing/plans` | Công khai | – | 200 `[{ma, ten, giaThang, giaNam, gioiHanThe, phatAm, boMauCaoCap, hanMucAi, hanMucAnh, hanMucPhatAm}]` (`gioiHanThe: null` = không giới hạn; bản 16/11, hiện tại xem `docs/api/openapi.json` `PlanResponse`: không còn `hanMucAnh`) |
 | `GET /api/v1/me/subscription` | Đăng nhập (không cần gói) | – | 200 `{goiMa, tenGoi, trangThai: HIEU_LUC\|HET_HAN\|CHUA_CO_GOI, batDauAt, hetHanAt, soNgayConLai}` |
-| `POST /api/v1/billing/checkouts` | Đăng nhập + CSRF | `{goiMa: PRO\|PREMIUM, chuKy: THANG\|NAM, maKhuyenMai?}` | 201 `{maDon, paymentUrl, soTien, hanThanhToanAt, moPhong}`; cùng lựa chọn dùng lại đơn chờ còn hạn |
+| `POST /api/v1/billing/checkouts` | Đăng nhập + CSRF | `{goiMa: PRO\|PREMIUM, chuKy: THANG\|NAM, maKhuyenMai?}` | 201 `{maDon, paymentUrl, soTien, hanThanhToanAt, moPhong}`; cùng lựa chọn dùng lại đơn chờ còn hạn nếu cấu hình cổng còn khớp; 409 nếu URL đã lưu thuộc cấu hình cũ |
 | `GET /api/v1/billing/transactions/{maDon}` | Chủ đơn | – | 200 `{maDon, goiMa, tenGoi, chuKy, soTien, cong: VNPAY\|MO_PHONG, trangThai: CHO_THANH_TOAN\|THANH_CONG\|THAT_BAI\|HET_HAN, maPhanHoi, taoAt, hoanTatAt}` |
-| `GET /api/v1/billing/vnpay/return` | Cổng gọi qua trình duyệt | `vnp_*` | 302 tới `/thanh-toan-ket-qua?maDon=…` (lỗi chữ ký: `?loi=SAI_CHU_KY`) |
-| `GET /api/v1/billing/vnpay/ipn` | VNPay gọi máy chủ | `vnp_*` | 200 `{RspCode, Message}` — FE không gọi |
+| `GET /api/v1/billing/vnpay/return` | Trình duyệt | `vnp_*` | 302 tới `/thanh-toan-ket-qua?maDon=…` hoặc `?loi=SAI_CHU_KY\|KHONG_THAY_DON\|SAI_SO_TIEN\|LOI_KHAC`. Với VNPAY, Return chỉ đọc; với cổng mô phỏng, Return vẫn ghi kết quả |
+| `GET /api/v1/billing/vnpay/ipn` | VNPAY gọi máy chủ | `vnp_*` | 200 `{RspCode, Message}`. IPN hợp lệ ghi kết quả một lần; đơn hết hạn nhận IPN thành công lưu mã giao dịch và ngày thanh toán để đối soát |
 
-Luồng FE: UI55 gọi `POST /billing/checkouts` → `window.location.assign(paymentUrl)` (không tự mở trong iframe). Bản mô phỏng (`moPhong: true`) chuyển thẳng về `/thanh-toan-ket-qua?maDon=` sau khoảng một giây; gắn nhãn "Thanh toán mô phỏng" ở UI55/UI57. UI57 đọc `GET /billing/transactions/{maDon}`: `THANH_CONG` → gọi lại `GET /me/subscription`, mở menu học, nút về UI12; `CHO_THANH_TOAN` → hỏi lại mỗi 2 giây tối đa ~1 phút (IPN có thể đến sau); `THAT_BAI`/`HET_HAN` → nút "Thử lại" về UI55. Số tiền luôn hiển thị theo response, không tự tính ở FE.
+UI55 chuyển đến `paymentUrl` từ checkout. UI57 đọc `GET /billing/transactions/{maDon}`. Khi đơn chờ, UI57 kiểm tra mỗi 2 giây trong tối đa 60 giây rồi cho kiểm tra lại thủ công hoặc mở lịch sử. Chỉ `THANH_CONG` làm mới quyền lợi và hiện nút học. Đơn hết hạn có hướng dẫn kiểm tra giao dịch trước khi thanh toán lại.
 
 | Lỗi | Khi nào | FE làm gì |
 |---|---|---|
-| 402 `SUBSCRIPTION_REQUIRED` | Mọi API học khi chưa có gói/hết hạn. `details = {lyDo: CHUA_CO_GOI\|HET_HAN, goiGanNhat, hetHanAt}` | Bắt chung ở `apiClient` → chuyển `/thanh-toan-goi?lyDo={lyDo}`; khóa menu học, còn Gói & thanh toán, Thông báo, Cá nhân. Không xóa dữ liệu nào ở FE |
+| 422 `BUSINESS_RULE` | Giá chu kỳ dưới ngưỡng VNPAY | UI55 hiện lỗi báo giá và khóa nút thanh toán. Kiểm thử Admin theo trường `giaThang` hoặc `giaNam` |
 | 422 `BUSINESS_RULE`, `fieldErrors[goiMa]` | Gói không bán, hoặc đang dùng gói khác còn hạn (không đổi gói giữa kỳ) | Hiện `message`; ở UI55 chỉ cho chọn gói đang dùng khi còn hạn (gia hạn cộng dồn) |
 | 409 `CONFLICT` | Có đơn gói khác đang chờ thanh toán chưa quá 15 phút | Hiện `message`, gợi ý chờ hoặc hoàn tất đơn cũ |
 | 404 | Đơn không tồn tại hoặc của người khác | UI57 hiện "Không tìm thấy đơn" và nút về UI55 |
@@ -674,7 +678,7 @@ Sau khi ghi lượt ôn hoặc nộp bài thành công: invalidate `['rewards']`
 ## 7. Dữ liệu mẫu / tài khoản demo
 
 - Tài khoản demo giữ nguyên như Đợt 2: `admin@vocab.local` (ADMIN), `an@vocab.local`, `binh@vocab.local`, `chi@vocab.local` (USER), mật khẩu `Vocab@12345` (seed dev).
-- **Gói (B3.12a):** seed dev cấp gói 1 năm từ lúc chạy seed: `an`, `chi` → `PRO`, `binh` → `PREMIUM`; Admin không cần gói. Muốn xem 402/UI55 khi chưa có gói: đăng ký tài khoản mới (xác thực qua Mailpit `localhost:8025`). Thanh toán dev mặc định `PAYMENT_PROVIDER=fake` (`PAYMENT_FAKE_RESULT=THAT_BAI` để thử thất bại); VNPay sandbox cần `PAYMENT_PROVIDER=vnpay`, `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` trong `.env` của máy.
+- **Gói (B3.12a):** tài khoản mới xác thực qua Mailpit dùng FREE và có thể thử nâng cấp ở UI55. Để thử bản mô phỏng, dùng `PAYMENT_PROVIDER=fake` và `PAYMENT_FAKE_RESULT=THAT_BAI` cho nhánh thất bại. Sandbox cần `PAYMENT_PROVIDER=vnpay`, khóa merchant trong `.env` và IPN HTTPS đã đăng ký.
 - Hạn mức seed bởi `V15__jobs_ai.sql` (theo TK §6.9, mọi môi trường): `PRO` AI 20 / ảnh 10; `PREMIUM` AI 100 / ảnh 30 mỗi ngày. `V19` thêm `TTS` 100 / 300, `V20` thêm `PHAT_AM` 30 / 100 (PRO / PREMIUM). Từ B3.12a (16/11/2026) hạn mức theo gói đang hiệu lực. Quản trị đổi mức qua `PUT /admin/service-quotas` (B3.11, mục 5.15).
 - **Thư viện mẫu (B5.2a, R-01, 15/11/2026):** `R__library_starter.sql` (seed dev) có 8 bộ mẫu `nguon=MAU`, mỗi bộ 30 thẻ, đủ 2 mục tiêu × 4 trình độ: "Giao tiếp mới bắt đầu — Chào hỏi và sinh hoạt hằng ngày", "Giao tiếp cơ bản — Hẹn gặp, hỏi đường và mua sắm", "Giao tiếp trung cấp — Trao đổi ý kiến và giải quyết vấn đề", "Giao tiếp nâng cao — Thuyết phục và diễn đạt tinh tế", "TOEIC mới bắt đầu — Văn phòng và đi lại", "TOEIC cơ bản — Mua bán, giao hàng và đặt chỗ", "TOEIC trung cấp — Tài chính, nhân sự và quy trình", "TOEIC nâng cao — Hợp đồng, rủi ro và chiến lược". Tên cũ "Khởi động — …" được đổi tại chỗ khi app dev khởi động lại (Flyway chạy lại seed). Mọi thẻ có `phienAm` (IPA giọng Mỹ, dạng `/…/`), `tuLoai`, `viDuEn` chứa đúng từ, `dichVi`; không thẻ nào có `AM_TU`, nên bài `NGHE_VIET` luôn trả `deBai.amThanhTts: true` và FE lấy âm qua `GET /practice/sessions/{id}/questions/{qid}/audio` (TTS B3.4a). Không đổi API; FE không cần sửa gì ngoài chuỗi tìm kiếm cũ "Khởi động —" nếu có (FE hiện không dùng).
 - Dev mặc định `AI_PROVIDER=fake` (mọi tài khoản demo tạo thẻ AI được, nhãn "Mô phỏng"), độ trễ 1 giây. Bật AI thật: đặt `AI_PROVIDER=deepseek` và `DEEPSEEK_API_KEY` trong `.env` của máy (không ghi khóa thật vào `.env.example`). `TTS_PROVIDER=azure` + `AZURE_SPEECH_KEY` cho giọng đọc và `SPEECH_PROVIDER=azure` + `AZURE_SPEECH_KEY` cho phát âm; mặc định cả hai là `fake`.
@@ -697,7 +701,7 @@ Trạng thái BE đến 16/11/2026: mọi F-step Đợt 3 đã có API (mục 5.
 - [ ] F3.9 UI37: bộ chọn tuần gửi `ngay`, không cho chọn tuần tương lai; kỹ năng `duDuLieu = false` hiện "Chưa đủ dữ liệu"; `tuDaVuotQua` dùng lại thẻ gợi ý
 - [ ] F3.10 UI44: hai bước chính sách → email + mật khẩu; 202 xóa cache và rời khu vực đăng nhập
 - [ ] F3.11 UI51: hạn mức theo gói × loại, gửi `version`, 409 → tải lại; lỗi `null` hiện "Không ghi nhận"
-- [ ] F3.12 UI55, UI56, UI57 nối `billing`, bắt 402 `SUBSCRIPTION_REQUIRED` chuyển `/thanh-toan-goi`
+- [x] F3.12 UI55, UI56, UI57 đã nối API. Playwright kiểm tra mua gói qua cổng giả và xác nhận UI57 chờ IPN, hết hạn và lỗi Return. Nghiệm thu IPN từ VNPAY sandbox vẫn thuộc B3.12a.
 - [ ] F3.13 UI58, UI59 quản lý thanh toán Admin
 - [x] F3.14 (FE đã làm 21/11/2026, xem roadmap FE) huy hiệu "Bản sao" + link bộ gốc (UI14, UI03, thư viện, tìm kiếm); 409/422 khi sao chép; nút "Xin công khai", trạng thái yêu cầu, rút yêu cầu; UI60 tác giả duyệt và UI61 Admin duyệt kèm lý do, 409 tải lại
 
@@ -712,7 +716,7 @@ Theo `roadmap/TienDoDuKien_backend.md` (Đợt 3), `roadmap/SPRINT_PLAN.md` (S7�
 | B3.3 (gọn) | S8 (16/11–22/11) | Giải thích ngữ cảnh, sửa câu, tự điền thẻ (R-02, X-03), ảnh AI (X-04) — **đã giao 16/11, xem mục 5.9**; `POST /ai/exercise-drafts` **Hoãn** | `POST /ai/context-explanations`, `POST /ai/sentence-feedback`, `POST /ai/card-images` (202), `GET /ai/history`, `GET /me/service-quota` | F3.2, F3.3 | UI30, UI31, UI32, UI16, UI29 |
 | B3.5 | S8 | Gợi ý có lý do (+ `TIEN_BO`) — **đã giao 12/11, xem mục 5.4** | `GET /learning/recommendations` → `[{reasonCode, message, cardIds, evidence}]` | F3.4 | UI28, UI27 |
 | B3.7 (gọn) | S8 | Thông báo, nhắc học — **đã giao 11/11, xem mục 5.3** | `GET /notifications`, `PATCH /notifications/{id}` | F3.7 | UI39 |
-| B3.12a | S8 | Gói dịch vụ, VNPay sandbox (FR-15) — **đã giao 16/11, xem mục 5.8** (chờ 1 lượt VNPay sandbox thật) | `GET /billing/plans`, `GET /me/subscription`, `POST /billing/checkouts`, `GET /billing/vnpay/ipn`, `GET /billing/vnpay/return`, `GET /billing/transactions/{maDon}` | F3.12 | UI55, UI57 |
+| B3.12a | S8 | Gói dịch vụ, VNPAY sandbox (FR-15) — [luồng](../docs/luong-backend/B3.12a-goi-va-thanh-toan.md), chờ IPN từ giao dịch thử | `GET /billing/plans`, `GET /me/subscription`, `POST /billing/checkouts`, `GET /billing/vnpay/ipn`, `GET /billing/vnpay/return`, `GET /billing/transactions/{maDon}` | F3.12 | UI55, UI57 |
 | B3.4b (gọn) | S9 (23/11–29/11) | Đánh giá phát âm — **đã giao 14/11, xem mục 5.7** (chờ 1 lượt Azure Speech thật) | `POST /pronunciation/assessments` (multipart ≤ 15 giây), `GET /pronunciation/assessments/{id}`, `GET /pronunciation/history`, `DELETE /pronunciation/recordings/{id}` | F3.5 | UI33, UI34 |
 | B3.8 (gọn) | S9 | Báo cáo nội dung, kiểm duyệt — **đã giao 16/11, xem mục 5.13** | `POST /reports`, `GET /admin/reports`, `POST /admin/reports/{id}/resolve` | F3.8 | UI45, UI50 |
 | B3.9 (gọn) | S9 | Tổng kết tuần, bản đồ làm chủ dạng bảng — **đã giao 16/11, xem mục 5.14** | `GET /statistics/weekly-summary` | F3.9 | UI37, UI36 |

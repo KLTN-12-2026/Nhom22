@@ -261,14 +261,9 @@ frontend/
 
 ### [x] F3.12 Gói dịch vụ & thanh toán — UI55, UI56, UI57 ← B3.12a, B3.12b (bổ sung 07/11/2026)
 - **Tick 27/11/2026 theo đối chiếu code:** trang có trong `src/app/(app)` và gọi API Spring thật qua `apiFetch`; DoD 360px, bàn phím, tương phản kiểm ở F4.2.
-- Hiện trạng: UI55 `/thanh-toan-goi`, UI56 `/thanh-toan-lich-su` đã có giao diện (commit `ff3c54e`), dữ liệu cứng. **15/11/2026:** đã bỏ khỏi mockup và FE mọi mục ở dòng "Bỏ khỏi giao diện" dưới đây, cùng "Hủy gói", "Đổi gói" và tạo hóa đơn ở trình duyệt; giá/quyền lợi theo TK §6.9; nút "Thanh toán qua VNPay" còn mô phỏng; UI56 có "Gia hạn gói" và trạng thái `THANH_CONG`/`THAT_BAI`/`HET_HAN`. Kiểm chứng: lint hai trang sạch, `npm run build` pass, `npm test` 53/53, xem trên trình duyệt 1280/390 px cả theme sáng và tối. Chưa nối API (chờ B3.12a/B3.12b).
-- Nối API (S8): UI55 đọc `GET /billing/plans`, `GET /me/subscription` (bỏ mảng `PLANS` cứng); "Xác nhận thanh toán" gọi `POST /billing/checkouts` rồi `window.location.assign(paymentUrl)`. Thêm **UI57** `/thanh-toan-ket-qua?maDon=` đọc `GET /billing/transactions/{maDon}` (thành công/thất bại/đang chờ, nút thử lại).
-- **Bỏ khỏi giao diện:** form số thẻ/tên chủ thẻ/hạn/CVV (thẻ nhập trên trang VNPay), "Chuyển khoản ngân hàng" mã cứng, MoMo/ZaloPay (chưa có cổng), danh sách "thẻ đã lưu", dòng "Hỗ trợ ưu tiên"; toàn bộ thẻ gói Miễn phí (không còn gói miễn phí, sửa 10/11/2026: chỉ `PRO`, `PREMIUM`); xuất CSV không phụ thuộc gói. Phương thức còn lại: "Thẻ ATM / VISA / Mastercard / VNPAY-QR qua VNPay".
-- Nối API (S9): UI56 đọc `GET /billing/transactions`, "Tải biên nhận" mở `.../receipt` (bỏ tạo tệp văn bản ở trình duyệt). Màn giao dịch của Admin chuyển sang UI59 (F3.13), không làm tab trong UI51.
-- **Bắt buộc có gói (10/11/2026):** interceptor API bắt 402 `SUBSCRIPTION_REQUIRED` → chuyển `/thanh-toan-goi?lyDo=CHUA_CO_GOI|HET_HAN`; layout `(app)` đọc `GET /me/subscription`, chưa có gói thì khóa menu học (chỉ còn Gói & thanh toán, Thông báo, Cá nhân); sau khởi đầu (UI10) chuyển sang UI55; UI57 thành công có nút về UI12.
-- Banner trong `AppShell` theo `soNgayConLai`: vàng khi ≤ 7 ngày, đỏ khi ≤ 1 ngày, nút "Gia hạn"; thông báo `GOI_SAP_HET_HAN`/`GOI_DA_HET_HAN` ở UI44 có liên kết UI55.
-- Mọi chỗ bị chặn vì quyền lợi gói (422 `goiCanNangCap`, 429 hạn mức) hiện thông báo + liên kết UI55; `AppShell` hiện tên gói đang dùng.
-- **Giữ** (UI55, UI57: S8; UI56, tab UI51: S9).
+- UI55 `/thanh-toan-goi` đọc giá từ `POST /billing/quotes` và chuyển trình duyệt đến `paymentUrl` của checkout. UI56 đọc lịch sử, lọc trạng thái và mở biên nhận từ API.
+- **10/12/2026:** UI57 `/thanh-toan-ket-qua` đọc đơn qua API. Khi chờ IPN, kiểm tra mỗi 2 giây tối đa 60 giây rồi cho kiểm tra lại thủ công. Chỉ báo cấp gói khi đơn thành công. Đơn hết hạn hiện hướng dẫn kiểm tra lịch sử trước khi mua lại.
+- Người dùng chưa có gói hiệu lực dùng FREE. Lỗi quyền lợi 422 và hạn mức 429 dẫn tới UI55. AppShell vẫn hiển thị gói hiện tại và nhắc khi gói sắp hết hạn.
 
 ### [x] F3.13 Quản lý thanh toán & doanh thu (Admin) — UI58, UI59 ← B3.12c (góp ý GVHD 10/11/2026)
 - **Tick 27/11/2026 theo đối chiếu code:** trang có trong `src/app/(app)` và gọi API Spring thật qua `apiFetch`; DoD 360px, bàn phím, tương phản kiểm ở F4.2.

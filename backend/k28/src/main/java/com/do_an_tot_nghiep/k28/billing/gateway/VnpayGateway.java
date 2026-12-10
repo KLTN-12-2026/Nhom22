@@ -3,11 +3,14 @@ package com.do_an_tot_nghiep.k28.billing.gateway;
 import com.do_an_tot_nghiep.k28.billing.config.BillingProperties;
 import com.do_an_tot_nghiep.k28.billing.entity.GiaoDichThanhToan;
 import com.do_an_tot_nghiep.k28.billing.entity.enums.CongThanhToan;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
+import org.springframework.web.util.UriComponentsBuilder;
 
 @Component
 @ConditionalOnProperty(name = "app.billing.provider", havingValue = "vnpay")
@@ -50,8 +53,28 @@ public class VnpayGateway implements PaymentGateway {
     }
 
     @Override
+    public boolean laUrlHienTai(String url) {
+        if (!url.startsWith(vnpay.payUrl() + "?")) {
+            return false;
+        }
+        try {
+            Map<String, String> thamSo = new HashMap<>();
+            UriComponentsBuilder.fromUriString(url).build().getQueryParams().forEach((key, values) -> {
+                String value = values.getFirst();
+                if (value != null) {
+                    thamSo.put(key, URLDecoder.decode(value, StandardCharsets.US_ASCII));
+                }
+            });
+            return vnpay.returnUrl().equals(thamSo.get("vnp_ReturnUrl")) && xacMinh(thamSo).chuKyHopLe();
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+    @Override
     public KetQuaCong xacMinh(Map<String, String> thamSo) {
-        return signer.xacMinh(thamSo);
+        return vnpay.tmnCode().equals(thamSo.get("vnp_TmnCode"))
+                ? signer.xacMinh(thamSo) : KetQuaCong.khongHopLe();
     }
 
     private static String ipv4(String ip) {

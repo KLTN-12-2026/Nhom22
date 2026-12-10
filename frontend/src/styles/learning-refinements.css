@@ -48,6 +48,7 @@
 .flash .ipa { font-size: var(--fs-lead); }
 .flash .back { border-top: var(--rule) dashed var(--primary-line); animation: learning-feedback var(--dur-2) var(--ease-out); }
 .flash .example { max-width: 52ch; margin-top: var(--sp-3); font-size: var(--fs-lead); font-style: italic; }
+.flash .session-known { margin-block: var(--sp-2) var(--sp-3); }
 .flash .actions { position: sticky; bottom: 0; z-index: 5; display: grid; gap: var(--sp-3); padding: var(--sp-3) 0 calc(var(--sp-4) + env(safe-area-inset-bottom)); background: var(--sheet); border-top: var(--rule) solid var(--primary-line); }
 .flash .flip { width: 100%; min-height: var(--tap-primary); font-size: var(--fs-lead); }
 .rates { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-2); }
