@@ -7,6 +7,8 @@ import java.security.MessageDigest;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.time.format.ResolverStyle;
+import java.time.format.DateTimeParseException;
 import java.util.HexFormat;
 import java.util.Map;
 import java.util.TreeMap;
@@ -17,7 +19,8 @@ import javax.crypto.spec.SecretKeySpec;
 public final class VnpaySigner {
 
     public static final ZoneId VNPAY_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
-    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyyMMddHHmmss").withZone(VNPAY_ZONE);
+    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("uuuuMMddHHmmss")
+            .withResolverStyle(ResolverStyle.STRICT).withZone(VNPAY_ZONE);
     private static final String HASH = "vnp_SecureHash";
     private static final String HASH_TYPE = "vnp_SecureHashType";
 
@@ -29,6 +32,18 @@ public final class VnpaySigner {
 
     public static String ngay(Instant instant) {
         return DATE.format(instant);
+    }
+
+    public static boolean ngayHopLe(String value) {
+        if (value == null || !value.matches("[0-9]{14}")) {
+            return false;
+        }
+        try {
+            Instant.from(DATE.parse(value));
+            return true;
+        } catch (DateTimeParseException e) {
+            return false;
+        }
     }
 
     public String query(Map<String, String> thamSo) {

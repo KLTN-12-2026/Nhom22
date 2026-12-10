@@ -5,9 +5,11 @@ import com.do_an_tot_nghiep.k28.common.realtime.RealtimeService;
 import com.do_an_tot_nghiep.k28.account.service.AccountService;
 import com.do_an_tot_nghiep.k28.billing.config.BillingProperties;
 import com.do_an_tot_nghiep.k28.billing.entity.GiaoDichThanhToan;
+import com.do_an_tot_nghiep.k28.billing.entity.enums.CongThanhToan;
 import com.do_an_tot_nghiep.k28.billing.entity.enums.TrangThaiGiaoDich;
 import com.do_an_tot_nghiep.k28.billing.gateway.KetQuaCong;
 import com.do_an_tot_nghiep.k28.billing.gateway.PaymentGateway;
+import com.do_an_tot_nghiep.k28.billing.gateway.VnpaySigner;
 import com.do_an_tot_nghiep.k28.billing.repository.GiaoDichThanhToanRepository;
 import java.time.Clock;
 import java.time.Instant;
@@ -55,37 +57,48 @@ public class PaymentConfirmationService {
     private final RealtimeService realtime;
 
     @Transactional
-    public XacNhan confirm(Map<String, String> thamSo) {
+    public XacNhan confirm(Map<String, String> thamSo, boolean returnUrl) {
         KetQuaCong cong = gateway.xacMinh(thamSo);
         if (!cong.chuKyHopLe()) {
             return new XacNhan(KetQuaXacNhan.SAI_CHU_KY, null);
         }
-        Optional<Long> chuDon = cong.maDon() == null ? Optional.empty() : giaoDich.findOwnerIdByMaDon(cong.maDon());
-        if (chuDon.isEmpty()) {
+        if (cong.maDon() == null) {
             return new XacNhan(KetQuaXacNhan.KHONG_THAY_DON, null);
         }
-        accounts.lockForUpdate(chuDon.get());
-        Optional<GiaoDichThanhToan> tim = giaoDich.findForUpdateByMaDon(cong.maDon());
-        if (tim.isEmpty()) {
+        boolean vnpay = gateway.cong() == CongThanhToan.VNPAY;
+        boolean chiDoc = vnpay && returnUrl;
+        Optional<GiaoDichThanhToan> tim = chiDoc ? giaoDich.findByMaDon(cong.maDon()) : khoaDon(cong.maDon());
+        if (tim.isEmpty() || tim.get().getCong() != gateway.cong()) {
             return new XacNhan(KetQuaXacNhan.KHONG_THAY_DON, null);
         }
         GiaoDichThanhToan don = tim.get();
         if (don.getSoTien() != cong.soTien()) {
             log.warn("Payment amount mismatch for order {}", don.getMaDon());
-            return new XacNhan(KetQuaXacNhan.SAI_SO_TIEN, don.getMaDon());
+            return new XacNhan(KetQuaXacNhan.SAI_SO_TIEN, null);
         }
-        if (don.getTrangThai() != TrangThaiGiaoDich.CHO_THANH_TOAN) {
+        if (chiDoc) {
+            return new XacNhan(KetQuaXacNhan.DA_GHI_NHAN, don.getMaDon());
+        }
+        boolean dangCho = don.getTrangThai() == TrangThaiGiaoDich.CHO_THANH_TOAN;
+        boolean doiSoatDonHetHan = vnpay && cong.thanhCong() && don.getTrangThai() == TrangThaiGiaoDich.HET_HAN
+                && !(don.getMaGiaoDichCong() != null && "00".equals(don.getMaPhanHoi()));
+        if (!dangCho && !doiSoatDonHetHan) {
             return new XacNhan(KetQuaXacNhan.DA_XAC_NHAN_TRUOC, don.getMaDon());
+        }
+        if (vnpay && (!maHopLe(cong.maPhanHoi()) || !maHopLe(thamSo.get("vnp_TransactionStatus"))
+                || cong.thanhCong() && !thanhToanHopLe(cong, thamSo))) {
+            return new XacNhan(KetQuaXacNhan.LOI_KHAC, null);
         }
         Instant now = clock.instant();
         String duLieu = jsonMapper.writeValueAsString(new TreeMap<>(thamSo));
-        if (!now.isBefore(don.getTaoAt().plus(props.orderTtl()))) {
-            log.warn("Payment callback for expired order {} with response {}", don.getMaDon(), cong.maPhanHoi());
-            don.ketThuc(TrangThaiGiaoDich.HET_HAN, cong.maGiaoDichCong(), cong.maPhanHoi(), duLieu, now);
-            realtime.toUser(don.getNguoiDungId(), LoaiSuKien.THANH_TOAN, don.getMaDon());
-            return new XacNhan(KetQuaXacNhan.DA_GHI_NHAN, don.getMaDon());
-        }
-        if (cong.thanhCong()) {
+        if (doiSoatDonHetHan || !now.isBefore(don.getTaoAt().plus(props.orderTtl()))) {
+            if (vnpay && cong.thanhCong()) {
+                log.warn("VNPAY payment received for expired order {}. Reconcile transaction {} in merchant portal",
+                        don.getMaDon(), cong.maGiaoDichCong());
+            }
+            don.ketThuc(TrangThaiGiaoDich.HET_HAN, vnpay && !cong.thanhCong() ? null : cong.maGiaoDichCong(),
+                    cong.maPhanHoi(), duLieu, now);
+        } else if (cong.thanhCong()) {
             don.ketThuc(TrangThaiGiaoDich.THANH_CONG, cong.maGiaoDichCong(), cong.maPhanHoi(), duLieu, now);
             entitlements.activate(don.getNguoiDungId(), don.getGoiMa(), don.getChuKy(), now, don.isNangCap());
         } else {
@@ -93,5 +106,21 @@ public class PaymentConfirmationService {
         }
         realtime.toUser(don.getNguoiDungId(), LoaiSuKien.THANH_TOAN, don.getMaDon());
         return new XacNhan(KetQuaXacNhan.DA_GHI_NHAN, don.getMaDon());
+    }
+
+    private Optional<GiaoDichThanhToan> khoaDon(String maDon) {
+        return giaoDich.findOwnerIdByMaDon(maDon).flatMap(chuDon -> {
+            accounts.lockForUpdate(chuDon);
+            return giaoDich.findForUpdateByMaDon(maDon);
+        });
+    }
+
+    private static boolean maHopLe(String ma) {
+        return ma != null && ma.matches("[0-9]{2}");
+    }
+
+    private static boolean thanhToanHopLe(KetQuaCong cong, Map<String, String> thamSo) {
+        return cong.maGiaoDichCong() != null && cong.maGiaoDichCong().matches("[0-9]{1,50}")
+                && VnpaySigner.ngayHopLe(thamSo.get("vnp_PayDate"));
     }
 }

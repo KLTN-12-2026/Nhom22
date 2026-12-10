@@ -1,0 +1,81 @@
+flowchart LR
+    KVL["🧍 Khách vãng lai"]
+    NH["🧍 Người học"]
+    QTV["🧍 Quản trị viên"]
+    NH -. kế thừa .-> KVL
+
+    subgraph SYS["Hệ thống VocabLearning"]
+        direction TB
+        subgraph G1["Chức năng cho Khách vãng lai"]
+            direction LR
+            K1([Xem trang giới thiệu, chính sách])
+            K2([Khám phá thư viện công khai])
+            K3([Đăng ký tài khoản])
+            K4([Khôi phục mật khẩu])
+        end
+        subgraph G2["Chức năng cho Người học"]
+            direction LR
+            subgraph R1[" "]
+                direction LR
+                N1([Đăng nhập / đăng xuất]) ~~~ N2([Quản lý hồ sơ, cài đặt học tập]) ~~~ N3([Quản lý bộ thẻ, thẻ]) ~~~ N4([Nhập/xuất Excel .xlsx])
+            end
+            subgraph R2[" "]
+                direction LR
+                N5([Học từ mới]) ~~~ N6([Ôn tập SRS SM-2]) ~~~ N7([Luyện tập 8 dạng bài]) ~~~ N8([Hỗ trợ ghi nhớ bằng AI])
+            end
+            subgraph R3[" "]
+                direction LR
+                N9([Hội thoại, truyện AI]) ~~~ N10([Luyện và chấm phát âm]) ~~~ N11([Sổ tay từ khó, gợi ý]) ~~~ N12([Tra từ điển])
+            end
+            subgraph R4[" "]
+                direction LR
+                N13([Thống kê, thành tích]) ~~~ N14([Bảng xếp hạng, huy hiệu, thử thách]) ~~~ N15([Mục tiêu thi, bài xếp lớp]) ~~~ N16([Thông báo, nhắc học])
+            end
+            subgraph R5[" "]
+                direction LR
+                N17([Gói dịch vụ, hạn mức]) ~~~ N18([Thanh toán VNPay]) ~~~ N19([Khuyến mãi, xác minh HSSV]) ~~~ N20([Phiếu hỗ trợ])
+            end
+            subgraph R6[" "]
+                direction LR
+                N21([Báo cáo nội dung]) ~~~ N22([Yêu cầu công khai bộ]) ~~~ N23([Xuất / yêu cầu xóa dữ liệu]) ~~~ N24([Sao chép bộ từ thư viện])
+            end
+        end
+        subgraph G3["Chức năng cho Quản trị viên"]
+            direction LR
+            subgraph A1[" "]
+                direction LR
+                Q1([Quản lý tài khoản người dùng]) ~~~ Q2([Quản lý thư viện, thẻ mẫu]) ~~~ Q3([Duyệt công khai, xử lý báo cáo]) ~~~ Q4([Quản lý gói, khuyến mãi, duyệt HSSV])
+            end
+            subgraph A2[" "]
+                direction LR
+                Q5([Giao dịch, doanh thu]) ~~~ Q6([Tiếp nhận phiếu hỗ trợ]) ~~~ Q7([Thông báo hệ thống]) ~~~ Q8([Cấu hình dịch vụ, hạn mức])
+            end
+            subgraph A3[" "]
+                direction LR
+                Q9([Thống kê hệ thống]) ~~~ Q10([Nhật ký, tác vụ nền])
+            end
+        end
+        G1 ~~~ G2 ~~~ G3
+    end
+
+    KVL --- G1
+    NH --- G2
+    G3 --- QTV
+
+    classDef actor fill:#fff,stroke:#000,font-weight:bold
+    classDef uc fill:#fff,stroke:#000
+    class KVL,NH,QTV actor
+    class K1,K2,K3,K4,N1,N2,N3,N4,N5,N6,N7,N8,N9,N10,N11,N12,N13,N14,N15,N16,N17,N18,N19,N20,N21,N22,N23,N24,Q1,Q2,Q3,Q4,Q5,Q6,Q7,Q8,Q9,Q10 uc
+    style SYS fill:#fff,stroke:#000,stroke-width:2px
+    style G1 fill:#FFF2CC,stroke:#D6B656
+    style G2 fill:#E2F0D9,stroke:#82B366
+    style G3 fill:#DAE8FC,stroke:#6C8EBF
+    style R1 fill:none,stroke:none
+    style R2 fill:none,stroke:none
+    style R3 fill:none,stroke:none
+    style R4 fill:none,stroke:none
+    style R5 fill:none,stroke:none
+    style R6 fill:none,stroke:none
+    style A1 fill:none,stroke:none
+    style A2 fill:none,stroke:none
+    style A3 fill:none,stroke:none

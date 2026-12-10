@@ -135,7 +135,7 @@ app:
     vnpay:
       tmn-code: ${VNPAY_TMN_CODE:}
       hash-secret: ${VNPAY_HASH_SECRET:}
-      pay-url: ${VNPAY_PAY_URL:https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}
+      pay-url: ${VNPAY_PAY_URL:https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html}
       return-url: ${VNPAY_RETURN_URL:http://localhost:8080/api/v1/billing/vnpay/return}
     fake:
       ket-qua: ${PAYMENT_FAKE_RESULT:THANH_CONG}

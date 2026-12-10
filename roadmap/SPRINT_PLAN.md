@@ -208,7 +208,7 @@ Cập nhật13/10/2026: [bàn giao chung](../ban-giao-cho%20fe/SPRINT_1_BAO_CAO_
 | FR-12 | Thưởng/nhắc | P1 | B3.6, B3.7 | F3.6, F3.7 | S8 | TC-15 |
 | FR-13 | Quản trị | P0/P1 | B1.7, B2.11, B3.8, B3.11 | F1.12, F2.8, F3.8, F3.11 | S4, S6, S9 | TC-17 |
 | FR-14 | Dữ liệu cá nhân | P1 | B3.10 | F3.10 | S9 | TC-16 |
-| FR-15 | Gói dịch vụ bắt buộc & thanh toán, doanh thu (bổ sung 07/11/2026, sửa 10/11/2026) | P1 | B3.12a, B3.12b, B3.12c, B3.26, B3.28, B3.29 | F3.12, F3.13, F3.26, F3.28, F3.29 | S8, S9, S10 | TC-21…24, TC-27, TC-29, TC-31…35 |
+| FR-15 | Gói dịch vụ FREE/PRO/PREMIUM, thanh toán VNPAY và doanh thu | P1 | B3.12a, B3.12b, B3.12c, B3.26, B3.28, B3.29 | F3.12, F3.13, F3.26, F3.28, F3.29 | S8, S9, S10 | TC-21…24, TC-27, TC-29, TC-31…35 |
 | — | Phi chức năng | — | B4.1–B4.5 | F4.1–F4.4 | S10 | TC-18…20 |
 
 ---

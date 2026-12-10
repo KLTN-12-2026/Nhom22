@@ -132,22 +132,23 @@ public class BillingController {
 
     @GetMapping("/api/v1/billing/vnpay/ipn")
     public VnpayIpnResponse ipn(@RequestParam Map<String, String> thamSo) {
-        KetQuaXacNhan ketQua = confirmSafely(thamSo).ketQua();
+        KetQuaXacNhan ketQua = confirmSafely(thamSo, false).ketQua();
         return new VnpayIpnResponse(ketQua.rspCode, ketQua.message);
     }
 
     @GetMapping("/api/v1/billing/vnpay/return")
     public ResponseEntity<Void> returnUrl(@RequestParam Map<String, String> thamSo) {
-        XacNhan xacNhan = confirmSafely(thamSo);
+        XacNhan xacNhan = confirmSafely(thamSo, true);
         String query = xacNhan.maDon() != null ? "?maDon=" + xacNhan.maDon() : "?loi=" + xacNhan.ketQua().name();
         return ResponseEntity.status(HttpStatus.FOUND)
+                .cacheControl(CacheControl.noStore())
                 .location(URI.create(frontendUrl + "/thanh-toan-ket-qua" + query))
                 .build();
     }
 
-    private XacNhan confirmSafely(Map<String, String> thamSo) {
+    private XacNhan confirmSafely(Map<String, String> thamSo, boolean returnUrl) {
         try {
-            return confirmation.confirm(thamSo);
+            return confirmation.confirm(thamSo, returnUrl);
         } catch (RuntimeException e) {
             log.error("Payment confirmation failed for order {}", thamSo.get("vnp_TxnRef"), e);
             return new XacNhan(KetQuaXacNhan.LOI_KHAC, null);

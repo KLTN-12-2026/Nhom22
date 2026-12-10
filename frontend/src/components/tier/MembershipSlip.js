@@ -3,7 +3,7 @@ import { TierBadgeIcon } from './TierPlate';
 import styles from './MembershipSlip.module.css';
 
 const PERKS = [
-  { key: 'cards', title: 'Số thẻ', text: ['Tối đa 1.000 thẻ', 'Tối đa 5.000 thẻ', 'Không giới hạn'] },
+  { key: 'cards', title: 'Số thẻ', text: ['Tối đa 300 thẻ', 'Tối đa 5.000 thẻ', 'Không giới hạn'] },
   { key: 'speech', title: 'Chấm phát âm AI', text: ['Cần gói Pro', 'Đã mở', 'Đã mở'] }
 ];
 

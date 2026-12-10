@@ -67,6 +67,7 @@ public class AdminBillingService {
     private final Clock clock;
     private final TransactionTemplate tx;
     private final RealtimeService realtime;
+    private final PricingService pricing;
 
     @Transactional(readOnly = true)
     public PageResponse<AdminPaymentResponse> payments(AdminPaymentQuery query) {
@@ -143,6 +144,10 @@ public class AdminBillingService {
         }
         if (!mienPhi && request.giaNam() < 1000) {
             throw new ApiException(ErrorCode.BUSINESS_RULE, "giaNam", "Giá năm tối thiểu 1.000 ₫");
+        }
+        if (!mienPhi) {
+            pricing.kiemTraSoTienCong(request.giaThang(), "giaThang");
+            pricing.kiemTraSoTienCong(request.giaNam(), "giaNam");
         }
         if (!request.hoatDong() && goi.isHoatDong()
                 && goiDichVu.countByHoatDongTrueAndMaNotAndGiaThangGreaterThan(ma, 0) == 0) {

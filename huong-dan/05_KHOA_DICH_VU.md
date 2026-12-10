@@ -236,19 +236,20 @@ Sandbox dùng tiền ảo và thẻ test, không mất phí. Production cần h�
 ### 4.1 Lấy khóa
 
 1. **Đăng ký merchant test:**
-   - Vào <https://sandbox.vnpayment.vn/devreg/> và điền form.
-   - Website nhập URL dự kiến (dev có thể ghi `http://localhost:3000`). Email phải là email thật để nhận thông tin.
-2. **Đọc email VNPay gửi về** (thường trong vài phút; kiểm tra cả thư rác). Email có:
+   - Vào [form đăng ký merchant sandbox](https://pay.vnpaytest.vn/dev-registration) và điền thông tin. Địa chỉ `sandbox.vnpayment.vn/devreg/` chuyển hướng đến form này.
+   - Form có 4 ô: tên website, địa chỉ website, email, **IPN URL**. Chạy tunnel (mục 4.2) trước để có URL IPN, vì form khai IPN ngay lúc đăng ký. Email phải là email thật.
+   - VNPay gửi email kích hoạt; mở link trong 15 phút.
+2. **Đọc email thông tin tích hợp** (gửi sau khi kích hoạt; kiểm tra cả thư rác). Email có:
 
    | Thông tin | Gắn vào |
    |---|---|
    | Mã website `vnp_TmnCode` (8 ký tự) | `VNPAY_TMN_CODE` |
    | Chuỗi bí mật `vnp_HashSecret` (32 ký tự) | `VNPAY_HASH_SECRET` |
-   | URL thanh toán `https://sandbox.vnpayment.vn/paymentv2/vpcpay.html` | `VNPAY_PAY_URL` (đã là mặc định) |
-   | Tài khoản trang quản trị merchant `https://sandbox.vnpayment.vn/merchantv2/` | Để xem giao dịch |
+   | URL thanh toán `https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html` | `VNPAY_PAY_URL` (đã là mặc định) |
+   | Thẻ test NCB `9704198526191432198`, `NGUYEN VAN A`, `07/15`, OTP `123456` | Dùng khi thử thanh toán |
 
-3. **Đăng ký URL IPN.** Đây là URL VNPay gọi máy chủ BE để báo kết quả và là bước dễ quên nhất.
-   - Trên trang merchant sandbox, tìm mục cấu hình IPN (nếu có), hoặc gửi email cho hỗ trợ kỹ thuật VNPay kèm `TmnCode` và URL IPN.
+3. **URL IPN.** Đây là URL VNPay gọi máy chủ BE để báo kết quả và là bước dễ quên nhất.
+   - Khai trong ô IPN URL của form đăng ký. Trang merchant cũ `sandbox.vnpayment.vn/merchantv2` không còn dùng cho tài khoản đăng ký qua form mới. Khi URL tunnel đổi, đăng ký merchant mới với URL mới hoặc gửi `TmnCode` và URL IPN mới tới `kythuatctt@vnpay.vn`.
    - URL: `https://<domain công khai>/api/v1/billing/vnpay/ipn`.
    - URL phải truy cập được từ Internet. `localhost` **không** dùng được.
 
@@ -263,6 +264,7 @@ cloudflared tunnel --url http://localhost:8080
 - Lệnh in ra địa chỉ dạng `https://abc-xyz.trycloudflare.com`.
 - Đăng ký URL IPN là `https://abc-xyz.trycloudflare.com/api/v1/billing/vnpay/ipn`.
 - Địa chỉ đổi mỗi lần chạy lại, nên phải đăng ký lại IPN. Dùng named tunnel nếu cần địa chỉ cố định.
+- Nếu Quick Tunnel trả `429` lúc cấp URL, dùng domain HTTPS của môi trường test hoặc named tunnel. Kiểm tra URL IPN bằng một GET không kèm chữ ký. HTTP `200` với `RspCode: "97"` xác nhận endpoint truy cập được từ Internet.
 
 Return URL **không** cần công khai, vì trình duyệt của người dùng tự chuyển hướng về đó. Dev giữ mặc định `http://localhost:8080/api/v1/billing/vnpay/return`.
 
@@ -274,7 +276,7 @@ Dev (`.env`):
 PAYMENT_PROVIDER=vnpay
 VNPAY_TMN_CODE=XXXXXXXX
 VNPAY_HASH_SECRET=XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
-VNPAY_PAY_URL=https://sandbox.vnpayment.vn/paymentv2/vpcpay.html
+VNPAY_PAY_URL=https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html
 VNPAY_RETURN_URL=http://localhost:8080/api/v1/billing/vnpay/return
 APP_FRONTEND_URL=http://localhost:3000
 ```
@@ -287,7 +289,7 @@ Production (`.env.prod`):
 
 Cách hệ thống làm việc với VNPay:
 
-- BE ký tham số bằng **HMAC-SHA512** với `vnp_Version 2.1.0`. Số tiền gửi đi = giá gói × 100.
+- BE ký tham số bằng **HMAC-SHA512** với `vnp_Version 2.1.0`. Số tiền gửi đi bằng số tiền đã tính ưu đãi và khấu trừ trên BE, nhân 100. Với cổng VNPAY, giá của mỗi chu kỳ và số tiền gửi sang cổng phải từ 5.000 ₫.
 - Đơn hết hạn sau 15 phút.
 - IPN trả `{"RspCode":"00","Message":"Confirm Success"}` theo chuẩn VNPay. Các mã khác:
   - `01`: không thấy đơn.
@@ -295,13 +297,13 @@ Cách hệ thống làm việc với VNPay:
   - `04`: sai số tiền.
   - `97`: sai chữ ký.
   - `99`: lỗi khác.
-- Return URL kiểm chữ ký rồi chuyển về FE: `/thanh-toan-ket-qua?maDon=...`, hoặc `?loi=...` nếu sai.
+- Return URL kiểm chữ ký, mã merchant, mã đơn và số tiền rồi chuyển về FE tại `/thanh-toan-ket-qua?maDon=...` hoặc `?loi=...`. Với VNPAY, chỉ IPN được ghi kết quả và kích hoạt gói. UI57 kiểm tra lại mỗi 2 giây, tối đa 60 giây, rồi cho phép kiểm tra lại thủ công.
 - Khi chuyển sang `vnpay`, nên tắt công cụ demo: `BILLING_DEMO_TOOLS=false`.
 
 ### 4.4 Kiểm tra
 
 1. Khởi động BE (và tunnel nếu chạy dev).
-2. Đăng nhập một tài khoản `FREE` và chọn gói ở UI55, tương đương `POST /api/v1/billing/checkouts`. Kết quả `paymentUrl` phải trỏ tới `sandbox.vnpayment.vn`.
+2. Đăng nhập một tài khoản `FREE` và chọn gói ở UI55, tương đương `POST /api/v1/billing/checkouts`. Kết quả `paymentUrl` phải trỏ tới `sandbox.vnpaytest.vn`.
 3. **Trên trang VNPay:**
    - Chọn **Thẻ nội địa và tài khoản ngân hàng**, rồi ngân hàng **NCB**.
    - Nhập thẻ test VNPay công bố:
@@ -316,9 +318,9 @@ Cách hệ thống làm việc với VNPay:
 4. **Sau khi thanh toán:**
    - Trình duyệt về trang kết quả FE, và `GET /api/v1/billing/transactions/{maDon}` trả trạng thái thành công.
    - Gói người dùng chuyển thành gói vừa mua.
-5. **Kiểm IPN:** trên trang merchant sandbox, mở giao dịch, phần IPN phải ghi nhận phản hồi `00`. Nếu IPN không tới thì đơn vẫn có thể thành công nhờ Return URL, nhưng đó **chưa** đạt yêu cầu.
-6. **Thử nhánh hủy:** bấm "Hủy giao dịch" trên trang VNPay. Đơn phải chuyển thất bại và gói giữ nguyên.
-7. **Ghi kết quả:** tick B3.12a trong roadmap, có mã đơn test (không ghi `HashSecret`).
+5. **Kiểm IPN:** trên trang merchant sandbox, mở giao dịch và xác nhận IPN đã nhận `00`. Có thể đóng tab VNPAY khi cổng đã báo thành công rồi mở lịch sử để kiểm tra IPN tự cập nhật đơn. Return URL chỉ đưa người dùng về kết quả.
+6. **Thử nhánh hủy:** bấm "Hủy giao dịch" trên trang VNPay. Sau khi nhận IPN hủy hợp lệ, đơn chuyển thất bại và gói giữ nguyên.
+7. **Ghi kết quả:** tick B3.12a khi đã lưu mã đơn sandbox, thời điểm và bằng chứng IPN `00` cho giao dịch thành công. Loại khóa và chữ ký khỏi bằng chứng.
 
 ### 4.5 Lỗi thường gặp
 
@@ -327,8 +329,8 @@ Cách hệ thống làm việc với VNPay:
 | VNPay báo "Sai chữ ký" (code 70) | `VNPAY_HASH_SECRET` sai hoặc thừa khoảng trắng | Sao chép lại từ email và bỏ dấu cách ở cuối |
 | VNPay báo "Website chưa được phê duyệt" (code 03/71) | `VNPAY_TMN_CODE` sai | Kiểm tra email đăng ký |
 | Trang FE báo `?loi=SAI_CHU_KY` | Return URL bị sửa tham số, hoặc BE dùng secret khác lúc tạo đơn | Khởi động lại BE sau khi đổi secret và tạo đơn mới |
-| Thanh toán xong nhưng gói không đổi | IPN không tới và người dùng đóng tab trước Return URL | Kiểm tra tunnel hoặc domain, URL IPN đã đăng ký; xem log `Payment confirmation failed` |
-| Báo "Giao dịch đã quá thời gian chờ" | Quá 15 phút | Tạo đơn mới |
+| Thanh toán xong nhưng gói không đổi | IPN chưa tới hoặc chưa được ghi nhận | Kiểm tra URL IPN công khai, lịch sử gửi IPN trên merchant và log BE |
+| Báo "Giao dịch đã quá thời gian chờ" | Quá 15 phút | Nếu VNPay đã báo thành công, đối soát mã giao dịch và `vnp_PayDate` trên merchant trước khi thanh toán lại. IPN thành công đến muộn được ghi nhận để đối soát, đơn vẫn hết hạn và gói chưa được cấp. |
 
 ---
 

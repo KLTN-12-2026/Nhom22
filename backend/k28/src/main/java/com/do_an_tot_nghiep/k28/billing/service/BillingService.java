@@ -249,11 +249,18 @@ public class BillingService {
 
     private CheckoutResponse checkoutResponse(GiaoDichThanhToan don, String ipKhach) {
         Instant hanThanhToan = don.getTaoAt().plus(props.orderTtl());
-        if (don.getPaymentUrl() == null) {
-            if (don.getCong() != gateway.cong()) {
-                throw new ApiException(ErrorCode.CONFLICT,
-                        "Cổng thanh toán đã thay đổi. Vui lòng thử lại sau khi đơn hiện tại hết hạn");
-            }
+        boolean dangCho = don.getTrangThai() == TrangThaiGiaoDich.CHO_THANH_TOAN && clock.instant().isBefore(hanThanhToan);
+        String paymentUrl = don.getPaymentUrl();
+        boolean doiCong = (dangCho || paymentUrl == null) && don.getCong() != gateway.cong();
+        boolean urlCu = dangCho && paymentUrl != null && !gateway.laUrlHienTai(paymentUrl);
+        if (doiCong || urlCu) {
+            throw new ApiException(ErrorCode.CONFLICT,
+                    "Cấu hình cổng thanh toán đã thay đổi. Vui lòng thử lại sau khi đơn hiện tại hết hạn");
+        }
+        if (dangCho) {
+            pricing.kiemTraSoTienCong(don.getSoTien(), "chuKy");
+        }
+        if (paymentUrl == null) {
             don.ganUrlThanhToan(gateway.taoUrl(don, ipKhach, hanThanhToan));
         }
         return new CheckoutResponse(don.getMaDon(), don.getPaymentUrl(), don.getSoTien(),

@@ -1,0 +1,397 @@
+<mxfile host="Electron" pages="2">
+  <diagram name="Hình 3.1: Sơ đồ cấu trúc công việc" id="RkSgcERKk2-HLV1LOMSf">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <UserObject label="" mermaidData="{&#xa;  &quot;data&quot;: &quot;%%{init: {\n  \&quot;theme\&quot;: \&quot;base\&quot;,\n  \&quot;themeVariables\&quot;: {\n    \&quot;fontFamily\&quot;: \&quot;Times New Roman\&quot;,\n    \&quot;fontSize\&quot;: \&quot;14px\&quot;,\n    \&quot;lineColor\&quot;: \&quot;#000000\&quot;\n  },\n  \&quot;flowchart\&quot;: {\n    \&quot;curve\&quot;: \&quot;stepBefore\&quot;,\n    \&quot;nodeSpacing\&quot;: 25,\n    \&quot;rankSpacing\&quot;: 35\n  }\n}}%%\nflowchart TB\n    DUAN[\&quot;&lt;b&gt;Dự án VocabLearning&lt;/b&gt;\&quot;]\n\n    subgraph NHOM1[\&quot; \&quot;]\n        direction TB\n        CB[\&quot;&lt;b&gt;1. Chuẩn bị&lt;/b&gt;\&quot;]\n        CB1[\&quot;1.1 Khảo sát yêu cầu\&quot;]\n        CB2[\&quot;1.2 Tài liệu Proposal\&quot;]\n        CB --- CB1\n        CB --- CB2\n    end\n\n    subgraph NHOM2[\&quot; \&quot;]\n        direction TB\n        BD[\&quot;&lt;b&gt;2. Bắt đầu&lt;/b&gt;\&quot;]\n        BD1[\&quot;2.1 Họp khởi động\&quot;]\n        BD2[\&quot;2.2 Project Plan\&quot;]\n        BD3[\&quot;2.3 User Story\&quot;]\n        BD4[\&quot;2.4 Product Backlog\&quot;]\n        BD5[\&quot;2.5 Tài liệu CSDL\&quot;]\n        BD6[\&quot;2.6 Rà soát tài liệu\&quot;]\n        BD --- BD1\n        BD --- BD2\n        BD --- BD3\n        BD --- BD4\n        BD --- BD5\n        BD --- BD6\n    end\n\n    subgraph NHOM3[\&quot; \&quot;]\n        direction TB\n        TK[\&quot;&lt;b&gt;3. Triển khai&lt;/b&gt;\&quot;]\n        TK1[\&quot;3.1 Sprint 1\&quot;]\n        TK2[\&quot;3.2 Sprint 2\&quot;]\n        TK3[\&quot;3.3 Sprint 3\&quot;]\n        GHICHU[\&quot;Mỗi Sprint gồm:&lt;br/&gt;&lt;br/&gt;– Lập kế hoạch, backlog&lt;br/&gt;&lt;br/&gt;– Thiết kế giao diện&lt;br/&gt;&lt;br/&gt;– Thiết kế test case&lt;br/&gt;&lt;br/&gt;– Lập trình, tích hợp&lt;br/&gt;&lt;br/&gt;– Kiểm thử, sửa lỗi&lt;br/&gt;&lt;br/&gt;– Review, Retrospective\&quot;]\n        TK --- TK1\n        TK --- TK2\n        TK --- TK3\n        TK3 ~~~ GHICHU\n    end\n\n    subgraph NHOM4[\&quot; \&quot;]\n        direction TB\n        PH[\&quot;&lt;b&gt;4. Họp nhận&lt;br/&gt;phản hồi&lt;/b&gt;\&quot;]\n        PH1[\&quot;4.1 Demo với GVHD\&quot;]\n        PH2[\&quot;4.2 Ghi nhận góp ý\&quot;]\n        PH --- PH1\n        PH --- PH2\n    end\n\n    subgraph NHOM5[\&quot; \&quot;]\n        direction TB\n        BC[\&quot;&lt;b&gt;5. Báo cáo và&lt;br/&gt;chuyển giao&lt;/b&gt;\&quot;]\n        BC1[\&quot;5.1 Hoàn thiện hồ sơ\&quot;]\n        BC2[\&quot;5.2 Bàn giao sản phẩm\&quot;]\n        BC --- BC1\n        BC --- BC2\n    end\n\n    DUAN --- CB\n    DUAN --- BD\n    DUAN --- TK\n    DUAN --- PH\n    DUAN --- BC\n\n    classDef duAn fill:#bdd7ee,stroke:#000000,stroke-width:1px,color:#000000;\n    classDef giaiDoan fill:#fff2cc,stroke:#000000,stroke-width:1px,color:#000000;\n    classDef congViec fill:#e2f0d9,stroke:#000000,stroke-width:1px,color:#000000;\n    classDef ghiChu fill:#ffffff,stroke:#ffffff,color:#000000;\n\n    class DUAN duAn;\n    class CB,BD,TK,PH,BC giaiDoan;\n    class CB1,CB2,BD1,BD2,BD3,BD4,BD5,BD6,TK1,TK2,TK3,PH1,PH2,BC1,BC2 congViec;\n    class GHICHU ghiChu;\n\n    style NHOM1 fill:none,stroke:none\n    style NHOM2 fill:none,stroke:none\n    style NHOM3 fill:none,stroke:none\n    style NHOM4 fill:none,stroke:none\n    style NHOM5 fill:none,stroke:none&quot;,&#xa;  &quot;config&quot;: null,&#xa;  &quot;version&quot;: &quot;12&quot;&#xa;}" id="nM55WdhpuZRNUsq_Ei9a-1">
+          <mxCell connectable="0" parent="1" style="group;transparentBounds=1;editIcon=1;lockedGroup=0;groupPadding=10;fontSize=17;" vertex="1">
+            <mxGeometry as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="n:NHOM5" mermaidBaseStyle="html=1;whiteSpace=nowrap;strokeWidth=1;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=light-dark(#333333,#cccccc);fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="" id="nM55WdhpuZRNUsq_Ei9a-2">
+          <mxCell parent="nM55WdhpuZRNUsq_Ei9a-1" style="html=1;whiteSpace=nowrap;strokeWidth=1;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=light-dark(#333333,#cccccc);fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=17;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" vertex="1">
+            <mxGeometry height="188" width="356" x="249" y="1306" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;b&gt;5. Báo cáo và&#xa;chuyển giao&lt;/b&gt;" mermaidId="n:BC" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#fff2cc;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;5. Báo cáo và&#xa;chuyển giao&lt;/b&gt;" id="nM55WdhpuZRNUsq_Ei9a-3">
+          <mxCell parent="nM55WdhpuZRNUsq_Ei9a-2" style="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#fff2cc;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=17;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;labelWidth=120;" vertex="1">
+            <mxGeometry height="120" width="152" x="10" y="20" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="5.1 Hoàn thiện hồ sơ" mermaidId="n:BC1" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#e2f0d9;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="5.1 Hoàn thiện hồ sơ" id="nM55WdhpuZRNUsq_Ei9a-4">
+          <mxCell parent="nM55WdhpuZRNUsq_Ei9a-2" style="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#e2f0d9;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=17;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;labelWidth=120;" vertex="1">
+            <mxGeometry height="72" width="152" x="194" y="24" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="5.2 Bàn giao sản phẩm" mermaidId="n:BC2" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#e2f0d9;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="5.2 Bàn giao sản phẩm" id="nM55WdhpuZRNUsq_Ei9a-5">
+          <mxCell parent="nM55WdhpuZRNUsq_Ei9a-2" style="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#e2f0d9;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=17;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;labelWidth=120;" vertex="1">
+            <mxGeometry height="72" width="152" x="194" y="106" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:BC-&gt;BC1#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.36;exitY=1;entryX=0.5;entryY=0;" mermaidBaseValue="" id="nM55WdhpuZRNUsq_Ei9a-6">
+          <mxCell edge="1" parent="nM55WdhpuZRNUsq_Ei9a-2" source="nM55WdhpuZRNUsq_Ei9a-3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=1;exitY=0.3333;entryX=0;entryY=0.5;fontSize=17;" target="nM55WdhpuZRNUsq_Ei9a-4">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="178" y="60" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:BC-&gt;BC2#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.64;exitY=1;entryX=0.5;entryY=0;" mermaidBaseValue="" id="nM55WdhpuZRNUsq_Ei9a-7">
+          <mxCell edge="1" parent="nM55WdhpuZRNUsq_Ei9a-2" source="nM55WdhpuZRNUsq_Ei9a-3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=1;exitY=0.6667;entryX=0;entryY=0.5;fontSize=17;" target="nM55WdhpuZRNUsq_Ei9a-5">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="178" y="100" />
+                <mxPoint x="178" y="142" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="n:NHOM4" mermaidBaseStyle="html=1;whiteSpace=nowrap;strokeWidth=1;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=light-dark(#333333,#cccccc);fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="" id="nM55WdhpuZRNUsq_Ei9a-8">
+          <mxCell parent="nM55WdhpuZRNUsq_Ei9a-1" style="html=1;whiteSpace=nowrap;strokeWidth=1;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=light-dark(#333333,#cccccc);fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=17;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" vertex="1">
+            <mxGeometry height="184" width="356" x="249" y="1112" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;b&gt;4. Họp nhận&#xa;phản hồi&lt;/b&gt;" mermaidId="n:PH" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#fff2cc;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;4. Họp nhận&#xa;phản hồi&lt;/b&gt;" id="nM55WdhpuZRNUsq_Ei9a-9">
+          <mxCell parent="nM55WdhpuZRNUsq_Ei9a-8" style="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#fff2cc;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=17;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" vertex="1">
+            <mxGeometry height="72" width="152" x="10" y="32" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="4.1 Demo với GVHD" mermaidId="n:PH1" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#e2f0d9;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="4.1 Demo với GVHD" id="nM55WdhpuZRNUsq_Ei9a-10">
+          <mxCell parent="nM55WdhpuZRNUsq_Ei9a-8" style="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#e2f0d9;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=17;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;labelWidth=120;" vertex="1">
+            <mxGeometry height="72" width="152" x="194" y="20" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="4.2 Ghi nhận góp ý" mermaidId="n:PH2" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#e2f0d9;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="4.2 Ghi nhận góp ý" id="nM55WdhpuZRNUsq_Ei9a-11">
+          <mxCell parent="nM55WdhpuZRNUsq_Ei9a-8" style="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#e2f0d9;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=17;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;labelWidth=120;" vertex="1">
+            <mxGeometry height="72" width="152" x="194" y="102" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:PH-&gt;PH1#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.36;exitY=0.99;entryX=0.5;entryY=0;" mermaidBaseValue="" id="nM55WdhpuZRNUsq_Ei9a-12">
+          <mxCell edge="1" parent="nM55WdhpuZRNUsq_Ei9a-8" source="nM55WdhpuZRNUsq_Ei9a-9" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=1;exitY=0.3333;entryX=0;entryY=0.5;fontSize=17;" target="nM55WdhpuZRNUsq_Ei9a-10">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="178" y="56" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:PH-&gt;PH2#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.64;exitY=0.99;entryX=0.5;entryY=0;" mermaidBaseValue="" id="nM55WdhpuZRNUsq_Ei9a-13">
+          <mxCell edge="1" parent="nM55WdhpuZRNUsq_Ei9a-8" source="nM55WdhpuZRNUsq_Ei9a-9" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=1;exitY=0.6667;entryX=0;entryY=0.5;fontSize=17;" target="nM55WdhpuZRNUsq_Ei9a-11">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="178" y="80" />
+                <mxPoint x="178" y="138" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="n:NHOM3" mermaidBaseStyle="html=1;whiteSpace=nowrap;strokeWidth=1;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=light-dark(#333333,#cccccc);fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="" id="nM55WdhpuZRNUsq_Ei9a-14">
+          <mxCell parent="nM55WdhpuZRNUsq_Ei9a-1" style="html=1;whiteSpace=nowrap;strokeWidth=1;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=light-dark(#333333,#cccccc);fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=17;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" vertex="1">
+            <mxGeometry height="598" width="366" x="249" y="504" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;b&gt;3. Triển khai&lt;/b&gt;" mermaidId="n:TK" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#fff2cc;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;3. Triển khai&lt;/b&gt;" id="nM55WdhpuZRNUsq_Ei9a-15">
+          <mxCell parent="nM55WdhpuZRNUsq_Ei9a-14" style="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#fff2cc;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=17;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;labelWidth=120;" vertex="1">
+            <mxGeometry height="72" width="152" x="10" y="26" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="3.1 Sprint 1" mermaidId="n:TK1" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#e2f0d9;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="3.1 Sprint 1" id="nM55WdhpuZRNUsq_Ei9a-16">
+          <mxCell parent="nM55WdhpuZRNUsq_Ei9a-14" style="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#e2f0d9;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=17;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" vertex="1">
+            <mxGeometry height="48" width="152" x="204" y="78" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="3.2 Sprint 2" mermaidId="n:TK2" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#e2f0d9;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="3.2 Sprint 2" id="nM55WdhpuZRNUsq_Ei9a-17">
+          <mxCell parent="nM55WdhpuZRNUsq_Ei9a-14" style="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#e2f0d9;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=17;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" vertex="1">
+            <mxGeometry height="48" width="152" x="204" y="136" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="3.3 Sprint 3" mermaidId="n:TK3" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#e2f0d9;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="3.3 Sprint 3" id="nM55WdhpuZRNUsq_Ei9a-18">
+          <mxCell parent="nM55WdhpuZRNUsq_Ei9a-14" style="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#e2f0d9;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=17;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" vertex="1">
+            <mxGeometry height="48" width="152" x="204" y="20" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="Mỗi Sprint gồm:&#xa;&#xa;– Lập kế hoạch, backlog&#xa;&#xa;– Thiết kế giao diện&#xa;&#xa;– Thiết kế test case&#xa;&#xa;– Lập trình, tích hợp&#xa;&#xa;– Kiểm thử, sửa lỗi&#xa;&#xa;– Review, Retrospective" mermaidId="n:GHICHU" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=default;strokeColor=#ffffff;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="Mỗi Sprint gồm:&#xa;&#xa;– Lập kế hoạch, backlog&#xa;&#xa;– Thiết kế giao diện&#xa;&#xa;– Thiết kế test case&#xa;&#xa;– Lập trình, tích hợp&#xa;&#xa;– Kiểm thử, sửa lỗi&#xa;&#xa;– Review, Retrospective" id="nM55WdhpuZRNUsq_Ei9a-19">
+          <mxCell parent="nM55WdhpuZRNUsq_Ei9a-14" style="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=default;strokeColor=#ffffff;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=17;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;labelWidth=120;" vertex="1">
+            <mxGeometry height="480" width="152" x="10" y="108" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:TK-&gt;TK1#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.5;exitY=0.99;entryX=0.5;entryY=0;" mermaidBaseValue="" id="nM55WdhpuZRNUsq_Ei9a-20">
+          <mxCell edge="1" parent="nM55WdhpuZRNUsq_Ei9a-14" source="nM55WdhpuZRNUsq_Ei9a-15" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontSize=17;" target="nM55WdhpuZRNUsq_Ei9a-16">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="188" y="62" />
+                <mxPoint x="188" y="102" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:TK-&gt;TK2#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.29;exitY=0.99;entryX=0.5;entryY=0;" mermaidBaseValue="" id="nM55WdhpuZRNUsq_Ei9a-21">
+          <mxCell edge="1" parent="nM55WdhpuZRNUsq_Ei9a-14" source="nM55WdhpuZRNUsq_Ei9a-15" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=1;exitY=0.75;entryX=0;entryY=0.5;fontSize=17;" target="nM55WdhpuZRNUsq_Ei9a-17">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="178" y="80" />
+                <mxPoint x="178" y="160" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:TK-&gt;TK3#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.71;exitY=0.99;entryX=0.5;entryY=0;" mermaidBaseValue="" id="nM55WdhpuZRNUsq_Ei9a-22">
+          <mxCell edge="1" parent="nM55WdhpuZRNUsq_Ei9a-14" source="nM55WdhpuZRNUsq_Ei9a-15" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=1;exitY=0.25;entryX=0;entryY=0.5;fontSize=17;" target="nM55WdhpuZRNUsq_Ei9a-18">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="183" y="44" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:TK3-&gt;GHICHU#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.5;exitY=0.98;entryX=0.5;entryY=0;" mermaidBaseValue="" id="nM55WdhpuZRNUsq_Ei9a-23">
+          <mxCell edge="1" parent="nM55WdhpuZRNUsq_Ei9a-14" source="nM55WdhpuZRNUsq_Ei9a-18" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.5;exitY=0.98;entryX=0.5;entryY=0;" target="nM55WdhpuZRNUsq_Ei9a-19" visible="0">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points" />
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="n:NHOM2" mermaidBaseStyle="html=1;whiteSpace=nowrap;strokeWidth=1;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=light-dark(#333333,#cccccc);fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="" id="nM55WdhpuZRNUsq_Ei9a-24">
+          <mxCell parent="nM55WdhpuZRNUsq_Ei9a-1" style="html=1;whiteSpace=nowrap;strokeWidth=1;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=light-dark(#333333,#cccccc);fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=17;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" vertex="1">
+            <mxGeometry height="464" width="396" x="249" y="30" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;b&gt;2. Bắt đầu&lt;/b&gt;" mermaidId="n:BD" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#fff2cc;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;2. Bắt đầu&lt;/b&gt;" id="nM55WdhpuZRNUsq_Ei9a-25">
+          <mxCell parent="nM55WdhpuZRNUsq_Ei9a-24" style="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#fff2cc;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=17;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;labelWidth=120;" vertex="1">
+            <mxGeometry height="72" width="152" x="10" y="33.71" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="2.1 Họp khởi động" mermaidId="n:BD1" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#e2f0d9;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="2.1 Họp khởi động" id="nM55WdhpuZRNUsq_Ei9a-26">
+          <mxCell parent="nM55WdhpuZRNUsq_Ei9a-24" style="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#e2f0d9;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=17;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;labelWidth=120;" vertex="1">
+            <mxGeometry height="72" width="152" x="234" y="78" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="2.2 Project Plan" mermaidId="n:BD2" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#e2f0d9;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="2.2 Project Plan" id="nM55WdhpuZRNUsq_Ei9a-27">
+          <mxCell parent="nM55WdhpuZRNUsq_Ei9a-24" style="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#e2f0d9;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=17;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" vertex="1">
+            <mxGeometry height="48" width="152" x="234" y="242" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="2.3 User Story" mermaidId="n:BD3" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#e2f0d9;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="2.3 User Story" id="nM55WdhpuZRNUsq_Ei9a-28">
+          <mxCell parent="nM55WdhpuZRNUsq_Ei9a-24" style="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#e2f0d9;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=17;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" vertex="1">
+            <mxGeometry height="48" width="152" x="234" y="20" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="2.4 Product Backlog" mermaidId="n:BD4" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#e2f0d9;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="2.4 Product Backlog" id="nM55WdhpuZRNUsq_Ei9a-29">
+          <mxCell parent="nM55WdhpuZRNUsq_Ei9a-24" style="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#e2f0d9;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=17;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;labelWidth=120;" vertex="1">
+            <mxGeometry height="72" width="152" x="234" y="300" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="2.5 Tài liệu CSDL" mermaidId="n:BD5" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#e2f0d9;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="2.5 Tài liệu CSDL" id="nM55WdhpuZRNUsq_Ei9a-30">
+          <mxCell parent="nM55WdhpuZRNUsq_Ei9a-24" style="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#e2f0d9;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=17;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;labelWidth=120;" vertex="1">
+            <mxGeometry height="72" width="152" x="234" y="382" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="2.6 Rà soát tài liệu" mermaidId="n:BD6" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#e2f0d9;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="2.6 Rà soát tài liệu" id="nM55WdhpuZRNUsq_Ei9a-31">
+          <mxCell parent="nM55WdhpuZRNUsq_Ei9a-24" style="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#e2f0d9;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=17;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;labelWidth=120;" vertex="1">
+            <mxGeometry height="72" width="152" x="234" y="160" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:BD-&gt;BD1#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.32;exitY=0.99;entryX=0.5;entryY=0;" mermaidBaseValue="" id="nM55WdhpuZRNUsq_Ei9a-32">
+          <mxCell edge="1" parent="nM55WdhpuZRNUsq_Ei9a-24" source="nM55WdhpuZRNUsq_Ei9a-25" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=1;exitY=0.2858;entryX=0;entryY=0.5;fontSize=17;" target="nM55WdhpuZRNUsq_Ei9a-26">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="218" y="54.29" />
+                <mxPoint x="218" y="114" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:BD-&gt;BD2#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.56;exitY=0.99;entryX=0.5;entryY=0;" mermaidBaseValue="" id="nM55WdhpuZRNUsq_Ei9a-33">
+          <mxCell edge="1" parent="nM55WdhpuZRNUsq_Ei9a-24" source="nM55WdhpuZRNUsq_Ei9a-25" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=1;exitY=0.5715;entryX=0;entryY=0.5;fontSize=17;" target="nM55WdhpuZRNUsq_Ei9a-27">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="198" y="74.86" />
+                <mxPoint x="198" y="266" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:BD-&gt;BD3#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.19;exitY=0.99;entryX=0.5;entryY=0;" mermaidBaseValue="" id="nM55WdhpuZRNUsq_Ei9a-34">
+          <mxCell edge="1" parent="nM55WdhpuZRNUsq_Ei9a-24" source="nM55WdhpuZRNUsq_Ei9a-25" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=1;exitY=0.1429;entryX=0;entryY=0.5;fontSize=17;" target="nM55WdhpuZRNUsq_Ei9a-28">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="198" y="44" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:BD-&gt;BD4#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.68;exitY=0.99;entryX=0.5;entryY=0;" mermaidBaseValue="" id="nM55WdhpuZRNUsq_Ei9a-35">
+          <mxCell edge="1" parent="nM55WdhpuZRNUsq_Ei9a-24" source="nM55WdhpuZRNUsq_Ei9a-25" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=1;exitY=0.7143;entryX=0;entryY=0.5;fontSize=17;" target="nM55WdhpuZRNUsq_Ei9a-29">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="188" y="85.14" />
+                <mxPoint x="188" y="336" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:BD-&gt;BD5#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.81;exitY=0.99;entryX=0.5;entryY=0;" mermaidBaseValue="" id="nM55WdhpuZRNUsq_Ei9a-36">
+          <mxCell edge="1" parent="nM55WdhpuZRNUsq_Ei9a-24" source="nM55WdhpuZRNUsq_Ei9a-25" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=1;exitY=0.8572;entryX=0;entryY=0.5;fontSize=17;" target="nM55WdhpuZRNUsq_Ei9a-30">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="178" y="95.43" />
+                <mxPoint x="178" y="418" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:BD-&gt;BD6#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.44;exitY=0.99;entryX=0.5;entryY=0;" mermaidBaseValue="" id="nM55WdhpuZRNUsq_Ei9a-37">
+          <mxCell edge="1" parent="nM55WdhpuZRNUsq_Ei9a-24" source="nM55WdhpuZRNUsq_Ei9a-25" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=1;exitY=0.4286;entryX=0;entryY=0.5;fontSize=17;" target="nM55WdhpuZRNUsq_Ei9a-31">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="208" y="64.57" />
+                <mxPoint x="208" y="196" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="n:NHOM1" mermaidBaseStyle="html=1;whiteSpace=nowrap;strokeWidth=1;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=light-dark(#333333,#cccccc);fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="" id="nM55WdhpuZRNUsq_Ei9a-38">
+          <mxCell parent="nM55WdhpuZRNUsq_Ei9a-1" style="html=1;whiteSpace=nowrap;strokeWidth=1;verticalAlign=top;fillColor=none;strokeColor=none;fontColor=light-dark(#333333,#cccccc);fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=17;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" vertex="1">
+            <mxGeometry height="184" width="356" x="249" y="1504" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;b&gt;1. Chuẩn bị&lt;/b&gt;" mermaidId="n:CB" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#fff2cc;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;1. Chuẩn bị&lt;/b&gt;" id="nM55WdhpuZRNUsq_Ei9a-39">
+          <mxCell parent="nM55WdhpuZRNUsq_Ei9a-38" style="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#fff2cc;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=17;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;labelWidth=120;" vertex="1">
+            <mxGeometry height="72" width="152" x="10" y="32" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="1.1 Khảo sát yêu cầu" mermaidId="n:CB1" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#e2f0d9;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="1.1 Khảo sát yêu cầu" id="nM55WdhpuZRNUsq_Ei9a-40">
+          <mxCell parent="nM55WdhpuZRNUsq_Ei9a-38" style="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#e2f0d9;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=17;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;labelWidth=120;" vertex="1">
+            <mxGeometry height="72" width="152" x="194" y="20" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="1.2 Tài liệu Proposal" mermaidId="n:CB2" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#e2f0d9;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="1.2 Tài liệu Proposal" id="nM55WdhpuZRNUsq_Ei9a-41">
+          <mxCell parent="nM55WdhpuZRNUsq_Ei9a-38" style="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#e2f0d9;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=17;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;labelWidth=120;" vertex="1">
+            <mxGeometry height="72" width="152" x="194" y="102" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:CB-&gt;CB1#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.36;exitY=0.99;entryX=0.5;entryY=0;" mermaidBaseValue="" id="nM55WdhpuZRNUsq_Ei9a-42">
+          <mxCell edge="1" parent="nM55WdhpuZRNUsq_Ei9a-38" source="nM55WdhpuZRNUsq_Ei9a-39" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=1;exitY=0.3333;entryX=0;entryY=0.5;fontSize=17;" target="nM55WdhpuZRNUsq_Ei9a-40">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="178" y="56" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:CB-&gt;CB2#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.64;exitY=0.99;entryX=0.5;entryY=0;" mermaidBaseValue="" id="nM55WdhpuZRNUsq_Ei9a-43">
+          <mxCell edge="1" parent="nM55WdhpuZRNUsq_Ei9a-38" source="nM55WdhpuZRNUsq_Ei9a-39" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=1;exitY=0.6667;entryX=0;entryY=0.5;fontSize=17;" target="nM55WdhpuZRNUsq_Ei9a-41">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="178" y="80" />
+                <mxPoint x="178" y="138" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="&lt;b&gt;Dự án VocabLearning&lt;/b&gt;" mermaidId="n:DUAN" mermaidBaseStyle="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#bdd7ee;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;Dự án VocabLearning&lt;/b&gt;" id="nM55WdhpuZRNUsq_Ei9a-44">
+          <mxCell parent="nM55WdhpuZRNUsq_Ei9a-1" style="html=1;whiteSpace=wrap;strokeWidth=1;fillColor=#bdd7ee;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=17;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;labelWidth=120;" vertex="1">
+            <mxGeometry height="72" width="152" x="30" y="87.71" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:DUAN-&gt;CB#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.21;exitY=0.99;entryX=0.5;entryY=0;" mermaidBaseValue="" id="nM55WdhpuZRNUsq_Ei9a-45">
+          <mxCell edge="1" parent="nM55WdhpuZRNUsq_Ei9a-1" source="nM55WdhpuZRNUsq_Ei9a-44" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=1;exitY=0.8333;entryX=0;entryY=0.5;fontSize=17;" target="nM55WdhpuZRNUsq_Ei9a-39">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="198" y="147.71" />
+                <mxPoint x="198" y="1572" />
+                <mxPoint x="244" y="1572" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:DUAN-&gt;BD#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.36;exitY=0.99;entryX=0.5;entryY=0;" mermaidBaseValue="" id="nM55WdhpuZRNUsq_Ei9a-46">
+          <mxCell edge="1" parent="nM55WdhpuZRNUsq_Ei9a-1" source="nM55WdhpuZRNUsq_Ei9a-44" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=1;exitY=0.1667;entryX=0;entryY=0.5;fontSize=17;" target="nM55WdhpuZRNUsq_Ei9a-25">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="244" y="99.71" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:DUAN-&gt;TK#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.5;exitY=0.99;entryX=0.5;entryY=0;" mermaidBaseValue="" id="nM55WdhpuZRNUsq_Ei9a-47">
+          <mxCell edge="1" parent="nM55WdhpuZRNUsq_Ei9a-1" source="nM55WdhpuZRNUsq_Ei9a-44" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=1;exitY=0.3333;entryX=0;entryY=0.5;fontSize=17;" target="nM55WdhpuZRNUsq_Ei9a-15">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="228" y="111.71" />
+                <mxPoint x="228" y="566" />
+                <mxPoint x="244" y="566" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:DUAN-&gt;PH#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.64;exitY=0.99;entryX=0.5;entryY=0;" mermaidBaseValue="" id="nM55WdhpuZRNUsq_Ei9a-48">
+          <mxCell edge="1" parent="nM55WdhpuZRNUsq_Ei9a-1" source="nM55WdhpuZRNUsq_Ei9a-44" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=1;exitY=0.5;entryX=0;entryY=0.5;fontSize=17;" target="nM55WdhpuZRNUsq_Ei9a-9">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="218" y="123.71" />
+                <mxPoint x="218" y="1180" />
+                <mxPoint x="244" y="1180" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+        <UserObject label="" mermaidId="e:DUAN-&gt;BC#0" mermaidBaseStyle="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=0.79;exitY=0.99;entryX=0.5;entryY=0;" mermaidBaseValue="" id="nM55WdhpuZRNUsq_Ei9a-49">
+          <mxCell edge="1" parent="nM55WdhpuZRNUsq_Ei9a-1" source="nM55WdhpuZRNUsq_Ei9a-44" style="edgeStyle=orthogonalEdgeStyle;rounded=1;curved=0;startArrow=none;endArrow=none;jumpStyle=arc;jumpSize=12;strokeColor=#000000;exitX=1;exitY=0.6667;entryX=0;entryY=0.5;fontSize=17;" target="nM55WdhpuZRNUsq_Ei9a-3">
+            <mxGeometry relative="1" as="geometry">
+              <Array as="points">
+                <mxPoint x="208" y="135.71" />
+                <mxPoint x="208" y="1386" />
+                <mxPoint x="244" y="1386" />
+              </Array>
+            </mxGeometry>
+          </mxCell>
+        </UserObject>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="noZogxcMSh6pieqPl2Ob" name="Hình 6.2: Các thành viên trong nhóm Scrum">
+    <mxGraphModel dx="2264" dy="857" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <UserObject label="" mermaidData="{&#xa;  &quot;data&quot;: &quot;%%{init: {\n  \&quot;theme\&quot;: \&quot;base\&quot;,\n  \&quot;themeVariables\&quot;: {\n    \&quot;fontFamily\&quot;: \&quot;Times New Roman\&quot;,\n    \&quot;fontSize\&quot;: \&quot;14px\&quot;,\n    \&quot;lineColor\&quot;: \&quot;#000000\&quot;\n  },\n  \&quot;flowchart\&quot;: {\n    \&quot;curve\&quot;: \&quot;linear\&quot;,\n    \&quot;nodeSpacing\&quot;: 40,\n    \&quot;rankSpacing\&quot;: 40,\n    \&quot;htmlLabels\&quot;: true\n  }\n}}%%\nflowchart LR\n    PO(\&quot;&lt;b&gt;Product Owner&lt;/b&gt;&lt;br/&gt;────────────────────&lt;br/&gt;&lt;br/&gt;ThS. Lương Thị Thu Phương&lt;br/&gt;Định hướng phạm vi,&lt;br/&gt;ưu tiên backlog, nghiệm thu\&quot;)\n\n    SM(\&quot;&lt;b&gt;Scrum Master&lt;/b&gt;&lt;br/&gt;────────────────────&lt;br/&gt;&lt;br/&gt;Huỳnh Gia Pho&lt;br/&gt;Điều phối họp Scrum,&lt;br/&gt;tháo gỡ vướng mắc\&quot;)\n\n    DT(\&quot;&lt;b&gt;Development Team&lt;/b&gt;&lt;br/&gt;────────────────────&lt;br/&gt;&lt;br/&gt;Thảo, Thái, Pho, Mậu, Quân&lt;br/&gt;Phân tích, lập trình,&lt;br/&gt;kiểm thử, tài liệu\&quot;)\n\n    PO --&gt; SM\n    SM --&gt; PO\n\n    SM --&gt; DT\n    DT --&gt; SM\n\n    classDef owner fill:#fff2cc,stroke:#000000,stroke-width:1.5px,color:#000000;\n    classDef master fill:#bdd7ee,stroke:#000000,stroke-width:1.5px,color:#000000;\n    classDef team fill:#e2f0d9,stroke:#000000,stroke-width:1.5px,color:#000000;\n\n    class PO owner;\n    class SM master;\n    class DT team;&quot;,&#xa;  &quot;config&quot;: null,&#xa;  &quot;version&quot;: &quot;12&quot;&#xa;}" id="fyCQnI5eittY4lLWBWXb-1">
+          <mxCell connectable="0" parent="1" style="group;transparentBounds=1;editIcon=1;lockedGroup=0;groupPadding=10;" vertex="1">
+            <mxGeometry as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="fyCQnI5eittY4lLWBWXb-10" edge="1" parent="fyCQnI5eittY4lLWBWXb-1" source="fyCQnI5eittY4lLWBWXb-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.25;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="fyCQnI5eittY4lLWBWXb-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <UserObject label="&lt;b&gt;Product Owner&lt;/b&gt;&lt;br&gt;----&lt;br&gt;ThS. Lương Thị Thu Phương&lt;br&gt;Định hướng phạm vi,&lt;br&gt;ưu tiên backlog, nghiệm thu" mermaidId="n:PO" mermaidBaseStyle="rounded=1;absoluteArcSize=1;arcSize=10;html=1;whiteSpace=wrap;strokeWidth=1.5;fillColor=#fff2cc;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;Product Owner&lt;/b&gt;&#xa;────────────────────&#xa;&#xa;ThS. Lương Thị Thu Phương&#xa;Định hướng phạm vi,&#xa;ưu tiên backlog, nghiệm thu" id="fyCQnI5eittY4lLWBWXb-2">
+          <mxCell parent="fyCQnI5eittY4lLWBWXb-1" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;whiteSpace=wrap;strokeWidth=1.5;fillColor=#fff2cc;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;labelWidth=120;" vertex="1">
+            <mxGeometry height="270" width="150" y="528" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="fyCQnI5eittY4lLWBWXb-11" edge="1" parent="fyCQnI5eittY4lLWBWXb-1" source="fyCQnI5eittY4lLWBWXb-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.25;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="fyCQnI5eittY4lLWBWXb-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fyCQnI5eittY4lLWBWXb-13" edge="1" parent="fyCQnI5eittY4lLWBWXb-1" source="fyCQnI5eittY4lLWBWXb-3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.75;exitDx=0;exitDy=0;entryX=1;entryY=0.75;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="fyCQnI5eittY4lLWBWXb-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <UserObject label="&lt;b&gt;Scrum Master&lt;/b&gt;&lt;br&gt;----&lt;br&gt;Huỳnh Gia Pho&lt;br&gt;Điều phối họp Scrum,&lt;br&gt;tháo gỡ vướng mắc" mermaidId="n:SM" mermaidBaseStyle="rounded=1;absoluteArcSize=1;arcSize=10;html=1;whiteSpace=wrap;strokeWidth=1.5;fillColor=#bdd7ee;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;Scrum Master&lt;/b&gt;&#xa;────────────────────&#xa;&#xa;Huỳnh Gia Pho&#xa;Điều phối họp Scrum,&#xa;tháo gỡ vướng mắc" id="fyCQnI5eittY4lLWBWXb-3">
+          <mxCell parent="fyCQnI5eittY4lLWBWXb-1" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;whiteSpace=wrap;strokeWidth=1.5;fillColor=#bdd7ee;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;labelWidth=120;" vertex="1">
+            <mxGeometry height="270" width="150" x="190" y="528" as="geometry" />
+          </mxCell>
+        </UserObject>
+        <mxCell id="fyCQnI5eittY4lLWBWXb-12" edge="1" parent="fyCQnI5eittY4lLWBWXb-1" source="fyCQnI5eittY4lLWBWXb-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.75;exitDx=0;exitDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="340" y="730.1666666666667" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <UserObject label="&lt;b&gt;Development Team&lt;/b&gt;&lt;br&gt;----&lt;br&gt;Thảo, Thái, Pho, Mậu, Quân&lt;br&gt;Phân tích, lập trình,&lt;br&gt;kiểm thử, tài liệu" mermaidId="n:DT" mermaidBaseStyle="rounded=1;absoluteArcSize=1;arcSize=10;html=1;whiteSpace=wrap;strokeWidth=1.5;fillColor=#e2f0d9;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;" mermaidBaseValue="&lt;b&gt;Development Team&lt;/b&gt;&#xa;────────────────────&#xa;&#xa;Thảo, Thái, Pho, Mậu, Quân&#xa;Phân tích, lập trình,&#xa;kiểm thử, tài liệu" id="fyCQnI5eittY4lLWBWXb-4">
+          <mxCell parent="fyCQnI5eittY4lLWBWXb-1" style="rounded=1;absoluteArcSize=1;arcSize=10;html=1;whiteSpace=wrap;strokeWidth=1.5;fillColor=#e2f0d9;strokeColor=default;fontColor=default;fontFamily=Trebuchet MS,Verdana,Arial,sans-serif;fontSize=16;shadow=1;shadowColor=#000000;shadowOffsetX=4;shadowOffsetY=4;shadowBlur=0;shadowOpacity=6;labelWidth=120;" vertex="1">
+            <mxGeometry height="270" width="150" x="380" y="528" as="geometry" />
+          </mxCell>
+        </UserObject>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

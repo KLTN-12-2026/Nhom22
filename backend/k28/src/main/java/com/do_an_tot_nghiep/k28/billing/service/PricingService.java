@@ -5,9 +5,11 @@ import com.do_an_tot_nghiep.k28.billing.entity.DangKyGoi;
 import com.do_an_tot_nghiep.k28.billing.entity.GoiDichVu;
 import com.do_an_tot_nghiep.k28.billing.entity.KhuyenMai;
 import com.do_an_tot_nghiep.k28.billing.entity.enums.ChuKy;
+import com.do_an_tot_nghiep.k28.billing.entity.enums.CongThanhToan;
 import com.do_an_tot_nghiep.k28.billing.entity.enums.MaUuDai;
 import com.do_an_tot_nghiep.k28.billing.entity.enums.TrangThaiGiaoDich;
 import com.do_an_tot_nghiep.k28.billing.entity.enums.TrangThaiXacMinh;
+import com.do_an_tot_nghiep.k28.billing.gateway.PaymentGateway;
 import com.do_an_tot_nghiep.k28.billing.repository.ChuongTrinhUuDaiRepository;
 import com.do_an_tot_nghiep.k28.billing.repository.GiaoDichThanhToanRepository;
 import com.do_an_tot_nghiep.k28.billing.repository.GoiDichVuRepository;
@@ -39,6 +41,7 @@ public class PricingService {
     private final ChuongTrinhUuDaiRepository uuDai;
     private final XacMinhHssvRepository xacMinh;
     private final EntitlementService entitlements;
+    private final PaymentGateway gateway;
 
     @Transactional(readOnly = true)
     public Quote quote(Long nguoiDungId, String goiMa, ChuKy chuKy, String maKhuyenMai, Instant now) {
@@ -50,6 +53,7 @@ public class PricingService {
                     + " miễn phí, bạn không cần mua");
         }
         long giaGoc = goi.gia(chuKy);
+        kiemTraSoTienCong(giaGoc, "chuKy");
         boolean nangCap = false;
         long khauTru = 0;
         Optional<DangKyGoi> hienTai = entitlements.current(nguoiDungId).filter(DangKyGoi::traPhi);
@@ -107,6 +111,12 @@ public class PricingService {
 
     static String normalizePromotionCode(String code) {
         return code == null || code.isBlank() ? null : code.strip().toUpperCase(Locale.ROOT);
+    }
+
+    void kiemTraSoTienCong(long soTien, String truong) {
+        if (gateway.cong() == CongThanhToan.VNPAY && soTien < SO_TIEN_TOI_THIEU) {
+            throw new ApiException(ErrorCode.BUSINESS_RULE, truong, "VNPAY yêu cầu thanh toán tối thiểu 5.000 ₫");
+        }
     }
 
     private String ineligible(KhuyenMai km, Long nguoiDungId, String goiMa, ChuKy chuKy, Instant now) {
