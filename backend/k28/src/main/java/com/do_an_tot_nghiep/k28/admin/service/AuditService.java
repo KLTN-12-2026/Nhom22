@@ -4,6 +4,8 @@ import com.do_an_tot_nghiep.k28.account.service.AccountService;
 import com.do_an_tot_nghiep.k28.admin.dto.AuditLogQuery;
 import com.do_an_tot_nghiep.k28.admin.dto.AuditLogResponse;
 import com.do_an_tot_nghiep.k28.admin.entity.NhatKyQuanTri;
+import com.do_an_tot_nghiep.k28.admin.entity.enums.AdminSection;
+import com.do_an_tot_nghiep.k28.common.realtime.RealtimeService;
 import com.do_an_tot_nghiep.k28.admin.entity.enums.HanhDongQuanTri;
 import com.do_an_tot_nghiep.k28.admin.entity.enums.LoaiDoiTuong;
 import com.do_an_tot_nghiep.k28.admin.repository.NhatKyQuanTriRepository;
@@ -36,11 +38,13 @@ public class AuditService {
     private final AccountService accounts;
     private final JsonMapper json;
     private final Clock clock;
+    private final RealtimeService realtime;
+    private final AdminInboxService inbox;
 
     @Transactional(propagation = Propagation.MANDATORY)
     public void record(Long actorId, HanhDongQuanTri hanhDong, LoaiDoiTuong loai, Long doiTuongId,
                        String tenDoiTuong, String lyDo, Map<String, ?> truoc, Map<String, ?> sau) {
-        logs.save(NhatKyQuanTri.builder()
+        var entry = logs.save(NhatKyQuanTri.builder()
                 .nguoiThucHienId(actorId)
                 .hanhDong(hanhDong)
                 .loaiDoiTuong(loai)
@@ -51,6 +55,25 @@ public class AuditService {
                 .sauJson(sau == null ? null : json.writeValueAsString(sau))
                 .createdAt(clock.instant())
                 .build());
+        AdminSection section = switch (loai) {
+            case NGUOI_DUNG -> AdminSection.TAI_KHOAN;
+            case BO_THE, THE_TU_VUNG -> AdminSection.BO_MAU;
+            case GOI_DICH_VU, DANG_KY_GOI -> AdminSection.THANH_TOAN;
+            case YEU_CAU_AI, HAN_MUC_DICH_VU -> AdminSection.DICH_VU;
+            case HUY_HIEU, THU_THACH -> AdminSection.DONG_LUC;
+            case THONG_BAO_HE_THONG -> AdminSection.THONG_BAO;
+            case KHUYEN_MAI -> AdminSection.KHUYEN_MAI;
+            case CHUONG_TRINH_UU_DAI -> AdminSection.UU_DAI;
+            case XAC_MINH_HSSV -> AdminSection.HSSV;
+            case TAC_VU_NEN -> AdminSection.TAC_VU;
+        };
+        realtime.adminChanged(section.name(), doiTuongId);
+        realtime.adminChanged("NHAT_KY", doiTuongId);
+        if (hanhDong == HanhDongQuanTri.CAP_QUYEN_QUAN_TRI || hanhDong == HanhDongQuanTri.THU_QUYEN_QUAN_TRI) {
+            inbox.record(section, doiTuongId, "QUYEN:" + entry.getId(),
+                    hanhDong == HanhDongQuanTri.CAP_QUYEN_QUAN_TRI
+                            ? "Một tài khoản được cấp quyền quản trị" : "Một tài khoản bị thu quyền quản trị", false);
+        }
     }
 
     @Transactional(readOnly = true)

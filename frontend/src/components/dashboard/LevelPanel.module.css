@@ -19,6 +19,8 @@
   gap: var(--sp-2);
 }
 
+.pick span { white-space: nowrap; }
+
 .suggest {
   grid-column: 1 / -1;
   display: grid;

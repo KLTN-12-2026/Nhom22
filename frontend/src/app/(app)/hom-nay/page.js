@@ -17,9 +17,11 @@ import { StreakChip } from '@/components/engagement/StreakChip';
 import { useMe } from '@/hooks/useMe';
 import { MobileFold } from '@/components/dashboard/MobileFold';
 import { OnboardingChecklist } from '@/components/onboarding/OnboardingChecklist';
+import { useOnboardingTour } from '@/hooks/useOnboardingTour';
 import { LevelPanel } from '@/components/dashboard/LevelPanel';
 import { NEW_CARD_ORDERS } from '@/lib/level.mjs';
 import { TrialPanel } from '@/components/billing/TrialInvite';
+import { MucStudyArt } from '@/components/mascot/LearningArtwork';
 import { UpsellInvite } from '@/components/billing/PlanAccess';
 import { startLaunch, launchTo, cancelLaunch } from '@/lib/launch';
 import styles from './page.module.css';
@@ -276,9 +278,12 @@ function RescueBlock({ rescue, giayMoiLuot, rescueMinutes, setRescueMinutes, pau
       </p>
       {startError && <p className="notice notice-danger" role="alert">{startError}</p>}
       <div className={`${styles.startFoot} start-foot`}>
-        <Button type="button" variant="accent" size="lg" disabled={starting} onClick={() => onStart({ boTheId: null, chieuHoc: dir, quyThoiGian: nearest(rescue.phutMoiNgay), cheDo: rescue.tamDungTuMoi ? 'CUU_LICH' : 'THUONG' })}>
-          {starting ? 'Đang tạo phiên…' : 'Bắt đầu phiên hôm nay'}
-        </Button>
+        <div className={styles.startAction}>
+          <Button type="button" variant="accent" size="lg" disabled={starting} onClick={() => onStart({ boTheId: null, chieuHoc: dir, quyThoiGian: nearest(rescue.phutMoiNgay), cheDo: rescue.tamDungTuMoi ? 'CUU_LICH' : 'THUONG' })}>
+            {starting ? 'Đang tạo phiên…' : 'Bắt đầu phiên hôm nay'}
+          </Button>
+          <MucStudyArt />
+        </div>
         <Link className="btn btn-quiet" href="/luyen-tap">Tự chọn bộ và dạng bài</Link>
       </div>
     </section>
@@ -317,9 +322,10 @@ const errorText = (err, fallback) => {
 
 export default function TodayPage() {
   const { data: me } = useMe();
+  const { tour } = useOnboardingTour();
   const router = useRouter();
   const [pickedDirection, setChieuHoc] = useState(null);
-  const [deckId, setDeckId] = useState('');
+  const [pickedDeckId, setDeckId] = useState(null);
   const [newCardOrder, setNewCardOrder] = useState('THEO_TRINH_DO');
   const [minutes, setMinutes] = useState(null);
   const [rescueMinutes, setRescueMinutes] = useState(null);
@@ -355,7 +361,10 @@ export default function TodayPage() {
   });
 
   const chieuHoc = pickedDirection ?? plan?.chieuGoiY ?? 'EN_VI';
-  const chosenMinutes = minutes ?? nearest(plan?.phutMoiNgay || 10);
+  const starterId = tour?.buocHuongDan === 'HOC_BO_KHOI_DONG' && tour.boKhoiDongId;
+  const deckId = pickedDeckId ?? (plan?.boThe?.some((deck) => deck.boTheId === starterId) ? starterId : '');
+  const defaultMinutes = nearest(plan?.phutMoiNgay || 10);
+  const chosenMinutes = minutes ?? (starterId && deckId === starterId ? Math.max(5, defaultMinutes) : defaultMinutes);
 
   const handleStart = (e) => {
     e.preventDefault();
@@ -465,9 +474,12 @@ export default function TodayPage() {
                 {totalCardsToday > 0 && (
                   <form className={`${styles.start} today-plan`} onSubmit={handleStart} noValidate>
                     <div className={styles.quick}>
-                      <Button type="submit" data-tour="start-session" variant={resumeOpen ? 'secondary' : 'accent'} size="lg" disabled={sessionMutation.isPending}>
-                        <Icon name="play" />{sessionMutation.isPending ? 'Đang tạo phiên…' : `Bắt đầu phiên ${chosenMinutes} phút`}
-                      </Button>
+                      <div className={styles.startAction}>
+                        <Button type="submit" data-tour="start-session" variant={resumeOpen ? 'secondary' : 'accent'} size="lg" disabled={sessionMutation.isPending}>
+                          <Icon name="play" />{sessionMutation.isPending ? 'Đang tạo phiên…' : `Bắt đầu phiên ${chosenMinutes} phút`}
+                        </Button>
+                        <MucStudyArt />
+                      </div>
                       <p className="small muted">{deckId ? 'Học riêng bộ đã chọn' : 'Trộn thẻ đến hạn và từ mới'} · {DIR[chieuHoc]}</p>
                     </div>
                     <details className={styles.options}>

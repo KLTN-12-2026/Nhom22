@@ -18,6 +18,7 @@ import com.do_an_tot_nghiep.k28.common.mail.MailService;
 import com.do_an_tot_nghiep.k28.common.security.RateLimiter;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import com.do_an_tot_nghiep.k28.common.safety.ContentSafetyService;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.ZoneId;
@@ -46,6 +47,7 @@ public class RegistrationService {
     private final PasswordEncoder passwordEncoder;
     private final UserMapper userMapper;
     private final Clock clock;
+    private final ContentSafetyService safety;
 
     @Value("${app.frontend-url}")
     private String frontendUrl;
@@ -53,6 +55,7 @@ public class RegistrationService {
     @Transactional
     public UserResponse register(RegisterRequest request, String clientIp) {
         rateLimiter.check(RateLimiter.Policy.REGISTER, clientIp);
+        safety.requireSuitable("tenHienThi", request.tenHienThi());
         String email = Emails.normalize(request.email());
         if (users.existsByEmail(email)) {
             throw emailTaken();

@@ -67,6 +67,15 @@ public class AdminReportService {
         Sort.Direction direction = trangThai == TrangThaiBaoCao.CHO_XU_LY ? Sort.Direction.ASC : Sort.Direction.DESC;
         Page<BaoCaoNoiDung> result = reports.search(trangThai, loai,
                 PageRequest.of(page, size, Sort.by(direction, "createdAt", "id")));
+        return responses(result);
+    }
+
+    public AdminReportResponse detail(Long id) {
+        var report = reports.findById(id).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Không tìm thấy báo cáo"));
+        return responses(new org.springframework.data.domain.PageImpl<>(List.of(report))).items().getFirst();
+    }
+
+    private PageResponse<AdminReportResponse> responses(Page<BaoCaoNoiDung> result) {
         Map<Long, String> names = accounts.publicDisplayNames(result.getContent().stream()
                 .flatMap(report -> Stream.of(report.getNguoiBaoCaoId(), report.getNguoiXuLyId()))
                 .filter(Objects::nonNull)
@@ -133,7 +142,7 @@ public class AdminReportService {
         List<BaoCaoNoiDung> pending = reports.findPendingForUpdate(report.getLoaiDoiTuong(), report.getDoiTuongId());
         pending.forEach(item -> item.resolve(quyetDinh, adminId, lyDo, now));
         reports.flush();
-        realtime.toAdmins(LoaiSuKien.HANG_CHO_QUAN_TRI);
+        realtime.adminChanged("BAO_CAO", id);
         pending.forEach(item -> realtime.toOtherAdmins(adminId, LoaiSuKien.MUC_DA_XU_LY, "BAO_CAO:" + item.getId()));
         String ten = tenDoiTuong(report);
         pending.stream().map(BaoCaoNoiDung::getNguoiBaoCaoId).distinct().forEach(reporterId ->
@@ -171,7 +180,7 @@ public class AdminReportService {
         audit.record(adminId, HanhDongQuanTri.KHOI_PHUC_NOI_DUNG, LoaiDoiTuong.valueOf(loai.name()),
                 report.getDoiTuongId(), tenDoiTuong(report), request.lyDo(),
                 Map.of("anKiemDuyet", true), Map.of("anKiemDuyet", false));
-        realtime.toAdmins(LoaiSuKien.HANG_CHO_QUAN_TRI);
+        realtime.adminChanged("BAO_CAO", id);
         Map<Long, String> names = accounts.publicDisplayNames(Stream.of(report.getNguoiBaoCaoId(), report.getNguoiXuLyId())
                 .filter(Objects::nonNull).distinct().toList());
         return toResponse(report, names, null, false);

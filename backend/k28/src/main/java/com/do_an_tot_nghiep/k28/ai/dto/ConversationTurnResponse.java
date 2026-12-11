@@ -8,6 +8,7 @@ public record ConversationTurnResponse(
         int thuTu,
         VaiHoiThoai vai,
         String noiDung,
+        String ngonNgu,
         String nhanXet,
         List<String> tuDaDung,
         List<String> tuDungSai,

@@ -74,6 +74,11 @@ public class AdminOfferController {
         return students.page(query);
     }
 
+    @GetMapping("/student-verifications/{id}")
+    public AdminStudentVerificationResponse detail(@PathVariable Long id) {
+        return students.adminDetail(id);
+    }
+
     @PostMapping("/student-verifications/{id}/decision")
     public AdminStudentVerificationResponse decide(@PathVariable Long id,
                                                    @Valid @RequestBody StudentDecisionRequest request) {

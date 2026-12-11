@@ -165,6 +165,7 @@ class FR04PublishRequestTest extends AbstractIntegrationTest {
         assertThat(deck.get("quyenTruyCap").asText()).isEqualTo("CONG_KHAI");
         assertThat(deck.get("yeuCauCongKhai").get("trangThai").asText()).isEqualTo("DA_DUYET");
         mockMvc.perform(get("/api/v1/library/decks/" + copyId)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.boThe.nguon").value("CHIA_SE"))
                 .andExpect(jsonPath("$.boThe.banSao.boGocId").value(sourceId.toString()));
 
         decide(author, requestId, "THU_HOI", null, approved.get("version").asLong()).andExpect(status().isBadRequest());
@@ -380,6 +381,22 @@ class FR04PublishRequestTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.coThayDoi").value(true))
                 .andExpect(jsonPath("$.soThem").value(1))
                 .andExpect(jsonPath("$.the[0].loai").value("THEM"));
+    }
+
+    @Test
+    void tc25_unsafeDeckOrCardCannotBeSubmittedForPublication() throws Exception {
+        Long deckId = decks.saveAndFlush(BoThe.create(learner.id(), null, "Bộ đụ má", "Mô tả",
+                TrinhDo.CO_BAN, QuyenTruyCap.RIENG_TU)).getId();
+        card(deckId);
+        submitAsIs(learner, deckId).andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.code").value("NOI_DUNG_KHONG_PHU_HOP"))
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("ten"));
+
+        jdbc.update("UPDATE bo_the SET ten = 'Bộ luyện từ' WHERE id = ?", deckId);
+        jdbc.update("UPDATE the_tu_vung SET tu = 'fuck' WHERE bo_the_id = ?", deckId);
+        submitAsIs(learner, deckId).andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.code").value("NOI_DUNG_KHONG_PHU_HOP"))
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("the"));
     }
 
     private Long publicDeck(Long ownerId, String ten) {

@@ -1,6 +1,6 @@
 INSERT INTO nhan (ten)
 SELECT catalog.ten
-FROM JSON_TABLE('["Giao tiếp", "TOEIC", "Tần suất rất cao", "Tần suất cao", "Tần suất trung bình", "Từ chuyên dùng TOEIC", "Từ học thuật", "Cụm động từ", "Cụm từ", "Thành ngữ"]',
+FROM JSON_TABLE('["Giao tiếp", "TOEIC", "Đời sống thực tế", "Tần suất rất cao", "Tần suất cao", "Tần suất trung bình", "Từ chuyên dùng TOEIC", "Từ nâng cao", "Từ học thuật", "Cụm động từ", "Cụm từ", "Thành ngữ", "Câu giao tiếp"]',
     '$[*]' COLUMNS (ten VARCHAR(50) PATH '$')) catalog
 WHERE NOT EXISTS (SELECT 1 FROM nhan existing WHERE existing.ten = catalog.ten);
 
@@ -15,12 +15,12 @@ FROM the_nhan link
 JOIN nhan tag ON tag.id = link.nhan_id
 JOIN the_tu_vung card ON card.id = link.the_id
 JOIN bo_the deck ON deck.id = card.bo_the_id AND deck.bo_mau = TRUE
-WHERE tag.ten IN ('Tần suất rất cao', 'Tần suất cao', 'Tần suất trung bình', 'Từ chuyên dùng TOEIC', 'Từ học thuật')
+WHERE tag.ten IN ('Tần suất rất cao', 'Tần suất cao', 'Tần suất trung bình', 'Từ chuyên dùng TOEIC', 'Từ nâng cao', 'Từ học thuật')
   AND tag.ten <> CASE card.do_kho
       WHEN 1 THEN 'Tần suất rất cao'
       WHEN 2 THEN 'Tần suất cao'
       WHEN 3 THEN 'Tần suất trung bình'
-      WHEN 4 THEN 'Từ chuyên dùng TOEIC'
+      WHEN 4 THEN IF(deck.muc_tieu = 'TOEIC', 'Từ chuyên dùng TOEIC', 'Từ nâng cao')
       ELSE 'Từ học thuật'
   END;
 
@@ -44,7 +44,7 @@ expected AS (
         WHEN 1 THEN 'Tần suất rất cao'
         WHEN 2 THEN 'Tần suất cao'
         WHEN 3 THEN 'Tần suất trung bình'
-        WHEN 4 THEN 'Từ chuyên dùng TOEIC'
+        WHEN 4 THEN IF(muc_tieu = 'TOEIC', 'Từ chuyên dùng TOEIC', 'Từ nâng cao')
         ELSE 'Từ học thuật'
     END
     FROM library_card
@@ -56,6 +56,10 @@ expected AS (
     END
     FROM library_card
     WHERE tu_loai IN ('phrasal verb', 'phrase', 'collocation', 'idiom')
+    UNION
+    SELECT id, 'Câu giao tiếp'
+    FROM library_card
+    WHERE tu_loai = 'sentence' AND muc_tieu = 'GIAO_TIEP'
 )
 SELECT expected.the_id, tag.id
 FROM expected

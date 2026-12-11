@@ -39,7 +39,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class SampleDeckService {
 
-    public static final String STARTER_NAME = "Khởi động — Một ngày của tôi";
+    public static final String STARTER_NAME = "Khởi động cho người mới";
 
     private final BoTheRepository decks;
     private final ChuDeRepository topics;

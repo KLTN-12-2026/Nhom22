@@ -143,7 +143,7 @@ export function UpsellInvite({ when, moment }) {
   return <p className="small muted"><button type="button" className="btn btn-quiet btn-sm" onClick={() => requestUpgrade(feature, 'THANH_TICH', moment)}><Icon name="star" />Xem bước học tiếp theo có trong gói cao hơn</button></p>;
 }
 
-export function QuotaMeter({ feature, className = '' }) {
+export function QuotaMeter({ feature, unit, className = '' }) {
   const { of } = usePlanAccess();
   const a = of(feature);
   if (!a) return null;
@@ -158,7 +158,7 @@ export function QuotaMeter({ feature, className = '' }) {
   const percent = a.limit ? Math.min(100, Math.round(((a.limit - a.remaining) / a.limit) * 100)) : 0;
   return <div className={`${styles.meter} ${className}`} data-level={level} role="status">
     <Icon name={f.icon} />
-    <span>Còn <strong>{a.remaining}/{a.limit}</strong> {f.unit} hôm nay</span>
+    <span>Còn <strong>{a.remaining}/{a.limit}</strong> {unit || f.unit} hôm nay</span>
     <span className={styles.bar} aria-hidden="true"><span style={{ width: `${percent}%` }} /></span>
     {a.upgrade && <button type="button" className={styles.more} onClick={() => requestUpgrade(feature, a.exhausted ? 'HET_LUOT' : 'KHONG_CO_QUYEN')}>
       {a.upgrade.ten}: {planValue(a.upgrade, feature)}/ngày

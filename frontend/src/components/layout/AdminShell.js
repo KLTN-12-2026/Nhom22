@@ -4,17 +4,18 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { NotificationBell } from './NotificationBell';
+import { AdminNotificationBell } from '@/components/admin/AdminInbox';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { Icon, useToast } from '@/components/ui';
 import { useAvatar } from '@/hooks/useAvatar';
-import { useEventStream } from '@/hooks/useEventStream';
+import { useAdminEventStream } from '@/hooks/useAdminEventStream';
 import { apiFetch, logout } from '@/lib/api-client';
 import '@/styles/admin.css';
 
 export const ADMIN_NAV = [
   { group: 'Hằng ngày', tab: 'daily', items: [
     { key: 'dashboard', icon: 'today', label: 'Sổ trực ban', href: '/quan-tri', exact: true },
+    { key: 'inbox', icon: 'bell', label: 'Hộp thư quản trị', href: '/quan-tri/hop-thu' },
     { key: 'publish', icon: 'globe', label: 'Duyệt công khai', href: '/quan-tri/duyet-cong-khai', badge: 'publish' },
     { key: 'support', icon: 'mail', label: 'Tiếp nhận hỗ trợ', href: '/quan-tri/tiep-nhan-ho-tro', badge: 'support', tone: 'red' },
     { key: 'reports', icon: 'flag', label: 'Báo cáo vi phạm', href: '/quan-tri/bao-cao', badge: 'reports', tone: 'red' },
@@ -46,7 +47,7 @@ function useAdminQueue() {
     queryKey: ['admin-queue'],
     queryFn: () => apiFetch('/api/v1/admin/dashboard/queue'),
     staleTime: 30_000,
-    refetchInterval: 300_000,
+    refetchInterval: 30_000,
   });
   const students = useQuery({
     queryKey: ['admin-student-pending'],
@@ -122,7 +123,7 @@ export function AdminShell({ children, user }) {
   const setOpen = value => setOpenAt(value ? pathname : null);
   const badges = useAdminQueue();
   const { publish } = badges;
-  useEventStream(user?.id);
+  useAdminEventStream(user?.id);
   const handleLogout = () => logout(queryClient).catch(error => toast(error.message, { variant: 'error' }));
 
   useEffect(() => {
@@ -170,7 +171,7 @@ export function AdminShell({ children, user }) {
                 </Link>
               )}
               <ThemeToggle />
-              {user && <NotificationBell key={user.id} userId={user.id} />}
+              {user && <AdminNotificationBell key={`${user.id}:${pathname}`} userId={user.id} />}
             </div>
           </div>
         </header>

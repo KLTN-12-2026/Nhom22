@@ -1,6 +1,6 @@
 'use client';
 import { AvatarImage } from '@/components/ui/AvatarImage';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { MobileNavigation } from './MobileNavigation';
 import { SettingsMenu, SETTINGS_LINKS, ADMIN_LINK } from './SettingsMenu';
 import { NotificationBell } from './NotificationBell';
@@ -12,7 +12,7 @@ import { useEventStream } from '@/hooks/useEventStream';
 import { useQueryClient } from '@tanstack/react-query';
 import { logout } from '@/lib/api-client';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { Icon, useToast } from '@/components/ui';
 import { isPendingRoute } from './FeatureGate';
 import { useTier, useTierAttribute } from '@/components/tier/useTier';
@@ -40,7 +40,22 @@ const BOTTOM = [
   { key: "me", label: "Tôi", icon: "user", href: "/ca-nhan" }
 ];
 
-export function AppShell({ children, user, isAdmin = false }) {
+export function AppShell(props) {
+  const pathname = usePathname();
+  if (pathname === '/hoc-phien' || pathname === '/luyen-tap-lam-bai') {
+    return <Suspense fallback={<p className="flash-note" role="status">Đang tải…</p>}>
+      <SessionShell {...props} />
+    </Suspense>;
+  }
+  return <AppFrame {...props} focused={pathname === '/bat-dau'} />;
+}
+
+function SessionShell(props) {
+  const searchParams = useSearchParams();
+  return <AppFrame {...props} focused={!!searchParams.get('id')} />;
+}
+
+function AppFrame({ children, user, isAdmin = false, focused }) {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const handleLogout = () => logout(queryClient).catch(error => toast(error.message, { variant: 'error' }));
@@ -58,7 +73,7 @@ export function AppShell({ children, user, isAdmin = false }) {
   const isActive = (href) => href === '/ca-nhan' ? pathname === href : pathname === href || pathname.startsWith(href + '/');
   const [menuOpen, setMenuOpen] = useState(false);
 
-  if (pathname === '/bat-dau' || pathname === '/hoc-phien' || pathname === '/luyen-tap-lam-bai') {
+  if (focused) {
     return <>{children}</>;
   }
 
@@ -114,7 +129,7 @@ export function AppShell({ children, user, isAdmin = false }) {
         {user && <UpgradeDialog />}
       </div>
 
-      <nav className="bottom-nav" hidden={pathname === '/hoc-phien' || pathname === '/luyen-tap-lam-bai'} aria-label="Điều hướng chính">
+      <nav className="bottom-nav" aria-label="Điều hướng chính">
         {bottomItems.map(it => {
           const cur = it.key==='today' ? ['/hom-nay','/hoc','/bo-the','/thong-ke'].some(route=>isActive(route)) : isActive(it.href);
           return (

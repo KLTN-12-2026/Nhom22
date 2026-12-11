@@ -11,9 +11,9 @@
 .aside-sheet figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--sp-2) var(--sp-3); }
 .aside-dots { display: flex; flex-wrap: wrap; justify-content: center; }
 .aside-dots button { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 99px; background: transparent; cursor: pointer; }
-.aside-dots button::before { content: ""; width: 8px; height: 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.35); transition: width var(--dur-2) var(--ease), background var(--dur-2); }
-.aside-dots button[aria-current="true"]::before { width: 20px; background: #fff; }
-.aside-dots button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.aside-dots button::before { content: ""; width: 8px; height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--auth-aside-ink) 60%, transparent); transition: width var(--dur-2) var(--ease), background var(--dur-2); }
+.aside-dots button[aria-current="true"]::before { width: 20px; background: var(--auth-aside-ink); }
+.aside-dots button:focus-visible { outline: 2px solid var(--auth-aside-ink); outline-offset: 2px; }
 
 @keyframes card-timer { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes card-flip { 0% { transform: rotateY(-88deg); opacity: 0.2; } 60% { transform: rotateY(8deg); opacity: 1; } 100% { transform: rotateY(0); } }

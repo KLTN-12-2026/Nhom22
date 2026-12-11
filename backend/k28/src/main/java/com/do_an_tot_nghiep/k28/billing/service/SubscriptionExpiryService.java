@@ -63,7 +63,13 @@ public class SubscriptionExpiryService {
     private String frontendUrl;
 
     public ExpiryCheckResponse run(Instant now) {
-        Integer donHetHan = tx.execute(status -> giaoDich.hetHanTatCaQuaHan(now.minus(props.orderTtl()), now));
+        Integer donHetHan = tx.execute(status -> {
+            int expired = giaoDich.hetHanTatCaQuaHan(now.minus(props.orderTtl()), now);
+            if (expired > 0) {
+                realtime.adminChanged("THANH_TOAN", null);
+            }
+            return expired;
+        });
         List<DangKyGoi> dangKy = dangKyGoi.findByTrangThaiAndHetHanAtBeforeOrderByIdAsc(
                 TrangThaiDangKy.HIEU_LUC, now.plus(CUA_SO_QUET));
         Map<Long, NotificationContact> contacts = accounts.contacts(

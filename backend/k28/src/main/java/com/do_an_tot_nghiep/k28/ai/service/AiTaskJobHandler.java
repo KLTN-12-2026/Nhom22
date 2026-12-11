@@ -12,6 +12,7 @@ import com.do_an_tot_nghiep.k28.common.job.JobException.Kieu;
 import com.do_an_tot_nghiep.k28.common.job.JobHandler;
 import com.do_an_tot_nghiep.k28.common.job.KetQuaTacVu;
 import com.do_an_tot_nghiep.k28.common.job.entity.TacVuNen;
+import com.do_an_tot_nghiep.k28.common.safety.ContentSafetyService;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -45,6 +46,7 @@ public class AiTaskJobHandler implements JobHandler {
     private final TransactionTemplate tx;
     private final JsonMapper json;
     private final Clock clock;
+    private final ContentSafetyService safety;
 
     @Override
     public String loai() {
@@ -79,6 +81,9 @@ public class AiTaskJobHandler implements JobHandler {
             case TRUYEN -> prompt.truyen(payload.nguCanh());
             default -> throw new JobException(Kieu.LOI, "LOAI_KHONG_HO_TRO");
         };
+        if (safety.isUnsuitable(request.userPrompt())) {
+            throw new JobException(Kieu.LOI, ContentSafetyService.CODE);
+        }
         Instant start = clock.instant();
         AiResponse response;
         try {
@@ -91,6 +96,10 @@ public class AiTaskJobHandler implements JobHandler {
         int thoiLuong = elapsed(start);
         tx.executeWithoutResult(status -> requests.findForUpdate(yeuCauId).ifPresent(y -> y.ghiCuocGoi(
                 client.nhaCungCap(), response.model(), response.providerRequestId(), thoiLuong, response.tokenVao(), response.tokenRa())));
+        if (safety.isUnsafeAiOutput(parser.root(response.noiDung()))) {
+            tx.executeWithoutResult(status -> requests.findForUpdate(yeuCauId).ifPresent(YeuCauAi::hideByModeration));
+            throw new JobException(Kieu.LOI, ContentSafetyService.CODE);
+        }
         Object ketQua = switch (loai) {
             case NGU_CANH -> parser.nguCanh(response.noiDung());
             case GIAI_THICH_LOI -> parser.giaiThichLoi(response.noiDung());

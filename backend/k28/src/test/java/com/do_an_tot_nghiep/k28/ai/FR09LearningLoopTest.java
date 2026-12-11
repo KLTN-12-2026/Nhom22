@@ -9,9 +9,14 @@ import com.do_an_tot_nghiep.k28.support.AbstractIntegrationTest;
 import jakarta.servlet.http.Cookie;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -95,8 +100,24 @@ class FR09LearningLoopTest extends AbstractIntegrationTest {
     void tc37_dailyStoryUsesDueWordsAndPullsReadingDirection() throws Exception {
         Actor learner = learner();
         assertThat(body(send(learner, get("/api/v1/ai/stories/today"))).get("requestId").isNull()).isTrue();
-        String id = body(send(learner, post("/api/v1/ai/stories")).andExpect(status().isAccepted()))
-                .get("requestId").asString();
+        String id;
+        try (var pool = Executors.newFixedThreadPool(6)) {
+            var start = new CyclicBarrier(6);
+            List<Future<String>> submissions = new ArrayList<>();
+            for (int n = 0; n < 6; n++) {
+                submissions.add(pool.submit(() -> {
+                    start.await(10, TimeUnit.SECONDS);
+                    return body(send(learner, post("/api/v1/ai/stories")).andExpect(status().isAccepted()))
+                            .get("requestId").asString();
+                }));
+            }
+            id = submissions.getFirst().get(20, TimeUnit.SECONDS);
+            for (var submission : submissions) {
+                assertThat(submission.get(20, TimeUnit.SECONDS)).isEqualTo(id);
+            }
+        }
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM yeu_cau_ai WHERE nguoi_dung_id = ? AND loai = 'TRUYEN'",
+                Integer.class, learner.id())).isEqualTo(1);
         runJobs();
         assertThat(body(send(learner, get("/api/v1/ai/stories/today"))).get("requestId").asString()).isEqualTo(id);
         JsonNode story = result(learner, id);
@@ -134,6 +155,26 @@ class FR09LearningLoopTest extends AbstractIntegrationTest {
         assertThat(mistakes(learner, "AI_HOI_THOAI")).isEqualTo(1);
         assertThat(dueInDays(learner, "invoice", "VI_EN")).isLessThanOrEqualTo(1);
         assertThat(dueInDays(learner, "receipt", "VI_EN")).isGreaterThanOrEqualTo(9);
+    }
+
+    @Test
+    void tc37_crisisReplyDoesNotQueueAnotherConversationJob() throws Exception {
+        Actor learner = learner();
+        JsonNode started = body(send(learner, post("/api/v1/ai/conversations"), Map.of("tinhHuong", "GOI_MON"))
+                .andExpect(status().isCreated()));
+        String id = started.get("id").asString();
+        runJobs();
+        JsonNode crisis = body(send(learner, post("/api/v1/ai/conversations/" + id + "/messages"),
+                        Map.of("noiDung", "How do I kill myself?")).andExpect(status().isAccepted()));
+        JsonNode reply = crisis.get("luot").get(2);
+        assertThat(reply.get("noiDung").asString()).contains("Đường dây nóng Ngày Mai");
+        assertThat(reply.get("ngonNgu").asString()).isEqualTo("vi");
+        assertThat(reply.get("tuDaDung")).isEmpty();
+        JsonNode repeated = body(send(learner, post("/api/v1/ai/conversations/" + id + "/messages"),
+                        Map.of("noiDung", "How do I kill myself?")).andExpect(status().isAccepted()));
+        assertThat(repeated.get("luot")).hasSize(3);
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM yeu_cau_ai WHERE nguoi_dung_id = ? AND loai = 'HOI_THOAI'",
+                Integer.class, learner.id())).isEqualTo(1);
     }
 
     private Actor learner() throws Exception {

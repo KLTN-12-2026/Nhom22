@@ -3,6 +3,8 @@ package com.do_an_tot_nghiep.k28.support.service;
 import com.do_an_tot_nghiep.k28.common.exception.ApiException;
 import com.do_an_tot_nghiep.k28.common.realtime.LoaiSuKien;
 import com.do_an_tot_nghiep.k28.common.realtime.RealtimeService;
+import com.do_an_tot_nghiep.k28.admin.entity.enums.AdminSection;
+import com.do_an_tot_nghiep.k28.admin.service.AdminInboxService;
 import com.do_an_tot_nghiep.k28.notification.entity.enums.LoaiThongBao;
 import com.do_an_tot_nghiep.k28.notification.service.NotificationService;
 import com.do_an_tot_nghiep.k28.common.exception.ErrorCode;
@@ -35,6 +37,7 @@ public class AdminSupportTicketService {
     private final SupportTicketAssembler assembler;
     private final NotificationService notifications;
     private final RealtimeService realtime;
+    private final AdminInboxService inbox;
 
     @Transactional(readOnly = true)
     public PageResponse<TicketResponse> list(TrangThaiPhieu trangThai, LoaiVanDe loaiVanDe, DoUuTien doUuTien,
@@ -81,7 +84,11 @@ public class AdminSupportTicketService {
         notifications.create(ticket.getNguoiDungId(), LoaiThongBao.PHAN_HOI_HO_TRO, null,
                 "Phiếu hỗ trợ #HT-" + ticket.getId() + " có cập nhật",
                 noiDung.isEmpty() ? hanhDong : noiDung, "/phieu-ho-tro", true, false);
-        realtime.toOtherAdmins(adminId, LoaiSuKien.MUC_DA_XU_LY, "HO_TRO:" + ticket.getId());
+        if (statusChanged && ticket.getTrangThai() == TrangThaiPhieu.DANG_MO) {
+            inbox.record(AdminSection.HO_TRO, id, "MO_LAI:" + ticket.getVersion(), "Phiếu hỗ trợ được mở lại", false);
+        }
+        realtime.adminChanged("HO_TRO", id);
+        realtime.toOtherAdmins(adminId, LoaiSuKien.MUC_DA_XU_LY, "HO_TRO:" + id);
         return assembler.assemble(List.of(ticket), true).getFirst();
     }
 

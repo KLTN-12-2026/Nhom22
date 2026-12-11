@@ -1,4 +1,5 @@
 'use client';
+import { InboxTargetNotice, useInboxTarget } from '@/components/admin/InboxTarget';
 
 import { useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -25,11 +26,12 @@ function Badge({ priority, status }) {
     : <Pill tone={STATUS_TONES[status]}>{TICKET_STATUSES[status]}</Pill>;
 }
 
-function TicketDetail({ selected, onClose, onSaved }) {
+function TicketDetail({ selected, current, onClose, onSaved }) {
   const { ticket, owner } = selected;
   const client = useQueryClient();
   const [values, setValues] = useState({ message: '', status: ticket.status, priority: ticket.priority });
   const [attempted, setAttempted] = useState(false);
+  const [version] = useState(ticket.version);
   const textarea = useRef(null);
   const busy = useRef(false);
   const mutation = useMutation({
@@ -41,7 +43,8 @@ function TicketDetail({ selected, onClose, onSaved }) {
     },
     onError: () => { void client.invalidateQueries({ queryKey: ['admin-support-tickets'] }); },
   });
-  const conflict = mutation.error?.code === 'VERSION_CONFLICT';
+  const changed = !!current && current.ticket.version !== version;
+  const conflict = changed || mutation.error?.code === 'VERSION_CONFLICT';
   const error = attempted ? validateSupportUpdate(ticket, values) : '';
   function submit(event) {
     event.preventDefault();
@@ -77,6 +80,7 @@ function TicketDetail({ selected, onClose, onSaved }) {
       </li>) : <li className="adm-muted">Chưa có phản hồi.</li>}</ol>
     </section>
     <form id="reply-form" noValidate onSubmit={submit} aria-busy={mutation.isPending}>
+      {changed && <p className="notice notice-warning" role="status">Phiếu vừa thay đổi. Đóng chi tiết rồi mở lại để lưu xử lý.</p>}
       <div className={styles.replyHeading}><h3 className="adm-section-title">Phản hồi học viên</h3><span className="adm-muted" id="reply-counter">{values.message.length}/2000</span></div>
       <Textarea className="adm-textarea" ref={textarea} id="reply-content" label="Nội dung phản hồi" rows={4} maxLength={2000}
         value={values.message} disabled={mutation.isPending} error={error} aria-describedby={`reply-counter${error ? ' reply-content-error' : ''}`}
@@ -97,7 +101,8 @@ export default function SupportIntake() {
   const status = Object.hasOwn(TICKET_STATUSES, params.get('status')) ? params.get('status') : '';
   const [search, setSearch] = useState(''), [debounced, setDebounced] = useState('');
   const [filters, setFilters] = useState(EMPTY_FILTERS), [draft, setDraft] = useState(EMPTY_FILTERS);
-  const [showFilters, setShowFilters] = useState(false), [page, setPage] = useState(1), [selected, setSelected] = useState(null);
+  const [showFilters, setShowFilters] = useState(false), [page, setPage] = useState(1), [manual, setSelected] = useState(null);
+  const target = useInboxTarget();
   const searchInput = useRef(null), categorySelect = useRef(null), filterButton = useRef(null), panel = useRef(null), trigger = useRef(null);
   const query = useQuery({
     queryKey: ['admin-support-tickets', user?.id],
@@ -107,6 +112,9 @@ export default function SupportIntake() {
     refetchOnWindowFocus: 'always',
   });
   const entries = query.data || [];
+  const linked = target.id ? entries.find(entry => String(entry.ticket.rawId) === target.id) : null;
+  const selected = manual || linked;
+  const current = selected && entries.find(entry => entry.key === selected.key);
   useEffect(() => { const timer = setTimeout(() => setDebounced(search.trim()), 300); return () => clearTimeout(timer); }, [search]);
   useEffect(() => { if (showFilters) categorySelect.current?.focus(); }, [showFilters]);
   function setStatus(nextStatus) {
@@ -125,6 +133,7 @@ export default function SupportIntake() {
   }
   function closeDetail() {
     setSelected(null);
+    target.dismiss();
     requestAnimationFrame(() => { if (trigger.current?.isConnected) trigger.current.focus(); else panel.current?.focus(); });
   }
   function selectTab(event, index) {
@@ -241,7 +250,9 @@ export default function SupportIntake() {
       </section>
 
       <p className={`adm-muted ${styles.footer}`}><Icon name="info" />Phản hồi và trạng thái được lưu cho học viên xem trong trang Phiếu hỗ trợ của họ.</p>
-      {selected && <TicketDetail key={selected.key} selected={selected} onClose={closeDetail} onSaved={() => { closeDetail(); toast('Đã lưu xử lý phiếu hỗ trợ.', { variant: 'success' }); }} />}
+      <InboxTargetNotice id={target.id} pending={query.isPending} unavailable={!!query.data && (!linked || linked.ticket.status !== 'open')} error={query.error} onRetry={query.refetch} />
+      {selected && (manual || linked.ticket.status === 'open') &&
+        <TicketDetail key={selected.key} selected={selected} current={current} onClose={closeDetail} onSaved={() => { closeDetail(); toast('Đã lưu xử lý phiếu hỗ trợ.', { variant: 'success' }); }} />}
     </div>
   );
 }

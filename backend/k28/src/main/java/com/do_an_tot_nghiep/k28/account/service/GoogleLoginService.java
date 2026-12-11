@@ -15,6 +15,7 @@ import com.do_an_tot_nghiep.k28.account.repository.NguoiDungRepository;
 import com.do_an_tot_nghiep.k28.account.repository.VaiTroRepository;
 import com.do_an_tot_nghiep.k28.common.exception.ApiException;
 import com.do_an_tot_nghiep.k28.common.exception.ErrorCode;
+import com.do_an_tot_nghiep.k28.common.safety.ContentSafetyService;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -38,6 +39,7 @@ public class GoogleLoginService {
     private final CaiDatThongBaoRepository notificationSettings;
     private final AccountService accountService;
     private final Clock clock;
+    private final ContentSafetyService safety;
 
     @Transactional
     public LoginService.LoginResult login(GoogleProfile google) {
@@ -85,7 +87,8 @@ public class GoogleLoginService {
         Instant now = clock.instant();
         VaiTro userRole = roles.findByMa(VaiTro.USER)
                 .orElseThrow(() -> new IllegalStateException("Missing role USER"));
-        NguoiDung user = NguoiDung.registerOAuth(email, google.name(), DEFAULT_TIME_ZONE, userRole, now);
+        String name = safety.isUnsuitable(google.name()) ? "Người học" : google.name();
+        NguoiDung user = NguoiDung.registerOAuth(email, name, DEFAULT_TIME_ZONE, userRole, now);
         try {
             users.saveAndFlush(user);
             identities.saveAndFlush(DanhTinhOauth.google(user.getId(), google.subject(), email, now));

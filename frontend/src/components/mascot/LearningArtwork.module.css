@@ -1,0 +1,117 @@
+.study {
+  display: block;
+  flex: none;
+  width: clamp(var(--sp-7), 7vw, var(--sp-8));
+  height: auto;
+}
+
+.stampScene {
+  position: relative;
+  flex: none;
+  width: clamp(calc(2 * var(--sp-7)), 22vw, calc(2 * var(--sp-8)));
+  aspect-ratio: 4 / 3;
+}
+
+.stampMuc {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 74%;
+  height: auto;
+}
+
+.resultSheet {
+  position: absolute;
+  left: 3%;
+  bottom: 5%;
+  width: 47%;
+  height: 34%;
+  border: var(--rule) solid var(--ink-3);
+  border-radius: var(--sp-1);
+  background: repeating-linear-gradient(to bottom, var(--field) 0 19%, var(--line-2) 19% 21%);
+  transform: skewX(-18deg) rotate(8deg);
+}
+
+.imprint {
+  position: absolute;
+  top: 34%;
+  left: 45%;
+  display: grid;
+  width: 30%;
+  height: 46%;
+  place-items: center;
+  border: var(--rule-strong) solid var(--primary);
+  border-radius: 50%;
+}
+
+.imprint::after {
+  content: '';
+  width: 52%;
+  height: 36%;
+  border-bottom: var(--rule-strong) solid var(--primary);
+  border-left: var(--rule-strong) solid var(--primary);
+  transform: rotate(-45deg);
+}
+
+.rubberStamp {
+  position: absolute;
+  top: 58%;
+  left: 24%;
+  width: 21%;
+  height: 12%;
+  border: var(--rule) solid var(--accent-text);
+  border-bottom: var(--sp-1) solid var(--primary);
+  border-radius: var(--radius-field) var(--radius-field) 0 0;
+  background: var(--accent);
+  transform: rotate(12deg);
+}
+
+.rubberStamp::before {
+  content: '';
+  position: absolute;
+  left: 32%;
+  bottom: 100%;
+  width: 38%;
+  height: 230%;
+  border: var(--rule) solid var(--accent-text);
+  border-radius: 45% 45% var(--sp-1) var(--sp-1);
+  background: var(--accent);
+}
+
+.notebook {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(calc(2 * var(--sp-8)), 100%);
+  aspect-ratio: 8 / 5;
+  margin-block-end: var(--sp-2);
+  padding: 0 var(--sp-1) var(--sp-1);
+  border-radius: var(--radius-field);
+  background: var(--primary-fill);
+}
+
+.notebookPage {
+  position: relative;
+  top: calc(-1 * var(--sp-1));
+  border: var(--rule) solid var(--line-2);
+  border-radius: var(--radius-control) var(--sp-1) var(--sp-1) var(--sp-1);
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 calc(var(--sp-2) - var(--rule)), var(--line-2) 0 var(--sp-2))
+      center / calc(100% - var(--sp-4)) 65% no-repeat,
+    var(--sheet);
+}
+
+.bookmarked {
+  border-left: 0;
+  border-radius: var(--sp-1) var(--radius-control) var(--sp-1) var(--sp-1);
+}
+
+.bookmarked::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: var(--sp-3);
+  width: var(--sp-2);
+  height: var(--sp-5);
+  background: var(--accent);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+}

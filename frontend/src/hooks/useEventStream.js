@@ -6,15 +6,12 @@ import { useToast } from '@/components/ui';
 import { apiFetch } from '@/lib/api-client';
 import { fx } from '@/lib/fx';
 import { showBrowserNotify } from '@/lib/browser-notify.mjs';
-import { REALTIME_EVENT, REALTIME_KEYS, STREAM_URL, incidentMessage, keysFor, parseEvent } from '@/lib/realtime.mjs';
-
-const JOB_TOAST_GAP_MS = 60_000;
+import { REALTIME_EVENT, REALTIME_KEYS, STREAM_URL, keysFor, parseEvent } from '@/lib/realtime.mjs';
 
 export function useEventStream(userId) {
   const queryClient = useQueryClient();
   const router = useRouter();
   const { toast } = useToast();
-  const lastJobToast = useRef(0);
 
   useEffect(() => {
     if (userId == null || typeof window === 'undefined' || typeof EventSource === 'undefined') return undefined;
@@ -47,23 +44,6 @@ export function useEventStream(userId) {
         keysFor(type, id).forEach(queryKey => queryClient.invalidateQueries({ queryKey }));
         window.dispatchEvent(new CustomEvent(REALTIME_EVENT, { detail: { loai: type, id } }));
         if (type === 'THONG_BAO_MOI') announce();
-        if (type === 'BAO_CAO_MOI') {
-          fx.play('notify');
-          toast('Một người học vừa gửi báo cáo vi phạm.', {
-            variant: 'notify',
-            title: 'Có báo cáo mới',
-            duration: 8000,
-            action: { label: 'Xem', onClick: () => router.push('/quan-tri/bao-cao') },
-          });
-        }
-        if (type === 'SU_CO_HE_THONG') {
-          const message = incidentMessage(id);
-          const isJob = id?.startsWith('TAC_VU');
-          if (message && (!isJob || Date.now() - lastJobToast.current > JOB_TOAST_GAP_MS)) {
-            if (isJob) lastJobToast.current = Date.now();
-            toast(message.text, message.bad ? { variant: 'error' } : undefined);
-          }
-        }
         if (type === 'TAI_KHOAN_BI_KHOA') {
           source.close();
           queryClient.clear();

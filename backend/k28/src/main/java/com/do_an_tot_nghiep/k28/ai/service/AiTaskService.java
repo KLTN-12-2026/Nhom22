@@ -22,12 +22,14 @@ import com.do_an_tot_nghiep.k28.ai.dto.AiFailureCount;
 import com.do_an_tot_nghiep.k28.billing.service.EntitlementService;
 import com.do_an_tot_nghiep.k28.common.exception.ApiException;
 import com.do_an_tot_nghiep.k28.common.exception.ErrorCode;
+import com.do_an_tot_nghiep.k28.common.safety.ContentSafetyService;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.Collection;
 import java.util.stream.Collectors;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
@@ -35,6 +37,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.json.JsonMapper;
 
 @Service
 @RequiredArgsConstructor
@@ -47,9 +50,13 @@ public class AiTaskService {
     private final AiRequestMapper mapper;
     private final EntitlementService entitlements;
     private final SentenceMemory memory;
+    private final ContentSafetyService safety;
+    private final JsonMapper json;
 
     @Transactional
     public AiRequestAcceptedResponse explain(Long userId, ContextExplanationRequest request) {
+        safety.requireSuitable("tu", request.tu());
+        safety.requireSuitable("nguCanh", request.nguCanh());
         String nguCanh = request.nguCanh() == null || request.nguCanh().isBlank() ? null : request.nguCanh();
         return enqueue(userId, LoaiYeuCauAi.NGU_CANH, LoaiDichVu.AI_GIAI_THICH, AiTaskPrompt.PHIEN_BAN_NGU_CANH,
                 aiClient.nhaCungCap(), AiTaskJobHandler.LOAI,
@@ -58,6 +65,9 @@ public class AiTaskService {
 
     @Transactional
     public AiRequestAcceptedResponse askMuc(Long userId, MucQuestionRequest request) {
+        safety.requireSuitable("cauHoi", request.cauHoi());
+        safety.requireSuitable("tu", request.tu());
+        safety.requireSuitable("nguCanh", request.nguCanh());
         String cauHoi = request.cauHoi().strip();
         String tu = blankToNull(request.tu());
         String nguCanh = blankToNull(request.nguCanh());
@@ -75,6 +85,8 @@ public class AiTaskService {
 
     @Transactional
     public AiRequestAcceptedResponse feedback(Long userId, SentenceFeedbackRequest request) {
+        safety.requireSuitable("cau", request.cau());
+        safety.requireSuitable("tu", request.tu());
         String loiHayGap = entitlements.hasPersonalization(userId) ? memory.summary(userId) : null;
         return enqueue(userId, LoaiYeuCauAi.SUA_CAU, LoaiDichVu.AI_SUA_CAU,
                 loiHayGap == null ? AiTaskPrompt.PHIEN_BAN_SUA_CAU : AiTaskPrompt.PHIEN_BAN_SUA_CAU_NHO_LOI,
@@ -84,6 +96,7 @@ public class AiTaskService {
 
     @Transactional
     public AiRequestAcceptedResponse personalReview(Long userId, String hoSo, String inputRef) {
+        safety.requireSuitable(null, inputRef, hoSo);
         return enqueue(userId, LoaiYeuCauAi.ON_TAP_CA_NHAN, LoaiDichVu.AI_GIAI_THICH,
                 AiTaskPrompt.PHIEN_BAN_ON_TAP_CA_NHAN, aiClient.nhaCungCap(), AiTaskJobHandler.LOAI,
                 inputRef, hoSo, null);
@@ -91,12 +104,21 @@ public class AiTaskService {
 
     @Transactional
     public AiRequestAcceptedResponse story(Long userId, String tuMucTieu, String words, String inputRef) {
+        safety.requireSuitable(null, tuMucTieu);
         GiuCho giuCho = quota.giuCho(userId, LoaiDichVu.AI_GIAI_THICH);
         YeuCauAi yeuCau = requests.saveAndFlush(YeuCauAi.moi(userId, LoaiYeuCauAi.TRUYEN, inputRef,
                 AiTaskPrompt.PHIEN_BAN_TRUYEN, aiClient.nhaCungCap(), giuCho));
         jobs.enqueue(AiTaskJobHandler.LOAI,
                 new AiTaskPayload(yeuCau.getId(), null, tuMucTieu, null, null, null, words));
         return new AiRequestAcceptedResponse(yeuCau.getId().toString(), yeuCau.getTrangThai());
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<AiRequestAcceptedResponse> pendingStory(Long userId, Instant since) {
+        return requests.findFirstByNguoiDungIdAndLoaiAndCreatedAtGreaterThanEqualAndTrangThaiInOrderByIdDesc(
+                        userId, LoaiYeuCauAi.TRUYEN, since,
+                        List.of(TrangThaiYeuCauAi.CHO, TrangThaiYeuCauAi.DANG_XU_LY))
+                .map(found -> new AiRequestAcceptedResponse(found.getId().toString(), found.getTrangThai()));
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
@@ -106,7 +128,7 @@ public class AiTaskService {
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Không tìm thấy yêu cầu AI"));
         boolean quiz = yeuCau.getLoai() == LoaiYeuCauAi.ON_TAP_CA_NHAN || yeuCau.getLoai() == LoaiYeuCauAi.TRUYEN;
         if (!quiz || yeuCau.getTrangThai() != TrangThaiYeuCauAi.HOAN_TAT || yeuCau.isAnKiemDuyet()
-                || yeuCau.getKetQuaJson() == null) {
+                || yeuCau.getKetQuaJson() == null || safety.isUnsafeAiOutput(json.readTree(yeuCau.getKetQuaJson()))) {
             throw new ApiException(ErrorCode.BUSINESS_RULE, "Yêu cầu này không có câu hỏi để trả lời");
         }
         return new QuizResult(yeuCau.getLoai(), yeuCau.getKetQuaJson());
@@ -135,6 +157,7 @@ public class AiTaskService {
 
     @Transactional
     public AiRequestAcceptedResponse explainMistake(Long userId, MistakeExplanationInput input) {
+        safety.requireSuitable(null, input.tu(), input.nghia(), input.deBai(), input.dapAn(), input.traLoi());
         GiuCho giuCho = quota.giuCho(userId, LoaiDichVu.AI_GIAI_THICH);
         String inputRef = input.tu() == null ? null : input.tu().substring(0, Math.min(100, input.tu().length()));
         YeuCauAi yeuCau = requests.saveAndFlush(YeuCauAi.moi(userId, LoaiYeuCauAi.GIAI_THICH_LOI, inputRef,

@@ -63,6 +63,18 @@ class FR02SettingsTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void fr02_displayNameRejectsProfanityAndFormatControls() throws Exception {
+        send(patch("/api/v1/me"), Map.of("tenHienThi", "Đụ Má Mày"))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.code").value("NOI_DUNG_KHONG_PHU_HOP"));
+        send(patch("/api/v1/me"), Map.of("tenHienThi", "\u202eadmin"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("tenHienThi"));
+        mockMvc.perform(get("/api/v1/me").cookie(session))
+                .andExpect(jsonPath("$.tenHienThi").value("Minh Anh"));
+    }
+
+    @Test
     void fr02_learningDefaultsThenOnboardingDone() throws Exception {
         mockMvc.perform(get("/api/v1/me/learning-settings").cookie(session))
                 .andExpect(status().isOk())

@@ -621,8 +621,9 @@ function ListenPrompt({ practiceId, questionId, hasAudio, tuLoai }) {
   );
 }
 
-function useFocusMode(setFull) {
+function useFocusMode(setFull, active = true) {
   useEffect(() => {
+    if (!active) return undefined;
     const body = document.body;
     body.dataset.focusCount = String(Number(body.dataset.focusCount || 0) + 1);
     body.classList.add('focus-mode');
@@ -639,7 +640,7 @@ function useFocusMode(setFull) {
         if (!body.classList.contains('focus-mode') && document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
       }, 0);
     };
-  }, [setFull]);
+  }, [active, setFull]);
 }
 
 function toggleFullscreen() {
@@ -690,7 +691,7 @@ function PracticeSessionContent() {
   const [confirm, setConfirm] = useState(null);
   const [full, setFull] = useState(false);
   const leaving = useRef(false);
-  useFocusMode(setFull);
+  useFocusMode(setFull, !!id);
 
   useEffect(() => {
     if (id && session && !leaving.current) saveAnswers(id, answers);
@@ -749,9 +750,7 @@ function PracticeSessionContent() {
   }, []);
 
   if (!id) return (
-    <main className="session-main" id="main">
-      <EmptyState className="page sheet" role="alert" heading="h1" title="Thiếu mã bài luyện." action={{ href: '/luyen-tap', label: 'Về trang Luyện tập' }} />
-    </main>
+      <EmptyState className="page sheet missing-session" role="alert" heading="h1" title="Thiếu mã bài luyện." action={{ href: '/luyen-tap', label: 'Về trang Luyện tập' }} />
   );
   if (error) return <FocusShell><p className="notice notice-danger" role="alert">{error.message || 'Chưa tải được bài luyện.'}</p></FocusShell>;
   if (isLoading || !session) return <FocusShell><div className="skeleton" role="status" aria-label="Đang tải bài"><div className="sk sk-title" /><div className="sk sk-row" /><div className="sk sk-row" /></div></FocusShell>;

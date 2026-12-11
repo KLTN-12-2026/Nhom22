@@ -37,14 +37,24 @@ public class CardDraftParser {
 
     private final JsonMapper json;
 
-    public KetQua parse(String content, int maxThe, int maxTuMoiThe) {
-        JsonNode root;
+    JsonNode root(String content) {
         try {
-            root = json.readTree(content == null ? "" : content);
+            JsonNode root = json.readTree(content == null ? "" : content);
+            if (root != null && root.isObject()) {
+                return root;
+            }
         } catch (JacksonException e) {
             throw new JobException(Kieu.LOI, "SAI_SCHEMA");
         }
-        if (root == null || !root.isObject() || !root.path("the").isArray()) {
+        throw new JobException(Kieu.LOI, "SAI_SCHEMA");
+    }
+
+    public KetQua parse(String content, int maxThe, int maxTuMoiThe) {
+        return parse(root(content), maxThe, maxTuMoiThe);
+    }
+
+    KetQua parse(JsonNode root, int maxThe, int maxTuMoiThe) {
+        if (!root.path("the").isArray()) {
             throw new JobException(Kieu.LOI, "SAI_SCHEMA");
         }
         JsonNode items = root.path("the");

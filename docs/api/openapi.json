@@ -556,8 +556,11 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "OK"
+          "204": {
+            "description": "Đã gỡ yêu thích hoặc bộ khả dụng chưa được yêu thích"
+          },
+          "404": {
+            "description": "Bộ không khả dụng và người hiện tại không có liên kết yêu thích"
           }
         },
         "security": [
@@ -12772,6 +12775,14 @@
           },
           "noiDung": {
             "type": "string"
+          },
+          "ngonNgu": {
+            "type": "string",
+            "description": "Ngôn ngữ của nội dung lượt hội thoại",
+            "enum": [
+              "en",
+              "vi"
+            ]
           },
           "nhanXet": {
             "type": "string"

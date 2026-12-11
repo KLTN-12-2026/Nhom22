@@ -46,6 +46,11 @@ public class AdminReportController {
         return service.resolve(currentUser.id(), id, request);
     }
 
+    @GetMapping("/{id}")
+    public AdminReportResponse detail(@PathVariable Long id) {
+        return service.detail(id);
+    }
+
     @PostMapping("/{id}/restore")
     public AdminReportResponse restore(@PathVariable Long id, @Valid @RequestBody RestoreReportRequest request) {
         return service.restore(currentUser.id(), id, request);

@@ -43,6 +43,7 @@ public class DeckService {
     private final DeckMapper mapper;
     private final CopyInfoService copyInfo;
     private final Clock clock;
+    private final PublicDeckSafety publicSafety;
 
     public PageResponse<DeckResponse> list(Long userId, boolean yeuThich, int page, int size) {
         if (page < 0 || size < 1 || size > 100) {
@@ -101,6 +102,9 @@ public class DeckService {
                 request.trinhDo(),
                 request.quyenTruyCap()
         );
+        if (deck.getQuyenTruyCap() == QuyenTruyCap.CONG_KHAI) {
+            publicSafety.requireDetails(deck);
+        }
         deck.updateGoal(request.mucTieu());
         return mapper.toResponse(decks.saveAndFlush(deck), false, 0);
     }
@@ -115,8 +119,9 @@ public class DeckService {
                 ? decks.findOwnedForUpdate(id, userId).orElseThrow(this::notFound)
                 : ownedDeck(userId, id);
         checkVersion(deck, request.version());
-        if (request.quyenTruyCap() == QuyenTruyCap.CONG_KHAI
-                && deck.getQuyenTruyCap() != QuyenTruyCap.CONG_KHAI) {
+        boolean publishing = request.quyenTruyCap() == QuyenTruyCap.CONG_KHAI
+                && deck.getQuyenTruyCap() != QuyenTruyCap.CONG_KHAI;
+        if (publishing) {
             if (deck.getBoNguonId() != null) {
                 throw needsApproval("Bản sao chỉ được công khai khi tác giả bộ gốc duyệt, hãy gửi yêu cầu công khai");
             }
@@ -148,6 +153,12 @@ public class DeckService {
                         : request.quyenTruyCap()
         );
 
+        if (publishing) {
+            publicSafety.requireDeck(deck);
+        } else if (deck.getQuyenTruyCap() == QuyenTruyCap.CONG_KHAI) {
+            publicSafety.requireDetails(deck);
+        }
+
         if (request.boMucTieu()) {
             deck.updateGoal(null);
         } else if (request.mucTieu() != null) {
@@ -168,6 +179,11 @@ public class DeckService {
 
     @Transactional
     public void favorite(Long userId, Long id) {
+        requireFavoritable(userId, id);
+        favorites.add(userId, id, clock.instant());
+    }
+
+    private void requireFavoritable(Long userId, Long id) {
         BoThe deck = decks.findByIdAndXoaAtIsNull(id)
                 .orElseThrow(this::notFound);
 
@@ -180,12 +196,13 @@ public class DeckService {
         if (!owner && !publiclyVisible) {
             throw notFound();
         }
-        favorites.add(userId, id, clock.instant());
     }
 
     @Transactional
     public void unfavorite(Long userId, Long id) {
-        favorites.remove(userId, id);
+        if (favorites.remove(userId, id) == 0) {
+            requireFavoritable(userId, id);
+        }
     }
 
     public Map<Long, Long> countByOwners(List<Long> ownerIds) {

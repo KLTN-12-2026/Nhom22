@@ -233,6 +233,7 @@ public class BillingService {
                 .build();
         CheckoutResponse response = checkoutResponse(don, ipKhach);
         giaoDich.saveAndFlush(don);
+        realtime.adminChanged("THANH_TOAN", don.getMaDon());
         saveCheckoutKey(nguoiDungId, key, hash, don.getId());
         return response;
     }

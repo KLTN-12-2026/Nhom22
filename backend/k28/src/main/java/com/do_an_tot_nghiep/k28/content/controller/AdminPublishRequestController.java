@@ -25,6 +25,11 @@ public class AdminPublishRequestController {
         return service.adminQueue(query);
     }
 
+    @GetMapping("/{id}")
+    public PublishRequestResponse detail(@PathVariable("id") Long id) {
+        return service.adminDetail(currentUser.id(), PublishRequestController.checkedId(id));
+    }
+
     @GetMapping("/{id}/changes")
     public CopyDiffResponse changes(@PathVariable("id") Long id) {
         return service.requestChanges(currentUser.id(), PublishRequestController.checkedId(id), true);

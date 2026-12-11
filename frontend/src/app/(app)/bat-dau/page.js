@@ -270,8 +270,8 @@ export default function OnboardingPage() {
                 <div className="notice notice-success" role="status">
                   <Icon name="check" />
                   <div className="stack-sm">
-                    <p className="notice-title">Bộ “Khởi động — Một ngày của tôi” đã vào Bộ của tôi</p>
-                    <p className="small">8 từ theo trình tự một ngày, từ lúc báo thức reo đến lúc đi ngủ. Bấm Hoàn tất, mình sẽ dẫn bạn học phiên đầu tiên qua 4 nhiệm vụ ngắn.</p>
+                    <p className="notice-title">Bộ “Khởi động cho người mới” đã vào Bộ của tôi</p>
+                    <p className="small">Bạn sẽ tập chào hỏi, cảm ơn và nói về các việc hằng ngày. Bấm Hoàn tất để bắt đầu 4 nhiệm vụ hướng dẫn.</p>
                   </div>
                 </div>
               ) : (

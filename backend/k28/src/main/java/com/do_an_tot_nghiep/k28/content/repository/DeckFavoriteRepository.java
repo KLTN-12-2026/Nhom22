@@ -67,8 +67,8 @@ public class DeckFavoriteRepository {
         );
     }
 
-    public void remove(Long userId, Long deckId) {
-        jdbc.update("""
+    public int remove(Long userId, Long deckId) {
+        return jdbc.update("""
                         DELETE FROM bo_yeu_thich
                         WHERE nguoi_dung_id = :userId
                           AND bo_the_id = :deckId

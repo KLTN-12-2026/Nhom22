@@ -2,6 +2,8 @@ package com.do_an_tot_nghiep.k28.moderation.service;
 
 import com.do_an_tot_nghiep.k28.common.realtime.LoaiSuKien;
 import com.do_an_tot_nghiep.k28.common.realtime.RealtimeService;
+import com.do_an_tot_nghiep.k28.admin.entity.enums.AdminSection;
+import com.do_an_tot_nghiep.k28.admin.service.AdminInboxService;
 import com.do_an_tot_nghiep.k28.account.service.AccountService;
 import com.do_an_tot_nghiep.k28.ai.service.AiModerationService;
 import com.do_an_tot_nghiep.k28.common.exception.ApiException;
@@ -33,6 +35,7 @@ public class ReportService {
     private final ReportMapper mapper;
     private final JsonMapper json;
     private final RealtimeService realtime;
+    private final AdminInboxService inbox;
     private final AccountService accounts;
 
     @Transactional
@@ -61,7 +64,8 @@ public class ReportService {
                     .moTa(moTa)
                     .noiDungJson(json.writeValueAsString(snapshot))
                     .build());
-            realtime.toAdmins(LoaiSuKien.HANG_CHO_QUAN_TRI);
+            inbox.record(AdminSection.BAO_CAO, saved.getId(), "MOI", "Có báo cáo vi phạm mới", false);
+            realtime.adminChanged("BAO_CAO", saved.getId());
             realtime.toAdmins(LoaiSuKien.BAO_CAO_MOI, "BAO_CAO:" + saved.getId());
             return mapper.toResponse(saved);
         } catch (DataIntegrityViolationException ex) {

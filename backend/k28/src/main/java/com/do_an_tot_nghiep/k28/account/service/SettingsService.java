@@ -22,6 +22,7 @@ import com.do_an_tot_nghiep.k28.account.repository.HoSoHocTapRepository;
 import com.do_an_tot_nghiep.k28.account.repository.NguoiDungRepository;
 import com.do_an_tot_nghiep.k28.common.exception.ApiException;
 import com.do_an_tot_nghiep.k28.common.exception.ErrorCode;
+import com.do_an_tot_nghiep.k28.common.safety.ContentSafetyService;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Objects;
@@ -43,11 +44,13 @@ public class SettingsService {
     private final AccountService accountService;
     private final TopicService topicService;
     private final Clock clock;
+    private final ContentSafetyService safety;
 
     @Transactional
     public UserResponse updateProfile(Long userId, UpdateProfileRequest request) {
         NguoiDung user = users.findById(userId)
                 .orElseThrow(() -> new ApiException(ErrorCode.UNAUTHENTICATED, "Bạn cần đăng nhập để tiếp tục"));
+        safety.requireSuitable("tenHienThi", request.tenHienThi());
         user.updateProfile(request.tenHienThi(), request.muiGio() == null ? null : timeZone(request.muiGio()));
         return accountService.toResponse(user);
     }

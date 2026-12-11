@@ -57,6 +57,16 @@ class FR13AdminTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void fr13_topicAndTagNamesRejectJsonNumbers() throws Exception {
+        Actor admin = actor(true);
+        for (String path : List.of("/api/v1/admin/topics", "/api/v1/admin/tags")) {
+            mockMvc.perform(post(path).cookie(admin.session()).with(xsrf())
+                            .contentType(MediaType.APPLICATION_JSON).content(toJson(Map.of("ten", 127))))
+                    .andExpect(status().isBadRequest());
+        }
+    }
+
+    @Test
     void fr13_adminEndpointsRequireAdminRole() throws Exception {
         Actor learner = actor(false);
         Actor admin = actor(true);
@@ -251,7 +261,8 @@ class FR13AdminTest extends AbstractIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.version").value(1))
                 .andExpect(jsonPath("$.soThe").value(1));
-        mockMvc.perform(get("/api/v1/library/decks/" + id)).andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/library/decks/" + id)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.boThe.nguon").value("MAU"));
         send(admin, patch("/api/v1/admin/decks/" + id), Map.of("ten", "Tên cũ", "version", 0))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("VERSION_CONFLICT"));
@@ -293,6 +304,25 @@ class FR13AdminTest extends AbstractIntegrationTest {
                 "SELECT CONCAT(truoc_json, sau_json) FROM nhat_ky_quan_tri WHERE hanh_dong = 'SUA_THE_MAU' AND nguoi_thuc_hien_id = ?",
                 String.class, admin.id());
         assertThat(cardAudit).contains("nghiaVi").doesNotContain("\"tu\"");
+    }
+
+    @Test
+    void personalAdminPublicationStaysCommunityContent() throws Exception {
+        Actor admin = actor(true);
+        Actor learner = actor(false);
+        String title = "Bộ cá nhân " + UUID.randomUUID();
+        Map<String, Object> sampleRequest = Map.of("ten", title, "trinhDo", "CO_BAN", "mucTieu", "GIAO_TIEP");
+        send(learner, post("/api/v1/admin/decks"), sampleRequest).andExpect(status().isForbidden());
+        String id = body(send(admin, post("/api/v1/decks"), Map.of(
+                "ten", title, "trinhDo", "CO_BAN", "quyenTruyCap", "CONG_KHAI"))
+                .andExpect(status().isCreated()).andReturn()).get("id").asText();
+        send(admin, post("/api/v1/decks/" + id + "/cards"), Map.of("tu", "hello", "nghiaVi", "xin chào"))
+                .andExpect(status().isCreated());
+        mockMvc.perform(get("/api/v1/library/decks/" + id)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.boThe.nguon").value("CHIA_SE"));
+        mockMvc.perform(get("/api/v1/library/decks").param("nguon", "MAU").param("q", title))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(0));
+        mockMvc.perform(get("/api/v1/admin/decks/" + id).cookie(admin.session())).andExpect(status().isNotFound());
     }
 
     @Test

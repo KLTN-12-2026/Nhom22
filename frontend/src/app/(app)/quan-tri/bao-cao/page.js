@@ -1,4 +1,5 @@
 'use client';
+import { InboxTargetNotice, useInboxDetail, useInboxTarget } from '@/components/admin/InboxTarget';
 import { AvatarImage } from '@/components/ui/AvatarImage';
 import { Fragment, Suspense, useState } from 'react';
 import Link from 'next/link';
@@ -173,7 +174,11 @@ function ReportsContent() {
   const trangThai = params.has('trangThai') ? params.get('trangThai') : 'CHO_XU_LY';
   const loaiDoiTuong = params.get('loai') || '';
   const page = Math.max(0, Number.parseInt(params.get('page') || '0', 10) || 0);
-  const [selected, setSelected] = useState(null);
+  const target = useInboxTarget();
+  const detail = useInboxDetail(target.id, ['admin-reports'], '/api/v1/admin/reports');
+  const [manual, setSelected] = useState(null);
+  const selected = manual || (detail.data?.trangThai === 'CHO_XU_LY' ? detail.data : null);
+  const close = () => { setSelected(null); target.dismiss(); };
   const [notice, setNotice] = useState('');
 
   const setQuery = changes => {
@@ -200,11 +205,12 @@ function ReportsContent() {
   useRealtimeEvent('MUC_DA_XU_LY', id => {
     const reportId = handledId(id, 'BAO_CAO');
     if (!reportId || !selected || String(selected.id) !== reportId || selected.trangThai !== 'CHO_XU_LY') return;
-    setSelected(null);
+    close();
     setTakenOver('Báo cáo bạn đang mở vừa được quản trị viên khác xử lý. Danh sách đã được tải lại.');
   });
 
   const done = (result, message) => {
+    target.dismiss();
     setSelected(result);
     setNotice(message);
   };
@@ -263,7 +269,8 @@ function ReportsContent() {
         />
       </section>
 
-      <Drawer isOpen={!!selected} onClose={() => setSelected(null)} title={selected?.trangThai === 'CHO_XU_LY' ? 'Xử lý báo cáo' : 'Chi tiết báo cáo'}>
+      <InboxTargetNotice id={target.id} pending={detail.isPending} unavailable={detail.data && detail.data.trangThai !== 'CHO_XU_LY'} error={detail.error} onRetry={detail.refetch} />
+      <Drawer isOpen={!!selected} onClose={close} title={selected?.trangThai === 'CHO_XU_LY' ? 'Xử lý báo cáo' : 'Chi tiết báo cáo'}>
         {selected && <ReportDetail report={selected} onDone={done} />}
       </Drawer>
     </div>

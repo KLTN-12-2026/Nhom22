@@ -90,6 +90,9 @@ class FR03FilesTest extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.anhDaiDienId").value(request.fileId()));
         mockMvc.perform(get("/api/v1/me/avatar").cookie(session)).andExpect(status().isOk());
         String key = files.findById(Long.valueOf(request.fileId())).orElseThrow().getObjectKey();
+        storage.delete(key);
+        assertThat(fileService.publicAvatar(userId)).isNull();
+        mockMvc.perform(get("/api/v1/me/avatar").cookie(session)).andExpect(status().isNoContent());
         mockMvc.perform(delete("/api/v1/files/" + request.fileId()).cookie(session).with(xsrf()))
                 .andExpect(status().isNoContent());
         assertThat(storage.head(key)).isEmpty();

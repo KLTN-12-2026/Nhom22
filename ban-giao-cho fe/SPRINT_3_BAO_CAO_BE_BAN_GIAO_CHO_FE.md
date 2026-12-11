@@ -564,6 +564,8 @@ Hợp đồng theo mã nguồn và `FR04PublishRequestTest` (21/11/2026); chưa 
 
 ### 5.20 B3.20 — Realtime giai đoạn 2
 
+**Bổ sung 10/12/2026.** AdminShell mở GET /api/v1/admin/events/stream. Hộp thư gọi GET /api/v1/admin/notifications và PATCH /api/v1/admin/notifications/{id}. MUC_QUAN_TRI_THAY_DOI cập nhật dữ liệu nghiệp vụ theo mục. THONG_BAO_QUAN_TRI và CANH_BAO_QUAN_TRI cập nhật hộp thư. Công tắc **Không làm phiền** áp dụng với cảnh báo bật lên. Xem [tham số, mã lỗi và DTO](../docs/luong-backend/B3.19-realtime-sse.md#hộp-thư-và-sse-quản-trị).
+
 Cùng luồng `/api/v1/events/stream`, thêm 3 loại:
 
 | `loai` | Nhận | `id` | FE nên làm |
@@ -677,6 +679,17 @@ Sau khi ghi lượt ôn hoặc nộp bài thành công: invalidate `['rewards']`
 
 ## 7. Dữ liệu mẫu / tài khoản demo
 
+- **Ảnh thẻ mẫu (11/12/2026).** Đã gỡ 7.148 liên kết ảnh cũ trên MySQL dev và xóa 1.056 tệp icon ở prefix cũ trong S3. Ảnh thay thế là JPEG kiểu nhiếp ảnh từ ImageGen, có kiểm tra nội dung theo từ, nghĩa và ví dụ. Thư viện, bản sao và phiên học tiếp tục đọc ảnh qua `anhId` và API media hiện hành.
+- **Kiểm tra ảnh AI.** Dev có ảnh cho 8.006/8.006 thẻ trong 130 bộ mẫu. Đã kiểm tra nội dung 1.778 tệp JPEG theo SHA-256 và chạy lại seed không thêm liên kết. Phiên học bản sao hiện ảnh sau khi mở đáp án ở cả hai chiều, đã kiểm tra bằng trình duyệt tại 390, 768 và 1280 px.
+- **Bộ khởi động cho người mới.** Flyway đổi tên và mô tả tại chỗ trên bộ nguồn 230, thêm 6 thẻ chào hỏi có ảnh vào 8 thẻ sinh hoạt. Đã thử trình duyệt với tài khoản mới trên dev và thiết lập 3 phút mỗi ngày. Phiên hướng dẫn mặc định dùng bộ khởi động, có mức 5 phút và xếp đủ 14 thẻ có ảnh. Compile, 10 test backend và 10 test frontend đạt. Flyway chạy lại không áp dụng thêm migration.
+- **Nạp lại ảnh.** Từ gốc repo, cài `boto3` cho Python. Chạy `python data/seed_library_images.py --report <tệp.tsv>` để thống kê, sau đó chạy `python data/seed_library_images.py --apply` với biến môi trường `S3_ACCESS_KEY`, `S3_SECRET_KEY` và `S3_BUCKET` của dev. Chạy sau khi Flyway tạo các bộ nháp. Có thể chỉ định `--mysql-container` và `--s3-endpoint` cho stack dev tương ứng. JPEG nguồn lưu trong `data/library_photos/`.
+
+- **Danh mục đời sống.** Thêm 66 bộ × 60 thẻ, lọc bằng nhãn **Đời sống thực tế**. Flyway đưa danh mục vào bản nháp Quản trị. Xuất bản từ màn hình **Bộ mẫu và thẻ**, hoặc chạy `python data/publish_library_drafts.py` với `VOCAB_API`, `VOCAB_EMAIL` và `VOCAB_PASSWORD` của môi trường được phép. Script dùng API Quản trị hiện hành và chỉ xuất bản danh mục đã biên soạn.
+- **Nguồn hiển thị.** Bộ cá nhân công khai của Admin hoặc do người học chia sẻ có nguồn `CHIA_SE`. Bộ được xuất bản qua Quản trị có nguồn `MAU`. V76 sửa các cờ sai trong dữ liệu cũ.
+- **Kiểm tra dev.** Bộ lọc **Đời sống thực tế** trả 0 bộ trước khi xuất bản và 66 bộ sau khi xuất bản qua API Quản trị. Chi tiết **Ống nước rò và cầu dao vừa ngắt** trả đủ 60 thẻ có nhãn. Compile và 49 ca hồi quy qua, gồm ca Admin đăng bộ cá nhân và ca người học được duyệt công khai.
+- **Mở rộng thư viện mẫu (B5.2a, 10/12/2026).** Flyway nạp 62 bộ với 4.031 thẻ và một bộ onboarding 8 thẻ. Trang thư viện dùng `nguon=MAU` để chọn bộ mẫu, `chuDeId` cho chủ đề **Khác** và `nhanId` cho các nhãn kỹ năng như **IELTS Writing** hoặc **Tiếng Anh 12**. Bộ TOEIC dùng `mucTieu=TOEIC`. Nội dung IELTS và lớp 12 dùng tên, chủ đề và nhãn với hợp đồng API hiện hành.
+- **Tạo lại dữ liệu.** Từ gốc repo chạy `python data/build_topic_seed.py` và `python data/build_library_expansion.py`. Seed mở rộng nhận diện bộ cũ theo tên và thông tin chủ đề hoặc trình độ, bổ sung từ còn thiếu và dùng lại nhãn theo tên. Nếu thẻ cũ bị xóa hoặc ẩn, bộ cũ dùng thẻ dự phòng cùng ngữ cảnh để bù số lượng.
+- **Kiểm chứng.** Compile và 24/24 test qua. MySQL dev đã nạp đủ 62 bộ và giữ 44 ID nguồn đang công khai từ trước. Lọc chủ đề **Khác** trả 1 bộ 60 thẻ, lọc nhãn **IELTS Writing** trả 2 bộ 80 thẻ. Chi tiết trả 80 thẻ và bản sao riêng tư được tạo thành công qua API.
 - Tài khoản demo giữ nguyên như Đợt 2: `admin@vocab.local` (ADMIN), `an@vocab.local`, `binh@vocab.local`, `chi@vocab.local` (USER), mật khẩu `Vocab@12345` (seed dev).
 - **Gói (B3.12a):** tài khoản mới xác thực qua Mailpit dùng FREE và có thể thử nâng cấp ở UI55. Để thử bản mô phỏng, dùng `PAYMENT_PROVIDER=fake` và `PAYMENT_FAKE_RESULT=THAT_BAI` cho nhánh thất bại. Sandbox cần `PAYMENT_PROVIDER=vnpay`, khóa merchant trong `.env` và IPN HTTPS đã đăng ký.
 - Hạn mức seed bởi `V15__jobs_ai.sql` (theo TK §6.9, mọi môi trường): `PRO` AI 20 / ảnh 10; `PREMIUM` AI 100 / ảnh 30 mỗi ngày. `V19` thêm `TTS` 100 / 300, `V20` thêm `PHAT_AM` 30 / 100 (PRO / PREMIUM). Từ B3.12a (16/11/2026) hạn mức theo gói đang hiệu lực. Quản trị đổi mức qua `PUT /admin/service-quotas` (B3.11, mục 5.15).
@@ -728,6 +741,11 @@ Theo `roadmap/TienDoDuKien_backend.md` (Đợt 3), `roadmap/SPRINT_PLAN.md` (S7�
 Mockup Đợt 3: xem `mockups/dot3/` (README và `ui.js`); đã đối chiếu với DTO cho UI38 `thanh-tich` (B3.6) và UI28 `goi-y` + khối trên `hom-nay`, `so-tay` (B3.5), UI39 `thong-bao` (B3.7), UI29 `ai-xuong-the` (B3.2), UI33 `phat-am` và UI34 `phat-am-lich-su` (B3.4b), UI45 `bao-cao-noi-dung` và UI50 `quan-tri-bao-cao` (B3.8), UI37 `tong-ket-tuan` (B3.9), UI51 `quan-tri-dich-vu` (B3.11), UI44 `ca-nhan-du-lieu` (B3.10), UI30 `ai-giai-thich`, UI31 `ai-viet-cau`, UI32 `ai-lich-su` (B3.3), UI55 `thanh-toan-goi` + UI57 `thanh-toan-ket-qua` (B3.12a), UI56 `thanh-toan-lich-su` (B3.12b), UI58 `quan-ly-thong-ke` + UI59 `quan-ly-thanh-toan` (B3.12c) — 16/11/2026; các màn khác chưa vì BE chưa có API. Việc tạo hay sửa mockup cần yêu cầu riêng.
 
 ## 10. Lưu ý / giới hạn / chưa kiểm chứng
+
+- **10/12/2026 — Hộp thư quản trị.** Edge thật kiểm tra hai Admin cập nhật cùng phiếu hỗ trợ, trạng thái đọc riêng, mở chi tiết, quay về danh sách khi phiếu đã xử lý, thông báo phản hồi đến hộp thư học viên và công tắc Không làm phiền chặn cảnh báo tác vụ sau khi tải lại. Đã kiểm tra bàn phím và chiều rộng 390, 768, 1280 px ở chế độ sáng và tối.
+- **HTTP và SSE.** Trên DB MySQL và Redis tách riêng, hai instance Spring Boot chia sẻ sự kiện SSE. Đã đóng luồng, tạo phiếu trong lúc ngắt và đọc lại sau khi nối. API danh sách trả 200, size=101 trả 400, người học trả 403. Đánh dấu đã đọc trả 204 và gửi lặp giữ trạng thái riêng. FR12RealtimeTest 8/8 gồm rollback, thu hồi quyền và tách luồng học.
+- **Hồi quy.** Hai lượt Maven trên MySQL 8.4 và Redis đạt 71/71 ca, gồm SSE, duyệt công khai, báo cáo, tác vụ, hạn mức, thanh toán, callback VNPay, ưu đãi, hỗ trợ, thông báo hệ thống và động lực. Frontend đạt 214/214 ca, lint và build thành công. Chưa chạy E2E riêng cho từng mục quản trị.
+- **Postman và sơ đồ mã nguồn.** Chưa đồng bộ vì phiên này không có Postman MCP. Không cập nhật graphify-out vì môi trường thiếu CLI graphify.
 
 | Mục | Chi tiết |
 |---|---|
@@ -811,6 +829,12 @@ Gửi đường dẫn API + body + `requestId`; BE tra: `docker compose logs api
 Không làm: V2-10 (giấu đáp án Việt → Anh), quyết định 03/12/2026 giữ như hiện tại để chấm được khi mất mạng; V2-22 giữ `goiMa` vì giao diện đang hiện huy hiệu gói. Kết quả kiểm chứng: xem mục B5.6 trong roadmap. Postman chưa đồng bộ.
 
 ## B5.7 Vòng lặp học với AI (03/12/2026)
+
+**Khắc phục 11/12/2026.** Nội dung AI vi phạm bị chặn với mã `NOI_DUNG_KHONG_PHU_HOP`. Đầu vào văn bản bị từ chối trước khi giữ lượt. Phản hồi bị chặn có `ketQua: null`, `anKiemDuyet: true` và được hoàn lượt. Yêu cầu truyện còn đang chạy trả lại cùng `requestId`. Trang Truyện hiển thị hạn mức dùng chung với AI giải thích. Hội thoại trả hỗ trợ tại chỗ khi phát hiện ý định tự hại rõ ràng. Luồng duyệt công khai kiểm tra tên, mô tả và nội dung thẻ sẽ hiển thị.
+
+- Backend compile thành công. Qua 110 ca kiểm thử liên quan, gồm từ bị che ký tự, phản hồi AI bị ẩn và hoàn lượt, kiểm tra bộ/thẻ trước khi công khai, cùng sáu yêu cầu tạo truyện đồng thời chỉ tạo một bản ghi.
+- Frontend qua lint, build và 214 test. Chrome qua 10 ca E2E cho ảnh thẻ, ngày thi và điều hướng khi thiếu mã. Các trạng thái thiếu mã đã kiểm ở 390, 768 và 1280 px, chế độ sáng và tối. Tương phản tính từ các token màu chữ/nền đã sửa đạt từ 6,94:1.
+- Chưa chạy lại với DeepSeek thật. Phiên sửa chưa có kết nối Postman.
 
 - Hợp đồng và luồng: `docs/luong-backend/B5.7-vong-lap-hoc-voi-ai.md`.
 - FE đã làm: `/truyen-hom-nay`, `/on-tap-ca-nhan` (trả lời và chấm), `/ai-viet-cau` (báo tác động lịch ôn), `/hoi-thoai-ai` (tình huống, nhiệm vụ, nghe/nói), `QuizItem`.

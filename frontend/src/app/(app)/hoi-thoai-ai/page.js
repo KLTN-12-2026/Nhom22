@@ -124,8 +124,8 @@ export default function ConversationPage() {
                   {c.luot.map(l => (
                     <div key={l.thuTu} className={styles.turn} data-vai={l.vai}>
                       <span className={styles.who}>{l.vai === 'NGUOI_HOC' ? 'Bạn' : 'Người dẫn'}</span>
-                      <p className={styles.said} lang="en">{l.noiDung}</p>
-                      {l.vai === 'AI' && <button type="button" className={`btn btn-quiet btn-sm ${styles.play}`} onClick={() => speakEnglish(l.noiDung)}><Icon name="volume" /> Nghe</button>}
+                      <p className={styles.said} lang={l.ngonNgu || 'en'}>{l.noiDung}</p>
+                      {l.vai === 'AI' && l.ngonNgu !== 'vi' && <button type="button" className={`btn btn-quiet btn-sm ${styles.play}`} onClick={() => speakEnglish(l.noiDung)}><Icon name="volume" /> Nghe</button>}
                       {l.nhanXet && <p className={styles.fix}>{l.nhanXet}</p>}
                       {l.tuDungSai?.length > 0 && <p className={styles.fix}>Dùng chưa đúng: <strong lang="en">{l.tuDungSai.join(', ')}</strong>. Đã ghi vào hồ sơ lỗi để ôn lại.</p>}
                     </div>

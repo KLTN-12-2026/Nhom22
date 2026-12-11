@@ -2,6 +2,8 @@
 .head { display: grid; gap: var(--sp-2); margin-bottom: var(--sp-5); }
 .head h1 { margin: 0; font-size: var(--fs-h1); }
 .head p { margin: 0; color: var(--ink-2); }
+.summaryHead { display: flex; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-5); }
+.summaryHead .head { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; }
 .kicker { display: flex; flex-wrap: wrap; gap: var(--sp-2); color: var(--ink-2); font-size: var(--fs-small); }
 .row { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
 .error { margin-top: var(--sp-4); }
@@ -37,4 +39,3 @@
 .streak { display: flex; align-items: baseline; gap: var(--sp-2); color: var(--primary-strong); font-weight: 600; }
 .streak span:first-child { display: inline-block; font-size: 2.5rem; font-weight: 700; }
 @media (max-width: 639px) { .actions > :global(.btn) { flex: 1 1 100%; } }
-@media (max-width: 639px) { .kicker { max-width: calc(100% - 9.5rem); } }

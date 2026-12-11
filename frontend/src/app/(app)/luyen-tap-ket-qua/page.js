@@ -95,7 +95,7 @@ function PracticeResultContent() {
     onError: (err) => setRetryError(err.message || 'Chưa tạo được bài luyện lại. Hãy thử lại.')
   });
 
-  if (!id) return <EmptyState className="page sheet" role="alert" heading="h1" title="Thiếu mã bài làm." action={{ href: '/luyen-tap-lich-su', label: 'Mở lịch sử bài làm' }} />;
+  if (!id) return <EmptyState className="page sheet missing-session" role="alert" heading="h1" title="Thiếu mã bài làm." action={{ href: '/luyen-tap-lich-su', label: 'Mở lịch sử bài làm' }} />;
   if (isLoading) return <div className={styles.state} role="status">Đang tải kết quả…</div>;
   if (error) return <div className={`notice notice-danger ${styles.stateNotice}`} role="alert">{error.message || 'Chưa tải được kết quả.'}</div>;
 

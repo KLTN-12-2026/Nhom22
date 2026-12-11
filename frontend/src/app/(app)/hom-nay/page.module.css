@@ -67,6 +67,11 @@
 
 .quick { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-4); }
 .quick p { margin: 0; }
+.startAction { display: flex; align-items: center; gap: var(--sp-2); max-width: 100%; }
+.startAction > :global(.btn) { min-width: 0; }
+@media (max-width: 479px) {
+  .startAction > :global(.btn) { padding-inline: var(--sp-2); }
+}
 .options summary { cursor: pointer; min-height: var(--tap); display: inline-flex; align-items: center; color: var(--primary); font-weight: 600; }
 .optionsBody { display: grid; gap: var(--sp-5); padding-top: var(--sp-4); border-top: var(--rule) dashed var(--line-2); }
 .optionsBody > :global(.btn) { justify-self: start; }

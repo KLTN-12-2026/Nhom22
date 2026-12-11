@@ -31,6 +31,7 @@ import com.do_an_tot_nghiep.k28.common.quota.entity.enums.LoaiDichVu;
 import com.do_an_tot_nghiep.k28.content.dto.StudyCardResponse;
 import com.do_an_tot_nghiep.k28.content.service.CardService;
 import com.do_an_tot_nghiep.k28.learning.service.CardProgressService;
+import com.do_an_tot_nghiep.k28.common.safety.ContentSafetyService;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -40,6 +41,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -63,6 +65,8 @@ public class ConversationService {
     private static final TypeReference<List<Integer>> SO_THU_TU = new TypeReference<>() {
     };
 
+    private static final String CRISIS_INPUT = "Mình cần được hỗ trợ ngay.";
+
     private final HoiThoaiAiRepository conversations;
     private final LuotHoiThoaiRepository turns;
     private final YeuCauAiRepository requests;
@@ -74,6 +78,11 @@ public class ConversationService {
     private final CardService cards;
     private final AiMistakeSink mistakes;
     private final JsonMapper json;
+    private final ContentSafetyService safety;
+
+    private static final String CRISIS_REPLY = """
+            Mình rất tiếc vì bạn đang trải qua chuyện này. Bạn không cần đối mặt một mình. Hãy gọi hoặc nhắn ngay cho một người bạn tin tưởng và nhờ họ ở cùng bạn. Nếu bạn sắp tự làm hại mình hoặc đã làm gì khiến mình gặp nguy hiểm, hãy nhờ người bên cạnh đưa bạn đến khoa cấp cứu gần nhất hoặc gọi cấp cứu. Tại Việt Nam, bạn cũng có thể tìm hỗ trợ tinh thần qua Đường dây nóng Ngày Mai, từ 13:00 đến 20:30, thứ Tư đến Chủ nhật.
+            """.strip();
 
     @Transactional
     public ConversationResponse start(Long userId, StartConversationRequest request) {
@@ -95,6 +104,9 @@ public class ConversationService {
         String chuDe = request == null || request.chuDe() == null || request.chuDe().isBlank()
                 ? tinhHuong == null ? CHU_DE_MAC_DINH : tinhHuong.getTen()
                 : request.chuDe().strip();
+        safety.requireSuitable("chuDe", chuDe);
+        safety.requireSuitable("chuDe", words.stream().flatMap(word -> Stream.of(word.tu(), word.nghiaVi()))
+                .toArray(String[]::new));
         HoiThoaiAi hoiThoai = conversations.saveAndFlush(
                 HoiThoaiAi.moi(userId, chuDe, json.writeValueAsString(words), tinhHuong));
         enqueueAi(userId, hoiThoai);
@@ -103,8 +115,21 @@ public class ConversationService {
 
     @Transactional
     public ConversationResponse send(Long userId, Long id, SendMessageRequest request) {
-        entitlements.requireConversation(userId);
         HoiThoaiAi hoiThoai = conversations.findOwnedForUpdate(id, userId).orElseThrow(this::notFound);
+        String text = request.noiDung().strip();
+        if (safety.isCrisis(text)) {
+            boolean alreadyReplied = turns.findFirstByHoiThoaiIdOrderByThuTuDesc(id)
+                    .filter(last -> last.getVai() == VaiHoiThoai.AI && CRISIS_REPLY.equals(last.getNoiDung()))
+                    .isPresent();
+            if (!alreadyReplied) {
+                turns.save(LuotHoiThoai.nguoiHoc(id, hoiThoai.luotTiepTheo(), CRISIS_INPUT));
+                turns.save(LuotHoiThoai.ai(id, hoiThoai.luotTiepTheo(), CRISIS_REPLY, null, null, null, null, null));
+                hoiThoai.choYeuCau(null);
+            }
+            return toResponse(hoiThoai);
+        }
+        entitlements.requireConversation(userId);
+        safety.requireSuitable("noiDung", text);
         if (pending(hoiThoai).isPresent()) {
             throw new ApiException(ErrorCode.CONFLICT, "AI đang trả lời, chờ một chút rồi gửi tiếp");
         }
@@ -112,7 +137,7 @@ public class ConversationService {
             throw new ApiException(ErrorCode.BUSINESS_RULE,
                     "Cuộc trò chuyện đã đủ " + SO_LUOT_TOI_DA + " lượt, hãy bắt đầu cuộc mới");
         }
-        turns.save(LuotHoiThoai.nguoiHoc(id, hoiThoai.luotTiepTheo(), request.noiDung().strip()));
+        turns.save(LuotHoiThoai.nguoiHoc(id, hoiThoai.luotTiepTheo(), text));
         enqueueAi(userId, hoiThoai);
         return toResponse(hoiThoai);
     }
@@ -142,6 +167,7 @@ public class ConversationService {
         List<TuMucTieu> words = words(hoiThoai);
         List<LuotHoiThoai> all = turns.findByHoiThoaiIdOrderByThuTu(hoiThoaiId);
         String lichSu = all.subList(Math.max(0, all.size() - SO_LUOT_NGU_CANH), all.size()).stream()
+                .filter(turn -> !safety.isUnsuitable(turn.getNoiDung()) && !safety.isCrisis(turn.getNoiDung()))
                 .map(turn -> turn.getVai().name() + ": " + turn.getNoiDung().replace('\n', ' '))
                 .collect(Collectors.joining("\n"));
         String tuMucTieu = words.stream()
@@ -215,13 +241,20 @@ public class ConversationService {
         Set<String> daDung = new LinkedHashSet<>();
         Set<Integer> daDat = new LinkedHashSet<>();
         List<ConversationTurnResponse> luot = all.stream().map(turn -> {
+            if (turn.getVai() == VaiHoiThoai.AI
+                    && (safety.isUnsuitable(turn.getNoiDung()) || safety.isUnsuitable(turn.getNhanXet()))) {
+                return new ConversationTurnResponse(turn.getThuTu(), turn.getVai(), "Lượt trả lời đã bị ẩn.",
+                        "vi", null, List.of(), List.of(), turn.getCreatedAt());
+            }
             List<String> tu = read(turn.getTuDaDung());
             daDung.addAll(tu);
             if (turn.getNhiemVuDat() != null) {
                 daDat.addAll(json.readValue(turn.getNhiemVuDat(), SO_THU_TU));
             }
-            return new ConversationTurnResponse(turn.getThuTu(), turn.getVai(), turn.getNoiDung(), turn.getNhanXet(),
-                    tu, read(turn.getTuDungSai()), turn.getCreatedAt());
+            String ngonNgu = CRISIS_INPUT.equals(turn.getNoiDung())
+                    || (turn.getVai() == VaiHoiThoai.AI && turn.getYeuCauAiId() == null) ? "vi" : "en";
+            return new ConversationTurnResponse(turn.getThuTu(), turn.getVai(), turn.getNoiDung(), ngonNgu,
+                    turn.getNhanXet(), tu, read(turn.getTuDungSai()), turn.getCreatedAt());
         }).toList();
         TinhHuong tinhHuong = hoiThoai.getTinhHuong();
         List<NhiemVuResponse> nhiemVu = tinhHuong == null ? List.of() : IntStream.range(0, tinhHuong.getNhiemVu().size())

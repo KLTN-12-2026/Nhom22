@@ -1,5 +1,20 @@
 .wrap { max-width: 1180px; margin: 0 auto; padding: 0 var(--sp-4); }
-.hero { padding: var(--sp-5) 0 var(--sp-7); }
+.hero {
+  position: relative;
+  isolation: isolate;
+  padding: var(--sp-5) 0 var(--sp-7);
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: -1;
+  width: min(100%, 72rem);
+  background: url('/study-desk.webp') right bottom / cover no-repeat;
+  mask-image: linear-gradient(to right, transparent, black 52%);
+  pointer-events: none;
+}
+:global([data-theme='dark']) .hero::before { filter: grayscale(0.82) brightness(0.27); }
 .heroSheet { display: grid; gap: var(--sp-6); }
 .sheetTop { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--sp-2) var(--sp-4); padding: var(--sp-3) var(--sp-4); background: var(--primary-fill); color: var(--on-primary); font-family: var(--font-form); font-stretch: 80%; }
 .sheetTop strong { font-size: clamp(1.125rem, 0.9rem + 1vw, 1.5rem); font-weight: 800; letter-spacing: -0.01em; }
@@ -90,6 +105,13 @@
 
 
 .heroGrid > * { min-width:0; }
+@media (max-width: 639px) {
+  .hero::before {
+    top: auto;
+    height: 24rem;
+    mask-image: linear-gradient(to bottom, transparent, black 74%);
+  }
+}
 @media(max-width:639px) { .fillRow { grid-template-columns:minmax(0,1fr); } .fillRow > span { border-right:0; } .heroGrid h1 { font-size:var(--fs-home-title); } }
 .fillGrid { margin-top: var(--sp-5); }
 @media (max-width: 639px) { .ctaRow > :global(.btn-primary) { flex: 1 1 100%; } }

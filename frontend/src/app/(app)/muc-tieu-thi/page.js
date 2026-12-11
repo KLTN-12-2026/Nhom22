@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
 import { RemoteState } from '@/components/remote/Remote';
+import { useMe } from '@/hooks/useMe';
+import { localDate } from '@/lib/remote-contract.mjs';
 import { GuardedAction } from '@/components/billing/PlanAccess';
 import styles from '@/components/personal/Personal.module.css';
 
@@ -31,6 +33,10 @@ export default function ExamGoalPage() {
 
 function GoalEditor({ g }) {
   const client = useQueryClient();
+  const { data: user } = useMe();
+  const tomorrow = new Date(localDate(new Date(), user?.muiGio));
+  tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+  const minExamDate = tomorrow.toISOString().slice(0, 10);
   const [form, setForm] = useState(g
     ? { kyThi: g.kyThi, diemMucTieu: g.diemMucTieu || '', ngayThi: g.ngayThi, soTuMucTieu: g.soTuMucTieu }
     : { kyThi: 'IELTS', diemMucTieu: '', ngayThi: '', soTuMucTieu: SUGGEST.IELTS });
@@ -69,7 +75,7 @@ function GoalEditor({ g }) {
               </div>
               <div className="field">
                 <label className="field-label" htmlFor="ngay-thi">Ngày thi</label>
-                <input id="ngay-thi" className="input" type="date" required value={form.ngayThi} onChange={e => set('ngayThi', e.target.value)} />
+                <input id="ngay-thi" className="input" type="date" min={minExamDate} required value={form.ngayThi} onChange={e => set('ngayThi', e.target.value)} />
               </div>
               <div className="field">
                 <label className="field-label" htmlFor="so-tu">Số từ cần biết</label>

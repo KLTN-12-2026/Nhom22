@@ -44,6 +44,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -66,7 +67,9 @@ public class PublishRequestService {
     private final AuditService audit;
     private final Clock clock;
     private final RealtimeService realtime;
+    private final com.do_an_tot_nghiep.k28.admin.service.AdminPublishQueueSync adminQueueSync;
     private final CopyDiffService diffs;
+    private final PublicDeckSafety publicSafety;
 
     public DeckPublishStatusResponse submit(Long userId, Long deckId, String loiNhan, boolean guiDuyet) {
         Instant now = clock.instant();
@@ -100,6 +103,7 @@ public class PublishRequestService {
                     Map.of("lyDo", "CHO_GUI_LAI", "guiLaiSauAt", resubmitAt.toString()));
         }
 
+        publicSafety.requireDeck(copy);
         NguoiDuyetCongKhai approver = tuTao ? NguoiDuyetCongKhai.ADMIN : approver(source);
         YeuCauCongKhai request = YeuCauCongKhai.create(copy, userId, approver, loiNhan, now.plus(PENDING_TTL));
         boolean selfApproved = !guiDuyet && (tuTao
@@ -122,7 +126,10 @@ public class PublishRequestService {
                     REVIEW_LINK, true, false);
         }
         pushChange(request, source);
-        realtime.toAdmins(LoaiSuKien.HANG_CHO_QUAN_TRI);
+        if (!selfApproved && approver == NguoiDuyetCongKhai.ADMIN) {
+            adminQueueSync.newRequest(request.getId());
+        }
+        realtime.adminChanged("CONG_KHAI", request.getId());
         return copyInfo.status(request);
     }
 
@@ -138,7 +145,7 @@ public class PublishRequestService {
             throw new ApiException(ErrorCode.CONFLICT, "Yêu cầu đã được xử lý");
         }
         request.resolve(TrangThaiYeuCauCongKhai.DA_RUT, userId, null, now);
-        realtime.toAdmins(LoaiSuKien.HANG_CHO_QUAN_TRI);
+        realtime.adminChanged("CONG_KHAI", request.getId());
         requests.flush();
         decks.findById(request.getBoNguonId()).ifPresent(source -> pushChange(request, source));
         return copyInfo.status(request);
@@ -152,6 +159,16 @@ public class PublishRequestService {
     public PageResponse<PublishRequestResponse> adminQueue(PublishRequestQuery query) {
         expireOverdue();
         return page(requests.findForAdmin(query.trangThai(), PageRequest.of(query.page(), query.size())));
+    }
+
+    @Transactional(readOnly = true)
+    public PublishRequestResponse adminDetail(Long actorId, Long id) {
+        var request = requests.findById(id).orElseThrow(this::requestNotFound);
+        requireReviewer(actorId, request, true);
+        if (request.isOverdue(clock.instant())) {
+            throw requestNotFound();
+        }
+        return responses(List.of(request)).getFirst();
     }
 
     @Transactional(readOnly = true)
@@ -187,6 +204,7 @@ public class PublishRequestService {
         return diffs.diff(copy, source);
     }
 
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public PublishRequestResponse decide(Long actorId, Long requestId, PublishDecisionRequest body, boolean asAdmin) {
         YeuCauCongKhai request = requests.findForUpdate(requestId).orElseThrow(this::requestNotFound);
         BoThe source = requireReviewer(actorId, request, asAdmin);
@@ -207,6 +225,7 @@ public class PublishRequestService {
                 if (copy.getXoaAt() != null || copy.getTrangThaiKiemDuyet() != TrangThaiKiemDuyet.BINH_THUONG) {
                     throw rule("Bộ đã bị xóa hoặc đang bị ẩn", "BAN_SAO_KHONG_HOP_LE");
                 }
+                publicSafety.requireDeck(copy);
                 request.resolve(TrangThaiYeuCauCongKhai.DA_DUYET, actorId, body.lyDo(), now);
                 request.keepSnapshot(diffs.snapshotJson(copy));
                 setVisibility(copy, QuyenTruyCap.CONG_KHAI);
@@ -237,7 +256,7 @@ public class PublishRequestService {
             audit.record(actorId, auditAction(decision), LoaiDoiTuong.BO_THE, copy.getId(), copy.getTen(),
                     body.lyDo(), Map.of("trangThai", before.name()), after);
         }
-        realtime.toAdmins(LoaiSuKien.HANG_CHO_QUAN_TRI);
+        realtime.adminChanged("CONG_KHAI", request.getId());
         if (asAdmin) {
             realtime.toOtherAdmins(actorId, LoaiSuKien.MUC_DA_XU_LY, "CONG_KHAI:" + request.getId());
         }
@@ -260,7 +279,7 @@ public class PublishRequestService {
 
     private void expire(YeuCauCongKhai request, Instant now) {
         request.resolve(TrangThaiYeuCauCongKhai.HET_HAN, null, null, now);
-        realtime.toAdmins(LoaiSuKien.HANG_CHO_QUAN_TRI);
+        realtime.adminChanged("CONG_KHAI", request.getId());
         requests.flush();
         decks.findById(request.getBoTheId()).ifPresent(copy -> notifyResult(request, copy));
         decks.findById(request.getBoNguonId()).ifPresent(source -> pushChange(request, source));

@@ -14,18 +14,22 @@ import { useRealtimeEvent } from '@/hooks/useEventStream';
 import { CopyChanges } from '@/components/content/CopyChanges';
 import { requestChanges, summarize } from '@/lib/copy-diff.mjs';
 import { AdminPageHead } from '@/components/admin/AdminPageHead';
+import { InboxTargetNotice, useInboxDetail } from '@/components/admin/InboxTarget';
 import styles from './PublishRequestReview.module.css';
 
 const FILTERS = [['CHO_DUYET', 'Chờ duyệt'], ['DA_DUYET', 'Đã duyệt'], ['TU_CHOI', 'Bị từ chối'], ['', 'Tất cả']];
 const ACTION = { DUYET: 'Duyệt công khai', TU_CHOI: 'Từ chối', THU_HOI: 'Thu hồi công khai' };
 const DONE = { DUYET: 'Đã duyệt công khai', TU_CHOI: 'Đã từ chối yêu cầu', THU_HOI: 'Đã thu hồi công khai' };
 
-export function PublishRequestReview({ admin = false }) {
+export function PublishRequestReview({ admin = false, target }) {
   const client = useQueryClient();
   const [trangThai, setTrangThai] = useState('CHO_DUYET');
   const tabs = useScrollableTabs(trangThai);
   const [page, setPage] = useState(0);
-  const [selected, setSelected] = useState(null);
+  const [manual, setSelected] = useState(null);
+  const detail = useInboxDetail(target?.id, ['publish-requests', 'admin'], '/api/v1/admin/publish-requests');
+  const selected = manual || (detail.data?.trangThai === 'CHO_DUYET' ? detail.data : null);
+  const close = () => { setSelected(null); target?.dismiss(); };
   const [notice, setNotice] = useState('');
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['publish-requests', admin ? 'admin' : 'me', trangThai, page],
@@ -36,11 +40,11 @@ export function PublishRequestReview({ admin = false }) {
   useRealtimeEvent('MUC_DA_XU_LY', id => {
     const requestId = handledId(id, 'CONG_KHAI');
     if (!admin || !requestId || !selected || String(selected.id) !== requestId) return;
-    setSelected(null);
+    close();
     setTakenOver('Yêu cầu bạn đang mở vừa được quản trị viên khác xử lý. Danh sách đã được tải lại.');
   });
   const done = message => {
-    setSelected(null);
+    close();
     setNotice(message);
     client.invalidateQueries({ queryKey: ['publish-requests'] });
   };
@@ -89,12 +93,13 @@ export function PublishRequestReview({ admin = false }) {
           {admin && <li>Mọi quyết định được ghi vào nhật ký quản trị.</li>}
         </ul>
   </>;
-  const dialog = selected && <ReviewDialog key={selected.id} item={selected} admin={admin} onClose={() => setSelected(null)}
-    onDone={done} onStale={() => { setSelected(null); refetch(); }} />;
+  const dialog = selected && <ReviewDialog key={selected.id} item={selected} admin={admin} onClose={close}
+    onDone={done} onStale={() => { close(); refetch(); }} />;
 
   if (admin) return <div className="adm-page">
     <AdminPageHead title="Duyệt công khai" description="Gồm bộ tự tạo của người học và các bản sao có bộ gốc đã bị xóa, ẩn hoặc tác giả không còn hoạt động. Bản sao của bộ do bạn làm chủ được duyệt ở mục Yêu cầu công khai." />
     {notices}
+    <InboxTargetNotice id={target?.id} pending={detail.isPending} unavailable={detail.data && detail.data.trangThai !== 'CHO_DUYET'} error={detail.error} onRetry={detail.refetch} />
     <section className="adm-card adm-card-body" aria-label="Yêu cầu công khai">
       <div className="adm-seg" role="tablist" aria-label="Lọc theo trạng thái" style={{ marginBottom: 'var(--sp-4)' }}>
         {FILTERS.map(([value, label]) => <button key={value || 'all'} type="button" role="tab"

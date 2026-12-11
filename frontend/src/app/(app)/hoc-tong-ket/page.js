@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api-client';
 import { Button, EmptyState } from '@/components/ui';
+import { MucStampArt } from '@/components/mascot/LearningArtwork';
 import { fx } from '@/lib/fx';
 import { mucActivity, mucCelebrate, mucSay } from '@/lib/mascot.mjs';
 import styles from './page.module.css';
@@ -60,7 +61,7 @@ function SummaryContent() {
     if (!summary || celebrated.current || !sheetRef.current) return;
     celebrated.current = true;
     sheetRef.current.querySelectorAll('[data-count]').forEach(el => fx.countUp(el, el.dataset.count));
-    if (summary.soLuot > 0) fx.celebrate(sheetRef.current, { stamp: 'Hoàn thành' });
+    if (summary.soLuot > 0) fx.celebrate();
     const hard = summary.tuCanLuyen?.[0];
     if (summary.soLuot > 0) {
       if (hard) mucSay(`“${hard.tu}” còn làm bạn vấp. Luyện riêng mấy từ khó 2 phút cho chắc nhé?`, 'wave', 12000, { topic: 'after-session', priority: 'high', actions: [{ label: 'Luyện từ khó', href: '/luyen-tap?nguon=SO_TAY' }, { label: 'Để sau', dismiss: true }] });
@@ -94,7 +95,7 @@ function SummaryContent() {
     onError: (err) => setPracticeError(err.message || 'Chưa tạo được bài luyện.')
   });
 
-  if (!id) return <EmptyState className="page sheet" role="alert" heading="h1" title="Thiếu mã phiên học." action={{ href: '/hom-nay', label: 'Về trang Hôm nay' }} />;
+  if (!id) return <EmptyState className="page sheet missing-session" role="alert" heading="h1" title="Thiếu mã phiên học." action={{ href: '/hom-nay', label: 'Về trang Hôm nay' }} />;
   if (isLoading) return <div className={styles.state} role="status">Đang tải kết quả…</div>;
   if (error) {
     return (
@@ -142,10 +143,13 @@ function SummaryContent() {
   return (
     <div className="page page-grid with-side">
       <section ref={sheetRef} className="sheet">
-        <div className={styles.head}>
-          <div className={styles.kicker}><span>Tổng kết phiên</span><span>&bull;</span><span>{t.chieuHoc === 'EN_VI' ? 'Anh → Việt' : 'Việt → Anh'}</span></div>
-          <h1>{t.soLuot ? `Bạn đã ôn ${t.soThe} thẻ` : 'Phiên kết thúc khi chưa chấm thẻ nào'}</h1>
-          <p>{t.boTheTen}{t.soChuaTraLoi ? ` · ${t.soChuaTraLoi} thẻ chưa chấm lần nào` : ''}</p>
+        <div className={styles.summaryHead}>
+          <div className={styles.head}>
+            <div className={styles.kicker}><span>Tổng kết phiên</span><span>&bull;</span><span>{t.chieuHoc === 'EN_VI' ? 'Anh → Việt' : 'Việt → Anh'}</span></div>
+            <h1>{t.soLuot ? `Bạn đã ôn ${t.soThe} thẻ` : 'Phiên kết thúc khi chưa chấm thẻ nào'}</h1>
+            <p>{t.boTheTen}{t.soChuaTraLoi ? ` · ${t.soChuaTraLoi} thẻ chưa chấm lần nào` : ''}</p>
+          </div>
+          {t.soLuot > 0 && <MucStampArt />}
         </div>
 
         <dl className={styles.metrics}>

@@ -319,9 +319,7 @@ function FlashcardSessionContent() {
   }, [hasOutbox, sessionReady]);
 
   if (!id) return (
-    <main className="session-main" id="main">
-      <EmptyState className="page sheet" role="alert" heading="h1" title="Thiếu mã phiên học." action={{ href: '/hom-nay', label: 'Về trang Hôm nay' }} />
-    </main>
+      <EmptyState className="page sheet missing-session" role="alert" heading="h1" title="Thiếu mã phiên học." action={{ href: '/hom-nay', label: 'Về trang Hôm nay' }} />
   );
   if (isLoading) return <div style={{ padding: 'var(--space-8)', textAlign: 'center' }}>Đang tải phiên học...</div>;
   if (error || !session) {
@@ -409,6 +407,7 @@ function FlashcardSessionContent() {
                       {!englishFront && <SpeakButton text={the.tu} cardId={currentItem.theId} compact />}
                     </div>
                     {englishFront ? <p className="flipcard-sub" lang="en">{the.tu}</p> : the.phienAm && <p className="ipa">{the.phienAm}</p>}
+                    {flipped && the.anhId && <CardMedia deckId={the.boTheId} cardId={the.id} role="ANH" autoShow eager />}
                     {the.viDuEn && (
                       <div className="flipcard-example">
                         <p className="example en" lang="en">“{the.viDuEn}”</p>
@@ -423,7 +422,6 @@ function FlashcardSessionContent() {
                         ))}
                       </ul>
                     )}
-                    {flipped && the.anhId && <CardMedia deckId={the.boTheId} cardId={the.id} role="ANH" autoShow />}
                   </div>
                 </div>
               </div>
@@ -443,7 +441,7 @@ function FlashcardSessionContent() {
                     <div className="type-actions">
                       <Button type="submit" variant="primary" disabled={!answer.trim()}>Kiểm tra</Button>
                       <Button type="button" variant="secondary" onClick={() => setTyped({ key: currentKey, text: answer, hint: true })}>Gợi ý chữ cái</Button>
-                      <Button type="button" variant="quiet" onClick={() => { setTyped({ key: currentKey, text: '', hint: false }); handleFlip(); }}>Không nhớ</Button>
+                      <Button type="button" variant="quiet" onClick={() => { setTyped({ key: currentKey, text: '', hint: false }); handleFlip(); }}>Hiện đáp án</Button>
                     </div>
                   </form>
                 ) : !flipped ? (

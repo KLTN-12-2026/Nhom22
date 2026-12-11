@@ -205,7 +205,7 @@ public class AiTaskParser {
         return result;
     }
 
-    private JsonNode root(String content) {
+    JsonNode root(String content) {
         try {
             JsonNode root = json.readTree(content);
             if (root == null || !root.isObject()) {

@@ -145,6 +145,8 @@ frontend/
 - **Đã làm (07/11/2026, FE-12):** `hom-nay/page.js` khớp `mockups/dot2/hom-nay.html` (cùng thứ tự khối: Phiên đang dở, Tuần này, Chuỗi ngày học, Mục tiêu mỗi ngày, Theo bộ thẻ); chạy với BE Docker; 360px không tràn ngang; VER-03 bước 1 pass.
 
 ### [x] F2.2 Phiên học flashcard — UI18, UI19 ← B2.3, B2.4
+
+- **Ảnh đáp án (11/12/2026).** `/hoc-phien` tự tải ảnh có `anhId` khi mở mặt sau trong cả hai chiều học. **Lật thẻ**, **Kiểm tra** và **Hiện đáp án** dùng cùng điều kiện hiển thị. Kiểm tra 6 kịch bản Playwright và bản sao bộ khởi động trên dev ở 390, 768 và 1280 px, hai giao diện sáng và tối.
 - Chọn bộ, chiều (Anh–Việt / Việt–Anh), thời gian; lật thẻ (Space), đánh giá Quên/Khó/Nhớ/Dễ (phím 1–4, không kích hoạt khi đang gõ) kèm giải thích.
 - Mỗi lượt sinh `clientEventId` một lần, lưu tạm hàng đợi chưa đồng bộ, gửi lại cùng khóa khi mất mạng; 409 → tải trạng thái mới.
 - Hết giờ: cho hoàn tất thẻ đang học rồi kết thúc.
@@ -303,6 +305,8 @@ frontend/
 - **Trình duyệt thật 22/11/2026:** `next start` 3002 + BE 8081, đăng nhập `an@vocab.local`: `/events/stream` 200, banner thông báo hệ thống hiện/biến mất ngay khi Admin tạo/xóa. Proxy Next không giữ đệm luồng.
 
 ### [x] F3.20 Cập nhật thời gian thực, giai đoạn 2 — xử lý trùng, sự cố, phiên học ← B3.20 (yêu cầu 22/11/2026)
+
+- **Bổ sung 10/12/2026.** Chuông quản trị, /quan-tri/hop-thu, lọc chưa đọc trên máy chủ, liên kết tới mục nghiệp vụ và công tắc **Không làm phiền**. Hàng chờ đồng bộ sau khi SSE kết nối lại.
 - **Đã làm 22/11/2026:** `realtime.mjs` thêm 3 loại, `incidentMessage`, `handledId`; `useEventStream` phát `CustomEvent('vl:realtime')`, toast sự cố (tác vụ lỗi tối đa 1 lần/phút); hook `useRealtimeEvent`. Trang báo cáo và duyệt công khai: mục đang mở bị Admin khác xử lý → đóng ngăn kéo, báo vàng. `/hoc-phien`: phiên khác vừa mở → báo vàng.
 - **Kiểm chứng 22/11/2026:** eslint 0 lỗi, `tests/realtime.test.mjs` 5/5, `next build` thành công.
 - **Trình duyệt thật 22/11/2026:** BE dev 8081 + FE `next start` 3003 (proxy Next), tài khoản thử `rt*@test.local`. Admin 1 mở báo cáo #5, Admin 2 xử lý qua API → ngăn kéo của Admin 1 tự đóng, hiện báo vàng, danh sách tự tải lại. Đang học phiên 29, mở phiên 31 từ thiết bị khác → báo phiên học khác. Chèn tác vụ nền loại lạ → worker đánh `LOI`/`CHUA_DANG_KY`, Admin thấy toast "Có tác vụ nền vừa lỗi", sổ trực ban tự tải lại. Không thử dừng Redis/CSDL thật (sẽ làm gián đoạn BE dev khác); nhánh này có trong `FR12RealtimeTest`. Đã xóa tác vụ thử và gỡ quyền ADMIN tạm.

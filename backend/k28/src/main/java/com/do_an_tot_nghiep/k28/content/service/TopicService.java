@@ -25,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class TopicService {
     private final ChuDeRepository topics;
     private final CatalogMapper mapper;
+    private final com.do_an_tot_nghiep.k28.common.realtime.RealtimeService realtime;
 
     public PageResponse<TopicResponse> list(int page, int size) {
         if (page < 0 || size < 1 || size > 100) {
@@ -50,7 +51,9 @@ public class TopicService {
             throw duplicateName();
         }
         ChuDe topic = ChuDe.create(request.ten(), request.moTa());
-        return mapper.toResponse(topics.saveAndFlush(topic));
+        topics.saveAndFlush(topic);
+        realtime.adminChanged("CHU_DE", topic.getId());
+        return mapper.toResponse(topic);
     }
 
     @Transactional
@@ -67,7 +70,9 @@ public class TopicService {
             throw duplicateName();
         }
         topic.rename(request.ten(), request.moTa());
-        return mapper.toResponse(topics.saveAndFlush(topic));
+        topics.saveAndFlush(topic);
+        realtime.adminChanged("CHU_DE", topic.getId());
+        return mapper.toResponse(topic);
     }
 
     @Transactional
@@ -81,6 +86,7 @@ public class TopicService {
             );
         }
         topics.delete(topic);
+        realtime.adminChanged("CHU_DE", id);
         topics.flush();
     }
 

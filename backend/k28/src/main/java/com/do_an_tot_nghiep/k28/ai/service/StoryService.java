@@ -38,6 +38,13 @@ public class StoryService {
 
     @Transactional
     public AiRequestAcceptedResponse create(Long userId) {
+        accounts.lockForUpdate(userId);
+        ZoneId zone = accounts.zoneOf(userId);
+        LocalDate today = LocalDate.ofInstant(clock.instant(), zone);
+        var pending = tasks.pendingStory(userId, today.atStartOfDay(zone).toInstant());
+        if (pending.isPresent()) {
+            return pending.get();
+        }
         List<Long> ids = progress.learningCardIds(userId, 30);
         Map<Long, StudyCardResponse> found = cards.studyCards(userId, ids);
         List<TuMucTieu> words = ids.stream()
@@ -54,20 +61,17 @@ public class StoryService {
         String lines = words.stream()
                 .map(word -> word.tu() + " - " + (word.nghiaVi() == null ? "" : word.nghiaVi()))
                 .collect(Collectors.joining("\n"));
-        return tasks.story(userId, lines, json.writeValueAsString(words), "Truyện " + today(userId));
+        return tasks.story(userId, lines, json.writeValueAsString(words), "Truyện " + today);
     }
 
     @Transactional(readOnly = true)
     public TodayStoryResponse todayStory(Long userId) {
         ZoneId zone = accounts.zoneOf(userId);
-        Instant start = today(userId).atStartOfDay(zone).toInstant();
+        Instant start = LocalDate.ofInstant(clock.instant(), zone).atStartOfDay(zone).toInstant();
         return new TodayStoryResponse(tasks.latest(userId, LoaiYeuCauAi.TRUYEN, start)
                 .filter(found -> !found.thatBai())
                 .map(found -> found.id().toString())
                 .orElse(null));
     }
 
-    private LocalDate today(Long userId) {
-        return LocalDate.ofInstant(clock.instant(), accounts.zoneOf(userId));
-    }
 }

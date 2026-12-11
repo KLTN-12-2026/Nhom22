@@ -132,8 +132,8 @@ public class AdminDashboardRepository {
                 .addValue("haiNgay", utc(now.minusSeconds(48L * 3_600)))
                 .addValue("motNgay", utc(now.minusSeconds(24L * 3_600)));
         return jdbc.queryForObject("""
-                SELECT (SELECT COUNT(*) FROM yeu_cau_cong_khai WHERE trang_thai = 'CHO_DUYET' AND nguoi_duyet = 'ADMIN') AS cong_khai,
-                       (SELECT MIN(created_at) FROM yeu_cau_cong_khai WHERE trang_thai = 'CHO_DUYET' AND nguoi_duyet = 'ADMIN') AS cong_khai_cu,
+                SELECT (SELECT COUNT(*) FROM hang_cho_cong_khai_quan_tri WHERE het_han_at > :now) AS cong_khai,
+                       (SELECT MIN(created_at) FROM hang_cho_cong_khai_quan_tri WHERE het_han_at > :now) AS cong_khai_cu,
                        (SELECT COUNT(*) FROM bao_cao_noi_dung WHERE trang_thai = 'CHO_XU_LY') AS bao_cao,
                        (SELECT COUNT(*) FROM dang_ky_goi WHERE trang_thai = 'HIEU_LUC' AND het_han_at > :now AND het_han_at <= :tuan) AS sap_het_han,
                        (SELECT COUNT(*) FROM giao_dich_thanh_toan WHERE trang_thai = 'CHO_THANH_TOAN' AND tao_at < :treo) AS treo,

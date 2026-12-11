@@ -27,6 +27,7 @@ import com.do_an_tot_nghiep.k28.content.repository.TheTuVungRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 
+import com.do_an_tot_nghiep.k28.content.entity.enums.QuyenTruyCap;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.*;
@@ -52,6 +53,7 @@ public class CardService {
     private final CardMapper mapper;
     private final EntityManager entityManager;
     private final Clock clock;
+    private final PublicDeckSafety publicSafety;
 
     public PageResponse<CardResponse> list(
             Long userId,
@@ -228,6 +230,9 @@ public class CardService {
                 .build();
 
         card.updateExamples(request.viDuThem());
+        if (deck.getQuyenTruyCap() == QuyenTruyCap.CONG_KHAI) {
+            publicSafety.requireCard(card);
+        }
 
         card = cards.saveAndFlush(card);
 
@@ -265,6 +270,10 @@ public class CardService {
         }
 
         applyDetails(card, request);
+        if (decks.findById(card.getBoTheId()).orElseThrow(this::deckNotFound).getQuyenTruyCap()
+                == QuyenTruyCap.CONG_KHAI) {
+            publicSafety.requireCard(card);
+        }
 
         Instant now = clock.instant();
 

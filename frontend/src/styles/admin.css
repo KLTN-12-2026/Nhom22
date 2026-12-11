@@ -481,3 +481,42 @@ a.adm-who:hover b { color: var(--primary); }
 .adm-table td:not(.adm-dt-check):not(.adm-num) { min-width: 9rem; }
 .adm-table td:first-child:not(.adm-dt-check), .adm-table td.adm-dt-check + td:not(.adm-dt-check) { min-width: 12rem; }
 .adm-table td.adm-dt-check:first-child:has(.adm-dt-expand) + td { min-width: 8rem; }
+
+.adm-inbox-wrap { position: relative; }
+.adm-inbox-count { position: absolute; inset-block-start: -0.25em; inset-inline-end: -0.25em; pointer-events: none; }
+.adm-inbox-panel {
+  position: absolute;
+  z-index: 10;
+  inset-block-start: calc(100% + var(--sp-2));
+  inset-inline-end: 0;
+  display: grid;
+  gap: var(--sp-2);
+  inline-size: min(25rem, calc(100vw - var(--sp-5)));
+  max-block-size: 75dvh;
+  overflow: auto;
+  padding: var(--sp-3);
+  background: var(--sheet);
+  border: var(--rule-strong) solid var(--graphite);
+  box-shadow: var(--shadow-pop);
+}
+.adm-inbox-panel h2 { margin: 0; font-size: var(--fs-h3); }
+.adm-inbox-list { list-style: none; padding: 0; margin: 0; }
+.adm-inbox-list li { border-block-start: var(--rule) solid var(--line-2); }
+.adm-inbox-list button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  inline-size: 100%;
+  min-block-size: var(--tap);
+  padding: var(--sp-2);
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  text-align: start;
+  cursor: pointer;
+}
+.adm-inbox-list button:hover { background: var(--sunk); }
+.adm-inbox-list small { display: block; color: var(--ink-2); overflow-wrap: anywhere; }
+.adm-inbox-quiet { display: inline-flex; align-items: center; gap: var(--sp-2); min-block-size: var(--tap); }
+.adm-inbox-filters { display: flex; flex-wrap: wrap; align-items: end; gap: var(--sp-2) var(--sp-4); margin-block-end: var(--sp-3); }
