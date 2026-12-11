@@ -22,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class TagService {
     private final NhanRepository tags;
     private final CatalogMapper mapper;
+    private final com.do_an_tot_nghiep.k28.common.realtime.RealtimeService realtime;
 
     public PageResponse<TagResponse> list(int page, int size) {
         if (page < 0 || size < 1 || size > 100) {
@@ -47,7 +48,9 @@ public class TagService {
             throw duplicateName();
         }
         Nhan tag = Nhan.create(request.ten());
-        return mapper.toResponse(tags.saveAndFlush(tag));
+        tags.saveAndFlush(tag);
+        realtime.adminChanged("CHU_DE", tag.getId());
+        return mapper.toResponse(tag);
     }
 
     @Transactional
@@ -64,7 +67,9 @@ public class TagService {
             throw duplicateName();
         }
         tag.rename(request.ten());
-        return mapper.toResponse(tags.saveAndFlush(tag));
+        tags.saveAndFlush(tag);
+        realtime.adminChanged("CHU_DE", tag.getId());
+        return mapper.toResponse(tag);
     }
 
     @Transactional
@@ -78,6 +83,7 @@ public class TagService {
             );
         }
         tags.delete(tag);
+        realtime.adminChanged("CHU_DE", id);
         tags.flush();
     }
 

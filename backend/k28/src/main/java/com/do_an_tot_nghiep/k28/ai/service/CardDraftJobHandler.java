@@ -19,6 +19,7 @@ import com.do_an_tot_nghiep.k28.common.job.KetQuaTacVu;
 import com.do_an_tot_nghiep.k28.common.job.entity.TacVuNen;
 import com.do_an_tot_nghiep.k28.content.service.CardDraftTargetService;
 import com.do_an_tot_nghiep.k28.content.service.FileService;
+import com.do_an_tot_nghiep.k28.common.safety.ContentSafetyService;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -28,6 +29,7 @@ import java.util.function.Consumer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 @Component
@@ -49,6 +51,7 @@ public class CardDraftJobHandler implements JobHandler {
     private final TransactionTemplate tx;
     private final JsonMapper json;
     private final Clock clock;
+    private final ContentSafetyService safety;
 
     @Override
     public String loai() {
@@ -69,6 +72,9 @@ public class CardDraftJobHandler implements JobHandler {
             return request.getNguoiDungId();
         });
         String text = payload.doanVan() != null ? payload.doanVan() : document(userId, payload.tepId());
+        if (safety.isUnsuitable(text)) {
+            throw new JobException(Kieu.LOI, ContentSafetyService.CODE);
+        }
         AiRequest request = prompt.build(text);
         Instant start = clock.instant();
         AiResponse response;
@@ -80,8 +86,13 @@ public class CardDraftJobHandler implements JobHandler {
         }
         update(yeuCauId, yeuCau -> yeuCau.ghiCuocGoi(client.nhaCungCap(), response.model(), response.providerRequestId(),
                 elapsed(start), response.tokenVao(), response.tokenRa()));
+        JsonNode root = parser.root(response.noiDung());
+        if (safety.isUnsafeAiOutput(root)) {
+            update(yeuCauId, YeuCauAi::hideByModeration);
+            throw new JobException(Kieu.LOI, ContentSafetyService.CODE);
+        }
         AiProperties.CardDraft limits = props.cardDraft();
-        CardDraftParser.KetQua parsed = parser.parse(response.noiDung(), limits.maxThe(), limits.maxTuMoiThe());
+        CardDraftParser.KetQua parsed = parser.parse(root, limits.maxThe(), limits.maxTuMoiThe());
         Map<String, List<Long>> index = payload.boTheId() == null
                 ? Map.of()
                 : targets.termIndex(userId, payload.boTheId());

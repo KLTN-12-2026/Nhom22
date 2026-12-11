@@ -15,7 +15,8 @@ import org.mapstruct.Mapper;
 public interface AiRequestMapper {
 
     @Mapping(target = "ketQua", source = "ketQua")
-    AiRequestResponse toResponse(YeuCauAi yeuCau, List<CardDraftResponse> banNhap, JsonNode ketQua);
+    @Mapping(target = "anKiemDuyet", source = "hidden")
+    AiRequestResponse toResponse(YeuCauAi yeuCau, List<CardDraftResponse> banNhap, JsonNode ketQua, boolean hidden);
 
     AiHistoryItem toHistory(YeuCauAi yeuCau);
 

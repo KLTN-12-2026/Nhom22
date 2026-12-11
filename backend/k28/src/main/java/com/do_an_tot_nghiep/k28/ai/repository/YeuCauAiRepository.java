@@ -33,6 +33,9 @@ public interface YeuCauAiRepository extends JpaRepository<YeuCauAi, Long> {
     Optional<YeuCauAi> findFirstByNguoiDungIdAndLoaiAndCreatedAtGreaterThanEqualOrderByIdDesc(
             Long nguoiDungId, LoaiYeuCauAi loai, Instant since);
 
+    Optional<YeuCauAi> findFirstByNguoiDungIdAndLoaiAndCreatedAtGreaterThanEqualAndTrangThaiInOrderByIdDesc(
+            Long nguoiDungId, LoaiYeuCauAi loai, Instant since, Collection<TrangThaiYeuCauAi> statuses);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select y from YeuCauAi y where y.id = :id")
     Optional<YeuCauAi> findForUpdate(@Param("id") Long id);

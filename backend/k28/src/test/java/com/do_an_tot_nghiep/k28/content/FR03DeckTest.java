@@ -231,7 +231,10 @@ class FR03DeckTest extends AbstractIntegrationTest {
 
         mockMvc.perform(delete(path + "/favorite")
                         .cookie(other.session()).with(xsrf()))
-                .andExpect(status().isNoContent());
+                .andExpect(status().isNotFound());
+        mockMvc.perform(delete(PATH + "/999999/favorite")
+                        .cookie(owner.session()).with(xsrf()))
+                .andExpect(status().isNotFound());
 
         assertThat(favoriteCount(owner, id)).isEqualTo(1L);
 

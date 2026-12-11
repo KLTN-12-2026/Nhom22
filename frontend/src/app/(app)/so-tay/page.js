@@ -8,6 +8,7 @@ import { apiFetch } from '@/lib/api-client';
 import { ConfirmDialog, Icon, Pagination } from '@/components/ui';
 import { CardActions } from '@/components/content/CardActions';
 import { SpeakButton } from '@/components/content/SpeakButton';
+import { OpenNotebookArt } from '@/components/mascot/LearningArtwork';
 import { ERROR_GROUP, label } from '@/lib/practice-labels.mjs';
 import styles from './page.module.css';
 
@@ -277,15 +278,16 @@ function NotebookContent() {
           </div>
           <div data-when="empty">
             <div className="empty">
-              <div className="empty-sheet" aria-hidden="true">
-                <span data-n="1"><i></i><i></i><i></i><i></i></span>
-                <span data-n="2"><i></i><i></i><i></i><i></i></span>
-              </div>
+              {!anyItems && <OpenNotebookArt />}
               <h2 id="empty-title">{nhomLoi && anyItems ? "Không có từ nào trong nhóm này" : "Sổ tay đang trống"}</h2>
               <p id="empty-text">
                 {nhomLoi && anyItems ? "Chọn Tất cả để xem mọi từ trong sổ." : "Từ sẽ vào sổ khi bạn làm sai trong bài luyện hoặc quên nhiều lần khi ôn. Trong lúc học, bấm \"Đánh dấu từ khó\" để tự thêm."}
               </p>
-              <Link className="btn btn-primary" href="/luyen-tap" id="empty-action">Làm một bài luyện</Link>
+              {anyItems ? (
+                <Link className="btn btn-primary" href="/luyen-tap" id="empty-action">Làm một bài luyện</Link>
+              ) : (
+                <Link className="btn btn-primary" href="/hom-nay" id="empty-action">Ôn từ hôm nay</Link>
+              )}
             </div>
           </div>
           <div data-when="error">

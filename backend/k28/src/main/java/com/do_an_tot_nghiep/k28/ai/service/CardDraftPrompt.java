@@ -1,6 +1,7 @@
 package com.do_an_tot_nghiep.k28.ai.service;
 
 import com.do_an_tot_nghiep.k28.ai.client.AiRequest;
+import com.do_an_tot_nghiep.k28.common.safety.ContentSafetyService;
 import com.do_an_tot_nghiep.k28.ai.config.AiProperties;
 import java.util.List;
 import java.util.Map;
@@ -36,7 +37,8 @@ public class CardDraftPrompt {
     public AiRequest build(String doanVan) {
         String system = SYSTEM.formatted(props.maxTuMoiThe(), props.maxThe());
         String user = "Đoạn văn cần phân tích:\n<doan_van>\n" + sanitize(doanVan) + "\n</doan_van>";
-        return new AiRequest(system, user, SCHEMA_NAME, schema(), props.maxThe());
+        return new AiRequest(system + ContentSafetyService.PROMPT_RULE, user, SCHEMA_NAME,
+                AiTaskPrompt.safetySchema(schema()), props.maxThe());
     }
 
     public static String sanitize(String doanVan) {

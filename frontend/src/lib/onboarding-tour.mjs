@@ -3,7 +3,7 @@ export const TOUR_STEPS = ['CHUA_BAT_DAU', 'HOC_BO_KHOI_DONG', 'XEM_TONG_KET', '
 export const LIBRARY_PATH = `/thu-vien?nguon=MAU&q=${encodeURIComponent('Đời sống')}`;
 
 export const MISSIONS = [
-  { key: 'learn', title: 'Học bộ khởi động', desc: 'Lật thẻ, tự chấm mức nhớ cho 8 từ đầu tiên.', steps: ['HOC_BO_KHOI_DONG'] },
+  { key: 'learn', title: 'Học bộ khởi động', desc: 'Lật thẻ và tự chấm mức nhớ cho các từ và câu đơn giản.', steps: ['HOC_BO_KHOI_DONG'] },
   { key: 'review', title: 'Hiểu lịch ôn', desc: 'Xem mỗi từ sẽ quay lại vào lúc nào.', steps: ['XEM_TONG_KET'] },
   { key: 'copy', title: 'Lấy một bộ trong thư viện', desc: 'Sao chép bộ mẫu thành bộ của riêng bạn.', steps: ['SAO_CHEP_THU_VIEN', 'MO_BO_SAO_CHEP'] },
   { key: 'add', title: 'Thêm một từ của bạn', desc: 'Tuỳ chọn: tự tạo thẻ cho từ bạn gặp ngoài đời.', steps: ['THEM_TU'] }
@@ -62,7 +62,7 @@ export function tourCue(tour, pathname, { sessionRated = 0 } = {}) {
         id: 'start-session', code, mode: 'force',
         targets: ['[data-tour="resume-session"]', '[data-tour="start-session"]'],
         title: 'Học phiên đầu tiên',
-        body: 'Bộ “Khởi động — Một ngày của tôi” (8 từ) đã có sẵn trong Bộ của tôi. Bấm vào đây để học, chỉ khoảng 2 phút.',
+        body: 'Bộ “Khởi động cho người mới” đã có trong Bộ của tôi. Bấm vào đây để học phiên đầu tiên.',
         steps: {
           '[data-tour="resume-session"]': { title: 'Học tiếp phiên đang dở', body: 'Bạn còn một phiên chưa xong. Bấm vào đây để học tiếp từ đúng thẻ đã dừng.' }
         }

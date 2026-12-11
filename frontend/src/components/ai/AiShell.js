@@ -19,7 +19,7 @@ export const AI_TOOLS = [
 
 const GROUPS = ['Soạn', 'Luyện', 'Sổ'];
 
-export function AiShell({ section = 'Học với AI', title, description, quota, wide = false, children }) {
+export function AiShell({ section = 'Học với AI', title, description, quota, quotaUnit, wide = false, children }) {
   const path = usePathname();
   const tabs = useScrollableTabs(path);
   return (
@@ -48,7 +48,7 @@ export function AiShell({ section = 'Học với AI', title, description, quota,
             <h1 id="page-title" className={styles.title}>{title}</h1>
             {description && <p className={styles.lede}>{description}</p>}
           </div>
-          {quota && <QuotaMeter feature={quota} className={styles.quota} />}
+          {quota && <QuotaMeter feature={quota} unit={quotaUnit} className={styles.quota} />}
         </header>
         {children}
         <p className={styles.foot}>Nội dung do máy soạn, chỉ để tham khảo. Lượt dùng đặt lại lúc 00:00 mỗi ngày.</p>

@@ -1,4 +1,5 @@
 'use client';
+import { InboxTargetNotice, useInboxDetail, useInboxTarget } from '@/components/admin/InboxTarget';
 import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -84,6 +85,8 @@ function JobsContent() {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
+  const target = useInboxTarget();
+  const detail = useInboxDetail(target.id, ['admin-jobs'], '/api/v1/admin/jobs');
   const filters = { trangThai: params.get('trangThai') || '', loai: params.get('loai') || '' };
   const page = Math.max(0, Number.parseInt(params.get('page') || '0', 10) || 0);
   const go = changes => router.replace(`${pathname}${setParams(params, { page: null, ...changes })}`, { scroll: false });
@@ -141,6 +144,12 @@ function JobsContent() {
       />
       {summary.error && <p className="adm-notice adm-notice-bad" role="alert"><Icon name="alert" />Không tải được bảng tổng hợp.</p>}
       <Summary data={summary.data} />
+      <InboxTargetNotice id={target.id} pending={detail.isPending} error={detail.error} onRetry={detail.refetch} />
+      {detail.data && <section className="adm-card adm-card-body" aria-label="Tác vụ từ hộp thư">
+        <h2>Tác vụ #{detail.data.id}</h2>
+        <JobDetail job={detail.data} />
+        <button className="adm-btn" type="button" onClick={target.dismiss}>Đóng chi tiết</button>
+      </section>}
       <section className="adm-card">
         <AdminTable
           caption="Danh sách tác vụ nền, mới nhất trước"

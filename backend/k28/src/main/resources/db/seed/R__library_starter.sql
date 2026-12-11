@@ -290,7 +290,7 @@ SET deck.mo_ta = catalog.mo_ta, deck.updated_at = @library_now
 WHERE deck.chu_so_huu_id = @library_author AND NOT (deck.mo_ta <=> catalog.mo_ta);
 
 INSERT INTO bo_the (chu_so_huu_id, ten, mo_ta, trinh_do, muc_tieu, quyen_truy_cap, trang_thai_kiem_duyet, bo_mau)
-SELECT @library_author, catalog.ten, catalog.mo_ta, catalog.trinh_do, catalog.muc_tieu, 'CONG_KHAI', 'BINH_THUONG', TRUE
+SELECT @library_author, catalog.ten, catalog.mo_ta, catalog.trinh_do, catalog.muc_tieu, 'RIENG_TU', 'BINH_THUONG', TRUE
 FROM JSON_TABLE(@library_catalog, '$[*]' COLUMNS (
     ten VARCHAR(150) PATH '$.ten',
     mo_ta VARCHAR(500) PATH '$.moTa',

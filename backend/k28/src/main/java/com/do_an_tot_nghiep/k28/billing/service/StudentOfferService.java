@@ -27,6 +27,8 @@ import com.do_an_tot_nghiep.k28.common.exception.ApiException;
 import com.do_an_tot_nghiep.k28.common.exception.ErrorCode;
 import com.do_an_tot_nghiep.k28.common.realtime.LoaiSuKien;
 import com.do_an_tot_nghiep.k28.common.realtime.RealtimeService;
+import com.do_an_tot_nghiep.k28.admin.entity.enums.AdminSection;
+import com.do_an_tot_nghiep.k28.admin.service.AdminInboxService;
 import com.do_an_tot_nghiep.k28.common.web.PageResponse;
 import com.do_an_tot_nghiep.k28.content.service.FileService;
 import com.do_an_tot_nghiep.k28.notification.entity.enums.LoaiThongBao;
@@ -63,6 +65,7 @@ public class StudentOfferService {
     private final AuditService audit;
     private final BillingMapper mapper;
     private final RealtimeService realtime;
+    private final AdminInboxService inbox;
     private final NotificationService notifications;
     private final Clock clock;
     private final TransactionTemplate tx;
@@ -86,9 +89,6 @@ public class StudentOfferService {
                             "Chọn ảnh thẻ học sinh, sinh viên đã tải lên xong"));
         }
         tx.executeWithoutResult(status -> save(nguoiDungId, request, tepId));
-        if (tepId != null) {
-            realtime.toAdmins(LoaiSuKien.HANG_CHO_QUAN_TRI);
-        }
         return status(nguoiDungId);
     }
 
@@ -117,6 +117,10 @@ public class StudentOfferService {
             moi = XacMinhHssv.moi(nguoiDungId, PhuongThucXacMinh.ANH_THE, tepId, request.tenTruong());
         }
         xacMinh.saveAndFlush(moi);
+        if (tepId != null) {
+            inbox.record(AdminSection.HSSV, moi.getId(), "MOI", "Có hồ sơ HSSV chờ duyệt", false);
+            realtime.adminChanged("HSSV", moi.getId());
+        }
     }
 
     @Transactional
@@ -145,7 +149,14 @@ public class StudentOfferService {
     public AdminStudentVerificationResponse decide(Long actorId, Long id, StudentDecisionRequest request) {
         XacMinhHssv item = tx.execute(status -> review(actorId, id, request));
         realtime.toUser(item.getNguoiDungId(), LoaiSuKien.GOI_THAY_DOI, null);
-        realtime.toOtherAdmins(actorId, LoaiSuKien.MUC_DA_XU_LY, item.getId().toString());
+        realtime.adminChanged("HSSV", item.getId());
+        realtime.toOtherAdmins(actorId, LoaiSuKien.MUC_DA_XU_LY, "HSSV:" + item.getId());
+        return toAdmin(item, accounts.contacts(List.of(item.getNguoiDungId())).get(item.getNguoiDungId()));
+    }
+
+    public AdminStudentVerificationResponse adminDetail(Long id) {
+        var item = xacMinh.findById(id)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Không tìm thấy yêu cầu xác minh"));
         return toAdmin(item, accounts.contacts(List.of(item.getNguoiDungId())).get(item.getNguoiDungId()));
     }
 

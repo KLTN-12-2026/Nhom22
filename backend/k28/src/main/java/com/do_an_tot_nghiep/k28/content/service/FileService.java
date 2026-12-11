@@ -178,7 +178,7 @@ public class FileService {
 
     public FileResponse avatar(Long userId) {
         Long id = accountService.visibleAvatarId(userId);
-        return id == null ? null : get(userId, id);
+        return ownedImage(userId, id);
     }
 
     public FileResponse publicAvatar(Long userId) {
@@ -195,6 +195,7 @@ public class FileService {
         }
         return files.findByIdAndChuSoHuuId(id, userId)
                 .filter(file -> file.getTrangThaiXoa() != TrangThaiXoaTep.DA_XOA && file.getHoanTatAt() != null)
+                .filter(file -> storage.head(file.getObjectKey()).isPresent())
                 .map(this::response)
                 .orElse(null);
     }

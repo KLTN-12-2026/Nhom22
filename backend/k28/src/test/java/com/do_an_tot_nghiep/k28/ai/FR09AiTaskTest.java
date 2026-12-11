@@ -3,6 +3,8 @@ package com.do_an_tot_nghiep.k28.ai;
 import com.do_an_tot_nghiep.k28.account.entity.NguoiDung;
 import com.do_an_tot_nghiep.k28.account.repository.NguoiDungRepository;
 import com.do_an_tot_nghiep.k28.account.repository.VaiTroRepository;
+import com.do_an_tot_nghiep.k28.ai.client.AiClient;
+import com.do_an_tot_nghiep.k28.ai.client.AiResponse;
 import com.do_an_tot_nghiep.k28.common.job.JobWorker;
 import com.do_an_tot_nghiep.k28.support.AbstractIntegrationTest;
 import jakarta.servlet.http.Cookie;
@@ -15,11 +17,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.ResultActions;
 import tools.jackson.databind.JsonNode;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.startsWith;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doReturn;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -34,6 +39,7 @@ class FR09AiTaskTest extends AbstractIntegrationTest {
     @Autowired JobWorker worker;
     @Autowired JdbcTemplate jdbc;
     @Autowired Clock clock;
+    @MockitoSpyBean AiClient ai;
 
     private Long userId;
     private Cookie session;
@@ -44,6 +50,36 @@ class FR09AiTaskTest extends AbstractIntegrationTest {
         String email = UUID.randomUUID() + "@test.local";
         userId = register(email);
         session = login(email);
+    }
+
+    @Test
+    void tc12_unsafeInputReturns422BeforeReservingQuota() throws Exception {
+        send("/api/v1/ai/context-explanations", Map.of("tu", "đ.m"))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.code").value("NOI_DUNG_KHONG_PHU_HOP"));
+        send("/api/v1/ai/sentence-feedback", Map.of("tu", "people",
+                "cau", "All Black people are criminals and should die."))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.code").value("NOI_DUNG_KHONG_PHU_HOP"));
+        assertThat(usage("AI%", "so_dung")).isZero();
+        assertThat(usage("AI%", "so_giu")).isZero();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM yeu_cau_ai WHERE nguoi_dung_id = ?", Integer.class, userId))
+                .isZero();
+    }
+
+    @Test
+    void tc12_unsafeModelOutputIsHiddenAndRefunded() throws Exception {
+        doReturn(new AiResponse("""
+                {"cauSua":"What the fuck!", "noiDungKhongPhuHop":false}
+                """, "test", null, 10, 10)).when(ai).taoNoiDung(any());
+        String id = accepted("/api/v1/ai/sentence-feedback", Map.of("tu", "adapt", "cau", "We can adapt."));
+        runJobs();
+        JsonNode response = request(id);
+        assertThat(response.get("anKiemDuyet").asBoolean()).isTrue();
+        assertThat(response.get("maLoi").asString()).isEqualTo("NOI_DUNG_KHONG_PHU_HOP");
+        assertThat(response.get("ketQua").isNull()).isTrue();
+        assertThat(usage("AI_SUA_CAU", "so_dung")).isZero();
+        assertThat(usage("AI_SUA_CAU", "so_giu")).isZero();
     }
 
     @Test

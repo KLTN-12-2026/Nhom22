@@ -12,5 +12,8 @@ public enum LoaiSuKien {
     SU_CO_HE_THONG,
     PHIEN_HOC_MOI,
     YEU_CAU_CONG_KHAI,
-    BAO_CAO_MOI
+    BAO_CAO_MOI,
+    MUC_QUAN_TRI_THAY_DOI,
+    THONG_BAO_QUAN_TRI,
+    CANH_BAO_QUAN_TRI
 }

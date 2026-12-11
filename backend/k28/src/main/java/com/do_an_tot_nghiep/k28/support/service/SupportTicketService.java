@@ -3,6 +3,8 @@ package com.do_an_tot_nghiep.k28.support.service;
 import com.do_an_tot_nghiep.k28.common.exception.ApiException;
 import com.do_an_tot_nghiep.k28.common.realtime.LoaiSuKien;
 import com.do_an_tot_nghiep.k28.common.realtime.RealtimeService;
+import com.do_an_tot_nghiep.k28.admin.entity.enums.AdminSection;
+import com.do_an_tot_nghiep.k28.admin.service.AdminInboxService;
 import com.do_an_tot_nghiep.k28.common.exception.ErrorCode;
 import com.do_an_tot_nghiep.k28.common.security.RateLimiter;
 import com.do_an_tot_nghiep.k28.common.web.PageResponse;
@@ -27,6 +29,7 @@ public class SupportTicketService {
     private final SupportTicketAssembler assembler;
     private final RateLimiter rateLimiter;
     private final RealtimeService realtime;
+    private final AdminInboxService inbox;
 
     @Transactional
     public TicketResponse create(Long userId, CreateTicketRequest request) {
@@ -46,7 +49,8 @@ public class SupportTicketService {
                 .loaiVanDe(request.loaiVanDe())
                 .doUuTien(request.doUuTien())
                 .build());
-        realtime.toAdmins(LoaiSuKien.HANG_CHO_QUAN_TRI);
+        inbox.record(AdminSection.HO_TRO, saved.getId(), "MOI", "Có phiếu hỗ trợ mới", false);
+        realtime.adminChanged("HO_TRO", saved.getId());
         return assembler.assemble(List.of(saved), false).getFirst();
     }
 

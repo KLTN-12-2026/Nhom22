@@ -1,0 +1,1927 @@
+word	meaning	example	photo
+alarm	đồng hồ báo thức		alarm.jpg
+wake up	thức dậy		wake-up.jpg
+brush my teeth	đánh răng		brush-my-teeth.jpg
+breakfast	bữa sáng		breakfast.jpg
+go to bed	đi ngủ		go-to-bed.jpg
+catch the bus	bắt xe buýt		catch-the-bus.jpg
+lunch break	nghỉ trưa		lunch-break.jpg
+receipt	biên lai|hóa đơn mua hàng		everyday-01.jpg
+traffic jam|congestion	tắc đường|kẹt xe|ùn tắc		everyday-02.jpg
+budget	ngân sách		everyday-03.jpg
+invoice	hóa đơn		everyday-04.jpg
+patient	bệnh nhân		everyday-05.jpg
+patient	kiên nhẫn		everyday-06.jpg
+discount	giảm giá		everyday-07.jpg
+ticket	vé		everyday-08.jpg
+action item	đầu việc		everyday-09.jpg
+family	gia đình		everyday-10.jpg
+reservation	đặt chỗ		everyday-11.jpg
+expense	chi phí		everyday-12.jpg
+copy in	đồng gửi		everyday-13.jpg
+hygiene	vệ sinh		everyday-14.jpg
+nutrition	dinh dưỡng		everyday-15.jpg
+bus	xe buýt		everyday-16.jpg
+train	tàu hỏa		transit-payments-01.jpg
+menu	thực đơn		transit-payments-02.jpg
+concert	hòa nhạc		transit-payments-03.jpg
+procurement	thu mua|việc mua sắm		transit-payments-04.jpg
+waiting list	danh sách chờ		transit-payments-05.jpg
+handover	bàn giao		transit-payments-06.jpg
+price|price tag	giá		transit-payments-07.jpg
+intersection	ngã tư		transit-payments-08.jpg
+tourist attraction	thu hút khách du lịch		transit-payments-09.jpg
+taxi	xe taxi		transit-payments-10.jpg
+movie|watch a movie	bộ phim|xem phim		transit-payments-11.jpg
+festival	lễ hội		transit-payments-12.jpg
+audience	khán giả		transit-payments-13.jpg
+revenue	doanh thu		transit-payments-14.jpg
+profit	lợi nhuận		transit-payments-15.jpg
+reimburse|reimbursement	hoàn trả chi phí		transit-payments-16.jpg
+mental health	sức khỏe tâm thần		health-travel-01.jpg
+vaccine	vắc-xin		health-travel-02.jpg
+disease	bệnh tật		health-travel-03.jpg
+bus stop	trạm xe buýt		health-travel-04.jpg
+appointment	lịch hẹn khám		health-travel-05.jpg
+boarding pass	thẻ lên máy bay		health-travel-06.jpg
+flight	chuyến bay		health-travel-07.jpg
+exhibition	triển lãm		health-travel-08.jpg
+schedule	lịch trình		health-travel-09.jpg
+printer	máy in		health-travel-10.jpg
+point of contact	đầu mối liên hệ		health-travel-11.jpg
+cashier	thu ngân		health-travel-12.jpg
+warranty	bảo hành		health-travel-13.jpg
+grandparents	ông bà		health-travel-14.jpg
+landlord	chủ nhà		health-travel-15.jpg
+anxious	bồn chồn|lo lắng		health-travel-16.jpg
+worried	lo lắng		health-travel-16.jpg
+traditional	truyền thống	Tet	priority-03-04.jpg
+raise	nuôi dạy		priority-03-09.jpg
+across from	đối diện		priority-02-01.jpg
+eco-friendly	thân thiện với môi trường		priority-04-03.jpg
+take a shower	vòi sen		take-a-shower.jpg
+policy	chính sách		work-shopping-01.jpg
+colleague	đồng nghiệp		work-shopping-02.jpg
+deadline	hạn chót		work-shopping-03.jpg
+sign-up sheet	phiếu đăng ký		work-shopping-04.jpg
+lost property|lost and found	thất lạc		work-shopping-05.jpg
+draft reply	bản nháp		work-shopping-06.jpg
+availability	có thể tham gia		work-shopping-07.jpg
+refund	hoàn tiền|tiền hoàn lại		work-shopping-08.jpg
+in stock	còn hàng		work-shopping-09.jpg
+newspaper	báo		work-shopping-10.jpg
+deposit	gửi tiền vào		work-shopping-11.jpg
+deposit	tiền đặt cọc		work-shopping-12.jpg
+vacancy	phòng trống		work-shopping-13.jpg
+vacancy	vị trí còn trống		work-shopping-14.jpg
+passport	hộ chiếu		work-shopping-15.jpg
+urban|metropolitan	đô thị		work-shopping-16.jpg
+rural	nông thôn		street-emotions-01.jpg
+traffic	giao thông		street-emotions-02.jpg
+bill	hóa đơn tính tiền|hóa đơn thanh toán		street-emotions-03.jpg
+population	dân số		street-emotions-04.jpg
+departure	khởi hành		street-emotions-05.jpg
+disagree	không đồng ý|bất đồng		street-emotions-06.jpg
+sunny	nắng		street-emotions-07.jpg
+cloudy	nhiều mây		street-emotions-08.jpg
+museum	bảo tàng		street-emotions-09.jpg
+balance	số dư		street-emotions-10.jpg
+agenda	chương trình		street-emotions-11.jpg
+entrance hall	sảnh vào		street-emotions-12.jpg
+purchase	mua		street-emotions-13.jpg
+community	cộng đồng		street-emotions-14.jpg
+headline	tiêu đề báo		street-emotions-15.jpg
+hello	xin chào	^(?!Hello, Mai!$)	street-emotions-16.jpg
+cook	nấu ăn		kitchen-arts-01.jpg
+directions	chỉ dẫn đường đi		kitchen-arts-02.jpg
+happy	vui vẻ|hạnh phúc		kitchen-arts-03.jpg
+temperature|thermometer	nhiệt độ|nhiệt kế		kitchen-arts-04.jpg
+reading|read	đọc		kitchen-arts-05.jpg
+fishing	câu cá		kitchen-arts-06.jpg
+performance	buổi biểu diễn		kitchen-arts-07.jpg
+hotel	khách sạn		kitchen-arts-08.jpg
+interview	phỏng vấn		kitchen-arts-09.jpg
+delivery	giao hàng		kitchen-arts-10.jpg
+warehouse	nhà kho		kitchen-arts-11.jpg
+salary|wage	lương|tiền công		kitchen-arts-12.jpg
+fitting room|try on	phòng thử đồ|mặc thử		kitchen-arts-13.jpg
+website	trang web		kitchen-arts-14.jpg
+step-free access	không có bậc thang		kitchen-arts-15.jpg
+lease	hợp đồng thuê		kitchen-arts-16.jpg
+tenant	người thuê nhà		school-home-02.jpg
+friend	bạn bè		school-home-03.jpg
+appetizer	món khai vị		school-home-04.jpg
+symptom|rash	triệu chứng|phát ban		school-home-05.jpg
+crosswalk	vạch qua đường		school-home-06.jpg
+rainy	có mưa		school-home-07.jpg
+audit	kiểm toán		school-home-08.jpg
+memo	bản ghi nhớ		school-home-09.jpg
+platform	sân ga		school-home-10.jpg
+applicant	ứng viên		school-home-11.jpg
+proof of delivery	bằng chứng giao hàng		school-home-12.jpg
+customer service	chăm sóc khách hàng|dịch vụ khách hàng		school-home-13.jpg
+robot	người máy		school-home-14.jpg
+take photos	chụp ảnh		school-home-15.jpg
+proof of address	chứng minh địa chỉ		school-home-16.jpg
+luggage	hành lý		living-health-01.jpg
+station	nhà ga|bến		living-health-02.jpg
+argue|argument	cãi		living-health-03.jpg
+compliance	tuân thủ		living-health-04.jpg
+meeting	cuộc họp		living-health-05.jpg
+reference number	mã tham chiếu		living-health-06.jpg
+out of office	vắng mặt		living-health-07.jpg
+exchange	đổi .*hàng|đổi hàng		living-health-08.jpg
+out of stock	hết hàng		living-health-09.jpg
+share	chia sẻ		living-health-10.jpg
+law	luật pháp		living-health-11.jpg
+journalist	nhà báo		living-health-12.jpg
+apartment	căn hộ		living-health-13.jpg
+parents	bố mẹ		living-health-14.jpg
+rent	tiền thuê		living-health-15.jpg
+balanced diet	chế độ ăn cân bằng		living-health-16.jpg
+environment	^môi\ trường$		priority-04-01.jpg
+environmental	^thuộc\ môi\ trường$		priority-04-02.jpg
+environmentally\ friendly	^thân\ thiện\ với\ môi\ trường$		priority-04-03.jpg
+green	^xanh;\ thân\ thiện\ môi\ trường$		priority-04-04.jpg
+sustainable	^bền\ vững$	We\ need\ sustainable\ sources\ of\ energy\.	priority-04-05.jpg
+flood	^lũ\ lụt$	The\ flood\ damaged\ many\ houses\.	priority-04-07.jpg
+go\ jogging	^đi\ chạy\ bộ$		priority-04-08.jpg
+camping	^cắm\ trại$		priority-04-09.jpg
+stage	^sân\ khấu$		priority-04-10.jpg
+withdraw	^rút\ tiền$		priority-04-11.jpg
+loan	^khoản\ vay$		priority-04-12.jpg
+department	^phòng\ ban$		priority-04-13.jpg
+attachment	^tệp\ đính\ kèm$		priority-04-14.jpg
+passenger	^hành\ khách$	The\ bus\ has\ 30\ passengers\.	priority-04-15.jpg
+itinerary	^lịch\ trình\ chuyến\ đi$	Here\ is\ your\ travel\ itinerary\.	priority-04-16.jpg
+qualification	^bằng\ cấp;\ trình\ độ$	You\ need\ a\ degree\ as\ a\ qualification\.	priority-04-17.jpg
+collection\ point	^điểm\ nhận\ hàng$		priority-04-18.jpg
+partial\ refund	^hoàn\ tiền\ một\ phần$		priority-04-19.jpg
+shipping\ address	^địa\ chỉ\ giao\ hàng$		priority-04-20.jpg
+in\ transit	^đang\ được\ vận\ chuyển$		priority-04-21.jpg
+bargain	^món\ hời$		priority-04-22.jpg
+friendship	^tình\ bạn$		priority-04-24.jpg
+automation	^sự\ tự\ động\ hóa$		priority-04-25.jpg
+confident	^tự\ tin$	She\ felt\ confident\ before\ the\ speech\.	priority-01-01.jpg
+optimistic	^lạc\ quan$		priority-01-03.jpg
+pessimistic	^bi\ quan$		priority-01-04.jpg
+lifestyle	^lối\ sống$		priority-01-06.jpg
+treatment	^sự\ điều\ trị$		priority-01-07.jpg
+disappointed	^thất\ vọng$		priority-01-08.jpg
+take\ up	^bắt\ đầu\ \(sở\ thích\);\ chiếm\ \(thời\ gian\)$		priority-01-11.jpg
+relative	^họ\ hàng$	All\ our\ relatives\ came\ for\ Tet\.	priority-01-14.jpg
+embarrassed	^xấu\ hổ$	He\ felt\ embarrassed\ in\ front\ of\ everyone\.	priority-01-15.jpg
+urbanisation	^đô\ thị\ hóa$		priority-01-16.jpg
+arrival	^sự\ đến\ nơi$	The\ arrival\ time\ is\ 10\ p\.m\.	priority-01-17.jpg
+quarrel	^cuộc\ cãi\ vã$	It\ was\ just\ a\ silly\ quarrel\ between\ friends\.	priority-01-18.jpg
+row	^trận\ cãi\ lộn\ ầm\ ĩ$		priority-01-19.jpg
+opinion	^ý\ kiến$	In\ my\ opinion,\ the\ plan\ is\ too\ risky\.	priority-01-20.jpg
+hang\ out	^đi\ chơi$		priority-01-22.jpg
+account	^tài\ khoản$		priority-01-23.jpg
+quarterly	^hằng\ quý$	The\ quarterly\ report\ is\ ready\.	priority-01-24.jpg
+next\ to	^bên\ cạnh$		priority-01-25.jpg
+opposite	^đối\ diện$		priority-02-01.jpg
+back\ order	^đơn\ hàng\ chờ\ bổ\ sung\ hàng$		priority-02-02.jpg
+culture	^văn\ hóa$	Vietnamese\ culture\ is\ very\ rich\.	priority-02-05.jpg
+artificial\ intelligence	^trí\ tuệ\ nhân\ tạo$	Artificial\ intelligence\ is\ changing\ our\ lives\.	priority-02-06.jpg
+artificial	^nhân\ tạo$		priority-02-07.jpg
+intelligence	^trí\ thông\ minh$		priority-02-08.jpg
+intelligent	^thông\ minh$		priority-02-09.jpg
+look\ up\ to	^kính\ trọng;\ ngưỡng\ mộ$		priority-02-10.jpg
+thank\ you	^cảm\ ơn$	^(?!Thank you for the gift\.$)	priority-02-12.jpg
+goodbye	^tạm\ biệt$	Goodbye,\ see\ you\ tomorrow\.	priority-02-13.jpg
+urbanise	^đô\ thị\ hóa$		priority-02-15.jpg
+gate	^cửa\ ra\ máy\ bay$		priority-02-16.jpg
+compromise	^sự\ thỏa\ hiệp$		priority-02-18.jpg
+tired	^mệt$	I'm\ too\ tired\ to\ go\ out\.	priority-02-20.jpg
+supervisor	^người\ giám\ sát;\ cấp\ trên\ trực\ tiếp$		priority-02-22.jpg
+last\ admission	^giờ\ cuối\ được\ vào\ cửa$		priority-02-23.jpg
+bring\ along	^mang\ theo$		priority-02-24.jpg
+fully\ booked	^đã\ kín\ chỗ$		priority-02-25.jpg
+subject\ line	^dòng\ tiêu\ đề\ thư$		priority-03-01.jpg
+return\ label	^nhãn\ dùng\ để\ gửi\ trả\ hàng$		priority-03-02.jpg
+tradition	^truyền\ thống$	It\ is\ a\ family\ tradition\.	priority-03-04.jpg
+automatic	^tự\ động$		priority-03-05.jpg
+software	^phần\ mềm$	Install\ the\ new\ software\.	priority-03-06.jpg
+mass\ media	^phương\ tiện\ truyền\ thông\ đại\ chúng$		priority-03-07.jpg
+media	^truyền\ thông$		priority-03-08.jpg
+bring\ up	^nuôi\ dạy$		priority-03-09.jpg
+internet	^mạng\ Internet$		priority-03-10.jpg
+history	^lịch\ sử$		priority-03-11.jpg
+grateful	^biết\ ơn$	We\ are\ grateful\ for\ your\ help\.	priority-03-12.jpg
+vegetable	^rau\ củ$	Eat\ more\ vegetables\.	priority-03-13.jpg
+main\ course	^món\ chính$		priority-03-14.jpg
+ride	^đi\ \(xe\ máy,\ xe\ đạp\)$		priority-03-15.jpg
+available	^có\ sẵn;\ rảnh$		priority-03-16.jpg
+overpopulation	^sự\ quá\ tải\ dân\ số$		priority-03-17.jpg
+traffic\ light	^đèn\ giao\ thông$		priority-03-18.jpg
+pedestrian	^người\ đi\ bộ$		priority-03-19.jpg
+follow\-up\ visit	^lần\ tái\ khám$		priority-03-20.jpg
+sprain	^chấn\ thương\ bong\ gân$		priority-03-21.jpg
+angry	^tức\ giận$	My\ dad\ was\ angry\ with\ me\.	priority-03-22.jpg
+sad	^buồn$	She\ looks\ sad\ today\.	priority-03-23.jpg
+afraid	^sợ\ hãi$		priority-03-24.jpg
+agree	^đồng\ ý$	I\ agree\ with\ your\ idea\.	priority-03-25.jpg
+advertisement	^quảng\ cáo$	I\ saw\ the\ advertisement\ on\ TV\.	priority-05-01.jpg
+follower	^người\ theo\ dõi$	She\ has\ a\ million\ followers\.	priority-05-02.jpg
+shirt	^áo\ sơ\ mi$		priority-05-03.jpg
+hardware	^phần\ cứng$		priority-05-04.jpg
+computer	^máy\ tính$		priority-05-05.jpg
+custom	^phong\ tục$		priority-05-06.jpg
+news	^tin\ tức$		priority-05-07.jpg
+fare\ cap	^mức\ trần\ tiền\ vé$		priority-05-08.jpg
+transfer\ station	^ga\ trung\ chuyển$		priority-05-09.jpg
+replacement\ bus	^xe\ buýt\ chạy\ thay\ tuyến$		priority-05-10.jpg
+missed\ connection	^lần\ lỡ\ chuyến\ nối$		priority-05-11.jpg
+certified\ copy	^bản\ sao\ có\ chứng\ thực$		priority-05-12.jpg
+wheelchair\ ramp	^đường\ dốc\ dành\ cho\ xe\ lăn$		priority-05-13.jpg
+circuit\ breaker	^cầu\ dao\ tự\ động$		priority-05-14.jpg
+shut\-off\ valve	^van\ khóa\ nước$		priority-05-15.jpg
+do\ the\ dishes	^rửa\ bát$		priority-05-16.jpg
+do\ the\ laundry	^giặt\ quần\ áo$		priority-05-17.jpg
+sweep	^quét\ \(nhà\)$		priority-05-18.jpg
+make\ the\ bed	^dọn\ giường$		priority-05-19.jpg
+take\ out\ the\ trash	^đổ\ rác$		priority-05-20.jpg
+fridge	^tủ\ lạnh$		priority-05-21.jpg
+furnished	^có\ sẵn\ nội\ thất$		priority-05-23.jpg
+kitchen	^nhà\ bếp$	The\ kitchen\ is\ very\ modern\.	priority-05-24.jpg
+relieved	^nhẹ\ nhõm$		priority-05-25.jpg
+relationship	^mối\ quan\ hệ$	They\ have\ a\ strong\ relationship\.	priority-06-01.jpg
+boil	^luộc;\ đun\ sôi$	Boil\ the\ eggs\ for\ eight\ minutes\.	priority-06-02.jpg
+fry	^chiên;\ rán$	Fry\ the\ fish\ until\ golden\.	priority-06-03.jpg
+noodle	^mì;\ bún;\ phở$		priority-06-04.jpg
+salt	^muối$		priority-06-05.jpg
+dessert	^món\ tráng\ miệng$		priority-06-06.jpg
+single\ room	^phòng\ đơn$		priority-06-07.jpg
+park	^đỗ\ xe$		priority-06-08.jpg
+migration	^sự\ di\ cư$		priority-06-10.jpg
+suburb	^vùng\ ngoại\ ô$		priority-06-12.jpg
+customs	^hải\ quan$		priority-06-13.jpg
+fare	^giá\ vé$		priority-06-14.jpg
+timetable	^bảng\ giờ\ chạy$		priority-06-15.jpg
+excited	^hào\ hứng$	The\ kids\ are\ excited\ about\ the\ trip\.	priority-06-17.jpg
+disagreement	^sự\ bất\ đồng$		priority-06-18.jpg
+conflict	^xung\ đột$	They\ try\ to\ avoid\ conflict\ at\ work\.	priority-06-19.jpg
+storm	^cơn\ bão$		priority-06-20.jpg
+drought	^hạn\ hán$	The\ drought\ lasted\ three\ months\.	priority-06-21.jpg
+recycle	^tái\ chế$		priority-06-22.jpg
+play\ games	^chơi\ trò\ chơi$		priority-06-24.jpg
+go\ shopping	^đi\ mua\ sắm$		priority-06-25.jpg
+sleep\ in	^ngủ\ nướng$		priority-07-01.jpg
+visit	^thăm$		priority-07-02.jpg
+picnic	^buổi\ dã\ ngoại$		priority-07-03.jpg
+match	^trận\ đấu$		priority-07-04.jpg
+interest\ rate	^lãi\ suất$		priority-07-05.jpg
+payroll	^bảng\ lương$	Payroll\ is\ processed\ on\ the\ 25th\.	priority-07-06.jpg
+regulation	^quy\ định$	New\ safety\ regulations\ start\ in\ May\.	priority-07-07.jpg
+supplier	^nhà\ cung\ cấp$		priority-07-08.jpg
+follow\-up\ email	^thư\ gửi\ để\ tiếp\ tục\ trao\ đổi$		priority-07-09.jpg
+shipping\ fee	^phí\ vận\ chuyển$		priority-07-11.jpg
+defective	^bị\ lỗi$	The\ product\ arrived\ defective\.	priority-07-12.jpg
+university	^đại\ học$		priority-07-13.jpg
+higher\ education	^giáo\ dục\ đại\ học$		priority-07-14.jpg
+undergraduate	^sinh\ viên\ đại\ học$		priority-07-15.jpg
+graduate	^tốt\ nghiệp$	He\ graduated\ with\ honours\.	priority-07-16.jpg
+graduation	^lễ\ tốt\ nghiệp$		priority-07-17.jpg
+data	^dữ\ liệu$		priority-07-18.jpg
+algorithm	^thuật\ toán$	The\ algorithm\ suggests\ videos\ to\ users\.	priority-07-19.jpg
+come\ up\ with	^nghĩ\ ra$		priority-07-20.jpg
+waiter	^bồi\ bàn$		priority-07-21.jpg
+love	^yêu$		priority-07-22.jpg
+like	^thích;\ bấm\ thích$		priority-07-24.jpg
+comment	^bình\ luận$		priority-07-25.jpg
+cycling	^đạp\ xe$		priority-10-01.jpg
+tournament	^giải\ đấu$		priority-10-02.jpg
+venue	^địa\ điểm\ tổ\ chức$		priority-10-03.jpg
+sales	^doanh\ số$		priority-10-04.jpg
+approve	^phê\ duyệt$	The\ director\ must\ approve\ the\ budget\.	priority-10-05.jpg
+customer	^khách\ hàng$	The\ customer\ is\ always\ right\.	priority-10-06.jpg
+reschedule	^dời\ lịch$		priority-10-07.jpg
+postpone	^hoãn\ lại$	The\ training\ was\ postponed\ until\ Monday\.	priority-10-08.jpg
+job	^công\ việc$		priority-10-09.jpg
+cover\ letter	^thư\ xin\ việc$		priority-10-10.jpg
+position	^vị\ trí\ công\ việc$		priority-10-11.jpg
+factory	^nhà\ máy$		priority-10-13.jpg
+product\ line	^dòng\ sản\ phẩm$		priority-10-14.jpg
+assembly\ line	^dây\ chuyền\ lắp\ ráp$		priority-10-15.jpg
+manufacture	^sản\ xuất$		priority-10-16.jpg
+raw\ material	^nguyên\ liệu\ thô$		priority-10-17.jpg
+quality\ control	^kiểm\ soát\ chất\ lượng$		priority-10-18.jpg
+profession	^nghề\ nghiệp\ chuyên\ môn$		priority-10-20.jpg
+occupation	^nghề\ nghiệp$		priority-10-21.jpg
+employer	^người\ sử\ dụng\ lao\ động$		priority-10-22.jpg
+employee	^nhân\ viên$		priority-10-23.jpg
+bachelor	^cử\ nhân$		priority-10-24.jpg
+scholarship	^học\ bổng$	She\ won\ a\ full\ scholarship\ abroad\.	priority-10-25.jpg
+king	^vua$		priority-08-01.jpg
+accessible\ toilet	^nhà\ vệ\ sinh\ dễ\ tiếp\ cận$		priority-08-02.jpg
+sofa	^ghế\ sofa$		priority-08-03.jpg
+utilities	^tiện\ ích\ điện\ nước$		priority-08-04.jpg
+housework	^việc\ nhà$		priority-08-05.jpg
+bedroom	^phòng\ ngủ$		priority-08-06.jpg
+marriage	^hôn\ nhân$		priority-08-07.jpg
+market	^chợ$		priority-08-08.jpg
+fresh	^tươi$		priority-08-09.jpg
+chicken	^thịt\ gà$		priority-08-10.jpg
+egg	^quả\ trứng$		priority-08-11.jpg
+sugar	^đường$		priority-08-12.jpg
+beverage	^đồ\ uống$		priority-08-13.jpg
+pork	^thịt\ heo$		priority-08-14.jpg
+beef	^thịt\ bò$		priority-08-15.jpg
+grill	^nướng$		priority-08-16.jpg
+steam	^hấp$		priority-08-17.jpg
+room\ service	^dịch\ vụ\ phục\ vụ\ tại\ phòng$		priority-08-18.jpg
+stir	^khuấy;\ đảo$		priority-08-19.jpg
+warm\ up	^khởi\ động$		priority-08-20.jpg
+chop	^băm;\ thái$		priority-08-21.jpg
+slice	^cắt\ lát$		priority-08-22.jpg
+peel	^gọt\ vỏ$		priority-08-23.jpg
+recipe	^công\ thức\ nấu\ ăn$		priority-08-24.jpg
+ingredient	^nguyên\ liệu$		priority-08-25.jpg
+tuition\ fee	^học\ phí$	Tuition\ fees\ are\ rising\ each\ year\.	priority-11-01.jpg
+entrance\ exam	^kỳ\ thi\ đầu\ vào$		priority-11-02.jpg
+enrol	^đăng\ ký\ nhập\ học$		priority-11-03.jpg
+lecture	^bài\ giảng$		priority-11-04.jpg
+campus	^khuôn\ viên\ trường$		priority-11-05.jpg
+economic	^thuộc\ kinh\ tế$		priority-11-06.jpg
+virtual	^ảo$		priority-11-08.jpg
+download	^tải\ xuống$	Download\ the\ file\ from\ the\ website\.	priority-11-09.jpg
+upload	^tải\ lên$	Upload\ your\ photo\ here\.	priority-11-10.jpg
+broadcast	^phát\ sóng$		priority-11-11.jpg
+put\ off	^trì\ hoãn$		priority-11-12.jpg
+dress	^váy\ liền$		priority-11-13.jpg
+girlfriend	^bạn\ gái$		priority-11-14.jpg
+keyboard	^bàn\ phím$		priority-11-15.jpg
+password	^mật\ khẩu$		priority-11-16.jpg
+song	^bài\ hát$		priority-11-17.jpg
+singer	^ca\ sĩ$		priority-11-18.jpg
+guitar	^đàn\ ghi\-ta$		priority-11-19.jpg
+piano	^đàn\ dương\ cầm$		priority-11-20.jpg
+drum	^cái\ trống$		priority-11-21.jpg
+band	^ban\ nhạc$		priority-11-22.jpg
+painting	^bức\ tranh$		priority-11-23.jpg
+article	^bài\ báo$		priority-11-24.jpg
+application\ form	^đơn\ đăng\ ký$		priority-11-25.jpg
+supporting\ document	^giấy\ tờ\ bổ\ sung\ hoặc\ chứng\ minh$		priority-12-01.jpg
+dripping\ tap	^vòi\ nước\ nhỏ\ giọt$		priority-12-02.jpg
+clogged\ drain	^đường\ thoát\ nước\ bị\ tắc$		priority-12-03.jpg
+power\ outlet	^ổ\ cắm\ điện$		priority-12-04.jpg
+water\ meter	^đồng\ hồ\ đo\ nước$		priority-12-05.jpg
+toothbrush	^bàn\ chải\ đánh\ răng$		priority-12-06.jpg
+tactile\ paving	^gạch\ lát\ có\ gờ\ dẫn\ đường$		priority-12-07.jpg
+emergency\ exit	^lối\ thoát\ hiểm$		priority-12-08.jpg
+power\ outage	^sự\ cố\ mất\ điện$		priority-12-09.jpg
+assembly\ point	^điểm\ tập\ kết$		priority-12-10.jpg
+smoke\ alarm	^thiết\ bị\ báo\ khói$		priority-12-11.jpg
+towel	^khăn\ tắm$		priority-12-12.jpg
+please	^làm\ ơn;\ vui\ lòng$		priority-12-13.jpg
+chore	^công\ việc\ vặt\ trong\ nhà$		priority-12-14.jpg
+balcony	^ban\ công$		priority-12-15.jpg
+spicy	^cay$	Do\ you\ like\ spicy\ food\?	priority-12-16.jpg
+chef	^đầu\ bếp$		priority-12-17.jpg
+vegetarian	^ăn\ chay$		priority-12-18.jpg
+allergy	^dị\ ứng$		priority-12-19.jpg
+takeaway	^đồ\ mang\ đi$		priority-12-20.jpg
+amenities	^tiện\ nghi$		priority-12-21.jpg
+stretch	^giãn\ cơ$		priority-12-22.jpg
+lobby	^sảnh$	Wait\ for\ me\ in\ the\ lobby\.	priority-12-23.jpg
+frying\ pan	^chảo\ rán$		priority-12-24.jpg
+driver's\ license	^bằng\ lái\ xe$		priority-12-25.jpg
+security\ check	^kiểm\ tra\ an\ ninh$		priority-13-01.jpg
+infrastructure	^cơ\ sở\ hạ\ tầng$		priority-13-02.jpg
+fever	^sốt$	The\ baby\ has\ a\ high\ fever\.	priority-13-03.jpg
+cough	^ho$	This\ medicine\ is\ for\ your\ cough\.	priority-13-04.jpg
+sore\ throat	^đau\ họng$		priority-13-05.jpg
+see\ a\ doctor	^đi\ khám\ bác\ sĩ$		priority-13-06.jpg
+exercise	^tập\ thể\ dục$	I\ exercise\ for\ thirty\ minutes\ a\ day\.	priority-13-07.jpg
+blood\ pressure	^huyết\ áp$		priority-13-08.jpg
+medical\ history	^tiền\ sử\ bệnh$		priority-13-09.jpg
+sore	^đau,\ nhức$		priority-13-10.jpg
+bandage	^băng\ quấn\ vết\ thương$		priority-13-11.jpg
+pain\ relief	^sự\ giảm\ đau$		priority-13-12.jpg
+over\ the\ counter	^không\ cần\ đơn\ thuốc$		priority-13-13.jpg
+referral	^giấy\ giới\ thiệu\ khám\ chuyên\ khoa$		priority-13-14.jpg
+suggest	^đề\ nghị;\ gợi\ ý$		priority-13-16.jpg
+bicker	^cãi\ vặt$		priority-13-17.jpg
+squabble	^cãi\ nhau\ vặt\ vãnh$		priority-13-18.jpg
+dog	^con\ chó$		priority-13-19.jpg
+cat	^con\ mèo$		priority-13-20.jpg
+bird	^con\ chim$		priority-13-21.jpg
+elephant	^con\ voi$		priority-13-22.jpg
+monkey	^con\ khỉ$		priority-13-23.jpg
+pollution	^sự\ ô\ nhiễm$		priority-13-24.jpg
+pollutant	^chất\ gây\ ô\ nhiễm$		priority-13-25.jpg
+rest	^nghỉ\ ngơi$		priority-09-01.jpg
+book\ a\ ride	^đặt\ xe\ \(qua\ ứng\ dụng\)$		priority-09-02.jpg
+get\ off	^xuống\ xe$		priority-09-03.jpg
+rush\ hour	^giờ\ cao\ điểm$	The\ roads\ are\ busy\ during\ rush\ hour\.	priority-09-04.jpg
+helmet	^mũ\ bảo\ hiểm$		priority-09-05.jpg
+change	^tiền\ thối\ lại$		priority-09-06.jpg
+delay	^sự\ chậm\ trễ$		priority-09-07.jpg
+check\ in	^làm\ thủ\ tục$		priority-09-08.jpg
+sidewalk	^vỉa\ hè$		priority-09-09.jpg
+skyscraper	^nhà\ chọc\ trời$		priority-09-10.jpg
+headache	^đau\ đầu$	I\ have\ a\ headache\ today\.	priority-09-11.jpg
+medicine	^thuốc$		priority-09-12.jpg
+dizziness	^cảm\ giác\ chóng\ mặt$		priority-09-13.jpg
+bored	^chán$	The\ kids\ are\ bored\ at\ home\.	priority-09-14.jpg
+dispute	^cuộc\ tranh\ chấp$		priority-09-15.jpg
+apologize	^xin\ lỗi$	He\ apologized\ for\ being\ rude\.	priority-09-18.jpg
+household	^hộ\ gia\ đình$	The\ average\ household\ has\ four\ people\.	priority-09-19.jpg
+windy	^có\ gió$		priority-09-20.jpg
+umbrella	^cái\ ô$		priority-09-21.jpg
+season	^mùa$		priority-09-22.jpg
+pollute	^làm\ ô\ nhiễm$		priority-09-23.jpg
+recycling	^việc\ tái\ chế$		priority-14-02.jpg
+reuse	^tái\ sử\ dụng$		priority-14-03.jpg
+landfill	^bãi\ chôn\ lấp\ rác$		priority-14-04.jpg
+deforestation	^nạn\ phá\ rừng$	Deforestation\ threatens\ wildlife\.	priority-14-05.jpg
+cafe	^quán\ cà\ phê$		priority-14-06.jpg
+football	^bóng\ đá$		priority-14-07.jpg
+gardening	^làm\ vườn$		priority-14-08.jpg
+photography	^nhiếp\ ảnh$		priority-14-09.jpg
+knitting	^đan\ len$		priority-14-10.jpg
+hiking	^đi\ bộ\ đường\ dài$		priority-14-11.jpg
+board\ game	^trò\ chơi\ cờ\ bàn$		priority-14-12.jpg
+chess	^cờ\ vua$		priority-14-13.jpg
+loss	^khoản\ lỗ$		priority-14-14.jpg
+estimate	^bản\ ước\ tính$		priority-14-15.jpg
+submit	^nộp$		priority-14-16.jpg
+residential	^thuộc\ khu\ dân\ cư$	It\ is\ a\ quiet\ residential\ area\.	priority-14-17.jpg
+rice	^cơm;\ gạo$		priority-14-18.jpg
+assign	^giao\ \(nhiệm\ vụ\)$		priority-14-19.jpg
+resume	^sơ\ yếu\ lý\ lịch$		priority-14-20.jpg
+candidate	^ứng\ cử\ viên$		priority-14-21.jpg
+vendor	^nhà\ cung\ cấp;\ người\ bán$		priority-14-23.jpg
+recruit	^tuyển\ dụng$	We\ are\ recruiting\ engineers\.	priority-14-24.jpg
+internship	^kỳ\ thực\ tập$	He\ did\ an\ internship\ at\ a\ bank\.	priority-14-25.jpg
+loyalty\ card	^thẻ\ khách\ hàng\ thân\ thiết$		priority-15-01.jpg
+voucher	^phiếu\ mua\ hàng$		priority-15-02.jpg
+installment	^khoản\ trả\ góp$		priority-15-03.jpg
+employ	^thuê;\ tuyển\ dụng$		priority-15-04.jpg
+apply	^nộp\ đơn;\ áp\ dụng$		priority-15-05.jpg
+application	^đơn\ xin\ việc;\ sự\ ứng\ dụng$		priority-15-06.jpg
+school	^trường\ học$		priority-15-07.jpg
+teacher	^giáo\ viên$		priority-15-08.jpg
+student	^học\ sinh;\ sinh\ viên$		priority-15-09.jpg
+homework	^bài\ tập\ về\ nhà$		priority-15-10.jpg
+exam	^kỳ\ thi$		priority-15-11.jpg
+lesson	^bài\ học$		priority-15-12.jpg
+degree	^bằng\ cấp;\ mức\ độ$		priority-15-13.jpg
+track	^dấu\ chân\ động\ vật$		priority-15-14.jpg
+footprint	^dấu\ bàn\ chân$		priority-15-15.jpg
+nest	^tổ\ chim$		priority-15-16.jpg
+congestion	^sự\ tắc\ nghẽn$		priority-15-17.jpg
+trade	^thương\ mại$		priority-15-18.jpg
+export	^xuất\ khẩu$		priority-15-19.jpg
+import	^nhập\ khẩu$		priority-15-20.jpg
+public\ transport	^phương\ tiện\ công\ cộng$		priority-15-21.jpg
+peace	^hòa\ bình$	Everyone\ wants\ peace\.	priority-15-22.jpg
+virtual\ reality	^thực\ tế\ ảo$		priority-15-23.jpg
+innovation	^sự\ đổi\ mới;\ phát\ kiến$		priority-15-24.jpg
+contract	^hợp\ đồng$		finish-02-02.jpg
+emergency\ contact	^người\ liên\ hệ\ khi\ khẩn\ cấp$		finish-02-03.jpg
+fake\ news	^tin\ giả$	Fake\ news\ spreads\ quickly\ online\.	finish-02-04.jpg
+first\-aid\ kit	^hộp\ sơ\ cứu$		finish-02-05.jpg
+hashtag	^thẻ\ bắt\ đầu\ bằng\ dấu\ \#$		finish-02-06.jpg
+hat	^mũ$		finish-02-07.jpg
+hug	^ôm$		finish-02-08.jpg
+influencer	^người\ có\ sức\ ảnh\ hưởng$	Influencers\ promote\ many\ products\.	finish-02-09.jpg
+invent	^phát\ minh$		finish-02-10.jpg
+jacket	^áo\ khoác$		finish-02-11.jpg
+jeans	^quần\ bò$		finish-02-12.jpg
+mute	^tắt\ tiếng$		finish-02-13.jpg
+necklace	^vòng\ cổ$		finish-02-14.jpg
+profile	^trang\ cá\ nhân$		finish-02-15.jpg
+queen	^nữ\ hoàng$		finish-02-16.jpg
+reliable	^đáng\ tin\ cậy$		finish-02-17.jpg
+road\ closure	^việc\ đóng\ đường$		finish-02-18.jpg
+scarf	^khăn\ quàng$		finish-02-19.jpg
+screen	^màn\ hình$		finish-02-20.jpg
+screen\ sharing	^chia\ sẻ\ màn\ hình$		finish-02-21.jpg
+selfie	^ảnh\ tự\ chụp$		finish-02-22.jpg
+shoes	^giày$		finish-02-23.jpg
+sign	^ký$		finish-02-24.jpg
+sorry	^xin\ lỗi$		finish-02-25.jpg
+thread	^chuỗi\ trao\ đổi$		finish-02-26.jpg
+tip	^tiền\ boa$		finish-02-27.jpg
+toothpaste	^kem\ đánh\ răng$		finish-02-28.jpg
+username	^tên\ người\ dùng$		finish-02-29.jpg
+viewer	^người\ xem$		finish-02-30.jpg
+war	^chiến\ tranh$		finish-02-31.jpg
+accountant	^kế\ toán\ viên$		finish-02-32.jpg
+airtight\ container	^hộp\ đựng\ kín$		finish-02-33.jpg
+amenity	^tiện\ ích$		finish-02-34.jpg
+assignment	^bài\ tập\ lớn$	The\ assignment\ is\ due\ on\ Monday\.	finish-02-36.jpg
+advertisement	^quảng\ cáo$	^The\ advertisement\ is\ very\ creative\.$	priority-05-01.jpg
+agree	^đồng\ ý$	^I\ agree\ with\ you\.$	priority-03-25.jpg
+algorithm	^thuật\ toán$	^The\ algorithm\ decides\ what\ you\ see\.$	priority-07-19.jpg
+angry	^tức\ giận$	^Don't\ be\ angry\ with\ me\.$	priority-03-22.jpg
+apologize	^xin\ lỗi$	^I\ want\ to\ apologize\ for\ my\ mistake\.$	priority-09-18.jpg
+approve	^phê\ duyệt$	^The\ director\ approved\ the\ budget\.$	priority-10-05.jpg
+arrival	^sự\ đến\ nơi$	^Please\ call\ us\ on\ arrival\.$	priority-01-17.jpg
+artificial\ intelligence	^trí\ tuệ\ nhân\ tạo$	^Artificial\ intelligence\ is\ changing\ many\ jobs\.$	priority-02-06.jpg
+assignment	^bài\ tập\ lớn$	^The\ assignment\ is\ due\ on\ Friday\.$	finish-02-36.jpg
+automation	^tự\ động\ hóa$	^Automation\ reduces\ manual\ work\.$	priority-04-25.jpg
+boil	^luộc;\ đun\ sôi$	^Boil\ the\ water\ first\.$	priority-06-02.jpg
+bored	^chán$	^I\ was\ bored\ at\ home\.$	priority-09-14.jpg
+bring\ up	^nuôi\ nấng$	^He\ was\ brought\ up\ by\ his\ aunt\.$	priority-03-09.jpg
+candidate	^ứng\ viên;\ thí\ sinh$	^The\ best\ candidate\ got\ the\ job\.$	priority-14-21.jpg
+chore	^việc\ nhà$	^Everyone\ shares\ the\ household\ chores\.$	priority-12-14.jpg
+confident	^tự\ tin$	^He\ feels\ confident\ before\ the\ interview\.$	priority-01-01.jpg
+confident	^tự\ tin$	^He\ sounded\ confident\ in\ the\ interview\.$	priority-01-01.jpg
+culture	^văn\ hóa$	^Every\ culture\ has\ its\ own\ traditions\.$	priority-02-05.jpg
+customer	^khách\ hàng$	^The\ customer\ asked\ for\ a\ refund\.$	priority-10-06.jpg
+defective	^bị\ lỗi$	^We\ will\ replace\ any\ defective\ item\.$	priority-07-12.jpg
+deforestation	^nạn\ phá\ rừng$	^Deforestation\ destroys\ animal\ habitats\.$	priority-14-05.jpg
+degree	^bằng\ cấp\ đại\ học$	^She\ has\ a\ degree\ in\ economics\.$	priority-15-13.jpg
+download	^tải\ xuống$	^Download\ the\ file\ before\ class\.$	priority-11-09.jpg
+drought	^hạn\ hán$	^The\ drought\ damaged\ the\ rice\ crop\.$	priority-06-21.jpg
+embarrassed	^xấu\ hổ$	^I\ felt\ embarrassed\ after\ my\ mistake\.$	priority-01-15.jpg
+excited	^hào\ hứng$	^I\ am\ excited\ about\ the\ trip\.$	priority-06-17.jpg
+exercise	^tập\ thể\ dục$	^Regular\ exercise\ keeps\ you\ fit\.$	priority-13-07.jpg
+fake\ news	^tin\ giả$	^Don't\ believe\ fake\ news\.$	finish-02-04.jpg
+fare	^giá\ vé\ \(xe,\ tàu\)$	^How\ much\ is\ the\ bus\ fare\?$	priority-06-14.jpg
+fever	^sốt$	^The\ child\ has\ a\ high\ fever\.$	priority-13-03.jpg
+flood	^lũ\ lụt$	^The\ flood\ destroyed\ many\ houses\.$	priority-04-07.jpg
+follower	^người\ theo\ dõi$	^He\ has\ ten\ thousand\ followers\.$	priority-05-02.jpg
+fry	^chiên;\ rán$	^Fry\ the\ eggs\ in\ a\ little\ oil\.$	priority-06-03.jpg
+goodbye	^tạm\ biệt$	^She\ said\ goodbye\ and\ left\ the\ room\.$	priority-02-13.jpg
+graduate	^tốt\ nghiệp$	^I\ graduated\ in\ 2024\.$	priority-07-16.jpg
+grateful	^biết\ ơn$	^I'm\ grateful\ for\ your\ help\.$	priority-03-12.jpg
+hang\ out	^đi\ chơi;\ tụ\ tập$	^We\ hang\ out\ at\ a\ cafe\ on\ Fridays\.$	priority-01-22.jpg
+headache	^đau\ đầu$	^I\ have\ a\ terrible\ headache\.$	priority-09-11.jpg
+household	^hộ\ gia\ đình$	^Most\ households\ own\ a\ TV\.$	priority-09-19.jpg
+influencer	^người\ có\ sức\ ảnh\ hưởng$	^The\ influencer\ promoted\ a\ new\ phone\.$	finish-02-09.jpg
+itinerary	^lịch\ trình\ chuyến\ đi$	^The\ travel\ agent\ sent\ us\ the\ itinerary\.$	priority-04-16.jpg
+kitchen	^nhà\ bếp$	^My\ mother\ is\ cooking\ in\ the\ kitchen\.$	priority-05-24.jpg
+lobby	^sảnh$	^Let's\ meet\ in\ the\ lobby\.$	priority-12-23.jpg
+opinion	^ý\ kiến$	^In\ my\ opinion\ homework\ is\ useful\.$	priority-01-20.jpg
+payroll	^bảng\ lương$	^The\ payroll\ department\ handles\ salaries\.$	priority-07-06.jpg
+peace	^hòa\ bình$	^Everyone\ wants\ world\ peace\.$	priority-15-22.jpg
+pollution	^ô\ nhiễm$	^Air\ pollution\ is\ a\ big\ problem\.$	priority-13-24.jpg
+postpone	^hoãn\ lại$	^Can\ we\ postpone\ the\ trip\ until\ Friday\?$	priority-10-08.jpg
+qualification	^bằng\ cấp;\ trình\ độ$	^What\ qualifications\ do\ you\ have\?$	priority-04-17.jpg
+quarrel	^cuộc\ cãi\ vã$	^They\ had\ a\ quarrel\ about\ money\.$	priority-01-18.jpg
+quarterly	^hằng\ quý$	^The\ quarterly\ report\ is\ due\ soon\.$	priority-01-24.jpg
+recruit	^tuyển\ dụng$	^We\ plan\ to\ recruit\ five\ engineers\.$	priority-14-24.jpg
+regulation	^quy\ định$	^New\ safety\ regulations\ start\ next\ month\.$	priority-07-07.jpg
+relationship	^mối\ quan\ hệ$	^They\ have\ a\ close\ relationship\.$	priority-06-01.jpg
+relative	^họ\ hàng$	^Relatives\ visit\ us\ at\ Tet\.$	priority-01-14.jpg
+residential	^thuộc\ khu\ dân\ cư$	^This\ is\ a\ residential\ area\.$	priority-14-17.jpg
+rice	^gạo;\ cơm$	^We\ eat\ rice\ with\ every\ meal\.$	priority-14-18.jpg
+rush\ hour	^giờ\ cao\ điểm$	^Avoid\ driving\ during\ rush\ hour\.$	priority-09-04.jpg
+sad	^buồn$	^He\ looks\ sad\ today\.$	priority-03-23.jpg
+scholarship	^học\ bổng$	^He\ won\ a\ scholarship\ to\ study\ abroad\.$	priority-10-25.jpg
+software	^phần\ mềm$	^I\ installed\ new\ software\.$	priority-03-06.jpg
+sorry	^xin\ lỗi;\ lấy\ làm\ tiếc$	^I\ am\ sorry\ for\ being\ late\.$	finish-02-25.jpg
+spicy	^cay$	^This\ soup\ is\ very\ spicy\.$	priority-12-16.jpg
+sustainable	^bền\ vững$	^We\ need\ sustainable\ development\.$	priority-04-05.jpg
+take\ up	^bắt\ đầu\ một\ sở\ thích$	^I\ took\ up\ yoga\ last\ year\.$	priority-01-11.jpg
+tuition\ fee	^học\ phí$	^Tuition\ fees\ rise\ every\ year\.$	priority-11-01.jpg
+upload	^tải\ lên$	^She\ uploaded\ the\ photos\ to\ the\ cloud\.$	priority-11-10.jpg
+vegetable	^rau\ củ$	^Eat\ more\ fresh\ vegetables\.$	priority-03-13.jpg
+attend	^tham\ dự$		finish-03-01.jpg
+badminton	^cầu\ lông$		finish-03-02.jpg
+beach	^bãi\ biển$		finish-03-03.jpg
+bid	^giá\ thầu;\ hồ\ sơ\ dự\ thầu$		finish-03-04.jpg
+biodegradable	^có\ thể\ phân\ hủy\ sinh\ học$		finish-03-05.jpg
+blame	^đổ\ lỗi$		finish-03-06.jpg
+block\ out\ time	^dành\ một\ khung\ giờ\ riêng$		finish-03-07.jpg
+blood\ test	^xét\ nghiệm\ máu$		finish-03-08.jpg
+breach	^sự\ vi\ phạm$	Late\ payment\ is\ a\ breach\ of\ contract\.	finish-03-10.jpg
+buffalo	^con\ trâu$		finish-03-11.jpg
+burrow	^hang\ động\ vật\ đào$		finish-03-12.jpg
+camouflage	^sự\ ngụy\ trang$		finish-03-13.jpg
+carry\-on	^hành\ lý\ xách\ tay$		finish-03-14.jpg
+catalog	^danh\ mục\ sản\ phẩm$		finish-03-15.jpg
+chopsticks	^đũa$		finish-03-16.jpg
+collar	^cổ\ áo$		finish-03-17.jpg
+commute	^đi\ lại\ hằng\ ngày\ đến\ nơi\ làm$		finish-03-18.jpg
+complaint	^lời\ phàn\ nàn$		finish-03-19.jpg
+conference	^hội\ nghị$		finish-03-20.jpg
+confirm	^xác\ nhận$		finish-03-21.jpg
+delegate	^ủy\ quyền;\ giao\ việc$		finish-03-22.jpg
+denim	^vải\ bò$		finish-03-23.jpg
+dependency	^việc\ hoặc\ điều\ kiện\ mà\ công\ việc\ khác\ phụ\ thuộc\ vào$		finish-03-24.jpg
+destination	^điểm\ đến$		finish-03-25.jpg
+detour	^đường\ vòng$		finish-03-26.jpg
+device	^thiết\ bị$	Smart\ devices\ are\ everywhere\.	finish-03-27.jpg
+dice	^thái\ hạt\ lựu$		finish-03-28.jpg
+doctor	^bác\ sĩ$		finish-03-29.jpg
+draw	^vẽ\ \(bằng\ bút\)$		finish-03-30.jpg
+earrings	^hoa\ tai$		finish-03-31.jpg
+electrician	^thợ\ điện$		finish-03-32.jpg
+eloquent	^hùng\ hồn;\ có\ tài\ diễn\ thuyết$		finish-03-33.jpg
+endangered	^có\ nguy\ cơ\ tuyệt\ chủng$	Tigers\ are\ an\ endangered\ species\.	finish-03-34.jpg
+event	^sự\ kiện$		finish-03-35.jpg
+excuse\ me	^xin\ lỗi\ \(để\ hỏi\ hoặc\ nhờ\)$		finish-03-36.jpg
+résumé	^sơ\ yếu\ lý\ lịch$		finish-11-01.jpg
+safety\ gear	^đồ\ bảo\ hộ$		finish-11-02.jpg
+satellite	^vệ\ tinh$	The\ satellite\ sends\ weather\ data\.	finish-11-03.jpg
+scientist	^nhà\ khoa\ học$	Scientists\ warn\ about\ climate\ change\.	finish-11-04.jpg
+score	^ghi\ điểm;\ ghi\ bàn$		finish-11-05.jpg
+semester	^học\ kỳ$		finish-11-06.jpg
+set\ the\ table	^bày\ bàn\ ăn$		finish-11-07.jpg
+shipment	^lô\ hàng$		finish-11-08.jpg
+shuttle\ bus	^xe\ buýt\ đưa\ đón$		finish-11-09.jpg
+shy	^nhút\ nhát$		finish-11-10.jpg
+soft\ skill	^kỹ\ năng\ mềm$		finish-11-11.jpg
+solar	^thuộc\ mặt\ trời$		finish-11-12.jpg
+solar\ panel	^tấm\ pin\ mặt\ trời$		finish-11-13.jpg
+souvenir	^quà\ lưu\ niệm$	I\ bought\ a\ souvenir\ for\ my\ mother\.	finish-11-14.jpg
+space	^không\ gian;\ vũ\ trụ$		finish-11-15.jpg
+spacecraft	^tàu\ vũ\ trụ$		finish-11-16.jpg
+stack	^xếp\ chồng$		finish-11-18.jpg
+stadium	^sân\ vận\ động$		finish-11-19.jpg
+storage	^bộ\ nhớ\ lưu\ trữ$		finish-11-20.jpg
+subject	^môn\ học;\ chủ\ đề$		finish-11-21.jpg
+submit	^nộp;\ gửi$		finish-11-22.jpg
+subscribe	^đăng\ ký\ theo\ dõi$		finish-11-23.jpg
+subscription	^gói\ đăng\ ký$		finish-11-24.jpg
+supplies	^văn\ phòng\ phẩm;\ vật\ tư$		finish-11-25.jpg
+swimming	^bơi\ lội$		finish-11-26.jpg
+target\ market	^thị\ trường\ mục\ tiêu$		finish-11-27.jpg
+team	^đội$		finish-11-28.jpg
+teamwork	^làm\ việc\ nhóm$		finish-11-29.jpg
+temple	^đền;\ chùa$		finish-11-30.jpg
+theory	^lý\ thuyết$		finish-11-31.jpg
+tidy	^gọn\ gàng$	Her\ room\ is\ always\ tidy\.	finish-11-32.jpg
+time\ zone	^múi\ giờ$		finish-11-33.jpg
+tracking\ number	^mã\ vận\ đơn$	Here\ is\ your\ tracking\ number\.	finish-11-34.jpg
+unemployment	^nạn\ thất\ nghiệp$		finish-11-35.jpg
+universe	^vũ\ trụ$	The\ universe\ is\ very\ large\.	finish-11-36.jpg
+citizen	^công\ dân$	Every\ citizen\ has\ rights\ and\ duties\.	finish-01-03.jpg
+sibling	^anh\ chị\ em\ ruột$		finish-01-07.jpg
+weather	^thời\ tiết$	The\ weather\ is\ nice\ today\.	finish-01-08.jpg
+fight	^cãi\ nhau;\ gây\ gổ$		finish-01-11.jpg
+government	^chính\ phủ$	The\ government\ built\ new\ schools\.	finish-01-12.jpg
+clarify	^làm\ rõ$		finish-01-14.jpg
+husband	^chồng$		finish-01-15.jpg
+appointment	^cuộc\ hẹn$		finish-01-18.jpg
+post	^đăng\ bài$		finish-01-20.jpg
+sustainability	^tính\ bền\ vững$		finish-01-21.jpg
+boyfriend	^bạn\ trai$		finish-01-22.jpg
+experience	^kinh\ nghiệm$	I\ have\ three\ years\ of\ experience\.	finish-01-23.jpg
+recommend	^giới\ thiệu;\ gợi\ ý$		finish-01-24.jpg
+issue	^vấn\ đề$	The\ main\ issue\ is\ the\ cost\.	finish-01-28.jpg
+agreement	^thỏa\ thuận$		finish-01-32.jpg
+artist	^nghệ\ sĩ;\ họa\ sĩ$		finish-01-33.jpg
+belt	^thắt\ lưng$		finish-01-34.jpg
+benefits	^phúc\ lợi$		finish-01-35.jpg
+campaign	^chiến\ dịch$	They\ launched\ a\ clean\-up\ campaign\.	finish-01-36.jpg
+expiry\ date	^hạn\ sử\ dụng$		finish-04-01.jpg
+explain	^giải\ thích$		finish-04-02.jpg
+extension\ cord	^dây\ điện\ nối\ dài$		finish-04-03.jpg
+facility	^tiện\ nghi;\ cơ\ sở\ vật\ chất$		finish-04-04.jpg
+fit	^vừa\ vặn$		finish-04-06.jpg
+flock	^đàn\ chim$		finish-04-07.jpg
+flower	^bông\ hoa$		finish-04-08.jpg
+fold	^gấp$		finish-04-09.jpg
+food\ chain	^chuỗi\ thức\ ăn$		finish-04-10.jpg
+forecast	^dự\ báo\ thời\ tiết$	Check\ the\ forecast\ before\ you\ go\.	finish-04-11.jpg
+forest	^rừng$		finish-04-12.jpg
+forest\ canopy	^tầng\ tán\ rừng$		finish-04-13.jpg
+free	^rảnh$		finish-04-14.jpg
+full\-time	^toàn\ thời\ gian$	This\ is\ a\ full\-time\ position\.	finish-04-15.jpg
+go\ with	^hợp\ với$		finish-04-16.jpg
+healthy	^khỏe\ mạnh;\ lành\ mạnh$		finish-04-17.jpg
+hem	^gấu\ áo\ hoặc\ gấu\ quần$		finish-04-18.jpg
+herd	^đàn\ thú$		finish-04-19.jpg
+hire	^thuê;\ tuyển$		finish-04-20.jpg
+hospital	^bệnh\ viện$		finish-04-21.jpg
+host	^đăng\ cai;\ dẫn\ chương\ trình$		finish-04-22.jpg
+income	^thu\ nhập$		finish-04-24.jpg
+install	^cài\ đặt$		finish-04-25.jpg
+introduce	^giới\ thiệu$		finish-04-26.jpg
+inventory	^hàng\ tồn\ kho$		finish-04-27.jpg
+investment	^sự\ đầu\ tư$		finish-04-28.jpg
+key	^chìa\ khóa$		finish-04-29.jpg
+kiss	^hôn$		finish-04-30.jpg
+lake	^hồ$		finish-04-31.jpg
+laundry	^quần\ áo\ cần\ giặt;\ việc\ giặt\ giũ$		finish-04-32.jpg
+lecturer	^giảng\ viên$		finish-04-33.jpg
+mains\ water	^nước\ cấp\ từ\ đường\ ống\ công\ cộng$		finish-04-35.jpg
+major	^chuyên\ ngành$		finish-04-36.jpg
+valley	^thung\ lũng$		finish-12-01.jpg
+video\ game	^trò\ chơi\ điện\ tử$		finish-12-03.jpg
+visa	^thị\ thực$		finish-12-04.jpg
+waste	^rác\ thải;\ sự\ lãng\ phí$		finish-12-05.jpg
+water\ leak	^sự\ rò\ rỉ\ nước$		finish-12-06.jpg
+waterproof	^chống\ thấm\ nước$		finish-12-07.jpg
+weekend	^cuối\ tuần$	What\ did\ you\ do\ last\ weekend\?	finish-12-08.jpg
+well\-being	^sức\ khỏe\ thể\ chất\ và\ tinh\ thần$		finish-12-09.jpg
+wheel\ a\ cart	^đẩy\ xe\ hàng$		finish-12-10.jpg
+window\ seat	^ghế\ cạnh\ cửa\ sổ$		finish-12-11.jpg
+wipe	^lau$		finish-12-12.jpg
+wireless	^không\ dây$		finish-12-13.jpg
+accept	^chấp\ nhận$		finish-12-14.jpg
+accident	^tai\ nạn$		finish-12-15.jpg
+accuse	^buộc\ tội;\ cáo\ buộc$		finish-12-16.jpg
+acquisition	^việc\ mua\ lại\ \(công\ ty\)$		finish-12-17.jpg
+affordable	^giá\ phải\ chăng$		finish-12-19.jpg
+aisle	^lối\ đi\ giữa\ các\ kệ$		finish-12-20.jpg
+album	^tuyển\ tập\ ca\ khúc$		finish-12-21.jpg
+amend	^sửa\ đổi$		finish-12-23.jpg
+amendment	^bản\ sửa\ đổi$		finish-12-24.jpg
+ancient	^cổ\ xưa$		finish-12-25.jpg
+anniversary	^ngày\ kỷ\ niệm$		finish-12-26.jpg
+appreciate	^cảm\ kích$		finish-12-27.jpg
+archaeologist	^nhà\ khảo\ cổ$		finish-12-28.jpg
+athlete	^vận\ động\ viên$		finish-12-30.jpg
+baggage\ carousel	^băng\ chuyền\ trả\ hành\ lý$		finish-12-31.jpg
+banquet	^tiệc\ chiêu\ đãi$		finish-12-32.jpg
+binoculars	^ống\ nhòm$		finish-12-33.jpg
+biodiversity	^đa\ dạng\ sinh\ học$		finish-12-34.jpg
+brand\ awareness	^độ\ nhận\ diện\ thương\ hiệu$		finish-12-35.jpg
+bride	^cô\ dâu$		finish-12-36.jpg
+face	^hướng\ về$		finish-21-01.jpg
+fall\ in\ love	^phải\ lòng;\ yêu$		finish-21-02.jpg
+fan	^cổ\ động\ viên$		finish-21-03.jpg
+food\ label	^nhãn\ thực\ phẩm$		finish-21-06.jpg
+fuel	^nhiên\ liệu$		finish-21-08.jpg
+gadget	^thiết\ bị\ nhỏ\ tiện\ ích$		finish-21-09.jpg
+genetics	^di\ truyền\ học$		finish-21-10.jpg
+genius	^thiên\ tài$		finish-21-11.jpg
+get\ along	^hòa\ hợp$		finish-21-12.jpg
+get\ together	^họp\ mặt$		finish-21-13.jpg
+global\ warming	^sự\ nóng\ lên\ toàn\ cầu$		finish-21-14.jpg
+goalkeeper	^thủ\ môn$		finish-21-15.jpg
+groceries	^thực\ phẩm\ tạp\ hóa$		finish-21-17.jpg
+hacker	^tin\ tặc$		finish-21-18.jpg
+hairstyle	^kiểu\ tóc$		finish-21-19.jpg
+hand\ over	^trao,\ đưa\ cho$		finish-21-20.jpg
+harmful	^có\ hại$		finish-21-21.jpg
+health\ insurance	^bảo\ hiểm\ y\ tế$		finish-21-23.jpg
+heatwave	^đợt\ nắng\ nóng$		finish-21-24.jpg
+hero	^anh\ hùng$		finish-21-25.jpg
+hobbyist	^người\ chơi\ vì\ sở\ thích$		finish-21-26.jpg
+human\ resources	^phòng\ nhân\ sự$		finish-21-28.jpg
+humble	^khiêm\ tốn$		finish-21-29.jpg
+hungry	^đói$		finish-21-30.jpg
+hypothesis	^giả\ thuyết$		finish-21-31.jpg
+impact	^sự\ ảnh\ hưởng$		finish-21-32.jpg
+in\ spite\ of	^mặc\ dù$		finish-21-35.jpg
+in\ the\ background	^ở\ hậu\ cảnh$		finish-21-36.jpg
+public\ transportation	^phương\ tiện\ công\ cộng$		finish-24-02.jpg
+punctual	^đúng\ giờ$		finish-24-03.jpg
+queue\ number	^số\ thứ\ tự$		finish-24-04.jpg
+rebook	^đặt\ lại\ vé$		finish-24-05.jpg
+reception	^tiệc\ chiêu\ đãi$		finish-24-06.jpg
+reception\ desk	^quầy\ lễ\ tân$		finish-24-07.jpg
+receptionist	^nhân\ viên\ lễ\ tân$		finish-24-08.jpg
+recommend	^khuyên;\ giới\ thiệu$		finish-24-09.jpg
+reference	^người\ giới\ thiệu;\ thư\ giới\ thiệu$		finish-24-10.jpg
+regret	^hối\ tiếc$		finish-24-11.jpg
+remote	^từ\ xa$		finish-24-13.jpg
+reptile	^loài\ bò\ sát$		finish-24-14.jpg
+resign	^từ\ chức;\ nghỉ\ việc$		finish-24-15.jpg
+resource	^tài\ nguyên$		finish-24-16.jpg
+retail\ price	^giá\ bán\ lẻ$		finish-24-17.jpg
+retailer	^nhà\ bán\ lẻ$		finish-24-18.jpg
+retire	^nghỉ\ hưu$		finish-24-19.jpg
+revise	^ôn\ tập$	I\ revise\ vocabulary\ every\ night\.	finish-24-20.jpg
+role\ model	^tấm\ gương;\ hình\ mẫu$		finish-24-21.jpg
+round\-trip	^khứ\ hồi$		finish-24-22.jpg
+runny\ nose	^sổ\ mũi$		finish-24-23.jpg
+sea\ level	^mực\ nước\ biển$		finish-24-24.jpg
+seasoning	^gia\ vị$		finish-24-25.jpg
+server	^máy\ chủ$		finish-24-26.jpg
+set\ down	^đặt\ xuống$		finish-24-27.jpg
+set\ up	^thành\ lập;\ thiết\ lập$		finish-24-28.jpg
+shareholder	^cổ\ đông$		finish-24-29.jpg
+shoot	^sút$		finish-24-30.jpg
+short\ of\ breath	^hụt\ hơi,\ khó\ thở$		finish-24-31.jpg
+signature	^chữ\ ký$		finish-24-32.jpg
+simmer	^ninh\ nhỏ\ lửa$		finish-24-33.jpg
+sketch	^bản\ phác\ thảo$		finish-24-34.jpg
+slum	^khu\ ổ\ chuột$		finish-24-35.jpg
+small\ talk	^chuyện\ phiếm\ xã\ giao$		finish-24-36.jpg
+wildlife\ corridor	^hành\ lang\ di\ chuyển\ của\ động\ vật\ hoang\ dã$		finish-07-01.jpg
+working\ hours	^giờ\ làm\ việc$		finish-07-02.jpg
+workout	^buổi\ tập$		finish-07-03.jpg
+yell	^la\ hét$		finish-07-04.jpg
+admission	^vé\ vào\ cửa;\ sự\ cho\ vào$		finish-07-05.jpg
+agriculture	^nông\ nghiệp$		finish-07-06.jpg
+ambiguous	^mơ\ hồ;\ nước\ đôi$		finish-07-08.jpg
+ancestor	^tổ\ tiên$		finish-07-09.jpg
+asset	^tài\ sản$		finish-07-11.jpg
+astronaut	^phi\ hành\ gia$	The\ astronaut\ lived\ on\ the\ station\ for\ a\ year\.	finish-07-12.jpg
+backup	^bản\ sao\ lưu$		finish-07-13.jpg
+baggage\ allowance	^hạn\ mức\ hành\ lý$		finish-07-14.jpg
+bar\ chart	^biểu\ đồ\ cột$		finish-07-15.jpg
+batch	^mẻ;\ lô$		finish-07-16.jpg
+bend\ down	^cúi\ xuống$		finish-07-17.jpg
+boarding\ gate	^cửa\ lên\ máy\ bay$		finish-07-18.jpg
+boarding\ time	^giờ\ lên\ máy\ bay$		finish-07-19.jpg
+brand	^thương\ hiệu$		finish-07-20.jpg
+breadwinner	^trụ\ cột\ kinh\ tế\ gia\ đình$		finish-07-21.jpg
+browser	^trình\ duyệt$		finish-07-22.jpg
+cabin\ crew	^đội\ tiếp\ viên\ trên\ máy\ bay$		finish-07-23.jpg
+caption	^phụ\ đề,\ dòng\ chú\ thích$		finish-07-25.jpg
+cave	^hang\ động$		finish-07-27.jpg
+check\ out	^trả\ phòng$		finish-07-28.jpg
+clause	^điều\ khoản\ cụ\ thể$		finish-07-30.jpg
+coach	^huấn\ luyện\ viên$		finish-07-31.jpg
+commute	^đi\ lại\ hằng\ ngày\ \(đi\ làm/học\)$		finish-07-32.jpg
+connecting\ flight	^chuyến\ bay\ nối\ chuyến$		finish-07-33.jpg
+conserve	^bảo\ tồn;\ tiết\ kiệm$	Turn\ off\ lights\ to\ conserve\ energy\.	finish-07-34.jpg
+content\ creator	^người\ sáng\ tạo\ nội\ dung$		finish-07-35.jpg
+coordinate	^điều\ phối$		finish-07-36.jpg
+scream	^thét\ lên$		finish-06-01.jpg
+seminar	^buổi\ hội\ thảo\ chuyên\ đề$		finish-06-02.jpg
+service\ call	^lượt\ đến\ kiểm\ tra\ hoặc\ sửa\ chữa$		finish-06-03.jpg
+shift	^ca\ làm\ việc$	He\ works\ the\ night\ shift\.	finish-06-04.jpg
+shipment	^lô\ hàng\ được\ vận\ chuyển$		finish-06-05.jpg
+shout	^quát;\ hét$		finish-06-06.jpg
+sign\ language	^ngôn\ ngữ\ ký\ hiệu$		finish-06-07.jpg
+size	^kích\ cỡ$		finish-06-08.jpg
+sleeve	^tay\ áo$		finish-06-09.jpg
+snake	^con\ rắn$		finish-06-10.jpg
+spare\ part	^linh\ kiện\ thay\ thế$		finish-06-11.jpg
+speed\ limit	^giới\ hạn\ tốc\ độ$		finish-06-12.jpg
+sponsor	^nhà\ tài\ trợ$		finish-06-13.jpg
+status\ update	^bản\ cập\ nhật\ tiến\ độ$		finish-06-15.jpg
+surprised	^ngạc\ nhiên$	I\ was\ surprised\ by\ the\ gift\.	finish-06-17.jpg
+swell	^sưng\ lên$		finish-06-18.jpg
+swollen	^bị\ sưng$		finish-06-19.jpg
+tax	^thuế$		finish-06-21.jpg
+term	^điều\ khoản$		finish-06-22.jpg
+terminal	^nhà\ ga\ sân\ bay$		finish-06-23.jpg
+terminate	^chấm\ dứt$	Either\ party\ may\ terminate\ the\ agreement\.	finish-06-24.jpg
+textbook	^sách\ giáo\ khoa$		finish-06-25.jpg
+thaw	^rã\ đông$		finish-06-26.jpg
+tiger	^con\ hổ$		finish-06-27.jpg
+tree	^cây$		finish-06-28.jpg
+turn\ down	^từ\ chối;\ vặn\ nhỏ$		finish-06-30.jpg
+tutor	^gia\ sư;\ giáo\ viên\ hướng\ dẫn$		finish-06-31.jpg
+update	^bản\ cập\ nhật$		finish-06-32.jpg
+utility\ bill	^hóa\ đơn\ điện,\ nước\ hoặc\ tiện\ ích$		finish-06-33.jpg
+waterfall	^thác\ nước$		finish-06-34.jpg
+wetland	^vùng\ đất\ ngập\ nước$		finish-06-35.jpg
+wildlife	^động\ vật\ hoang\ dã$		finish-06-36.jpg
+negotiate	^thương\ lượng$	You\ can\ negotiate\ your\ salary\.	finish-23-01.jpg
+negotiate	^đàm\ phán$		finish-23-02.jpg
+net	^lưới$		finish-23-03.jpg
+nevertheless	^tuy\ vậy$		finish-23-04.jpg
+offended	^bị\ xúc\ phạm;\ phật\ lòng$		finish-23-06.jpg
+office	^văn\ phòng$		finish-23-07.jpg
+one\-way	^một\ chiều$		finish-23-09.jpg
+origami	^nghệ\ thuật\ gấp\ giấy$		finish-23-11.jpg
+overcrowded	^quá\ đông\ đúc$		finish-23-13.jpg
+overdue	^quá\ hạn$		finish-23-14.jpg
+overpass	^cầu\ vượt$		finish-23-15.jpg
+packaging	^bao\ bì$		finish-23-17.jpg
+pass	^chuyền\ bóng$		finish-23-18.jpg
+perfume	^nước\ hoa$		finish-23-19.jpg
+perseverance	^tính\ kiên\ trì$		finish-23-20.jpg
+persevere	^kiên\ trì$		finish-23-21.jpg
+pet	^thú\ cưng$		finish-23-22.jpg
+phishing	^lừa\ đảo\ qua\ mạng\ để\ lấy\ thông\ tin$		finish-23-23.jpg
+photosynthesis	^quá\ trình\ quang\ hợp$		finish-23-24.jpg
+pick\ up	^nhặt,\ cầm\ lên$		finish-23-25.jpg
+pioneer	^người\ tiên\ phong$		finish-23-26.jpg
+pitch	^sân\ bóng$		finish-23-27.jpg
+plan	^dự\ định;\ lên\ kế\ hoạch$		finish-23-28.jpg
+plumber	^thợ\ sửa\ ống\ nước$		finish-23-29.jpg
+point\ out	^chỉ\ ra$		finish-23-30.jpg
+post	^đăng\ tải$		finish-23-31.jpg
+pottery	^đồ\ gốm;\ làm\ gốm$		finish-23-32.jpg
+pour	^rót$		finish-23-33.jpg
+predator	^động\ vật\ săn\ mồi$		finish-23-34.jpg
+protest	^cuộc\ biểu\ tình$		finish-23-36.jpg
+brochure	^tờ\ giới\ thiệu;\ tờ\ quảng\ cáo$		finish-13-01.jpg
+bug	^lỗi\ phần\ mềm$		finish-13-02.jpg
+capacity	^công\ suất$		finish-13-04.jpg
+censorship	^sự\ kiểm\ duyệt$	Censorship\ limits\ freedom\ of\ speech\.	finish-13-05.jpg
+century	^thế\ kỷ$		finish-13-06.jpg
+champion	^nhà\ vô\ địch$		finish-13-07.jpg
+chat	^trò\ chuyện$		finish-13-08.jpg
+check\ in	^làm\ thủ\ tục\ nhận\ phòng$		finish-13-09.jpg
+check\-up	^khám\ sức\ khỏe\ tổng\ quát$		finish-13-10.jpg
+checkout	^quầy\ thanh\ toán$		finish-13-11.jpg
+cheerful	^vui\ tươi$		finish-13-12.jpg
+choir	^dàn\ hợp\ xướng$		finish-13-13.jpg
+citadel	^thành\ trì;\ kinh\ thành$		finish-13-14.jpg
+classmate	^bạn\ cùng\ lớp$		finish-13-15.jpg
+collect	^sưu\ tầm$		finish-13-16.jpg
+comic\ book	^truyện\ tranh$		finish-13-17.jpg
+compatible	^tương\ thích$		finish-13-18.jpg
+competitor	^đối\ thủ\ cạnh\ tranh$		finish-13-19.jpg
+complain	^phàn\ nàn$		finish-13-20.jpg
+comply	^tuân\ thủ$		finish-13-21.jpg
+composer	^nhà\ soạn\ nhạc$		finish-13-22.jpg
+consensus	^sự\ đồng\ thuận$		finish-13-24.jpg
+consequence	^hậu\ quả$		finish-13-25.jpg
+conservation	^sự\ bảo\ tồn$		finish-13-26.jpg
+consumer	^người\ tiêu\ dùng$		finish-13-27.jpg
+container	^công\-te\-nơ$		finish-13-28.jpg
+contingency	^tình\ huống\ có\ thể\ xảy\ ra\ ngoài\ dự\ kiến$		finish-13-29.jpg
+convince	^thuyết\ phục$		finish-13-30.jpg
+cotton	^vải\ bông$		finish-13-31.jpg
+couple	^cặp\ đôi$		finish-13-32.jpg
+crash	^bị\ treo;\ sập$		finish-13-33.jpg
+curriculum	^chương\ trình\ giảng\ dạy$		finish-13-34.jpg
+database	^cơ\ sở\ dữ\ liệu$		finish-13-35.jpg
+daypack	^ba\ lô\ nhỏ\ dùng\ cho\ chuyến\ đi\ trong\ ngày$		finish-13-36.jpg
+mortgage	^khoản\ vay\ thế\ chấp\ mua\ nhà$		finish-16-01.jpg
+move\ in	^dọn\ vào\ ở$		finish-16-02.jpg
+muscle	^cơ\ bắp$		finish-16-03.jpg
+nervous	^hồi\ hộp$		finish-16-04.jpg
+novel	^tiểu\ thuyết$		finish-16-05.jpg
+opponent	^đối\ thủ$		finish-16-06.jpg
+orchestra	^dàn\ nhạc\ giao\ hưởng$		finish-16-07.jpg
+oxygen	^khí\ ô\-xy$		finish-16-08.jpg
+pagoda	^chùa$		finish-16-09.jpg
+pain	^cơn\ đau$		finish-16-10.jpg
+pallet	^tấm\ pa\-lét$		finish-16-11.jpg
+pastime	^thú\ tiêu\ khiển$		finish-16-12.jpg
+pie\ chart	^biểu\ đồ\ tròn$		finish-16-13.jpg
+platform	^nền\ tảng$		finish-16-14.jpg
+poaching	^nạn\ săn\ trộm$		finish-16-15.jpg
+police	^cảnh\ sát$		finish-16-16.jpg
+portrait	^bức\ chân\ dung$		finish-16-18.jpg
+premiere	^buổi\ công\ chiếu\ đầu\ tiên$		finish-16-19.jpg
+probation	^thời\ gian\ thử\ việc$		finish-16-20.jpg
+productivity	^năng\ suất$		finish-16-21.jpg
+property	^tài\ sản;\ bất\ động\ sản$		finish-16-22.jpg
+protect	^bảo\ vệ$		finish-16-23.jpg
+public\ opinion	^dư\ luận$		finish-16-24.jpg
+quota	^chỉ\ tiêu$		finish-16-26.jpg
+real\ estate	^bất\ động\ sản$		finish-16-27.jpg
+receptionist	^lễ\ tân$		finish-16-29.jpg
+recover	^hồi\ phục$		finish-16-30.jpg
+rehearse	^diễn\ tập$		finish-16-31.jpg
+relax	^thư\ giãn$		finish-16-32.jpg
+relaxed	^thư\ thái$		finish-16-33.jpg
+religion	^tôn\ giáo$		finish-16-34.jpg
+renew	^gia\ hạn$		finish-16-35.jpg
+researcher	^nhà\ nghiên\ cứu$		finish-16-36.jpg
+market\ share	^thị\ phần$		finish-05-01.jpg
+message	^tin\ nhắn$		finish-05-02.jpg
+mountain	^núi$		finish-05-03.jpg
+neighborhood	^khu\ dân\ cư$		finish-05-04.jpg
+nice\ to\ meet\ you	^rất\ vui\ được\ gặp\ bạn$		finish-05-05.jpg
+nocturnal	^hoạt\ động\ về\ đêm$		finish-05-06.jpg
+nuance	^sắc\ thái\ khác\ biệt\ tinh\ tế$		finish-05-07.jpg
+nurse	^y\ tá$		finish-05-08.jpg
+on\ time	^đúng\ giờ$		finish-05-09.jpg
+order	^gọi\ món$		finish-05-10.jpg
+organize	^tổ\ chức$		finish-05-11.jpg
+output	^sản\ lượng$		finish-05-12.jpg
+parking\ lot	^bãi\ đỗ\ xe$	The\ parking\ lot\ is\ full\.	finish-05-13.jpg
+party	^bên\ \(trong\ hợp\ đồng\)$		finish-05-14.jpg
+payment	^khoản\ thanh\ toán$		finish-05-16.jpg
+pharmacy	^hiệu\ thuốc$		finish-05-18.jpg
+pillow	^cái\ gối$		finish-05-19.jpg
+plastic\ bag	^túi\ ni\-lông$		finish-05-20.jpg
+poverty	^sự\ nghèo\ đói$	Many\ families\ live\ in\ poverty\.	finish-05-21.jpg
+president	^tổng\ thống;\ chủ\ tịch\ nước$		finish-05-22.jpg
+processing\ time	^thời\ gian\ xử\ lý$		finish-05-23.jpg
+product	^sản\ phẩm$		finish-05-24.jpg
+quote	^bảng\ báo\ giá$		finish-05-27.jpg
+reach\ for	^vươn\ tay\ lấy$		finish-05-28.jpg
+reconcile	^dung\ hòa;\ hòa\ giải$		finish-05-29.jpg
+reduce	^giảm$		finish-05-30.jpg
+registration	^sự\ đăng\ ký$		finish-05-31.jpg
+ripe	^chín$		finish-05-33.jpg
+river	^sông$		finish-05-34.jpg
+road\ work	^công\ trình\ sửa\ đường$		finish-05-35.jpg
+in\ the\ foreground	^ở\ tiền\ cảnh$		finish-22-01.jpg
+inspiration	^nguồn\ cảm\ hứng$		finish-22-02.jpg
+inspire	^truyền\ cảm\ hứng$		finish-22-03.jpg
+inspiring	^đầy\ cảm\ hứng$		finish-22-04.jpg
+intake\ form	^phiếu\ tiếp\ nhận\ bệnh\ nhân$		finish-22-05.jpg
+invention	^phát\ minh$		finish-22-06.jpg
+jersey	^áo\ đấu$		finish-22-07.jpg
+job\ description	^mô\ tả\ công\ việc$		finish-22-08.jpg
+keynote\ speaker	^diễn\ giả\ chính$		finish-22-09.jpg
+kick\-off	^giờ\ bóng\ lăn;\ quả\ giao\ bóng$		finish-22-10.jpg
+lead	^khách\ hàng\ tiềm\ năng$		finish-22-11.jpg
+leak	^chỗ\ rò\ rỉ$		finish-22-12.jpg
+liability	^trách\ nhiệm\ pháp\ lý$	The\ company\ accepts\ no\ liability\ for\ loss\.	finish-22-13.jpg
+light\-headed	^choáng\ váng$		finish-22-14.jpg
+line\ up	^xếp\ hàng$		finish-22-15.jpg
+lipstick	^son\ môi$		finish-22-16.jpg
+load	^chất\ hàng\ lên$		finish-22-17.jpg
+loading\ bay	^khu\ vực\ bốc\ dỡ\ hàng$		finish-22-18.jpg
+look\ after	^trông\ nom$		finish-22-19.jpg
+make\ up	^làm\ hòa$		finish-22-21.jpg
+manager	^người\ quản\ lý$		finish-22-23.jpg
+marinate	^ướp$		finish-22-24.jpg
+masterpiece	^kiệt\ tác$		finish-22-25.jpg
+memorize	^ghi\ nhớ;\ học\ thuộc$		finish-22-26.jpg
+merchandise	^hàng\ hóa$	All\ merchandise\ is\ 20\ percent\ off\.	finish-22-27.jpg
+migrate	^di\ cư$	Birds\ migrate\ south\ in\ winter\.	finish-22-28.jpg
+minority	^thiểu\ số$		finish-22-29.jpg
+moisturizer	^kem\ dưỡng\ ẩm$		finish-22-30.jpg
+molecule	^phân\ tử$		finish-22-31.jpg
+move\ out	^dọn\ đi$		finish-22-33.jpg
+natural\ disaster	^thiên\ tai$		finish-22-35.jpg
+nearby	^ở\ gần\ đây$		finish-22-36.jpg
+sort	^phân\ loại$		finish-25-03.jpg
+stiff\ neck	^cứng\ cổ$		finish-25-04.jpg
+stomachache	^đau\ bụng$		finish-25-05.jpg
+stress	^căng\ thẳng$	Too\ much\ stress\ harms\ your\ health\.	finish-25-07.jpg
+subway	^tàu\ điện\ ngầm$		finish-25-09.jpg
+suggest	^gợi\ ý$		finish-25-10.jpg
+suggest	^gợi\ ý;\ đề\ xuất$		finish-25-11.jpg
+suit	^hợp\ với$		finish-25-12.jpg
+sunscreen	^kem\ chống\ nắng$		finish-25-13.jpg
+supply\ chain	^chuỗi\ cung\ ứng$		finish-25-14.jpg
+supportive	^luôn\ ủng\ hộ$		finish-25-15.jpg
+surgery	^phẫu\ thuật$		finish-25-16.jpg
+syllabus	^đề\ cương\ môn\ học$		finish-25-17.jpg
+tailor	^thợ\ may$		finish-25-18.jpg
+take\ after	^giống\ \(người\ thân\)$		finish-25-19.jpg
+take\ part\ in	^tham\ gia$		finish-25-20.jpg
+talent	^tài\ năng$		finish-25-21.jpg
+talented	^có\ tài\ năng$		finish-25-22.jpg
+technological	^thuộc\ công\ nghệ$		finish-25-23.jpg
+therefore	^do\ đó$		finish-25-25.jpg
+threat	^mối\ đe\ dọa$		finish-25-26.jpg
+threaten	^đe\ dọa$		finish-25-27.jpg
+tour\ guide	^hướng\ dẫn\ viên\ du\ lịch$		finish-25-28.jpg
+toxic	^độc\ hại$		finish-25-29.jpg
+travel\ insurance	^bảo\ hiểm\ du\ lịch$		finish-25-30.jpg
+turn\ left	^rẽ\ trái$		finish-25-31.jpg
+undermine	^làm\ suy\ yếu$		finish-25-32.jpg
+visitor	^khách\ đến\ thăm$		finish-25-34.jpg
+walk\-in\ clinic	^phòng\ khám\ tiếp\ nhận\ không\ cần\ hẹn$		finish-25-35.jpg
+water	^nước$		finish-25-36.jpg
+footpath	^lối\ đi\ bộ$		finish-15-02.jpg
+gallery	^phòng\ trưng\ bày$		finish-15-03.jpg
+get\ married	^kết\ hôn$		finish-15-04.jpg
+groom	^chú\ rể$		finish-15-05.jpg
+hairbrush	^lược\ chải\ tóc$		finish-15-06.jpg
+horizontal\ axis	^trục\ hoành$		finish-15-07.jpg
+housekeeping	^bộ\ phận\ buồng\ phòng$		finish-15-08.jpg
+identity	^bản\ sắc;\ danh\ tính$		finish-15-09.jpg
+independence	^nền\ độc\ lập$		finish-15-11.jpg
+innovative	^sáng\ tạo;\ đổi\ mới$		finish-15-12.jpg
+insect	^côn\ trùng$		finish-15-13.jpg
+instrument	^nhạc\ cụ$		finish-15-14.jpg
+insult	^xúc\ phạm;\ lăng\ mạ$		finish-15-15.jpg
+invasion	^cuộc\ xâm\ lược$		finish-15-16.jpg
+inventory	^hàng\ tồn\ kho;\ việc\ kiểm\ kê$		finish-15-17.jpg
+investment	^khoản\ đầu\ tư$		finish-15-18.jpg
+laboratory	^phòng\ thí\ nghiệm$		finish-15-20.jpg
+launch	^ra\ mắt$		finish-15-21.jpg
+legend	^truyền\ thuyết$		finish-15-22.jpg
+leverage	^tận\ dụng$		finish-15-23.jpg
+light	^đèn$		finish-15-24.jpg
+log\ in	^đăng\ nhập$		finish-15-25.jpg
+loose	^rộng;\ lỏng$		finish-15-26.jpg
+mammal	^động\ vật\ có\ vú$		finish-15-27.jpg
+medal	^huy\ chương$		finish-15-28.jpg
+melody	^giai\ điệu$		finish-15-29.jpg
+merger	^sự\ sáp\ nhập$		finish-15-30.jpg
+microscope	^kính\ hiển\ vi$		finish-15-31.jpg
+minutes	^biên\ bản\ cuộc\ họp$		finish-15-32.jpg
+mitigate	^giảm\ thiểu$		finish-15-34.jpg
+monument	^đài\ tưởng\ niệm$		finish-15-35.jpg
+moon	^Mặt\ Trăng$		finish-15-36.jpg
+honest	^trung\ thực$	Please\ be\ honest\ with\ me\.	finish-retry-01.jpg
+obesity	^béo\ phì$		finish-retry-02.jpg
+cure	^chữa\ khỏi$		finish-retry-03.jpg
+give\ up	^từ\ bỏ$		finish-retry-04.jpg
+on\ short\ notice	^với\ thời\ gian\ báo\ trước\ rất\ ngắn$		finish-retry-05.jpg
+cousin	^anh\ chị\ em\ họ$		finish-retry-06.jpg
+delivery\ window	^khung\ giờ\ giao\ hàng$		finish-retry-07.jpg
+look\ down\ on	^coi\ thường$		finish-retry-08.jpg
+perspective	^góc\ nhìn;\ quan\ điểm$		finish-retry-09.jpg
+right	^quyền$		finish-retry-10.jpg
+economy	^nền\ kinh\ tế$	Tourism\ boosts\ the\ economy\.	finish-retry-11.jpg
+career	^sự\ nghiệp$		finish-retry-12.jpg
+wife	^vợ$		finish-retry-13.jpg
+climate\ change	^biến\ đổi\ khí\ hậu$	Climate\ change\ affects\ everyone\.	finish-retry-14.jpg
+machine\ learning	^học\ máy$		finish-retry-15.jpg
+skill	^kỹ\ năng$		finish-retry-16.jpg
+solution	^giải\ pháp$	We\ need\ a\ quick\ solution\ to\ this\ problem\.	finish-retry-17.jpg
+species	^loài$	Thousands\ of\ species\ are\ at\ risk\.	finish-retry-18.jpg
+articulate	^diễn\ đạt\ rõ\ ràng$		finish-retry-19.jpg
+climate	^khí\ hậu$	The\ climate\ here\ is\ mild\.	finish-retry-20.jpg
+plum	^quả\ mận$		finish-retry-22.jpg
+court	^tòa\ án$		finish-29-01.jpg
+creativity	^sự\ sáng\ tạo$		finish-29-02.jpg
+criticize	^chỉ\ trích$		finish-29-04.jpg
+crossbar	^xà\ ngang$		finish-29-05.jpg
+curious	^tò\ mò$		finish-29-07.jpg
+curriculum	^chương\ trình\ học$		finish-29-08.jpg
+custom	^phong\ tục;\ tập\ quán$		finish-29-09.jpg
+cut\ down\ on	^cắt\ giảm$		finish-29-10.jpg
+cyber	^thuộc\ không\ gian\ mạng$		finish-29-11.jpg
+deadline\ extension	^gia\ hạn\ nộp\ bài$		finish-29-12.jpg
+debit\ card	^thẻ\ ghi\ nợ$		finish-29-14.jpg
+decline	^sự\ suy\ giảm$		finish-29-15.jpg
+deodorant	^sản\ phẩm\ khử\ mùi\ cơ\ thể$		finish-29-19.jpg
+descendant	^hậu\ duệ$		finish-29-20.jpg
+develop	^phát\ triển$		finish-29-21.jpg
+development	^sự\ phát\ triển$		finish-29-22.jpg
+dinner	^bữa\ tối$		finish-29-24.jpg
+dip	^giảm\ nhẹ$		finish-29-25.jpg
+diplomat	^nhà\ ngoại\ giao$		finish-29-26.jpg
+disadvantage	^nhược\ điểm$		finish-29-27.jpg
+discourage	^làm\ nản\ lòng;\ ngăn\ cản$		finish-29-28.jpg
+discrepancy	^sự\ chênh\ lệch$		finish-29-29.jpg
+discrimination	^sự\ phân\ biệt\ đối\ xử$		finish-29-30.jpg
+dispense	^cấp\ phát\ thuốc$		finish-29-31.jpg
+dispute	^tranh\ chấp$		finish-29-32.jpg
+donate	^quyên\ góp$		finish-29-33.jpg
+dormitory	^ký\ túc\ xá$		finish-29-34.jpg
+gravity	^trọng\ lực$	There\ is\ no\ gravity\ in\ space\.	finish-09-01.jpg
+greenhouse\ gas	^khí\ nhà\ kính$	Greenhouse\ gases\ warm\ the\ planet\.	finish-09-02.jpg
+gym	^phòng\ tập\ thể\ hình$		finish-09-04.jpg
+habitat	^môi\ trường\ sống$	Many\ species\ are\ losing\ their\ habitat\.	finish-09-05.jpg
+hand\ wash	^giặt\ bằng\ tay$		finish-09-06.jpg
+handbag	^túi\ xách$		finish-09-07.jpg
+headquarters	^trụ\ sở\ chính$	Our\ headquarters\ is\ in\ Hanoi\.	finish-09-08.jpg
+heritage	^di\ sản$		finish-09-09.jpg
+hobby	^sở\ thích$	My\ hobby\ is\ reading\.	finish-09-10.jpg
+how\ about	^còn\ …\ thì\ sao;\ hay\ là$		finish-09-12.jpg
+hurt	^đau;\ làm\ đau$		finish-09-14.jpg
+industry	^ngành\ công\ nghiệp$		finish-09-15.jpg
+inflation	^lạm\ phát$		finish-09-16.jpg
+influence	^sự\ ảnh\ hưởng$		finish-09-17.jpg
+injury	^chấn\ thương$		finish-09-18.jpg
+intermission	^giờ\ giải\ lao\ giữa\ buổi\ diễn$		finish-09-19.jpg
+invite	^mời$	They\ invited\ me\ to\ their\ wedding\.	finish-09-20.jpg
+island	^hòn\ đảo$		finish-09-21.jpg
+jealous	^ghen\ tị$		finish-09-22.jpg
+launch	^phóng;\ khởi\ động$		finish-09-23.jpg
+lawyer	^luật\ sư$		finish-09-24.jpg
+layer	^lớp\ trang\ phục$		finish-09-25.jpg
+layover	^thời\ gian\ quá\ cảnh$		finish-09-26.jpg
+lean\ against	^tựa\ vào$		finish-09-27.jpg
+library	^thư\ viện$		finish-09-28.jpg
+line\ graph	^biểu\ đồ\ đường$		finish-09-29.jpg
+link	^đường\ liên\ kết$		finish-09-30.jpg
+livestream	^buổi\ phát\ trực\ tiếp$		finish-09-31.jpg
+logistics	^hậu\ cần;\ kho\ vận$		finish-09-32.jpg
+lonely	^cô\ đơn$	He\ feels\ lonely\ in\ the\ new\ city\.	finish-09-33.jpg
+machinery	^máy\ móc$		finish-09-34.jpg
+maintenance	^bảo\ trì$		finish-09-35.jpg
+morning	^buổi\ sáng$		finish-09-36.jpg
+decline	^từ\ chối\ lịch\ sự$		finish-14-01.jpg
+deficit	^thâm\ hụt$		finish-14-02.jpg
+diet	^chế\ độ\ ăn$		finish-14-03.jpg
+diplomatic	^khéo\ léo\ trong\ ứng\ xử$		finish-14-04.jpg
+direction	^phương\ hướng;\ chỉ\ đường$		finish-14-05.jpg
+discipline	^kỷ\ luật$		finish-14-06.jpg
+discovery	^sự\ phát\ hiện$		finish-14-07.jpg
+dispatch	^gửi\ đi$		finish-14-08.jpg
+display\ case	^tủ\ trưng\ bày$		finish-14-09.jpg
+draft	^bản\ nháp$		finish-14-10.jpg
+dress\ code	^quy\ định\ về\ trang\ phục$		finish-14-11.jpg
+dynasty	^triều\ đại$		finish-14-12.jpg
+earth	^Trái\ Đất$		finish-14-13.jpg
+ecosystem	^hệ\ sinh\ thái$	Coral\ reefs\ are\ fragile\ ecosystems\.	finish-14-14.jpg
+ecotourism	^du\ lịch\ sinh\ thái$		finish-14-15.jpg
+efficiency	^hiệu\ suất$		finish-14-16.jpg
+election	^cuộc\ bầu\ cử$		finish-14-18.jpg
+elevator	^thang\ máy$	The\ elevator\ is\ out\ of\ order\.	finish-14-19.jpg
+empathy	^sự\ đồng\ cảm$		finish-14-20.jpg
+emperor	^hoàng\ đế$		finish-14-21.jpg
+encourage	^khuyến\ khích$	Teachers\ encourage\ students\ to\ ask\ questions\.	finish-14-22.jpg
+endurance	^sức\ bền$		finish-14-23.jpg
+engaged	^đã\ đính\ hôn$		finish-14-24.jpg
+expedite	^đẩy\ nhanh\ tiến\ độ$		finish-14-26.jpg
+expire	^hết\ hạn$		finish-14-27.jpg
+extension	^số\ máy\ lẻ;\ sự\ gia\ hạn$		finish-14-28.jpg
+extinct	^tuyệt\ chủng$		finish-14-29.jpg
+extinction	^sự\ tuyệt\ chủng$		finish-14-30.jpg
+fabric	^vải$		finish-14-31.jpg
+fashionable	^hợp\ thời\ trang$		finish-14-32.jpg
+feedback	^phản\ hồi$		finish-14-34.jpg
+fiscal\ year	^năm\ tài\ chính$		finish-14-35.jpg
+folklore	^văn\ hóa\ dân\ gian$		finish-14-36.jpg
+carry\ out	^tiến\ hành;\ thực\ hiện$		finish-28-02.jpg
+cash\ flow	^dòng\ tiền$		finish-28-03.jpg
+catering	^dịch\ vụ\ cung\ cấp\ đồ\ ăn$		finish-28-05.jpg
+ceremony	^buổi\ lễ$		finish-28-06.jpg
+ceremony	^nghi\ lễ;\ buổi\ lễ$		finish-28-07.jpg
+charity	^tổ\ chức\ từ\ thiện;\ lòng\ từ\ thiện$		finish-28-08.jpg
+cheap	^rẻ$		finish-28-09.jpg
+childproof\ cap	^nắp\ chống\ trẻ\ em\ tự\ mở$		finish-28-10.jpg
+chronic	^mãn\ tính$		finish-28-11.jpg
+civilization	^nền\ văn\ minh$		finish-28-12.jpg
+closed	^đóng\ cửa$		finish-28-13.jpg
+cloud	^đám\ mây\ \(lưu\ trữ\ trực\ tuyến\)$		finish-28-14.jpg
+coherent	^mạch\ lạc$		finish-28-15.jpg
+colonial	^thuộc\ địa$		finish-28-16.jpg
+comb	^chải\ tóc\ bằng\ lược$		finish-28-17.jpg
+commercial	^đoạn\ quảng\ cáo$		finish-28-19.jpg
+common	^phổ\ biến$		finish-28-20.jpg
+comprehensive	^toàn\ diện$		finish-28-22.jpg
+compulsory	^bắt\ buộc$		finish-28-23.jpg
+concentrate	^tập\ trung$		finish-28-24.jpg
+consider	^cân\ nhắc$		finish-28-25.jpg
+consolidate	^hợp\ nhất;\ củng\ cố$		finish-28-26.jpg
+contagious	^dễ\ lây$		finish-28-27.jpg
+contribute	^đóng\ góp$		finish-28-28.jpg
+contribution	^sự\ đóng\ góp$		finish-28-29.jpg
+convenient	^tiện\ lợi$		finish-28-30.jpg
+convey	^truyền\ đạt$		finish-28-31.jpg
+cooperation	^sự\ hợp\ tác$		finish-28-32.jpg
+cope\ with	^đối\ phó;\ xoay\ xở$		finish-28-33.jpg
+copy	^bản\ sao$		finish-28-34.jpg
+costume	^trang\ phục\ truyền\ thống$		finish-28-35.jpg
+corner	^góc\ phố$		finish-08-01.jpg
+cost\ of\ living	^chi\ phí\ sinh\ hoạt$		finish-08-02.jpg
+course	^khóa\ học$		finish-08-03.jpg
+crime	^tội\ phạm$	Crime\ rates\ have\ fallen\ this\ year\.	finish-08-04.jpg
+cultural	^thuộc\ văn\ hóa$		finish-08-05.jpg
+date	^buổi\ hẹn\ hò$		finish-08-06.jpg
+debt	^khoản\ nợ$		finish-08-07.jpg
+defect	^lỗi\ sản\ phẩm$		finish-08-08.jpg
+delicious	^ngon$		finish-08-09.jpg
+desert	^sa\ mạc$		finish-08-10.jpg
+diverse	^đa\ dạng$		finish-08-12.jpg
+diversity	^sự\ đa\ dạng$		finish-08-13.jpg
+emission	^khí\ thải$		finish-08-14.jpg
+enroll	^ghi\ danh$		finish-08-15.jpg
+evacuate	^sơ\ tán$		finish-08-16.jpg
+experiment	^thí\ nghiệm$	We\ did\ an\ experiment\ in\ the\ lab\.	finish-08-17.jpg
+exploration	^cuộc\ thám\ hiểm$		finish-08-18.jpg
+explore	^khám\ phá$		finish-08-19.jpg
+feel\ better	^thấy\ khỏe\ hơn$		finish-08-20.jpg
+final\ call	^thông\ báo\ cuối\ cho\ hành\ khách\ lên\ máy\ bay$		finish-08-21.jpg
+fine	^tiền\ phạt$		finish-08-22.jpg
+forecast	^dự\ báo$		finish-08-24.jpg
+forgive	^tha\ thứ$	Can\ you\ ever\ forgive\ me\?	finish-08-25.jpg
+forklift	^xe\ nâng$		finish-08-26.jpg
+fossil\ fuel	^nhiên\ liệu\ hóa\ thạch$		finish-08-27.jpg
+free\ time	^thời\ gian\ rảnh$		finish-08-28.jpg
+freight	^hàng\ hóa\ vận\ chuyển$		finish-08-29.jpg
+galaxy	^thiên\ hà$	Our\ galaxy\ is\ called\ the\ Milky\ Way\.	finish-08-30.jpg
+gap	^khoảng\ cách$		finish-08-31.jpg
+gate\ change	^việc\ đổi\ cửa\ lên\ máy\ bay$		finish-08-32.jpg
+generation	^thế\ hệ$	The\ skill\ is\ passed\ down\ through\ generations\.	finish-08-33.jpg
+generous	^hào\ phóng$	He\ is\ generous\ to\ poor\ children\.	finish-08-34.jpg
+goal	^bàn\ thắng$		finish-08-35.jpg
+grade	^điểm\ số$		finish-08-36.jpg
+reserve	^khu\ bảo\ tồn$		finish-17-01.jpg
+revolution	^cuộc\ cách\ mạng$		finish-17-02.jpg
+rhythm	^nhịp\ điệu$		finish-17-03.jpg
+ritual	^nghi\ lễ$		finish-17-05.jpg
+sales\ representative	^nhân\ viên\ kinh\ doanh$		finish-17-06.jpg
+sample	^hàng\ mẫu$		finish-17-07.jpg
+science	^khoa\ học$		finish-17-09.jpg
+sculpture	^tác\ phẩm\ điêu\ khắc$		finish-17-10.jpg
+season\ to\ taste	^nêm\ vừa\ khẩu\ vị$		finish-17-11.jpg
+seat\ belt	^dây\ an\ toàn$		finish-17-12.jpg
+selfish	^ích\ kỷ$		finish-17-13.jpg
+shelter	^nơi\ trú\ tạm$		finish-17-14.jpg
+sightseeing	^việc\ tham\ quan$		finish-17-15.jpg
+signature\ field	^ô\ dành\ cho\ chữ\ ký$		finish-17-16.jpg
+skeptical	^hoài\ nghi$		finish-17-17.jpg
+slogan	^khẩu\ hiệu$		finish-17-18.jpg
+social	^thuộc\ xã\ hội$		finish-17-19.jpg
+society	^xã\ hội$		finish-17-20.jpg
+sold\ out	^bán\ hết\ vé$		finish-17-21.jpg
+split\ the\ bill	^chia\ tiền\ hóa\ đơn$		finish-17-23.jpg
+star	^ngôi\ sao$		finish-17-24.jpg
+stipulate	^quy\ định\ rõ\ \(trong\ văn\ bản\)$		finish-17-25.jpg
+straight	^thẳng$		finish-17-26.jpg
+stubborn	^bướng\ bỉnh$		finish-17-27.jpg
+suite	^phòng\ hạng\ sang$		finish-17-28.jpg
+surplus	^thặng\ dư$		finish-17-29.jpg
+survey	^khảo\ sát$		finish-17-30.jpg
+take\ care\ of	^chăm\ sóc$		finish-17-32.jpg
+telescope	^kính\ viễn\ vọng$		finish-17-33.jpg
+thesis	^luận\ văn$		finish-17-34.jpg
+tight	^chật;\ bó$		finish-17-35.jpg
+trailhead	^điểm\ đầu\ đường\ mòn$		finish-17-36.jpg
+whereas	^trong\ khi\ đó$		finish-26-02.jpg
+wholesale	^bán\ buôn$		finish-26-03.jpg
+wind\ power	^năng\ lượng\ gió$		finish-26-04.jpg
+workload	^khối\ lượng\ công\ việc$		finish-26-05.jpg
+workshop	^buổi\ hội\ thảo\ thực\ hành$	We\ joined\ a\ workshop\ on\ public\ speaking\.	finish-26-06.jpg
+abstract	^trừu\ tượng$		finish-26-07.jpg
+accessory	^phụ\ kiện$		finish-26-08.jpg
+accommodation	^chỗ\ ở$		finish-26-09.jpg
+accuse	^buộc\ tội$		finish-26-11.jpg
+achievement\ test	^bài\ kiểm\ tra\ năng\ lực$		finish-26-12.jpg
+acknowledge	^thừa\ nhận;\ ghi\ nhận$		finish-26-13.jpg
+active\ ingredient	^hoạt\ chất$		finish-26-14.jpg
+adapt	^thích\ nghi$		finish-26-15.jpg
+addicted	^nghiện$		finish-26-16.jpg
+addiction	^sự\ nghiện$		finish-26-17.jpg
+advantage	^ưu\ điểm$		finish-26-19.jpg
+ambitious	^đầy\ tham\ vọng$		finish-26-22.jpg
+anthem	^quốc\ ca$		finish-26-24.jpg
+apologise	^xin\ lỗi$		finish-26-25.jpg
+appliance	^thiết\ bị\ gia\ dụng$		finish-26-26.jpg
+apprenticeship	^thời\ gian\ học\ việc$		finish-26-27.jpg
+arbitration	^việc\ giải\ quyết\ tranh\ chấp\ bằng\ trọng\ tài$		finish-26-29.jpg
+as\ opposed\ to	^trong\ khi,\ so\ với$		finish-26-31.jpg
+assertive	^quyết\ đoán$		finish-26-32.jpg
+assistance\ dog	^chó\ hỗ\ trợ$		finish-26-33.jpg
+association	^hiệp\ hội$		finish-26-34.jpg
+at\ a\ similar\ rate	^với\ tốc\ độ\ tương\ tự$		finish-26-36.jpg
+passenger	^hành\ khách$	Each\ passenger\ must\ show\ a\ passport\.	finish-05-15.jpg
+astronaut	^phi\ hành\ gia$	^The\ astronaut\ walked\ on\ the\ moon\.$	finish-07-12.jpg
+breach	^sự\ vi\ phạm$	^This\ is\ a\ breach\ of\ contract\.$	finish-03-10.jpg
+campaign	^chiến\ dịch$	^The\ new\ campaign\ starts\ next\ month\.$	finish-01-36.jpg
+censorship	^sự\ kiểm\ duyệt$	^The\ film\ faced\ censorship\ abroad\.$	finish-13-05.jpg
+citizen	^công\ dân$	^Every\ citizen\ has\ rights\.$	finish-01-03.jpg
+climate	^khí\ hậu$	^The\ climate\ here\ is\ hot\ and\ humid\.$	finish-retry-20.jpg
+climate\ change	^biến\ đổi\ khí\ hậu$	^Climate\ change\ affects\ farming\.$	finish-retry-14.jpg
+conflict	^xung\ đột$	^The\ conflict\ ended\ peacefully\.$	priority-06-19.jpg
+cough	^ho$	^She\ has\ a\ bad\ cough\.$	priority-13-04.jpg
+crime	^tội\ phạm$	^Crime\ has\ dropped\ in\ the\ city\.$	finish-08-04.jpg
+device	^thiết\ bị$	^Turn\ off\ all\ devices\ during\ the\ exam\.$	finish-03-27.jpg
+economy	^nền\ kinh\ tế$	^The\ economy\ grew\ last\ year\.$	finish-retry-11.jpg
+ecosystem	^hệ\ sinh\ thái$	^The\ coral\ reef\ is\ a\ fragile\ ecosystem\.$	finish-14-14.jpg
+elevator	^thang\ máy$	^Take\ the\ elevator\ to\ the\ fifth\ floor\.$	finish-14-19.jpg
+encourage	^khuyến\ khích$	^Parents\ should\ encourage\ reading\.$	finish-14-22.jpg
+endangered	^có\ nguy\ cơ\ tuyệt\ chủng$	^The\ tiger\ is\ an\ endangered\ animal\.$	finish-03-34.jpg
+experience	^kinh\ nghiệm$	^She\ has\ five\ years\ of\ experience\.$	finish-01-23.jpg
+experiment	^thí\ nghiệm$	^The\ students\ did\ an\ experiment\.$	finish-08-17.jpg
+forecast	^dự\ báo\ thời\ tiết$	^The\ forecast\ says\ it\ will\ rain\.$	finish-04-11.jpg
+forgive	^tha\ thứ$	^Please\ forgive\ me\.$	finish-08-25.jpg
+full\-time	^toàn\ thời\ gian$	^She\ has\ a\ full\-time\ job\.$	finish-04-15.jpg
+galaxy	^thiên\ hà$	^Our\ galaxy\ is\ the\ Milky\ Way\.$	finish-08-30.jpg
+generation	^thế\ hệ$	^Three\ generations\ live\ in\ this\ house\.$	finish-08-33.jpg
+government	^chính\ phủ$	^The\ government\ announced\ a\ new\ plan\.$	finish-01-12.jpg
+greenhouse\ gas	^khí\ nhà\ kính$	^Carbon\ dioxide\ is\ a\ greenhouse\ gas\.$	finish-09-02.jpg
+habitat	^môi\ trường\ sống$	^Forests\ are\ the\ natural\ habitat\ of\ bears\.$	finish-09-05.jpg
+headquarters	^trụ\ sở\ chính$	^Our\ headquarters\ are\ in\ Ho\ Chi\ Minh\ City\.$	finish-09-08.jpg
+hobby	^sở\ thích$	^My\ hobby\ is\ taking\ photos\.$	finish-09-10.jpg
+honest	^trung\ thực$	^Thank\ you\ for\ being\ honest\.$	finish-retry-01.jpg
+invite	^mời$	^I\ want\ to\ invite\ you\ to\ my\ party\.$	finish-09-20.jpg
+liability	^trách\ nhiệm\ pháp\ lý$	^The\ contract\ limits\ the\ liability\ of\ each\ party\.$	finish-22-13.jpg
+lonely	^cô\ đơn$	^She\ feels\ lonely\ in\ the\ big\ city\.$	finish-09-33.jpg
+merchandise	^hàng\ hóa$	^New\ merchandise\ arrives\ every\ Monday\.$	finish-22-27.jpg
+negotiate	^thương\ lượng$	^We\ need\ to\ negotiate\ a\ better\ deal\.$	finish-23-01.jpg
+parking\ lot	^bãi\ đỗ\ xe$	^The\ parking\ lot\ is\ behind\ the\ building\.$	finish-05-13.jpg
+poverty	^sự\ nghèo\ đói$	^The\ government\ aims\ to\ reduce\ poverty\.$	finish-05-21.jpg
+revise	^ôn\ tập$	^I\ need\ to\ revise\ for\ the\ test\.$	finish-24-20.jpg
+satellite	^vệ\ tinh$	^The\ satellite\ sends\ TV\ signals\.$	finish-11-03.jpg
+scientist	^nhà\ khoa\ học$	^The\ scientist\ won\ a\ major\ prize\.$	finish-11-04.jpg
+shift	^ca\ làm\ việc$	^I\ work\ the\ night\ shift\ this\ week\.$	finish-06-04.jpg
+solution	^giải\ pháp$	^We\ need\ a\ quick\ solution\.$	finish-retry-17.jpg
+souvenir	^quà\ lưu\ niệm$	^I\ bought\ a\ souvenir\ for\ my\ sister\.$	finish-11-14.jpg
+species	^loài$	^Thousands\ of\ species\ live\ here\.$	finish-retry-18.jpg
+stress	^căng\ thẳng$	^Too\ much\ stress\ is\ bad\ for\ your\ health\.$	finish-25-07.jpg
+surprised	^ngạc\ nhiên$	^I\ was\ surprised\ by\ the\ news\.$	finish-06-17.jpg
+terminate	^chấm\ dứt$	^Either\ side\ may\ terminate\ the\ contract\.$	finish-06-24.jpg
+tidy	^gọn\ gàng$	^Keep\ your\ room\ tidy\.$	finish-11-32.jpg
+tired	^mệt$	^He\ is\ tired\ after\ work\.$	priority-02-20.jpg
+tracking\ number	^mã\ vận\ đơn$	^Use\ the\ tracking\ number\ to\ check\ your\ package\.$	finish-11-34.jpg
+tradition	^truyền\ thống$	^Wearing\ ao\ dai\ is\ a\ Vietnamese\ tradition\.$	priority-03-04.jpg
+universe	^vũ\ trụ$	^The\ universe\ is\ still\ expanding\.$	finish-11-36.jpg
+weather	^thời\ tiết$	^The\ weather\ is\ nice\ this\ afternoon\.$	finish-01-08.jpg
+weekend	^cuối\ tuần$	^What\ do\ you\ do\ on\ the\ weekend\?$	finish-12-08.jpg
+workshop	^buổi\ hội\ thảo\ thực\ hành$	^Staff\ will\ attend\ a\ training\ workshop\.$	finish-26-06.jpg
+block	^chặn$		finish-19-01.jpg
+bottleneck	^điểm\ nghẽn$		finish-19-03.jpg
+break\ up	^chia\ tay$		finish-19-04.jpg
+breeze	^gió\ nhẹ$		finish-19-05.jpg
+bruising	^tình\ trạng\ bầm\ tím$		finish-19-06.jpg
+busy	^bận$		finish-19-07.jpg
+cancel	^hủy$		finish-19-08.jpg
+cancellation	^việc\ hủy\ chuyến$		finish-19-09.jpg
+canvas	^vải\ vẽ\ tranh$		finish-19-10.jpg
+captain	^đội\ trưởng$		finish-19-11.jpg
+catch\ up	^hàn\ huyên;\ cập\ nhật\ tin\ tức$		finish-19-13.jpg
+cell	^tế\ bào$		finish-19-14.jpg
+certificate	^chứng\ chỉ$	She\ has\ an\ IELTS\ certificate\.	finish-19-15.jpg
+charity	^tổ\ chức\ từ\ thiện$		finish-19-16.jpg
+classical	^cổ\ điển$		finish-19-17.jpg
+clause	^điều\ khoản$		finish-19-18.jpg
+clearance	^khoảng\ trống\ để\ đi\ qua$		finish-19-19.jpg
+clearance\ sale	^đợt\ xả\ hàng$		finish-19-20.jpg
+collateral	^tài\ sản\ thế\ chấp$		finish-19-21.jpg
+compliment	^lời\ khen$		finish-19-22.jpg
+complimentary	^miễn\ phí;\ tặng\ kèm$		finish-19-23.jpg
+confidential	^bảo\ mật$	This\ information\ is\ confidential\.	finish-19-25.jpg
+conversion\ rate	^tỷ\ lệ\ chuyển\ đổi$		finish-19-27.jpg
+correspondence	^thư\ từ\ giao\ dịch$		finish-19-28.jpg
+coupon	^phiếu\ giảm\ giá$		finish-19-29.jpg
+courage	^lòng\ dũng\ cảm$		finish-19-30.jpg
+craft	^nghề\ thủ\ công$		finish-19-32.jpg
+creative	^sáng\ tạo$		finish-19-33.jpg
+crush	^người\ mình\ thầm\ thích$		finish-19-34.jpg
+cubicle	^ô\ làm\ việc\ ngăn\ vách$		finish-19-35.jpg
+cuisine	^ẩm\ thực$	Vietnamese\ cuisine\ is\ famous\ worldwide\.	finish-19-36.jpg
+attendance	^sự\ chuyên\ cần$		finish-27-01.jpg
+available	^có\ sẵn$		finish-27-02.jpg
+average	^mức\ trung\ bình$		finish-27-03.jpg
+avoid	^tránh$		finish-27-04.jpg
+award	^giải\ thưởng$		finish-27-05.jpg
+aware	^nhận\ thức\ được$		finish-27-06.jpg
+awareness	^nhận\ thức$		finish-27-07.jpg
+awkward	^ngượng\ ngùng$		finish-27-08.jpg
+backpack	^ba\ lô$		finish-27-09.jpg
+baggage\ claim	^băng\ chuyền\ nhận\ hành\ lý$		finish-27-10.jpg
+balance\ due	^số\ tiền\ còn\ phải\ trả$		finish-27-11.jpg
+bank\ statement	^bản\ sao\ kê\ ngân\ hàng$		finish-27-12.jpg
+bank\ transfer	^chuyển\ khoản\ ngân\ hàng$		finish-27-13.jpg
+batch\ number	^mã\ lô$		finish-27-14.jpg
+be\ into	^thích;\ say\ mê$		finish-27-15.jpg
+be\ keen\ on	^say\ mê;\ thích$		finish-27-16.jpg
+be\ used\ to	^quen\ với$		finish-27-17.jpg
+belief	^niềm\ tin;\ tín\ ngưỡng$		finish-27-18.jpg
+benchmark	^chuẩn\ so\ sánh$		finish-27-19.jpg
+billing\ cycle	^chu\ kỳ\ thanh\ toán$		finish-27-22.jpg
+binding	^có\ tính\ ràng\ buộc$		finish-27-23.jpg
+binge\-watch	^xem\ liền\ nhiều\ tập\ phim$		finish-27-24.jpg
+bookworm	^mọt\ sách$		finish-27-25.jpg
+borrow	^mượn$		finish-27-26.jpg
+branch	^chi\ nhánh$		finish-27-27.jpg
+break	^giờ\ nghỉ\ giải\ lao$		finish-27-28.jpg
+break\ down	^hỏng;\ phân\ tích$		finish-27-29.jpg
+breaking\ news	^tin\ nóng$		finish-27-30.jpg
+broth	^nước\ dùng$		finish-27-32.jpg
+budget\ shortfall	^khoản\ thiếu\ hụt\ ngân\ sách$		finish-27-33.jpg
+burnout	^kiệt\ sức\ vì\ công\ việc$		finish-27-34.jpg
+by\ contrast	^ngược\ lại$		finish-27-35.jpg
+drawback	^nhược\ điểm$		finish-30-02.jpg
+dribble	^rê\ bóng$		finish-30-03.jpg
+drug\ interaction	^tương\ tác\ thuốc$		finish-30-05.jpg
+due\ date	^ngày\ đến\ hạn$		finish-30-06.jpg
+dumbbell	^tạ\ tay$		finish-30-07.jpg
+early	^sớm$		finish-30-08.jpg
+embark	^lên\ tàu;\ lên\ máy\ bay$		finish-30-10.jpg
+emergency\ fund	^quỹ\ dự\ phòng$		finish-30-11.jpg
+emission	^khí\ thải;\ sự\ thải\ ra$		finish-30-12.jpg
+empathy	^sự\ thấu\ cảm$		finish-30-13.jpg
+emphasize	^nhấn\ mạnh$		finish-30-14.jpg
+engagement	^mức\ độ\ tương\ tác$		finish-30-15.jpg
+enhance	^nâng\ cao$		finish-30-16.jpg
+entrepreneur	^doanh\ nhân\ khởi\ nghiệp$		finish-30-17.jpg
+essential	^thiết\ yếu$		finish-30-18.jpg
+estimate	^số\ liệu\ ước\ tính$		finish-30-19.jpg
+evict	^đuổi\ ra\ khỏi\ nhà$		finish-30-20.jpg
+excursion	^chuyến\ đi\ chơi\ ngắn$		finish-30-21.jpg
+expensive	^đắt$		finish-30-24.jpg
+extended\ family	^gia\ đình\ nhiều\ thế\ hệ$		finish-30-25.jpg
+extended\ family	^đại\ gia\ đình$		finish-30-26.jpg
+eye\ drops	^thuốc\ nhỏ\ mắt$		finish-30-27.jpg
+fail	^trượt;\ thất\ bại$		finish-30-28.jpg
+feasibility	^tính\ khả\ thi$		finish-30-30.jpg
+fee	^phí$		finish-30-31.jpg
+feedback	^ý\ kiến\ phản\ hồi$		finish-30-32.jpg
+figure	^con\ số,\ số\ liệu$		finish-30-34.jpg
+fixed\ cost	^chi\ phí\ cố\ định$		finish-30-35.jpg
+multicultural	^đa\ văn\ hóa$		finish-10-01.jpg
+neighbor	^hàng\ xóm$	My\ neighbor\ is\ very\ friendly\.	finish-10-02.jpg
+network	^mạng$		finish-10-03.jpg
+notification	^thông\ báo$		finish-10-04.jpg
+online	^trực\ tuyến$		finish-10-05.jpg
+orbit	^quỹ\ đạo$	The\ Moon\ moves\ in\ orbit\ around\ Earth\.	finish-10-06.jpg
+organic	^hữu\ cơ$		finish-10-07.jpg
+outfit	^bộ\ trang\ phục$		finish-10-08.jpg
+oven	^lò\ nướng$		finish-10-09.jpg
+overhead\ bin	^ngăn\ hành\ lý\ phía\ trên\ chỗ\ ngồi$		finish-10-10.jpg
+pantry	^tủ\ hoặc\ phòng\ chứa\ thực\ phẩm\ khô$		finish-10-11.jpg
+planet	^hành\ tinh$	Earth\ is\ the\ third\ planet\ from\ the\ sun\.	finish-10-14.jpg
+player	^cầu\ thủ;\ người\ chơi$		finish-10-15.jpg
+prescription	^đơn\ thuốc$		finish-10-16.jpg
+privacy	^quyền\ riêng\ tư$	Online\ privacy\ is\ a\ big\ concern\.	finish-10-17.jpg
+promotion	^khuyến\ mãi$		finish-10-19.jpg
+promotion	^sự\ thăng\ chức$	He\ got\ a\ promotion\ last\ year\.	finish-10-20.jpg
+proud	^tự\ hào$		finish-10-21.jpg
+puzzle	^trò\ xếp\ hình;\ câu\ đố$		finish-10-22.jpg
+reasonable	^hợp\ lý$	That\ sounds\ like\ a\ reasonable\ price\.	finish-10-23.jpg
+recovery	^sự\ hồi\ phục$		finish-10-24.jpg
+referee	^trọng\ tài$		finish-10-25.jpg
+renewable	^có\ thể\ tái\ tạo$		finish-10-28.jpg
+renewable\ energy	^năng\ lượng\ tái\ tạo$		finish-10-29.jpg
+repair	^sửa\ chữa$		finish-10-30.jpg
+research	^nghiên\ cứu$	She\ does\ research\ on\ cancer\.	finish-10-31.jpg
+responsible	^có\ trách\ nhiệm$		finish-10-33.jpg
+rocket	^tên\ lửa$	The\ rocket\ lifted\ off\ at\ dawn\.	finish-10-34.jpg
+routine	^thói\ quen\ hằng\ ngày$		finish-10-35.jpg
+runway	^đường\ băng$		finish-10-36.jpg
+transaction	^giao\ dịch$		finish-18-01.jpg
+trending	^đang\ thịnh\ hành$		finish-18-02.jpg
+troubleshoot	^khắc\ phục\ sự\ cố$		finish-18-03.jpg
+vertical\ axis	^trục\ tung$		finish-18-04.jpg
+viral	^lan\ truyền\ nhanh$		finish-18-05.jpg
+volunteer	^tình\ nguyện\ viên$	Many\ volunteers\ helped\ flood\ victims\.	finish-18-06.jpg
+vote	^bỏ\ phiếu$		finish-18-07.jpg
+waste	^rác\ thải$		finish-18-08.jpg
+wedding	^đám\ cưới$		finish-18-09.jpg
+academic	^thuộc\ học\ thuật$	She\ has\ strong\ academic\ results\.	finish-18-10.jpg
+accomplish	^hoàn\ thành;\ đạt\ được$		finish-18-11.jpg
+achieve	^đạt\ được$		finish-18-12.jpg
+achievement	^thành\ tựu;\ thành\ tích$		finish-18-13.jpg
+acquaintance	^người\ quen$		finish-18-14.jpg
+admire	^ngưỡng\ mộ;\ khâm\ phục$		finish-18-15.jpg
+advance	^sự\ tiến\ bộ$		finish-18-17.jpg
+airport	^sân\ bay$		finish-18-19.jpg
+allergic	^bị\ dị\ ứng$		finish-18-20.jpg
+allocate	^phân\ bổ$		finish-18-21.jpg
+alter	^sửa\ quần\ áo\ cho\ vừa$		finish-18-22.jpg
+although	^mặc\ dù$		finish-18-23.jpg
+artifact	^hiện\ vật$		finish-18-24.jpg
+as\ a\ result\ of	^do;\ bởi\ vì$		finish-18-25.jpg
+attitude	^thái\ độ$		finish-18-27.jpg
+bandwidth	^băng\ thông$		finish-18-29.jpg
+banner	^băng\ rôn$		finish-18-30.jpg
+baseline	^mốc\ so\ sánh$		finish-18-31.jpg
+be\ occupied	^có\ người\ sử\ dụng$		finish-18-32.jpg
+behaviour	^hành\ vi$		finish-18-33.jpg
+biography	^tiểu\ sử;\ tiểu\ sử\ người\ nổi\ tiếng$		finish-18-34.jpg
+bitter	^đắng$		finish-18-35.jpg
+black\ hole	^hố\ đen$		finish-18-36.jpg
+currency\ exchange	^đổi\ ngoại\ tệ$		finish-20-02.jpg
+cyberbullying	^bắt\ nạt\ trên\ mạng$	Cyberbullying\ harms\ teenagers\.	finish-20-04.jpg
+data\ point	^điểm\ dữ\ liệu$		finish-20-05.jpg
+defeat	^đánh\ bại$		finish-20-06.jpg
+defender	^hậu\ vệ$		finish-20-07.jpg
+demographic	^nhóm\ nhân\ khẩu\ học$		finish-20-08.jpg
+deny	^phủ\ nhận$		finish-20-09.jpg
+depreciation	^sự\ khấu\ hao$		finish-20-10.jpg
+desk	^bàn\ làm\ việc$		finish-20-11.jpg
+determination	^sự\ quyết\ tâm$		finish-20-12.jpg
+determined	^quyết\ tâm$		finish-20-13.jpg
+diagnosis	^chẩn\ đoán$		finish-20-14.jpg
+dictionary	^từ\ điển$		finish-20-15.jpg
+disability	^khuyết\ tật$		finish-20-16.jpg
+dividend	^cổ\ tức$		finish-20-17.jpg
+divorce	^sự\ ly\ hôn$		finish-20-18.jpg
+draw	^trận\ hòa$		finish-20-20.jpg
+due\ to	^do;\ bởi\ vì$		finish-20-21.jpg
+effect	^tác\ động;\ kết\ quả$		finish-20-22.jpg
+efficient	^hiệu\ quả$	This\ machine\ is\ very\ efficient\.	finish-20-23.jpg
+electricity	^điện$		finish-20-24.jpg
+email	^thư\ điện\ tử$		finish-20-25.jpg
+emergency	^cấp\ cứu;\ tình\ huống\ khẩn\ cấp$		finish-20-27.jpg
+encryption	^mã\ hóa$		finish-20-28.jpg
+endorse	^quảng\ bá;\ chứng\ thực$		finish-20-29.jpg
+energy	^năng\ lượng$		finish-20-30.jpg
+equality	^sự\ bình\ đẳng$		finish-20-31.jpg
+ethnic	^thuộc\ dân\ tộc$		finish-20-32.jpg
+examination\ room	^phòng\ khám$		finish-20-34.jpg
+excuse\ me	^xin\ lỗi\ \(khi\ muốn\ hỏi\ hoặc\ làm\ phiền\)$		finish-20-36.jpg
+academic	^thuộc\ học\ thuật$	^Academic\ writing\ needs\ clear\ structure\.$	finish-17-34.jpg
+certificate	^chứng\ chỉ$	^You\ will\ get\ a\ certificate\ after\ the\ course\.$	finish-19-15.jpg
+confidential	^bảo\ mật$	^This\ information\ is\ strictly\ confidential\.$	finish-19-25.jpg
+courageous	^dũng\ cảm$	^It\ was\ a\ courageous\ decision\.$	finish-19-30.jpg
+cuisine	^ẩm\ thực$	^I\ love\ Vietnamese\ cuisine\.$	finish-19-36.jpg
+cyberbullying	^bắt\ nạt\ trên\ mạng$	^Cyberbullying\ harms\ young\ people\.$	finish-20-04.jpg
+issue	^vấn\ đề$	^Pollution\ is\ a\ major\ issue\.$	priority-13-24.jpg
+makeup	^đồ\ trang\ điểm$	^She\ doesn't\ wear\ much\ makeup\.$	finish-22-16.jpg
+neighbor	^hàng\ xóm$	^Our\ neighbor\ has\ a\ friendly\ dog\.$	finish-10-02.jpg
+orbit	^quỹ\ đạo$	^The\ station\ stays\ in\ Earth's\ orbit\.$	finish-10-06.jpg
+planet	^hành\ tinh$	^Mars\ is\ a\ red\ planet\.$	finish-10-14.jpg
+privacy	^quyền\ riêng\ tư$	^Check\ your\ privacy\ settings\.$	finish-10-17.jpg
+reasonable	^hợp\ lý$	^The\ price\ is\ reasonable\.$	finish-10-23.jpg
+research	^nghiên\ cứu$	^Her\ research\ is\ about\ cancer\.$	finish-10-31.jpg
+rocket	^tên\ lửa$	^The\ rocket\ launched\ at\ dawn\.$	finish-10-34.jpg
+volunteer	^tình\ nguyện\ viên$	^We\ need\ volunteers\ for\ the\ event\.$	finish-18-06.jpg
+far	^xa$		finish-retake-a-01.jpg
+humid	^ẩm\ ướt$		finish-retake-a-02.jpg
+lyrics	^lời\ bài\ hát$		finish-retake-a-03.jpg
+persuasive	^có\ sức\ thuyết\ phục$		finish-retake-a-04.jpg
+qualified	^đủ\ trình\ độ$		finish-retake-a-05.jpg
+salty	^mặn$	The\ soup\ is\ a\ little\ salty\.	finish-retake-a-06.jpg
+standard\ of\ living	^mức\ sống$		finish-retake-a-07.jpg
+stock	^hàng\ trong\ kho$		finish-retake-a-08.jpg
+take\ ownership	^nhận\ trách\ nhiệm\ chính$		finish-retake-a-09.jpg
+trust	^tin\ tưởng$		finish-retake-a-10.jpg
+aisle\ seat	^ghế\ cạnh\ lối\ đi$		finish-retake-a-11.jpg
+cause	^nguyên\ nhân$		finish-retake-a-12.jpg
+discover	^khám\ phá;\ phát\ hiện$	Columbus\ discovered\ America\.	finish-retake-a-13.jpg
+flexitime	^giờ\ làm\ việc\ linh\ hoạt$		finish-retake-a-14.jpg
+grow\ up	^lớn\ lên$		finish-retake-a-15.jpg
+ambitious	^tham\ vọng$		finish-retake-a-17.jpg
+candid	^thẳng\ thắn$		finish-retake-a-18.jpg
+concede	^thừa\ nhận\ \(một\ cách\ miễn\ cưỡng\)$		finish-retake-a-19.jpg
+elaborate	^trình\ bày\ chi\ tiết$		finish-retake-a-20.jpg
+evidence	^bằng\ chứng$		finish-retake-a-21.jpg
+favorite	^yêu\ thích$		finish-retake-a-22.jpg
+implication	^hàm\ ý;\ hệ\ quả$		finish-retake-a-23.jpg
+misunderstand	^hiểu\ lầm$		finish-retake-a-24.jpg
+rebuttal	^lời\ phản\ bác$		finish-retake-a-25.jpg
+fluctuate	^dao\ động$		finish-31-02.jpg
+folk	^dân\ gian$		finish-31-03.jpg
+follow\ up	^theo\ dõi\ tiếp;\ liên\ hệ\ lại$		finish-31-04.jpg
+football\ boots	^giày\ đá\ bóng$		finish-31-05.jpg
+forecast\ period	^giai\ đoạn\ dự\ báo$		finish-31-06.jpg
+frustrated	^bực\ bội;\ nản$		finish-31-07.jpg
+frustrated	^bực\ bội;\ nản\ lòng$		finish-31-08.jpg
+garnish	^trang\ trí\ món\ ăn$		finish-31-09.jpg
+generation\ gap	^khoảng\ cách\ thế\ hệ$		finish-31-10.jpg
+generic\ medicine	^thuốc\ generic$		finish-31-11.jpg
+get\ along\ with	^hòa\ hợp\ với$		finish-31-12.jpg
+get\ dressed	^mặc\ quần\ áo$		finish-31-13.jpg
+globalisation	^toàn\ cầu\ hóa$		finish-31-15.jpg
+go\ on	^tiếp\ tục;\ xảy\ ra$		finish-31-16.jpg
+goalpost	^cột\ dọc$		finish-31-17.jpg
+halftime	^giờ\ nghỉ\ giữa\ trận$		finish-31-20.jpg
+halve	^giảm\ một\ nửa$		finish-31-21.jpg
+hand\ soap	^xà\ phòng\ rửa\ tay$		finish-31-22.jpg
+header	^cú\ đánh\ đầu$		finish-31-25.jpg
+hearing\ loop	^hệ\ thống\ truyền\ âm\ cho\ máy\ trợ\ thính$		finish-31-26.jpg
+help	^giúp\ đỡ$		finish-31-27.jpg
+hibernate	^ngủ\ đông$		finish-31-28.jpg
+house	^ngôi\ nhà$		finish-31-29.jpg
+improvise	^ứng\ tác$		finish-31-32.jpg
+in\ advance	^trước\ \(thời\ hạn\)$		finish-31-33.jpg
+in\ charge\ of	^phụ\ trách$		finish-31-34.jpg
+incentive	^khoản\ khuyến\ khích$		finish-31-35.jpg
+increase	^mức\ tăng$		finish-31-36.jpg
+maintenance	^việc\ bảo\ trì$		finish-33-01.jpg
+maintenance\ fee	^phí\ quản\ lý;\ phí\ bảo\ trì$		finish-33-02.jpg
+majority	^phần\ lớn$		finish-33-03.jpg
+make\ up	^chiếm,\ cấu\ thành$		finish-33-04.jpg
+make\ up	^làm\ lành$		finish-33-05.jpg
+malware	^phần\ mềm\ độc\ hại$		finish-33-07.jpg
+manage	^xoay\ xở;\ quản\ lý$		finish-33-08.jpg
+manager	^huấn\ luyện\ viên\ trưởng$		finish-33-09.jpg
+marathon	^cuộc\ chạy\ đường\ dài\ ma\-ra\-tông$		finish-33-10.jpg
+marginally	^chỉ\ một\ chút$		finish-33-11.jpg
+mark	^điểm\ số$		finish-33-12.jpg
+medicine\ cabinet	^tủ\ thuốc$		finish-33-13.jpg
+member	^thành\ viên$		finish-33-14.jpg
+memorise	^ghi\ nhớ$		finish-33-15.jpg
+midfielder	^tiền\ vệ$		finish-33-17.jpg
+monthly\ income	^thu\ nhập\ hằng\ tháng$		finish-33-19.jpg
+mood	^tâm\ trạng$		finish-33-20.jpg
+motivated	^có\ động\ lực$		finish-33-21.jpg
+motivation	^động\ lực$		finish-33-22.jpg
+nausea	^cảm\ giác\ buồn\ nôn$		finish-33-23.jpg
+no\ problem	^không\ có\ gì;\ không\ sao$		finish-33-24.jpg
+non\-refundable	^không\ hoàn\ tiền$		finish-33-25.jpg
+notarize	^công\ chứng$		finish-33-26.jpg
+nuclear\ family	^gia\ đình\ hạt\ nhân$		finish-33-27.jpg
+obligation	^nghĩa\ vụ$		finish-33-28.jpg
+occupancy	^tỷ\ lệ\ lấp\ đầy\ phòng$		finish-33-30.jpg
+ointment	^thuốc\ mỡ$		finish-33-31.jpg
+onboarding	^quá\ trình\ hội\ nhập\ nhân\ viên\ mới$		finish-33-32.jpg
+open	^đang\ mở\ cửa$		finish-33-33.jpg
+optional	^tự\ chọn$		finish-33-34.jpg
+order	^gọi\ món;\ đặt\ hàng$		finish-33-35.jpg
+organisation	^tổ\ chức$		finish-33-36.jpg
+scam	^trò\ lừa\ đảo$		finish-retake-b-01.jpg
+sour	^chua$		finish-retake-b-02.jpg
+tactful	^tế\ nhị$		finish-retake-b-03.jpg
+carbon\ footprint	^lượng\ khí\ thải\ carbon\ cá\ nhân$		finish-retake-b-04.jpg
+find\ out	^tìm\ ra;\ phát\ hiện$		finish-retake-b-06.jpg
+firewall	^tường\ lửa$		finish-retake-b-07.jpg
+however	^tuy\ nhiên$		finish-retake-b-09.jpg
+in\ addition	^ngoài\ ra$		finish-retake-b-10.jpg
+in\ order\ to	^để\ mà$		finish-retake-b-11.jpg
+loyal	^trung\ thành$		finish-retake-b-12.jpg
+moreover	^hơn\ nữa$		finish-retake-b-14.jpg
+name	^tên$		finish-retake-b-15.jpg
+offend	^làm\ mếch\ lòng$		finish-retake-b-16.jpg
+on\ the\ other\ hand	^mặt\ khác$		finish-retake-b-17.jpg
+out\ of\ style	^lỗi\ mốt$		finish-retake-b-18.jpg
+ozone\ layer	^tầng\ ôzôn$		finish-retake-b-19.jpg
+prey	^con\ mồi$		finish-retake-b-20.jpg
+provided\ that	^miễn\ là$		finish-retake-b-21.jpg
+rely\ on	^dựa\ vào;\ tin\ cậy$		finish-retake-b-22.jpg
+so\ that	^để\ mà$		finish-retake-b-23.jpg
+strength	^điểm\ mạnh$		finish-retake-b-24.jpg
+subtle	^tinh\ tế;\ khó\ nhận\ ra$		finish-retake-b-25.jpg
+original\ packaging	^bao\ bì\ gốc$		finish-34-01.jpg
+outnumber	^đông\ hơn,\ nhiều\ hơn$		finish-34-02.jpg
+outsource	^thuê\ ngoài$		finish-34-03.jpg
+overall\ trend	^xu\ hướng\ chung$		finish-34-04.jpg
+overcome	^vượt\ qua$		finish-34-05.jpg
+overwhelmed	^choáng\ ngợp;\ quá\ tải$		finish-34-07.jpg
+package	^bưu\ kiện$		finish-34-08.jpg
+pain\ scale	^thang\ đánh\ giá\ mức\ độ\ đau$		finish-34-09.jpg
+paraphrase	^diễn\ đạt\ lại$		finish-34-10.jpg
+parking\ space	^chỗ\ đỗ\ xe$		finish-34-11.jpg
+pass	^đỗ;\ vượt\ qua$		finish-34-12.jpg
+pass\ down	^truyền\ lại$		finish-34-13.jpg
+patient\ leaflet	^tờ\ hướng\ dẫn\ cho\ người\ dùng\ thuốc$		finish-34-14.jpg
+penalty	^tiền\ phạt$		finish-34-17.jpg
+penalty\ kick	^quả\ phạt\ đền$		finish-34-18.jpg
+per\ capita	^tính\ theo\ đầu\ người$		finish-34-19.jpg
+percentage\ point	^điểm\ phần\ trăm$		finish-34-20.jpg
+perform	^biểu\ diễn$		finish-34-21.jpg
+performance\ review	^buổi\ đánh\ giá\ hiệu\ suất$		finish-34-22.jpg
+pet\ carrier	^lồng\ vận\ chuyển\ thú\ cưng$		finish-34-23.jpg
+pharmacy	^nhà\ thuốc$		finish-34-24.jpg
+phone	^điện\ thoại$		finish-34-25.jpg
+plagiarism	^đạo\ văn$		finish-34-26.jpg
+plateau	^chững\ lại\ ở\ một\ mức$		finish-34-27.jpg
+playwright	^nhà\ viết\ kịch$		finish-34-28.jpg
+plunge	^lao\ dốc$		finish-34-30.jpg
+portion	^khẩu\ phần$		finish-34-31.jpg
+prejudice	^thành\ kiến$		finish-34-34.jpg
+prerequisite	^điều\ kiện\ tiên\ quyết$		finish-34-35.jpg
+generous	^hào\ phóng$	^She\ is\ generous\ with\ her\ time\.$	finish-08-34.jpg
+humid	^ẩm\ ướt;\ oi$	^Summer\ here\ is\ hot\ and\ humid\.$	finish-retake-a-02.jpg
+inequality	^sự\ bất\ bình\ đẳng$		finish-32-03.jpg
+insight	^sự\ hiểu\ biết\ sâu\ sắc$		finish-32-05.jpg
+insist	^khăng\ khăng$		finish-32-06.jpg
+integrate	^hòa\ nhập$		finish-32-07.jpg
+international	^quốc\ tế$		finish-32-08.jpg
+jet\ lag	^mệt\ mỏi\ do\ lệch\ múi\ giờ$		finish-32-09.jpg
+jurisdiction	^thẩm\ quyền\ xét\ xử$		finish-32-10.jpg
+just\ over	^cao\ hơn\ một\ chút$		finish-32-11.jpg
+just\ under	^thấp\ hơn\ một\ chút$		finish-32-12.jpg
+kite	^con\ diều$		finish-32-15.jpg
+knowledge	^kiến\ thức$		finish-32-16.jpg
+labour	^lao\ động$		finish-32-17.jpg
+landscape	^phong\ cảnh$		finish-32-18.jpg
+late	^muộn;\ trễ$		finish-32-19.jpg
+late\ fee	^phí\ trả\ trễ$		finish-32-20.jpg
+league	^giải\ vô\ địch\ theo\ mùa$		finish-32-21.jpg
+leash	^dây\ dắt\ thú\ cưng$		finish-32-22.jpg
+leftovers	^thức\ ăn\ thừa$		finish-32-23.jpg
+legal	^hợp\ pháp;\ thuộc\ pháp\ lý$		finish-32-24.jpg
+legend	^huyền\ thoại$		finish-32-25.jpg
+legislation	^pháp\ chế;\ luật\ pháp$		finish-32-26.jpg
+leisure	^sự\ nhàn\ rỗi;\ giải\ trí$		finish-32-27.jpg
+level\ off	^chững\ lại$		finish-32-28.jpg
+liability	^nợ\ phải\ trả$		finish-32-29.jpg
+litter\ tray	^khay\ vệ\ sinh\ cho\ mèo$		finish-32-30.jpg
+long\-distance	^ở\ xa;\ đường\ dài$		finish-32-32.jpg
+look\ forward\ to	^mong\ chờ$		finish-32-33.jpg
+look\ forward\ to	^mong\ đợi$		finish-32-34.jpg
+lost	^bị\ lạc$		finish-32-35.jpg
+lowest\ point	^mức\ thấp\ nhất$		finish-32-36.jpg
+reputation	^danh\ tiếng$		finish-36-01.jpg
+require	^yêu\ cầu;\ đòi\ hỏi$		finish-36-02.jpg
+resilient	^kiên\ cường$		finish-36-04.jpg
+respect	^tôn\ trọng$		finish-36-05.jpg
+respectively	^lần\ lượt$		finish-36-06.jpg
+respond	^phản\ hồi;\ trả\ lời$		finish-36-07.jpg
+ritual	^nghi\ thức$		finish-36-08.jpg
+roughly	^xấp\ xỉ$		finish-36-09.jpg
+run\ out\ of	^hết\ \(cái\ gì\)$		finish-36-10.jpg
+save	^pha\ cứu\ thua$		finish-36-14.jpg
+savings\ account	^tài\ khoản\ tiết\ kiệm$		finish-36-15.jpg
+scenery	^cảnh\ vật$		finish-36-16.jpg
+sealed\ bottle	^chai\ còn\ niêm\ phong$		finish-36-18.jpg
+service\ charge	^phí\ dịch\ vụ$		finish-36-19.jpg
+set\ aside	^dành\ riêng,\ để\ dành$		finish-36-20.jpg
+set\ the\ table	^dọn\ bàn\ ăn$		finish-36-21.jpg
+sewing	^may\ vá$		finish-36-22.jpg
+shampoo	^dầu\ gội$		finish-36-23.jpg
+sharply	^mạnh,\ rõ\ rệt$		finish-36-25.jpg
+shin\ guards	^miếng\ bảo\ vệ\ ống\ đồng$		finish-36-26.jpg
+ship	^gửi\ hàng$		finish-36-27.jpg
+shortlist	^đưa\ vào\ danh\ sách\ rút\ gọn$		finish-36-28.jpg
+side\ effect	^tác\ dụng\ phụ$		finish-36-29.jpg
+sightseeing	^tham\ quan$		finish-36-30.jpg
+significant	^đáng\ kể;\ quan\ trọng$		finish-36-31.jpg
+sincerely	^chân\ thành$		finish-36-32.jpg
+skincare	^chăm\ sóc\ da$		finish-36-33.jpg
+sociable	^hòa\ đồng$		finish-36-34.jpg
+sold\ out	^đã\ bán\ hết$		finish-36-36.jpg
+part\-time	^bán\ thời\ gian$	She\ has\ a\ part\-time\ job\.	finish-retake-c-01.jpg
+promise	^hứa$		finish-retake-c-02.jpg
+responsibility	^trách\ nhiệm$		finish-retake-c-03.jpg
+technology	^công\ nghệ$		finish-retake-c-04.jpg
+unless	^trừ\ khi$		finish-retake-c-05.jpg
+weakness	^điểm\ yếu$		finish-retake-c-06.jpg
+account\ for	^chiếm\ một\ tỷ\ lệ$		finish-retake-c-07.jpg
+adjust	^điều\ chỉnh;\ thích\ nghi$		finish-retake-c-08.jpg
+ambition	^hoài\ bão$		finish-retake-c-09.jpg
+assume	^cho\ rằng;\ giả\ định$		finish-retake-c-10.jpg
+beneficial	^có\ lợi$		finish-retake-c-11.jpg
+benefit	^lợi\ ích$		finish-retake-c-12.jpg
+by\ the\ way	^nhân\ tiện$		finish-retake-c-13.jpg
+catch\ up\ with	^theo\ kịp$		finish-retake-c-14.jpg
+come\ and\ go	^lúc\ có\ lúc\ không$		finish-retake-c-15.jpg
+compelling	^đầy\ sức\ thuyết\ phục$		finish-retake-c-16.jpg
+critical\ thinking	^tư\ duy\ phản\ biện$		finish-retake-c-18.jpg
+crucial	^then\ chốt$		finish-retake-c-19.jpg
+deal\ with	^giải\ quyết;\ xử\ lý$		finish-retake-c-20.jpg
+digress	^lạc\ đề$		finish-retake-c-21.jpg
+dosage\ instructions	^hướng\ dẫn\ liều\ dùng$		finish-retake-c-22.jpg
+double	^tăng\ gấp\ đôi$		finish-retake-c-23.jpg
+effective	^hiệu\ quả$		finish-retake-c-24.jpg
+expect	^mong\ đợi$		finish-retake-c-25.jpg
+efficient	^hiệu\ quả$	^This\ is\ an\ efficient\ way\ to\ learn\ words\.$	finish-retake-c-24.jpg
+flexible	^linh\ hoạt$	^I\ like\ flexible\ working\ hours\.$	finish-retake-a-14.jpg
+part\-time	^bán\ thời\ gian$	^He\ works\ part\-time\ at\ a\ café\.$	finish-retake-c-01.jpg
+tourism	^ngành\ du\ lịch$		finish-38-01.jpg
+transfer\ fee	^phí\ chuyển\ tiền$		finish-38-03.jpg
+translation\ label	^nhãn\ có\ nội\ dung\ dịch$		finish-38-04.jpg
+travel\-size	^cỡ\ nhỏ\ dùng\ khi\ đi\ xa$		finish-38-05.jpg
+trend	^xu\ hướng$		finish-38-06.jpg
+unchanged	^không\ đổi$		finish-38-10.jpg
+unemployment	^tình\ trạng\ thất\ nghiệp$		finish-38-11.jpg
+uniform	^đồng\ phục$		finish-38-12.jpg
+unit\ price	^giá\ theo\ đơn\ vị$		finish-38-13.jpg
+upbringing	^sự\ giáo\ dưỡng$		finish-38-14.jpg
+upsell	^bán\ thêm\ sản\ phẩm\ cao\ cấp\ hơn$		finish-38-16.jpg
+useless	^vô\ dụng$		finish-38-18.jpg
+valuable	^quý\ giá$		finish-38-19.jpg
+vehicle\ registration	^đăng\ ký\ xe$		finish-38-20.jpg
+vet	^bác\ sĩ\ thú\ y$		finish-38-21.jpg
+vintage	^phong\ cách\ cổ\ điển$		finish-38-22.jpg
+vocational	^thuộc\ dạy\ nghề$		finish-38-23.jpg
+wardrobe	^tủ\ quần\ áo$		finish-38-24.jpg
+warn	^cảnh\ báo$		finish-38-25.jpg
+wash\ up	^rửa\ tay,\ rửa\ mặt$		finish-38-26.jpg
+water\ bowl	^bát\ nước\ cho\ thú\ cưng$		finish-38-27.jpg
+welcome	^chào\ mừng$		finish-38-28.jpg
+widening\ gap	^khoảng\ cách\ ngày\ càng\ lớn$		finish-38-29.jpg
+winger	^cầu\ thủ\ chạy\ cánh$		finish-38-30.jpg
+witness	^người\ làm\ chứng$		finish-38-31.jpg
+workforce	^lực\ lượng\ lao\ động$		finish-38-32.jpg
+year\ on\ year	^so\ với\ năm\ trước$		finish-38-33.jpg
+conserve	^bảo tồn; tiết kiệm$	^We must conserve water[.]$	finish-retake-c-17.jpg
+soulmate	^tri\ kỷ$		finish-37-01.jpg
+spacious	^rộng\ rãi$		finish-37-02.jpg
+spending\ limit	^hạn\ mức\ chi\ tiêu$		finish-37-03.jpg
+sportsmanship	^tinh\ thần\ thể\ thao$		finish-37-05.jpg
+square\ meter	^mét\ vuông$		finish-37-06.jpg
+staff	^đội\ ngũ\ nhân\ viên$		finish-37-07.jpg
+stakeholder	^bên\ liên\ quan$		finish-37-08.jpg
+standing\ order	^lệnh\ chuyển\ tiền\ định\ kỳ$		finish-37-09.jpg
+startup	^công\ ty\ khởi\ nghiệp$		finish-37-10.jpg
+steadily	^đều\ đặn$		finish-37-11.jpg
+strategy	^chiến\ lược$		finish-37-13.jpg
+streamline	^tinh\ gọn$		finish-37-14.jpg
+striker	^tiền\ đạo\ cắm$		finish-37-15.jpg
+struggle	^vật\ lộn;\ đấu\ tranh$		finish-37-16.jpg
+sublet	^cho\ thuê\ lại$		finish-37-17.jpg
+substitute	^cầu\ thủ\ dự\ bị$		finish-37-18.jpg
+suffer	^chịu\ đựng;\ mắc\ phải$		finish-37-19.jpg
+suitable	^phù\ hợp$		finish-37-20.jpg
+surge	^tăng\ vọt$		finish-37-21.jpg
+sympathetic	^biết\ cảm\ thông$		finish-37-23.jpg
+syrup	^si\-rô$		finish-37-24.jpg
+tackle	^giải\ quyết$		finish-37-25.jpg
+technical\ support	^hỗ\ trợ\ kỹ\ thuật$		finish-37-27.jpg
+telescope	^kính\ thiên\ văn$		finish-37-28.jpg
+tend\ to	^có\ xu\ hướng$		finish-37-29.jpg
+tender	^đau\ khi\ chạm$		finish-37-30.jpg
+testimonial	^lời\ chứng\ thực\ của\ khách\ hàng$		finish-37-31.jpg
+today	^hôm\ nay$		finish-37-33.jpg
+tolerance	^sự\ khoan\ dung$		finish-37-34.jpg
+toll	^phí\ cầu\ đường$		finish-37-35.jpg
+tomorrow	^ngày\ mai$		finish-37-36.jpg
+preservation	^sự\ bảo\ tồn$		finish-35-01.jpg
+preserve	^bảo\ tồn;\ gìn\ giữ$		finish-35-02.jpg
+press\ conference	^họp\ báo$		finish-35-03.jpg
+pressure	^áp\ lực$		finish-35-04.jpg
+prevent	^ngăn\ ngừa$		finish-35-05.jpg
+price\ cap	^mức\ giá\ tối\ đa$		finish-35-06.jpg
+priority	^sự\ ưu\ tiên$		finish-35-07.jpg
+priority\ seating	^chỗ\ ngồi\ ưu\ tiên$		finish-35-08.jpg
+proficient	^thành\ thạo$		finish-35-09.jpg
+progress	^sự\ tiến\ bộ$		finish-35-10.jpg
+projection	^số\ liệu\ dự\ phóng$		finish-35-11.jpg
+promote	^thúc\ đẩy;\ quảng\ bá$		finish-35-12.jpg
+proportion	^tỷ\ lệ$		finish-35-13.jpg
+provide	^cung\ cấp$		finish-35-14.jpg
+provoke	^khiêu\ khích;\ chọc\ tức$		finish-35-15.jpg
+qualifier	^vòng\ loại$		finish-35-16.jpg
+raise\ awareness	^nâng\ cao\ nhận\ thức$		finish-35-18.jpg
+rapport	^mối\ quan\ hệ\ hòa\ hợp$		finish-35-19.jpg
+reach\ a\ peak	^đạt\ đỉnh$		finish-35-20.jpg
+real\ estate\ agent	^môi\ giới\ bất\ động\ sản$		finish-35-21.jpg
+realise	^nhận\ ra$		finish-35-22.jpg
+realistic	^thực\ tế$		finish-35-23.jpg
+rebound	^phục\ hồi,\ tăng\ trở\ lại$		finish-35-24.jpg
+recognise	^công\ nhận;\ nhận\ ra$		finish-35-25.jpg
+recurring\ payment	^khoản\ thanh\ toán\ định\ kỳ$		finish-35-27.jpg
+refill	^lần\ cấp\ thêm\ thuốc\ theo\ đơn$		finish-35-28.jpg
+refute	^bác\ bỏ$		finish-35-29.jpg
+rehearsal	^buổi\ tổng\ duyệt$		finish-35-30.jpg
+remain\ stable	^duy\ trì\ ổn\ định$		finish-35-31.jpg
+remind	^nhắc\ nhở$		finish-35-32.jpg
+renovate	^cải\ tạo;\ sửa\ sang$		finish-35-33.jpg
+replace	^thay\ thế$		finish-35-34.jpg
+report	^báo\ cáo$		finish-35-35.jpg
+reporter	^phóng\ viên$		finish-35-36.jpg
+hello	^xin\ chào$	^Hello,\ Mai!$	starter-real-01.jpg
+good\ morning	^chào\ buổi\ sáng$	^Good\ morning,\ Ben!$	starter-real-02.jpg
+how\ are\ you\?	^bạn\ khỏe\ không\?$	^Hi,\ Linh!\ How\ are\ you\?$	starter-real-03.jpg
+I'm\ fine	^mình\ khỏe$	^I'm\ fine,\ thanks\.$	starter-real-04.jpg
+thank\ you	^cảm\ ơn$	^Thank\ you\ for\ the\ gift\.$	starter-real-05.jpg
+goodbye	^tạm\ biệt$	^Goodbye,\ Mom!$	starter-real-06.jpg
+stereotype	^định\ kiến;\ khuôn\ mẫu$	^We\ should\ avoid\ cultural\ stereotypes\.$	starter-real-07.jpg
+improve	^cải\ thiện$	^Reading\ improves\ your\ vocabulary\.$	starter-real-08.jpg
+turbulence	^nhiễu\ động\ không\ khí$	^Please\ fasten\ your\ seat\ belt\ during\ turbulence\.$	starter-real-09.jpg
+used\ to	^đã\ từng\ \(thói\ quen\ quá\ khứ\)$	^I\ used\ to\ live\ in\ the\ countryside\.$	final-context-01-01.jpg
+tune	^giai\ điệu\ ngắn$	^He\ was\ humming\ a\ happy\ tune\.$	final-context-02-02.jpg
+inevitable	^không\ thể\ tránh\ khỏi$	^Some\ changes\ are\ inevitable\.$	final-context-02-04.jpg
+admit	^thừa\ nhận$	^He\ admitted\ making\ a\ mistake\.$	final-review-01-01.jpg
+dosage	^liều\ lượng$	^Do\ not\ exceed\ the\ recommended\ dosage\.$	final-review-01-02.jpg
+evolution	^sự\ tiến\ hóa$	^Darwin\ studied\ evolution\.$	final-review-01-03.jpg
+atom	^nguyên\ tử$	^An\ atom\ is\ extremely\ small\.$	final-review-01-04.jpg
+immigrant	^người\ nhập\ cư$	^Many\ immigrants\ came\ to\ the\ city\ for\ work\.$	final-review-02-02.jpg
+independent	^độc\ lập$	^University\ makes\ students\ independent\.$	final-review-02-05.jpg
+gravity	^trọng\ lực$	^Gravity\ pulls\ objects\ toward\ the\ ground\.$	final-review-03-01.jpg
+share	^thị\ phần,\ tỷ\ trọng$	^Solar\ power\ had\ the\ smallest\ share\ of\ electricity\ production\.$	final-review-04-01.jpg
+make\ up	^tạo\ thành;\ bịa\ ra$	^Women\ make\ up\ half\ of\ the\ workforce\.$	final-review-04-02.jpg
+keep\ up\ with	^bắt\ kịp;\ theo\ kịp$	^It\ is\ hard\ to\ keep\ up\ with\ technology\.$	final-review-04-03.jpg
+discover	^khám\ phá;\ phát\ hiện$	^They\ discovered\ a\ new\ planet\.$	final-review-04-04.jpg
+salty	^mặn$	^The\ fish\ sauce\ is\ very\ salty\.$	final-review-04-05.jpg
+indemnify	^bồi\ thường$	^The\ supplier\ will\ indemnify\ the\ buyer\.$	final-review-04-06.jpg
+overtake	^vượt\ qua$	^Wind\ power\ is\ expected\ to\ overtake\ coal\ in\ 2030\.$	final-review-04-07.jpg
+harmless	^vô\ hại$	^The\ snake\ is\ harmless\.$	final-review-04-08.jpg
+sacrifice	^hy\ sinh$	^Parents\ sacrifice\ a\ lot\ for\ their\ children\.$	final-review-05-01.jpg
+obstacle	^trở\ ngại$	^Poverty\ was\ the\ biggest\ obstacle\ for\ him\.$	final-review-05-02.jpg
+potential	^tiềm\ năng$	^He\ has\ potential\ as\ a\ leader\.$	final-review-05-03.jpg
+peak	^mức\ đỉnh$	^Visitor\ numbers\ reached\ a\ peak\ in\ August\.$	final-review-05-04.jpg
+missed\ dose	^liều\ đã\ quên$	^The\ pharmacist\ explained\ the\ label's\ section\ on\ a\ missed\ dose\.$	final-review-05-05.jpg
+global	^toàn\ cầu$	^Climate\ change\ is\ a\ global\ problem\.$	final-review-05-06.jpg
+mention	^đề\ cập$	^Did\ he\ mention\ the\ meeting\ time\?$	final-review-05-07.jpg
+carbon\ footprint	^dấu\ chân\ carbon$	^Walking\ reduces\ your\ carbon\ footprint\.$	final-review-05-08.jpg
+prescription\ label	^nhãn\ trên\ thuốc\ kê\ đơn$	^My\ name\ appears\ at\ the\ top\ of\ the\ prescription\ label\.$	final-review-05-09.jpg

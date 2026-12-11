@@ -28,6 +28,7 @@ VALUES ('Văn phòng & công sở', 'Công việc văn phòng, email, cuộc h�
        ('Khoa học & vũ trụ', 'Vật lý, hóa học, sinh học, thí nghiệm, phát minh và không gian.'),
        ('Lịch sử & văn hóa', 'Sự kiện lịch sử, phong tục, lễ hội, tôn giáo và di sản.'),
        ('Tin tức & xã hội', 'Báo chí, chính trị, kinh tế, vấn đề xã hội và cộng đồng.'),
-       ('Mạng xã hội & Internet', 'Nền tảng trực tuyến, nội dung số, tương tác và an toàn trên mạng.')
+       ('Mạng xã hội & Internet', 'Nền tảng trực tuyến, nội dung số, tương tác và an toàn trên mạng.'),
+       ('Khác', 'Bộ từ vựng tổng hợp qua nhiều tình huống, không thuộc một chủ đề riêng.')
 AS v
 ON DUPLICATE KEY UPDATE mo_ta = v.mo_ta;

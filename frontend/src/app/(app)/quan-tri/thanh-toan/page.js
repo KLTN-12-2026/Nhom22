@@ -1,4 +1,6 @@
 'use client';
+import { Suspense } from 'react';
+import { InboxTargetNotice, useInboxDetail, useInboxTarget } from '@/components/admin/InboxTarget';
 
 import { useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
@@ -31,7 +33,8 @@ function PlanSelect({ value, onChange }) {
 
 export default function PaymentAdminPage() {
   const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
-  return hydrated ? <PaymentAdmin /> : <div className="page sheet skeleton" role="status"><span className="sr-only">Đang tải dữ liệu thanh toán…</span><div className="sk sk-row" /></div>;
+  const loading = <div className="page sheet skeleton" role="status"><span className="sr-only">Đang tải dữ liệu thanh toán…</span><div className="sk sk-row" /></div>;
+  return hydrated ? <Suspense fallback={loading}><PaymentAdmin /></Suspense> : loading;
 }
 
 function PaymentAdmin() {
@@ -46,6 +49,9 @@ function PaymentAdmin() {
   const [subFilters, setSubFilters] = useState(SUB_FILTERS);
   const [page, setPage] = useState(1);
   const [dialog, setDialog] = useState(null);
+  const target = useInboxTarget();
+  const detail = useInboxDetail(target.id, billingKeys.admin, '/api/v1/admin/payments');
+  const linkedPayment = detail.data?.giaoDich;
   const [formError, setFormError] = useState('');
   const [conflict, setConflict] = useState(false);
   const [expiryFor, setExpiryFor] = useState(null);
@@ -224,7 +230,8 @@ function PaymentAdmin() {
     </article>
 
     <Modal isOpen={!!dialog} onClose={() => { if (!saving) setDialog(null); }} loading={saving} title={dialog?.type === 'detail' ? 'Chi tiết giao dịch' : dialog?.type === 'plan' ? `Chỉnh sửa gói ${planName(dialog.plan.code)}` : ''} className={styles.dialog}>
-      {dialog?.type === 'detail' && <TransactionDetail transaction={dialog.transaction} onClose={() => setDialog(null)} />}
+      <InboxTargetNotice id={target.id} pending={detail.isPending} error={detail.error} onRetry={detail.refetch} />
+      {(dialog?.type === 'detail' || linkedPayment) && <TransactionDetail transaction={dialog?.transaction || mapPayment(linkedPayment)} onClose={() => { setDialog(null); target.dismiss(); }} />}
       {dialog?.type === 'plan' && <form key={`${dialog.plan.code}-${dialog.plan.version}-${conflict}`} onSubmit={savePlan}>
         <p className={styles.dialogSubtitle}>Phiên bản {dialog.plan.version}</p>
         <div className={styles.editGrid}>{[['Giá tháng (VND)', 'month', 1000], ['Giá năm (VND)', 'year', 1000], ['Số thẻ tối đa (trống = không giới hạn)', 'cards', 1]].map(([label, name, min]) => <label className="field" key={name}>{label}<input className="input" name={name} type="number" min={min} max={name === 'month' ? 100000000 : 1000000000} step={1} defaultValue={dialog.plan[name] ?? ''} placeholder={name === 'cards' ? 'Không giới hạn' : undefined} required={name !== 'cards'} disabled={conflict || saving} /></label>)}

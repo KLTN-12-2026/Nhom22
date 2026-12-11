@@ -6,6 +6,8 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from library_deck_titles import TOPIC_TITLES
+
 from xlsx_io import read_dicts
 
 BASE = os.environ.get("VOCAB_API", "http://localhost:8080/api/v1")
@@ -129,10 +131,13 @@ def main():
             print(f"[skip] {slug}: topic '{name}' not found, run R__chu_de.sql first")
             continue
 
-        deck = next((d for d in api.pages("/admin/decks", {"q": name}) if d["ten"] == name), None)
+        title = TOPIC_TITLES[slug]
+        deck = next((d for candidate in (title, name)
+                     for d in api.pages("/admin/decks", {"q": candidate})
+                     if d["ten"] == candidate and str(d["chuDeId"]) == str(topic["id"])), None)
         if deck is None:
             deck = api.call("POST", "/admin/decks", {
-                "ten": name,
+                "ten": title,
                 "moTa": topic.get("moTa"),
                 "chuDeId": topic["id"],
                 "trinhDo": level,
@@ -156,7 +161,7 @@ def main():
                 "version": deck["version"],
             })
         total_added += added
-        print(f"[ok] {slug}: deck {deck['id']} '{name}' +{added} cards, total {deck['soThe']}, {deck['quyenTruyCap']}")
+        print(f"[ok] {slug}: deck {deck['id']} '{title}' +{added} cards, total {deck['soThe']}, {deck['quyenTruyCap']}")
 
     print(f"done, {total_added} cards added")
 

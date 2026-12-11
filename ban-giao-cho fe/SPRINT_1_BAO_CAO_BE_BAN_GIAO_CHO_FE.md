@@ -1,5 +1,7 @@
 # Báo cáo bàn giao BE → FE — DOT1 Tài khoản & nội dung
 
+**Cập nhật 11/12/2026.** PATCH hồ sơ từ chối tên vi phạm hoặc chứa ký tự định dạng Unicode. Khi object ảnh mất khỏi RustFS, API avatar trả 204 và avatar công khai dùng chữ cái. DELETE favorite trả 404 khi không có liên kết của người dùng và bộ không khả dụng. Tên chủ đề và nhãn phải là chuỗi JSON. Xem cập nhật tương ứng trong các luồng B1.5, B1.6 và B1.8. Ca hồi quy hồ sơ, ảnh mất object, favorite và kiểu JSON đã qua trong FR02SettingsTest, FR03FilesTest, FR03DeckTest và FR13AdminTest.
+
 > **Lưu ý tham chiếu (20/10/2026):** các đường dẫn `report/`, `verification/`, `postman/`, `data/csv/`, `huong-dan/`, `GD0_BAO_CAO_FE.md`, `DOI_CHIEU_BE_GD0_B1_8_2026_10_05.md` trong tài liệu này là bằng chứng lịch sử và **không còn trong checkout**. Bàn giao hiện hành nằm ở `ban-giao-cho fe/`. Không dùng các đường dẫn đó làm bằng chứng kiểm chứng.
 
 > **Cập nhật13/10/2026 — B1.12:** đã triển khai import/export CSV và FE thật; xem hợp đồng mục5.44 và bằng chứng mới mục10. B1.11 được bổ sung Postman. Các nhận định hoàn tác FE hoặc CSV còn kế hoạch bên dưới là lịch sử theo ngày, không mô tả phiên bản hiện tại. Giữ nguyên B1.8/HTTP6.

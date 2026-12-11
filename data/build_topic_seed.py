@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 
 from import_library import DECKS, XLSX_DIR
+from library_deck_titles import TOPIC_TITLES
 from xlsx_io import read_dicts
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -18,16 +19,18 @@ SET @topic_now = UTC_TIMESTAMP(3);
 
 TAIL = """
 INSERT INTO bo_the (chu_so_huu_id, chu_de_id, ten, mo_ta, trinh_do, muc_tieu, quyen_truy_cap, trang_thai_kiem_duyet, bo_mau)
-SELECT @topic_author, topic.id, topic.ten, topic.mo_ta, catalog.trinh_do, catalog.muc_tieu, 'CONG_KHAI', 'BINH_THUONG', TRUE
+SELECT @topic_author, topic.id, topic.ten, topic.mo_ta, catalog.trinh_do, catalog.muc_tieu, 'RIENG_TU', 'BINH_THUONG', TRUE
 FROM JSON_TABLE(@topic_catalog, '$[*]' COLUMNS (
     chu_de VARCHAR(100) PATH '$.chuDe',
+    ten_moi VARCHAR(150) PATH '$.tenMoi',
     trinh_do VARCHAR(20) PATH '$.trinhDo',
     muc_tieu VARCHAR(20) PATH '$.mucTieu'
 )) catalog
 JOIN chu_de topic ON topic.ten = catalog.chu_de
 WHERE NOT EXISTS (
     SELECT 1 FROM bo_the existing
-    WHERE existing.ten = topic.ten AND existing.bo_mau = TRUE AND existing.xoa_at IS NULL
+    WHERE existing.chu_so_huu_id = @topic_author AND existing.ten IN (topic.ten, catalog.ten_moi)
+      AND existing.chu_de_id = topic.id AND existing.bo_mau = TRUE AND existing.xoa_at IS NULL
 );
 
 INSERT INTO the_tu_vung (bo_the_id, tu, tu_loai, nghia_vi, phien_am, vi_du_en, dich_vi, do_kho, nguon)
@@ -35,6 +38,7 @@ SELECT deck.id, catalog.tu, catalog.tu_loai, catalog.nghia, catalog.phien_am, ca
        catalog.do_kho, catalog.nguon
 FROM JSON_TABLE(@topic_catalog, '$[*]' COLUMNS (
     chu_de VARCHAR(100) PATH '$.chuDe',
+    ten_moi VARCHAR(150) PATH '$.tenMoi',
     NESTED PATH '$.the[*]' COLUMNS (
         tu VARCHAR(100) PATH '$.tu',
         tu_loai VARCHAR(30) PATH '$.loai',
@@ -49,7 +53,8 @@ FROM JSON_TABLE(@topic_catalog, '$[*]' COLUMNS (
 JOIN chu_de topic ON topic.ten = catalog.chu_de
 JOIN bo_the deck ON deck.id = (
     SELECT MIN(candidate.id) FROM bo_the candidate
-    WHERE candidate.ten = topic.ten AND candidate.chu_de_id = topic.id
+    WHERE candidate.chu_so_huu_id = @topic_author AND candidate.ten IN (topic.ten, catalog.ten_moi)
+      AND candidate.chu_de_id = topic.id
       AND candidate.bo_mau = TRUE AND candidate.xoa_at IS NULL
 )
 WHERE NOT EXISTS (
@@ -79,7 +84,7 @@ def main():
                 "doKho": int(row["doKho"]) if row["doKho"] else 1,
                 "nguon": row["nguon"] or None,
             })
-        catalog.append({"chuDe": topic, "mucTieu": goal, "trinhDo": level, "the": cards})
+        catalog.append({"chuDe": topic, "tenMoi": TOPIC_TITLES[slug], "mucTieu": goal, "trinhDo": level, "the": cards})
 
     lines = ",\n".join(json.dumps(deck, ensure_ascii=False) for deck in catalog)
     body = f"SET @topic_catalog = '[\n{sql_text(lines)}\n]';\n"

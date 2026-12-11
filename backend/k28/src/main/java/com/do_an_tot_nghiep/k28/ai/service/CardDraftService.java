@@ -22,6 +22,7 @@ import com.do_an_tot_nghiep.k28.common.quota.QuotaService;
 import com.do_an_tot_nghiep.k28.common.quota.entity.enums.LoaiDichVu;
 import com.do_an_tot_nghiep.k28.content.service.CardDraftTargetService;
 import com.do_an_tot_nghiep.k28.content.service.FileService;
+import com.do_an_tot_nghiep.k28.common.safety.ContentSafetyService;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -50,6 +51,7 @@ public class CardDraftService {
     private final AiRequestMapper mapper;
     private final TransactionTemplate tx;
     private final JsonMapper json;
+    private final ContentSafetyService safety;
 
     public AiRequestAcceptedResponse create(Long userId, CreateCardDraftRequest request) {
         AiProperties.CardDraft limits = props.cardDraft();
@@ -63,6 +65,7 @@ public class CardDraftService {
             throw new ApiException(ErrorCode.VALIDATION_FAILED, "doanVan",
                     "Đoạn văn tối đa " + limits.maxKyTu() + " ký tự");
         }
+        safety.requireSuitable("doanVan", doanVan);
         Long boTheId = request.boTheId() == null ? null : Long.valueOf(request.boTheId());
         if (tepId != null) {
             files.requireDocument(userId, tepId, limits.maxTepBytes());
@@ -88,10 +91,10 @@ public class CardDraftService {
         List<CardDraftResponse> banNhap = coKetQua
                 ? drafts.findByYeuCauIdOrderByThuTu(id).stream().map(draft -> { CardDraftData data = read(draft); return mapper.toResponse(draft, data, dictionary.phienAm(data.tu())); }).toList()
                 : List.of();
-        JsonNode ketQua = coKetQua && yeuCau.getKetQuaJson() != null
-                ? QuizMask.hideUnanswered(json.readTree(yeuCau.getKetQuaJson()))
-                : null;
-        return mapper.toResponse(yeuCau, banNhap, ketQua);
+        JsonNode ketQua = coKetQua && yeuCau.getKetQuaJson() != null ? json.readTree(yeuCau.getKetQuaJson()) : null;
+        boolean hidden = yeuCau.isAnKiemDuyet() || (ketQua != null && safety.isUnsafeAiOutput(ketQua));
+        return mapper.toResponse(yeuCau, banNhap,
+                ketQua == null || hidden ? null : QuizMask.hideUnanswered(ketQua), hidden);
     }
 
     public CardDraftData read(BanNhapTheAi draft) {

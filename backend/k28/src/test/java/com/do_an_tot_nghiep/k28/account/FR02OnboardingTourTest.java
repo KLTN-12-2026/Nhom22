@@ -32,7 +32,7 @@ import tools.jackson.databind.JsonNode;
 class FR02OnboardingTourTest extends AbstractIntegrationTest {
 
     private static final String EDITOR = "library-editor@vocab.local";
-    private static final String STARTER = "Khởi động — Một ngày của tôi";
+    private static final String STARTER = "Khởi động cho người mới";
     private static final String PASSWORD = "matkhau123";
 
     @Autowired DataSource dataSource;
@@ -50,6 +50,11 @@ class FR02OnboardingTourTest extends AbstractIntegrationTest {
                 new ClassPathResource("db/seed/R__library_daily_life.sql"));
         seed.setSqlScriptEncoding("UTF-8");
         seed.execute(dataSource);
+        jdbc.update("""
+                UPDATE bo_the b JOIN nguoi_dung u ON u.id = b.chu_so_huu_id
+                SET b.quyen_truy_cap = 'CONG_KHAI'
+                WHERE u.email = ? AND b.ten = ? AND b.bo_mau AND b.xoa_at IS NULL
+                """, EDITOR, STARTER);
         session = login();
     }
 
@@ -69,7 +74,7 @@ class FR02OnboardingTourTest extends AbstractIntegrationTest {
                 SELECT COUNT(*) FROM the_tu_vung t JOIN bo_the b ON b.id = t.bo_the_id
                 JOIN nguoi_dung u ON u.id = b.chu_so_huu_id
                 WHERE u.email = ? AND b.ten = ? AND b.xoa_at IS NULL AND t.xoa_at IS NULL
-                """, Long.class, EDITOR, STARTER)).isEqualTo(8L);
+                """, Long.class, EDITOR, STARTER)).isEqualTo(14L);
         assertThat(jdbc.queryForObject("""
                 SELECT COUNT(*) FROM the_tu_vung t JOIN bo_the b ON b.id = t.bo_the_id
                 JOIN nguoi_dung u ON u.id = b.chu_so_huu_id
@@ -97,6 +102,7 @@ class FR02OnboardingTourTest extends AbstractIntegrationTest {
         mockMvc.perform(get("/api/v1/decks/" + copyId).cookie(session))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ten").value(STARTER))
+                .andExpect(jsonPath("$.soThe").value(14))
                 .andExpect(jsonPath("$.boNguonId").value(sourceId));
 
         JsonNode again = start();

@@ -33,10 +33,10 @@ export default function TodayStoryPage() {
   }
 
   return (
-    <AiShell title="Truyện hôm nay" description="Một truyện ngắn viết từ chính những từ bạn sắp đến hạn ôn. Chạm vào từ để xem nghĩa, rồi trả lời ba câu hỏi." quota="AI_GIAI_THICH">
+    <AiShell title="Truyện hôm nay" description="Một truyện ngắn viết từ chính những từ bạn sắp đến hạn ôn. Chạm vào từ để xem nghĩa, rồi trả lời ba câu hỏi." quota="AI_GIAI_THICH" quotaUnit="lượt dùng chung với AI giải thích">
       <RemoteState queries={[today]}>
         <div className={styles.actions}>
-          <GuardedAction feature="AI_GIAI_THICH" onClick={write} disabled={request.busy}>
+          <GuardedAction feature="AI_GIAI_THICH" onClick={write} disabled={request.busy} aria-busy={request.busy}>
             {request.busy ? 'Đang viết truyện…' : story ? 'Viết truyện khác' : 'Viết truyện hôm nay'}
           </GuardedAction>
           {request.data && !story && <p role="status">{AI_STATUS[request.data.trangThai]}</p>}

@@ -2,6 +2,8 @@ package com.do_an_tot_nghiep.k28.billing.service;
 
 import com.do_an_tot_nghiep.k28.common.realtime.LoaiSuKien;
 import com.do_an_tot_nghiep.k28.common.realtime.RealtimeService;
+import com.do_an_tot_nghiep.k28.admin.entity.enums.AdminSection;
+import com.do_an_tot_nghiep.k28.admin.service.AdminInboxService;
 import com.do_an_tot_nghiep.k28.account.service.AccountService;
 import com.do_an_tot_nghiep.k28.billing.config.BillingProperties;
 import com.do_an_tot_nghiep.k28.billing.entity.GiaoDichThanhToan;
@@ -55,6 +57,7 @@ public class PaymentConfirmationService {
     private final JsonMapper jsonMapper;
     private final Clock clock;
     private final RealtimeService realtime;
+    private final AdminInboxService inbox;
 
     @Transactional
     public XacNhan confirm(Map<String, String> thamSo, boolean returnUrl) {
@@ -93,6 +96,8 @@ public class PaymentConfirmationService {
         String duLieu = jsonMapper.writeValueAsString(new TreeMap<>(thamSo));
         if (doiSoatDonHetHan || !now.isBefore(don.getTaoAt().plus(props.orderTtl()))) {
             if (vnpay && cong.thanhCong()) {
+                inbox.record(AdminSection.THANH_TOAN, don.getMaDon(), "DOI_SOAT",
+                        "Giao dịch thu tiền sau hạn cần đối soát", true);
                 log.warn("VNPAY payment received for expired order {}. Reconcile transaction {} in merchant portal",
                         don.getMaDon(), cong.maGiaoDichCong());
             }
@@ -105,6 +110,7 @@ public class PaymentConfirmationService {
             don.ketThuc(TrangThaiGiaoDich.THAT_BAI, cong.maGiaoDichCong(), cong.maPhanHoi(), duLieu, now);
         }
         realtime.toUser(don.getNguoiDungId(), LoaiSuKien.THANH_TOAN, don.getMaDon());
+        realtime.adminChanged("THANH_TOAN", don.getMaDon());
         return new XacNhan(KetQuaXacNhan.DA_GHI_NHAN, don.getMaDon());
     }
 

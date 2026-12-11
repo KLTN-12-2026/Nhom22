@@ -6,9 +6,20 @@ SET @daily_author = (SELECT id FROM nguoi_dung WHERE email = 'library-editor@voc
 SET @daily_now = UTC_TIMESTAMP(3);
 SET @daily_source = 'VocabLearning — thư viện mẫu tự biên soạn, đã duyệt tay';
 
+UPDATE bo_the
+SET ten = 'Khởi động cho người mới', updated_at = @daily_now
+WHERE chu_so_huu_id = @daily_author AND bo_mau AND xoa_at IS NULL
+  AND ten = 'Khởi động — Một ngày của tôi';
+
 SET @daily_catalog = '[
-  {"ten":"Khởi động — Một ngày của tôi","chuDe":"Gia đình & đời sống","mucTieu":"GIAO_TIEP","trinhDo":"MOI_BAT_DAU",
-   "moTa":"8 từ theo đúng trình tự một ngày: từ lúc chuông báo thức reo đến lúc đi ngủ. Bộ đầu tiên để làm quen cách học.","the":[
+  {"ten":"Khởi động cho người mới","chuDe":"Gia đình & đời sống","mucTieu":"GIAO_TIEP","trinhDo":"MOI_BAT_DAU",
+   "moTa":"Bắt đầu với 14 từ và câu tiếng Anh thật dễ. Tập chào hỏi, cảm ơn và nói về những việc quen thuộc mỗi ngày. Mỗi thẻ có ảnh minh họa và câu ví dụ ngắn.","the":[
+    {"tu":"hello","loai":"interjection","ipa":"/həˈloʊ/","nghia":"xin chào","viDu":"Hello, Mai!","dich":"Chào Mai!"},
+    {"tu":"good morning","loai":"phrase","ipa":"/ˌɡʊd ˈmɔrnɪŋ/","nghia":"chào buổi sáng","viDu":"Good morning, Ben!","dich":"Chào buổi sáng, Ben!"},
+    {"tu":"how are you?","loai":"sentence","ipa":"/ˌhaʊ ɑr ˈju/","nghia":"bạn khỏe không?","viDu":"Hi, Linh! How are you?","dich":"Chào Linh! Bạn khỏe không?"},
+    {"tu":"I''m fine","loai":"sentence","ipa":"/aɪm ˈfaɪn/","nghia":"mình khỏe","viDu":"I''m fine, thanks.","dich":"Mình khỏe, cảm ơn bạn."},
+    {"tu":"thank you","loai":"phrase","ipa":"/ˈθæŋk ju/","nghia":"cảm ơn","viDu":"Thank you for the gift.","dich":"Cảm ơn bạn vì món quà."},
+    {"tu":"goodbye","loai":"interjection","ipa":"/ˌɡʊdˈbaɪ/","nghia":"tạm biệt","viDu":"Goodbye, Mom!","dich":"Tạm biệt mẹ!"},
     {"tu":"alarm","loai":"noun","ipa":"/əˈlɑrm/","nghia":"đồng hồ báo thức","viDu":"My alarm rings at six o''clock.","dich":"Đồng hồ báo thức của tôi reo lúc sáu giờ."},
     {"tu":"wake up","loai":"phrasal verb","ipa":"/ˌweɪk ˈʌp/","nghia":"thức dậy","viDu":"I wake up early every day.","dich":"Tôi thức dậy sớm mỗi ngày."},
     {"tu":"brush my teeth","loai":"phrase","ipa":"/ˌbrʌʃ maɪ ˈtiθ/","nghia":"đánh răng","viDu":"I brush my teeth after breakfast.","dich":"Tôi đánh răng sau bữa sáng."},
@@ -122,7 +133,7 @@ SET @daily_catalog = '[
 ]';
 
 INSERT INTO bo_the (chu_so_huu_id, chu_de_id, ten, mo_ta, trinh_do, muc_tieu, quyen_truy_cap, trang_thai_kiem_duyet, bo_mau)
-SELECT @daily_author, topic.id, catalog.ten, catalog.mo_ta, catalog.trinh_do, catalog.muc_tieu, 'CONG_KHAI', 'BINH_THUONG', TRUE
+SELECT @daily_author, topic.id, catalog.ten, catalog.mo_ta, catalog.trinh_do, catalog.muc_tieu, 'RIENG_TU', 'BINH_THUONG', TRUE
 FROM JSON_TABLE(@daily_catalog, '$[*]' COLUMNS (
     ten VARCHAR(150) PATH '$.ten',
     chu_de VARCHAR(100) PATH '$.chuDe',

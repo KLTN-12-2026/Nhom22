@@ -158,6 +158,11 @@ class FR04LibrarySeedTest extends AbstractIntegrationTest {
                 new ClassPathResource("db/seed/R__library_starter.sql"));
         seed.setSqlScriptEncoding("UTF-8");
         seed.execute(dataSource);
+        jdbc.update("""
+                UPDATE bo_the b JOIN nguoi_dung u ON u.id = b.chu_so_huu_id
+                SET b.quyen_truy_cap = 'CONG_KHAI'
+                WHERE u.email = ? AND b.bo_mau AND b.xoa_at IS NULL
+                """, EDITOR);
     }
 
     private Long templateDecks() {

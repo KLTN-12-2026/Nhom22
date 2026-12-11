@@ -45,6 +45,7 @@ const TITLES = [
   ['/quan-tri/doanh-thu', 'Quản trị · Doanh thu'],
   ['/quan-tri/dong-luc', 'Quản trị · Động lực'],
   ['/quan-tri/duyet-cong-khai', 'Quản trị · Duyệt công khai'],
+  ['/quan-tri/hop-thu', 'Quản trị · Hộp thư'],
   ['/quan-tri/nhat-ky', 'Quản trị · Nhật ký'],
   ['/quan-tri/tac-vu', 'Quản trị · Tác vụ nền'],
   ['/quan-tri/tai-khoan', 'Quản trị · Tài khoản'],

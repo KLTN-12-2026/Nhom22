@@ -1,0 +1,67 @@
+topic	level	title	description	pools
+van-phong	CO_BAN	Việc mới đến lúc chín giờ	Phân công đầu việc, hỏi lại hạn chót và bàn giao khi tan ca.	office van-phong office-extra career
+van-phong	TRUNG_CAP	Làm việc chung dù mỗi người một nơi	Hẹn cuộc gọi, chia sẻ tài liệu và phối hợp khi làm việc từ xa.	remote office technology van-phong social-net
+tai-chinh	TRUNG_CAP	Tháng này công ty chi những gì?	Đọc ngân sách, soát hóa đơn và giải thích các khoản chênh lệch cuối tháng.	finance tai-chinh business-numbers office
+du-lich	CO_BAN	Qua hải quan với một chiếc vali	Chuẩn bị giấy tờ, hỏi về hành lý và tìm đường sau khi hạ cánh.	airport du-lich public-service transit
+du-lich	CO_BAN	Ba ngày ở một nơi xa	Lên lịch tham quan, hỏi đường và tìm chỗ nghỉ trong chuyến du lịch tự túc.	travel du-lich listening transit hotel
+nha-hang	CO_BAN	Đặt phòng khi tới nơi lúc nửa đêm	Hỏi giờ nhận phòng, tiện nghi, đặt cọc và dịch vụ trong khách sạn.	hotel nha-hang travel home
+nha-hang	CO_BAN	Gọi món khi cả bàn ăn khác nhau	Gọi món, trao đổi về khẩu vị hoặc dị ứng và chia hóa đơn cuối bữa.	food-service nha-hang am-thuc food-extra
+mua-sam	CO_BAN	Đổi đôi giày vừa mua hôm qua	Hỏi giá, thử đồ, kiểm tra chính sách đổi trả và giải thích lỗi sản phẩm.	clothes mua-sam delivery fashion-extra
+mua-sam	CO_BAN	Đặt online, nhận và kiểm hàng	Theo dõi đơn, chọn điểm nhận, kiểm hàng và liên hệ cửa hàng khi có vấn đề.	delivery mua-sam warehouse transit
+tuyen-dung	CO_BAN	Buổi phỏng vấn đầu tiên	Kể về kinh nghiệm, đọc mô tả công việc và trao đổi về ca làm.	career tuyen-dung office van-phong
+tuyen-dung	TRUNG_CAP	Đổi nghề khi đã đi làm	Học thêm kỹ năng, thương lượng điều kiện làm việc và chuyển sang vị trí mới.	career-change tuyen-dung education finance
+giao-tiep	MOI_BAT_DAU	Từ câu chào đến lời hẹn lần sau	Bắt chuyện, rủ nhau đi chơi và đổi lịch một cách lịch sự.	greetings giao-tiep daily7 starter2
+giao-tiep	CO_BAN	Nói cho rõ để khỏi hiểu lầm	Hỏi lại, giải thích ý định, xin lỗi và thống nhất bước tiếp theo.	discuss starter3 relationships office-extra cai-lon
+hop-dong	TRUNG_CAP	Đọc hợp đồng thuê trước khi dọn vào	Hiểu điều khoản thuê, tiền cọc, trách nhiệm sửa chữa và thời hạn báo trước.	housing-legal nha-o hop-dong repair finance
+hop-dong	TRUNG_CAP	Dịch vụ trễ hẹn thì xử lý thế nào?	Đọc cam kết dịch vụ, mô tả vấn đề và trao đổi về các phương án xử lý.	service-legal hop-dong mua-sam delivery starter4
+marketing	TRUNG_CAP	Mở cửa hàng nhỏ, tìm khách đầu tiên	Tìm hiểu khách hàng, chuẩn bị sản phẩm và theo dõi phản hồi khi bắt đầu bán.	marketing small-business mua-sam finance
+marketing	TRUNG_CAP	Khi một bài đăng bán hàng được chia sẻ	Đọc số liệu chiến dịch, nhận phản hồi và điều chỉnh nội dung trên mạng.	social-net marketing mang-xa-hoi business-numbers
+san-xuat	CO_BAN	Một ca làm trong kho hàng	Nhận hàng vào kho, kiểm đếm, đóng gói và bàn giao cho đơn vị vận chuyển.	warehouse san-xuat delivery photo
+san-xuat	TRUNG_CAP	Từ nguyên liệu đến kiểm tra thành phẩm	Đọc từ vựng ở dây chuyền, kiểm soát chất lượng và xử lý sự cố vận hành.	production san-xuat repair office-extra
+cong-nghe	CO_BAN	Máy mới, tài khoản cũ	Cài đặt thiết bị, đăng nhập, sao lưu và đồng bộ dữ liệu sau khi đổi máy.	devices cong-nghe technology social-net
+cong-nghe	CO_BAN	Mạng chập chờn đúng lúc đang họp	Mô tả lỗi kết nối, gọi hỗ trợ và tiếp tục trao đổi khi thiết bị gặp trục trặc.	remote devices cong-nghe office tech-support
+suc-khoe	CO_BAN	Đến phòng khám và kể triệu chứng	Mô tả tình trạng, hỏi về lịch khám và hiểu các từ thường gặp khi đi xét nghiệm.	clinic suc-khoe health daily4
+suc-khoe	CO_BAN	Sau buổi khám, ghé quầy thuốc	Đọc nhãn thuốc, hỏi cách sử dụng và chuẩn bị câu hỏi cho lần tái khám.	pharmacy suc-khoe health daily4 pharmacy-shop
+giao-duc	CO_BAN	Ngày đầu nhập học ở trường mới	Đọc thông báo nhập học, tìm phòng học và hỏi về lịch, phí hoặc hồ sơ.	campus education giao-duc listening public-service
+giao-duc	TRUNG_CAP	Làm bài nhóm trước hạn nộp	Chia phần việc, tìm nguồn, trao đổi nhận xét và chuẩn bị thuyết trình.	study education giao-duc office-extra discuss
+nha-o	CO_BAN	Đi xem nhà vào chiều thứ Bảy	Hỏi khu vực, tiện ích, chi phí và những điều cần xem trước khi ký thuê.	home nha-o housing-legal city transit
+nha-o	CO_BAN	Chuyển đến nhà mới trong một ngày	Đóng gói, dọn phòng, kết nối tiện ích và làm quen với hàng xóm.	moving home daily1 repair transit
+giai-tri	CO_BAN	Hẹn xem phim mà suất chiếu hết vé	Tra lịch chiếu, đặt chỗ và tìm cách đổi vé khi kế hoạch thay đổi.	events giai-tri listening travel
+giai-tri	CO_BAN	Tự tổ chức một buổi sinh hoạt nhỏ	Mời khách, chuẩn bị địa điểm và phân công việc cho một sự kiện cộng đồng.	event-planning events giai-tri office community
+giao-thong	CO_BAN	Đổi tuyến giữa giờ cao điểm	Đọc lịch chạy, tìm điểm trung chuyển và xử lý khi lỡ chuyến.	transit giao-thong daily3 city
+giao-thong	CO_BAN	Từ vỉa hè đến bãi đỗ	Chỉ đường, đọc các biển báo và nói về đỗ xe hoặc an toàn trên đường.	road giao-thong daily3 safety transit
+gia-dinh	MOI_BAT_DAU	Ai làm gì trước bữa tối?	Nói về việc nhà, giờ giấc và cách chia việc hằng ngày trong gia đình.	chores gia-dinh daily1 daily2 daily0
+gia-dinh	CO_BAN	Một ngày có cả ông bà và cháu	Kể về các thế hệ, chăm sóc người nhà và những dịp cả gia đình gặp mặt.	family gia-dinh relationships health
+moi-truong	CO_BAN	Mưa lớn rồi mất điện	Nói về dự báo, mưa ngập, chuẩn bị vật dụng và hỏi thông tin khi có gián đoạn.	weather moi-truong daily6 emergency repair
+moi-truong	TRUNG_CAP	Giảm rác từ bếp đến khu phố	Phân loại rác, tái sử dụng và trao đổi về những thay đổi nhỏ trong khu dân cư.	green moi-truong home community am-thuc
+the-thao	CO_BAN	Lần đầu đến phòng tập	Hỏi về động tác, thời gian tập, dụng cụ và thói quen hồi phục sau vận động.	fitness the-thao health daily7 clinic
+the-thao	CO_BAN	Cuối tuần ra sân cùng đội bạn	Hiểu lời gọi trên sân, vị trí, điểm số và những tình huống trong trận đấu.	bong-da the-thao events fitness
+am-thuc	MOI_BAT_DAU	Nấu bữa cơm từ đồ còn trong tủ	Tìm nguyên liệu, đọc thao tác chế biến và tận dụng phần thức ăn còn lại.	food-extra am-thuc daily2 chores
+am-thuc	CO_BAN	Mua đủ nguyên liệu cho cả tuần	Hỏi hàng có sẵn, chọn đồ tươi và chuẩn bị bảo quản, chia phần.	groceries food-extra am-thuc daily2 mua-sam
+thoi-trang	CO_BAN	Áo vừa vai, quần vừa gấu	Chọn chất liệu, thử đồ, hỏi về sửa đồ và cách giặt phù hợp.	fashion-extra thoi-trang clothes mua-sam
+thoi-trang	CO_BAN	Chọn đồ cho ngày mưa và buổi tiệc	Phối trang phục theo thời tiết, dịp gặp mặt và quy định về ăn mặc.	occasion thoi-trang fashion-extra weather events
+am-nhac	CO_BAN	Đằng sau một buổi biểu diễn	Chuẩn bị nhạc cụ, tập dượt và nói về âm thanh hoặc phần trình diễn.	stage am-nhac giai-tri event-planning
+am-nhac	CO_BAN	Đi xem tranh rồi kể lại cho bạn	Mô tả tác phẩm, chất liệu và cảm nhận khi tham quan phòng tranh.	art am-nhac culture events discuss
+so-thich	CO_BAN	Cuối tuần không có màn hình	Chọn hoạt động ngoài trời hoặc tự tay làm một món đồ nhỏ.	outdoors so-thich daily7 wildlife travel
+so-thich	CO_BAN	Đổi sách và thử một thú vui mới	Trao đổi sách, học làm đồ thủ công và nói về những việc thích làm lúc rảnh.	hobbies so-thich education art daily7
+cam-xuc	CO_BAN	Gọi tên tâm trạng sau một ngày khó	Nói về áp lực, hồi hộp hay nhẹ nhõm và nhờ người khác hỗ trợ.	feelings cam-xuc relationships health discuss
+cam-xuc	TRUNG_CAP	Đặt giới hạn mà vẫn giữ hòa khí	Nói về nhu cầu, thể hiện sự đồng cảm và xử lý khác biệt.	boundaries relationships cai-lon starter4 discuss
+tinh-ban	CO_BAN	Từ bạn mới đến người đáng tin	Giữ liên lạc, chia sẻ việc nhỏ và nói về tính cách của bạn bè.	friendship tinh-ban giao-tiep family
+tinh-ban	CO_BAN	Làm hòa sau một lần giận nhau	Giải thích nguyên nhân, lắng nghe, xin lỗi và thống nhất cách nói chuyện tiếp.	discuss cai-lon tinh-ban boundaries
+dong-vat	CO_BAN	Đi dạo và chăm sóc thú cưng	Trao đổi việc cho ăn, thói quen, nơi ở và những gì quan sát được khi ra ngoài.	pet wildlife dong-vat home health
+dong-vat	CO_BAN	Đi bộ trong rừng và nhận dấu vết	Nhận ra dấu chân, tổ, hang và mô tả môi trường sống của động vật.	wildlife dong-vat outdoors green
+khoa-hoc	TRUNG_CAP	Thử một thí nghiệm rồi ghi kết quả	Hiểu dụng cụ, giả thuyết, quan sát và cách báo cáo một kết quả đơn giản.	lab khoa-hoc science study
+khoa-hoc	CO_BAN	Buổi tối ngắm bầu trời	Tìm hiểu ánh sáng, hành tinh và công cụ quan sát khi nhìn lên bầu trời.	space science khoa-hoc weather outdoors
+lich-su	CO_BAN	Một chiều ở bảo tàng thành phố	Đọc chú thích về hiện vật, thời kỳ và kể lại câu chuyện từ chuyến đi.	museum lich-su art events travel
+lich-su	CO_BAN	Giữ một nếp nhà qua nhiều thế hệ	Nói về phong tục, di sản, lễ hội và ký ức trong gia đình.	culture lich-su family community
+tin-tuc	TRUNG_CAP	Đọc bản tin và lần về nguồn	Nhận biết nguồn, phân biệt ý kiến với dữ kiện và đặt câu hỏi khi đọc tin.	news tin-tuc media social-net discuss
+tin-tuc	TRUNG_CAP	Khu mình đang bàn chuyện gì?	Trao đổi về việc làm, giá sinh hoạt và những thay đổi trong cộng đồng địa phương.	city-news social tin-tuc community city
+mang-xa-hoi	CO_BAN	Tin nhắn lạ và một đường dẫn đáng ngờ	Đọc cảnh báo, nhận ra dấu hiệu đáng ngờ và biết cách diễn đạt khi báo cáo sự cố.	tech-safety mang-xa-hoi cong-nghe emergency
+mang-xa-hoi	CO_BAN	Làm việc nhóm qua một kênh chat	Chia sẻ thông báo, tệp và đường dẫn để cùng theo dõi công việc.	remote social-net devices office-extra mang-xa-hoi
+khac	CO_BAN	Sáu mươi từ khi mọi kế hoạch đổi phút chót	Gộp các tình huống bất ngờ khi đi lại, mua sắm, hẹn gặp và nhờ hỗ trợ.	listening airport greetings delivery daily3 daily4
+utilities	CO_BAN	Ống nước rò và cầu dao vừa ngắt	Mô tả lỗi trong nhà, nói về thiết bị và đặt lịch với người sửa.	repair utilities home chores safety
+money	CO_BAN	Một tháng chi tiêu có kế hoạch	Chia ngân sách, theo dõi tiền vào ra, hỏi về phí và giữ chứng từ.	money finance tai-chinh small-business mua-sam
+civic	CO_BAN	Mang hồ sơ tới quầy làm thủ tục	Đọc biểu mẫu, hẹn giờ, kiểm tra giấy tờ và hỏi cách nhận lại kết quả.	public-service listening housing-legal career travel
+safety	CO_BAN	Gọi trợ giúp khi có sự cố	Diễn đạt vị trí, mô tả sự việc, nghe chỉ dẫn và hỏi về chỗ an toàn.	emergency safety road clinic weather transit
+care	CO_BAN	Sẵn sàng trước khi ra khỏi nhà	Nói về vệ sinh cá nhân, chuẩn bị trang phục và những đồ cần mang theo.	personal-care daily0 family health fashion-extra
+access	CO_BAN	Một lối vào để ai cũng dùng được	Hỏi về lối đi, phương tiện, hỗ trợ và các điều chỉnh để mọi người tham gia.	accessibility access-help transit community events

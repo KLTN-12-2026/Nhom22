@@ -1,4 +1,7 @@
 'use client';
+import { Suspense } from 'react';
+import { InboxTargetNotice, useInboxDetail, useInboxTarget } from '@/components/admin/InboxTarget';
+import { useRealtimeEvent } from '@/hooks/useEventStream';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -87,9 +90,23 @@ function Decision({ item, onClose }) {
 }
 
 export default function StudentVerificationPage() {
+  return <Suspense><StudentVerification /></Suspense>;
+}
+
+function StudentVerification() {
   const [trangThai, setTrangThai] = useState('CHO_DUYET');
   const [page, setPage] = useState(0);
-  const [selected, setSelected] = useState(null);
+  const target = useInboxTarget();
+  const detail = useInboxDetail(target.id, ['admin-student-verifications'], '/api/v1/admin/student-verifications');
+  const [manual, setSelected] = useState(null);
+  const [updated, setUpdated] = useState(false);
+  const selected = manual || (detail.data?.trangThai === 'CHO_DUYET' ? detail.data : null);
+  const close = () => { setSelected(null); target.dismiss(); };
+  useRealtimeEvent('MUC_DA_XU_LY', id => {
+    if (!selected || selected.trangThai !== 'CHO_DUYET' || id !== 'HSSV:' + selected.id) return;
+    close();
+    setUpdated(true);
+  });
   const query = useQuery({
     queryKey: ['admin-student-verifications', trangThai, page],
     queryFn: () => apiFetch(`/api/v1/admin/student-verifications?page=${page}&size=${PAGE_SIZE}${trangThai ? `&trangThai=${trangThai}` : ''}`),
@@ -138,8 +155,10 @@ export default function StudentVerificationPage() {
           pagination={query.data ? { page, size: PAGE_SIZE, totalElements: query.data.totalElements, totalPages: query.data.totalPages, onPageChange: setPage } : null}
         />
       </div>
-      <Modal isOpen={!!selected} onClose={() => setSelected(null)} title={selected?.trangThai === 'CHO_DUYET' ? 'Xét duyệt xác minh' : 'Chi tiết xác minh'}>
-        {selected && <Decision key={selected.id} item={selected} onClose={() => setSelected(null)} />}
+      {updated && <p className="notice notice-warning" role="status">Hồ sơ vừa được quản trị viên khác xử lý.</p>}
+      <InboxTargetNotice id={target.id} pending={detail.isPending} unavailable={detail.data && detail.data.trangThai !== 'CHO_DUYET'} error={detail.error} onRetry={detail.refetch} />
+      <Modal isOpen={!!selected} onClose={close} title={selected?.trangThai === 'CHO_DUYET' ? 'Xét duyệt xác minh' : 'Chi tiết xác minh'}>
+        {selected && <Decision key={selected.id} item={selected} onClose={close} />}
       </Modal>
     </div>
   );

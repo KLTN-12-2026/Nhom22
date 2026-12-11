@@ -5,6 +5,7 @@ import com.do_an_tot_nghiep.k28.common.exception.ErrorCode;
 import com.do_an_tot_nghiep.k28.content.dto.ExcelCommitResponse;
 import com.do_an_tot_nghiep.k28.content.dto.ExcelPreviewResponse.Row;
 import com.do_an_tot_nghiep.k28.content.entity.TheTuVung;
+import com.do_an_tot_nghiep.k28.content.entity.enums.QuyenTruyCap;
 import com.do_an_tot_nghiep.k28.content.mapper.ExcelMapper;
 import com.do_an_tot_nghiep.k28.content.repository.BoTheRepository;
 import com.do_an_tot_nghiep.k28.content.repository.CardLinkRepository;
@@ -33,6 +34,7 @@ public class ExcelCommitTransaction {
     private final ExcelMapper mapper;
     private final JsonMapper json;
     private final Clock clock;
+    private final PublicDeckSafety publicSafety;
 
     @Transactional(readOnly = true, isolation = Isolation.READ_COMMITTED)
     public ExcelCommitResponse replay(Long userId, String key, String importId, String hash) {
@@ -77,12 +79,16 @@ public class ExcelCommitTransaction {
         List<Long> inserted = new ArrayList<>();
         for (Row row : checked) {
             var data = mapper.toRequest(row.data());
-            var card = cards.saveAndFlush(TheTuVung.builder().boTheId(deck.getId())
+            var card = TheTuVung.builder().boTheId(deck.getId())
                     .tu(data.tu()).tuLoai(CardText.nullable(data.tuLoai()))
                     .nghiaVi(data.nghiaVi()).phienAm(CardText.nullable(data.phienAm()))
                     .viDuEn(CardText.nullable(data.viDuEn())).dichVi(CardText.nullable(data.dichVi()))
-                    .doKho(data.doKho()).nguon(CardText.nullable(data.nguon())).build());
+                    .doKho(data.doKho()).nguon(CardText.nullable(data.nguon())).build();
             card.updateExamples(data.viDuThem());
+            if (deck.getQuyenTruyCap() == QuyenTruyCap.CONG_KHAI) {
+                publicSafety.requireCard(card);
+            }
+            cards.saveAndFlush(card);
             links.replaceTags(card.getId(), data.nhanIds().stream().map(Long::valueOf).toList(), clock.instant());
             inserted.add(card.getId());
         }

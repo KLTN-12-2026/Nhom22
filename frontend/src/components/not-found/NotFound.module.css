@@ -1,0 +1,549 @@
+/*
+ * Trang 404 "Câu hỏi không có trong đề".
+ * Chỉ dùng token trong mockup-tokens.css nên tự đổi theo light/dark ([data-theme="dark"]).
+ * Mọi animation đều có nhánh tắt trong @media (prefers-reduced-motion: reduce) ở cuối file.
+ */
+
+/* ---------- Khung trang ---------- */
+.root {
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+  padding: 0 var(--sp-4) var(--sp-7);
+}
+
+/* Ẩn Mực nổi toàn cục khi đang ở trang 404 để không có hai con Mực cùng lúc */
+:global(body):has(.root) :global(.muc-companion),
+:global(body):has(.root) :global(.muc-launch) {
+  display: none !important;
+}
+
+.header {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  min-height: var(--header-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+/* ---------- Thẻ chính (tờ giấy) ---------- */
+.card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1120px;
+  margin: var(--sp-4) auto 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-6);
+  padding: var(--sp-6) var(--sp-5) var(--sp-6) calc(var(--sp-5) + 18px);
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 31px, color-mix(in srgb, var(--line) 38%, transparent) 31px 32px),
+    var(--sheet);
+  border: var(--rule) solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow-sheet);
+  animation: cardIn var(--dur-3) var(--ease-out) both;
+}
+
+/* Vạch định vị (timing marks) bên trái, nhận diện "phiếu trả lời" */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 24px auto 24px 10px;
+  width: 8px;
+  background: repeating-linear-gradient(to bottom, var(--timing) 0 5px, transparent 5px 22px);
+  opacity: 0.32;
+  border-radius: 1px;
+  pointer-events: none;
+}
+
+.cardLoading { min-height: 520px; align-content: center; }
+
+@media (min-width: 900px) {
+  .card {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--sp-7);
+    padding: var(--sp-7) var(--sp-7) var(--sp-7) calc(var(--sp-7) + 20px);
+    margin-top: var(--sp-6);
+  }
+}
+
+/* ---------- Sân khấu: 4 [Mực] 4 ---------- */
+.stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.digits {
+  --lean: 0deg;
+  --digit-size: clamp(6rem, 24vw, 11rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  user-select: none;
+}
+
+.digit {
+  font-family: var(--font-word);
+  font-weight: 700;
+  font-size: var(--digit-size);
+  line-height: 1;
+  color: var(--primary-strong);
+  letter-spacing: -0.04em;
+  /* Bóng in lệch như mực in trên giấy */
+  text-shadow: 3px 3px 0 color-mix(in srgb, var(--accent) 55%, transparent);
+  animation: digitIn var(--dur-flip) var(--ease-out) both;
+}
+.digit:last-child { animation-delay: 120ms; }
+
+.zero {
+  position: relative;
+  width: calc(var(--digit-size) * 1.22);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+
+/* Vòng bút chì đỏ khoanh quanh Mực, vẽ dần (stroke-dashoffset) */
+.ring {
+  position: absolute;
+  inset: -6%;
+  width: 112%;
+  height: 112%;
+  overflow: visible;
+  pointer-events: none;
+}
+.ring path {
+  fill: none;
+  stroke: var(--favorite);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0.85;
+  animation: drawRing 900ms 380ms var(--ease) forwards;
+}
+
+.mucButton {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.mucButton:focus-visible { outline: none; box-shadow: var(--focus); }
+
+/* Các lớp lồng nhau để mỗi lớp giữ một transform riêng, không ghi đè nhau:
+   float = nhấp nhô idle, lean = nghiêng theo chuột, body = nhún/xoay khi chạm (WAAPI) */
+.float {
+  position: absolute;
+  inset: 0;
+  display: block;
+  animation: bob 3.2s ease-in-out infinite;
+}
+.lean {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: rotate(var(--lean));
+  transform-origin: 50% 80%;
+  transition: transform 260ms var(--ease-out);
+}
+.body {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 85%;
+}
+.svgWrap { display: block; width: 100%; height: 100%; }
+.mucButton:hover .body { filter: drop-shadow(0 6px 10px color-mix(in srgb, var(--primary) 22%, transparent)); }
+.mucButton:active .lean { transform: rotate(var(--lean)) scale(0.96); }
+
+.mucSvg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+.shadow {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 1%;
+  height: 7%;
+  border-radius: 50%;
+  background: var(--ink);
+  opacity: 0.12;
+  animation: shadowPulse 3.2s ease-in-out infinite;
+}
+
+/* Bộ phận SVG có animation riêng; transform-box để xoay quanh chính nó */
+.tentacle {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: wiggle 2.4s ease-in-out infinite;
+}
+.tentacle:nth-child(2) { animation-delay: -0.6s; }
+.tentacle:nth-child(3) { animation-delay: -1.2s; }
+.tentacle:nth-child(4) { animation-delay: -1.8s; }
+
+.fins {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: finFlap 3.2s ease-in-out infinite;
+}
+
+.pencil {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  animation: pencilTwitch 4s ease-in-out infinite;
+}
+
+.eyes {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transition: transform 90ms ease-in;
+}
+.eyes[data-blink] { transform: scaleY(0.1); }
+
+.pupils { transition: transform 140ms var(--ease-out); }
+
+.spirals {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+/* Kính lúp đung đưa quanh "vai" như đang soi tìm */
+.magnifier {
+  transform-origin: 118px 96px;
+  animation: search 3.6s ease-in-out infinite;
+}
+.lensRim { stroke: var(--graphite); }
+.lensMark {
+  font-family: var(--font-word);
+  font-weight: 700;
+  font-size: 20px;
+  fill: var(--graphite);
+}
+.mucSvg[data-mood="happy"] .magnifier { animation-play-state: paused; }
+.mucSvg[data-mood="dizzy"] .tentacle { animation-duration: 0.5s; }
+
+/* Giọt mực bắn ra từ tâm Mực */
+.ink {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.drop {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  border-radius: 50% 50% 50% 0;
+  background: #202B50;
+  opacity: 0;
+  animation: splat 720ms var(--delay) var(--ease-out) forwards;
+}
+:global([data-theme="dark"]) .drop { background: var(--primary); }
+
+/* Bong bóng thoại: nằm trong luồng, min-height cố định để Mực không bị đẩy lên xuống khi đổi lời */
+.bubble {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 22rem);
+  min-height: 7.25rem;
+  margin-bottom: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--field);
+  color: var(--ink);
+  border: var(--rule) solid var(--line-2);
+  border-radius: var(--radius-btn);
+  box-shadow: var(--shadow-pop);
+  text-align: left;
+}
+.bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  width: 14px;
+  height: 14px;
+  background: inherit;
+  border-right: var(--rule) solid var(--line-2);
+  border-bottom: var(--rule) solid var(--line-2);
+  transform: translateX(-50%) rotate(45deg);
+}
+.bubbleLine {
+  margin: 0;
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  animation: pop var(--dur-2) var(--ease-out);
+}
+.bubbleWord {
+  margin: var(--sp-2) 0 0;
+  padding-top: var(--sp-2);
+  border-top: var(--rule) dashed var(--line-2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--sp-2);
+  font-family: var(--font-word);
+}
+.bubbleWord strong { font-size: var(--fs-h3); color: var(--primary); }
+.ipa { color: var(--ink-2); }
+.pos { color: var(--ink-3); font-size: var(--fs-small); }
+.meaning {
+  flex-basis: 100%;
+  font-family: var(--font-body);
+  font-size: var(--fs-small);
+  color: var(--secondary-text);
+  font-weight: 600;
+}
+
+.tapHint {
+  margin: var(--sp-3) 0 0;
+  font-size: var(--fs-caption);
+  color: var(--ink-3);
+  text-align: center;
+}
+
+/* ---------- Nội dung bên phải ---------- */
+.content { min-width: 0; animation: riseIn var(--dur-3) 160ms var(--ease-out) both; }
+
+.stamp {
+  margin: 0 0 var(--sp-3);
+}
+.stamp span {
+  display: inline-block;
+  padding: 2px var(--sp-2);
+  border: 2px solid var(--favorite);
+  border-radius: 2px;
+  color: var(--favorite);
+  font-size: var(--fs-caption);
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transform: rotate(-3deg);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--fs-h1);
+  line-height: var(--lh-tight);
+  font-weight: 750;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.cardLoading .title { text-align: center; }
+
+.lede {
+  margin: var(--sp-3) 0 0;
+  max-width: 52ch;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--ink-2);
+}
+
+.path {
+  margin: var(--sp-4) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}
+.pathCode {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 2px var(--sp-2);
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-radius: var(--radius-field);
+  font-size: var(--fs-small);
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+
+/* "Câu hỏi" + danh sách đáp án kiểu phiếu trắc nghiệm */
+.answers { margin: var(--sp-5) 0 0; }
+.question {
+  margin: 0 0 var(--sp-2);
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  font-weight: 700;
+  color: var(--ink);
+}
+.qNum {
+  font-family: var(--font-word);
+  font-weight: 700;
+  color: var(--primary);
+}
+.qNum::after { content: "."; }
+
+.answerList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: var(--rule) solid var(--line);
+}
+.answerList li { border-bottom: var(--rule) solid var(--line); }
+
+.answer {
+  width: 100%;
+  min-height: var(--tap-primary);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-2);
+  border: 0;
+  border-radius: var(--radius-btn);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--dur-1) var(--ease);
+}
+.answer:hover { background: var(--primary-tint); }
+.answer:focus-visible { outline: none; box-shadow: var(--focus); background: var(--primary-tint); }
+
+/* Ô tròn bút chì: tô kín bằng nét gạch (pencil hatch) khi hover/focus */
+.bubbleMark {
+  position: relative;
+  flex: none;
+  width: var(--bubble-lg);
+  height: var(--bubble-lg);
+  display: grid;
+  place-items: center;
+  border: 1.75px solid var(--graphite);
+  border-radius: 50%;
+  font-family: var(--font-word);
+  font-weight: 700;
+  color: var(--graphite);
+  overflow: hidden;
+}
+.bubbleMark::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background:
+    repeating-linear-gradient(-55deg, var(--graphite) 0 2px, transparent 2px 4px),
+    var(--graphite-soft);
+  transform: scale(0.2);
+  opacity: 0;
+  transition: transform var(--dur-2) var(--ease-out), opacity var(--dur-2) var(--ease-out);
+}
+.bubbleMark span { position: relative; transition: color var(--dur-2); }
+.answer:hover .bubbleMark::before,
+.answer:focus-visible .bubbleMark::before { transform: scale(1); opacity: 1; }
+.answer:hover .bubbleMark span,
+.answer:focus-visible .bubbleMark span { color: var(--sheet); }
+
+.answerText { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.answerLabel { font-weight: 700; }
+.answerHint { font-size: var(--fs-small); color: var(--ink-3); }
+
+.arrow {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity var(--dur-2), transform var(--dur-2) var(--ease-out);
+}
+.answer:hover .arrow,
+.answer:focus-visible .arrow { opacity: 1; transform: none; }
+
+/* ---------- Mẩu giấy trôi phía sau ---------- */
+.scraps { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.scraps span {
+  position: absolute;
+  padding: 4px 10px;
+  background: var(--sheet);
+  border: var(--rule) solid var(--line-2);
+  border-radius: 3px;
+  font-family: var(--font-word);
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+  opacity: 0.7;
+  box-shadow: 0 6px 14px -10px rgb(16 24 40 / 0.35);
+  animation: drift 14s ease-in-out infinite;
+}
+.scraps span:nth-child(1) { top: 16%; left: 4%; --r: -8deg; }
+.scraps span:nth-child(2) { top: 70%; left: 2%; --r: 12deg; animation-delay: -3s; font-size: var(--fs-h3); }
+.scraps span:nth-child(3) { top: 12%; right: 5%; --r: 6deg; animation-delay: -6s; }
+.scraps span:nth-child(4) { bottom: 8%; right: 8%; --r: -5deg; animation-delay: -9s; }
+.scraps span:nth-child(5) { bottom: 4%; left: 38%; --r: 3deg; animation-delay: -4.5s; }
+@media (max-width: 899px) {
+  .scraps span:nth-child(n + 3) { display: none; }
+  .scraps span { opacity: 0.45; }
+}
+
+/* ---------- Màn hình nhỏ ---------- */
+@media (max-width: 479px) {
+  .root { padding-inline: var(--sp-3); }
+  .card { padding: var(--sp-5) var(--sp-4) var(--sp-5) calc(var(--sp-4) + 16px); gap: var(--sp-5); }
+  .digits { --digit-size: clamp(5rem, 27vw, 7rem); }
+  .bubble { min-height: 6.5rem; }
+  .answerHint { display: none; }
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes cardIn { from { opacity: 0; transform: translateY(12px); } }
+@keyframes riseIn { from { opacity: 0; transform: translateY(10px); } }
+@keyframes digitIn { from { opacity: 0; transform: translateY(18px) rotate(-6deg); } }
+@keyframes drawRing { to { stroke-dashoffset: 0; } }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+@keyframes shadowPulse { 0%, 100% { transform: scaleX(1); opacity: 0.14; } 50% { transform: scaleX(0.82); opacity: 0.08; } }
+@keyframes wiggle { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(6deg); } }
+@keyframes finFlap { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.88); } }
+@keyframes pencilTwitch { 0%, 82%, 100% { transform: rotate(0); } 88% { transform: rotate(-12deg); } 94% { transform: rotate(8deg); } }
+@keyframes search { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-14deg) translateY(-3px); } 60% { transform: rotate(8deg); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pop { from { opacity: 0; transform: translateY(4px); } }
+@keyframes splat {
+  0% { opacity: 0.95; transform: translate(0, 0) scale(0.4) rotate(0deg); }
+  70% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1) rotate(135deg); }
+}
+@keyframes drift {
+  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+  50% { transform: translateY(-14px) rotate(calc(var(--r, 0deg) * -1)); }
+}
+
+/* ---------- Giảm chuyển động: giữ trạng thái tĩnh, vẫn tương tác được ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .card, .content, .digit, .float, .shadow, .tentacle, .fins, .pencil,
+  .magnifier, .spirals, .scraps span, .bubbleLine { animation: none; }
+  .ring path { animation: none; stroke-dashoffset: 0; }
+  .lean, .pupils, .eyes, .answer, .arrow, .bubbleMark::before { transition: none; }
+}
