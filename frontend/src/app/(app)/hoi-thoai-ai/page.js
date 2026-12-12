@@ -94,7 +94,7 @@ export default function ConversationPage() {
                 </>}
                 <GuardedAction feature="HOI_THOAI" onClick={start} disabled={sending}>Bắt đầu cuộc mới</GuardedAction>
               </div>
-              {error && <p role="alert" className="notice">{error}</p>}
+              {error && <p role="alert" className="notice notice-danger">{error}</p>}
               <h2>Gần đây</h2>
               {list.data?.length ? (
                 <ul className={styles.history}>
@@ -131,7 +131,7 @@ export default function ConversationPage() {
                     </div>
                   ))}
                   {waiting(c) && <p role="status" className={styles.wait}>Đang soạn câu trả lời…</p>}
-                  {['LOI', 'KHONG_XAC_DINH'].includes(c.trangThaiCho) && <p role="alert" className="notice">Chưa nhận được câu trả lời ({c.maLoiCho || c.trangThaiCho}), lượt của bạn đã được hoàn lại. Hãy gửi lại tin nhắn.</p>}
+                  {['LOI', 'KHONG_XAC_DINH'].includes(c.trangThaiCho) && <p role="alert" className="notice notice-danger">Chưa nhận được câu trả lời ({c.maLoiCho || c.trangThaiCho}), lượt của bạn đã được hoàn lại. Hãy gửi lại tin nhắn.</p>}
                 </div>
                 <form className={styles.composer} onSubmit={send}>
                   <input className="input" lang="en" maxLength={500} required value={message} onChange={e => setMessage(e.target.value)} placeholder="Viết câu trả lời bằng tiếng Anh…" aria-label="Tin nhắn" />

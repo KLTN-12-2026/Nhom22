@@ -50,7 +50,7 @@ export default function AiContextPage() {
         </form>
 
         <section className={`${styles.entry}${r ? '' : ` ${styles.entryEmpty}`}`} aria-live="polite">
-          {request.error && <p role="alert" className="notice">{request.error}</p>}
+          {request.error && <p role="alert" className="notice notice-danger">{request.error}</p>}
           {request.data && !r && <p role="status">{AI_STATUS[request.data.trangThai]}</p>}
           {!r ? (
             <div><h2>Nghĩa trong ngữ cảnh</h2><p>Kết quả hiện ở đây sau khi bạn gửi từ.</p></div>

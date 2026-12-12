@@ -28,7 +28,7 @@ export default function PaymentResult() {
         <div className="form-head"><h1>Kết quả thanh toán</h1></div>
         {order && !error ? <OrderResult key={order} order={order} /> : (
           <>
-            <p role="alert">{Object.hasOwn(RETURN_ERRORS, error) ? RETURN_ERRORS[error] : 'Không tìm thấy mã đơn thanh toán.'}</p>
+            <p className="notice notice-danger" role="alert">{Object.hasOwn(RETURN_ERRORS, error) ? RETURN_ERRORS[error] : 'Không tìm thấy mã đơn thanh toán.'}</p>
             <ResultLinks />
           </>
         )}
@@ -69,7 +69,7 @@ function OrderResult({ order }) {
     <>
       {result.isPending && <p role="status">Đang kiểm tra kết quả…</p>}
       {result.isError && (result.error.status === 404 ? (
-        <p role="alert">Không tìm thấy đơn này trong tài khoản của bạn. Mở lịch sử thanh toán để kiểm tra.</p>
+        <p className="notice notice-warning" role="alert">Không tìm thấy đơn này trong tài khoản của bạn. Mở lịch sử thanh toán để kiểm tra.</p>
       ) : (
         <ErrorState description={result.error.message} onRetry={() => result.refetch()} />
       ))}

@@ -12,6 +12,7 @@ export { Tabs }          from './Tabs';
 export { Badge }         from './Badge';
 export { Skeleton, SkeletonText, SkeletonCard } from './Skeleton';
 export { EmptyState }    from './EmptyState';
+export { Notice }        from './Notice';
 export { ErrorState }    from './ErrorState';
 export { Pagination }    from './Pagination';
 export { ConfirmDialog } from './ConfirmDialog';

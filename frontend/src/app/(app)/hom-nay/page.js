@@ -213,7 +213,7 @@ function RescueSplit({ rescue, active, setActive, refreshing }) {
   );
 }
 
-function RescueBlock({ rescue, giayMoiLuot, rescueMinutes, setRescueMinutes, pauseNew, setPauseNew, onStart, starting, startError, refreshing }) {
+function RescueBlock({ rescue, giayMoiLuot, rescueMinutes, setRescueMinutes, pauseNew, setPauseNew, onStart, starting, startError, startTone = 'notice-danger', refreshing }) {
   const [dir, setDir] = useState('EN_VI');
   const [active, setActive] = useState(null);
   const current = rescueMinutes ?? rescue.phutMoiNgay;
@@ -276,7 +276,7 @@ function RescueBlock({ rescue, giayMoiLuot, rescueMinutes, setRescueMinutes, pau
         <Icon name="info" />
         <span>Đây là ước tính, tính theo khoảng {giayMoiLuot || 20} giây mỗi lượt và sẽ chỉnh theo tốc độ làm bài thực tế. Ngày đến hạn gốc của thẻ vẫn được giữ, nên thống kê vẫn cho thấy đúng số thẻ đang trễ.</span>
       </p>
-      {startError && <p className="notice notice-danger" role="alert">{startError}</p>}
+      {startError && <p className={`notice ${startTone}`} role="alert">{startError}</p>}
       <div className={`${styles.startFoot} start-foot`}>
         <div className={styles.startAction}>
           <Button type="button" variant="accent" size="lg" disabled={starting} onClick={() => onStart({ boTheId: null, chieuHoc: dir, quyThoiGian: nearest(rescue.phutMoiNgay), cheDo: rescue.tamDungTuMoi ? 'CUU_LICH' : 'THUONG' })}>
@@ -378,6 +378,8 @@ export default function TodayPage() {
   const spent = plan?.daHocHomNay?.thoiGian || 0;
   const goalMs = (plan?.phutMoiNgay || 10) * 60000;
   const startError = errorText(sessionMutation.error, 'Chưa bắt đầu được phiên học. Hãy thử lại.');
+  // Lỗi nghiệp vụ (vd: chưa có thẻ đến hạn) là lưu ý cho người học, không phải sự cố hệ thống.
+  const startTone = sessionMutation.error?.code === 'BUSINESS_RULE' ? 'notice-warning' : 'notice-danger';
 
   return (
     <div className="page page-grid with-side today-page" data-view={isLoading ? 'loading' : error && !plan ? 'error' : plan?.tongSoThe === 0 ? 'empty' : 'ready'}>
@@ -462,13 +464,14 @@ export default function TodayPage() {
                 onStart={(body) => sessionMutation.mutate(body)}
                 starting={sessionMutation.isPending}
                 startError={startError}
+                startTone={startTone}
                 refreshing={isFetching}
               />
             ) : (
               <div id="normal">
                 {error && <p className="notice notice-danger" role="alert">{errorText(error, 'Chưa tải lại được kế hoạch.')}</p>}
                 {sessionMutation.error && (
-                  <p className="notice notice-danger study-error" role="alert" style={{ marginBottom: 'var(--space-4)' }}>{startError}</p>
+                  <p className={`notice ${startTone} study-error`} role="alert" style={{ marginBottom: 'var(--space-4)' }}>{startError}</p>
                 )}
 
                 {totalCardsToday > 0 && (

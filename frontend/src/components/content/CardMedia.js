@@ -114,7 +114,7 @@ function FullMedia({ deckId, cardId, role, publicDeck, autoShow, eager }) {
   return <div ref={container} className={`${styles.media}${role === 'ANH' && (automatic || enabled) ? ` ${styles.imageMedia}` : ''}`}>
     {(!automatic || error) && <button type="button" className="btn btn-media btn-sm" disabled={isFetching} aria-busy={isFetching} onClick={() => enabled || automatic ? refetch() : setEnabled(true)}><Icon name={role === 'ANH' ? 'image' : 'volume'} />{isFetching ? 'Đang tải…' : error && automatic ? 'Tải lại ảnh' : label}</button>}
     {automatic && isFetching && !data && <p className="muted" role="status">Đang tải ảnh…</p>}
-    {error && <p role="alert">{error.message}</p>}
+    {error && <p className="notice notice-danger" role="alert">{error.message}</p>}
     {data && (role !== 'ANH' || automatic || enabled) && (role === 'ANH' ? <CardImage key={cardId} src={data.downloadUrl} eager={eager} /> : <audio controls src={data.downloadUrl} aria-label={label} />)}
   </div>;
 }

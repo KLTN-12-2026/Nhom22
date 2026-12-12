@@ -137,7 +137,7 @@ function DictionaryView({ q, dir }) {
               <button type="button" className="btn btn-secondary" onClick={() => switchDir(dir.id === 'ANH_VIET' ? 'VIET_ANH' : 'ANH_VIET')}>Tra “{q}” theo chiều {dir.id === 'ANH_VIET' ? 'Việt → Anh' : 'Anh → Việt'}</button>
             </div>
               : <div className={styles.results}>
-                {result.nghiaVi?.length > 0 && <section className={`notice ${styles.commonBox}`} aria-label="Nghĩa trong bộ thẻ mẫu">
+                {result.nghiaVi?.length > 0 && <section className={`notice notice-plain ${styles.commonBox}`} aria-label="Nghĩa trong bộ thẻ mẫu">
                   <div>
                     <p className="small muted">Nghĩa trong bộ thẻ mẫu</p>
                     <ul className={styles.common} role="list">

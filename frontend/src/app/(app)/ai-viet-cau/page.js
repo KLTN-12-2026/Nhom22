@@ -27,7 +27,7 @@ export default function AiSentencePage() {
   return (
     <AiShell title="Luyện viết câu" description="Dùng từ mới trong một câu của chính bạn. Gói Pro trở lên: hệ thống nhớ lỗi bạn hay lặp." quota="AI_SUA_CAU" wide>
 
-        {request.error && <p role="alert" className="notice">{request.error}{request.id && <button type="button" className="btn btn-quiet" onClick={() => request.refetch()}>Kiểm tra lại</button>}</p>}
+        {request.error && <p role="alert" className="notice notice-danger">{request.error}{request.id && <button type="button" className="btn btn-quiet" onClick={() => request.refetch()}>Kiểm tra lại</button>}</p>}
         {request.data && <p role="status">{AI_STATUS[request.data.trangThai]}{request.data.moPhong ? ' · Bản mô phỏng' : ''}</p>}
         <div className={styles.workspace}>
           <form className={styles.form} onSubmit={handleSubmit}>
@@ -93,7 +93,7 @@ export default function AiSentencePage() {
                   </p>
                 )}
                 {feedback.repeated.length > 0 && (
-                  <div className="notice">
+                  <div className="notice notice-warning">
                     <strong>Lỗi bạn hay lặp lại</strong>
                     <ul>{feedback.repeated.map(item => <li key={item}>{item}</li>)}</ul>
                   </div>
