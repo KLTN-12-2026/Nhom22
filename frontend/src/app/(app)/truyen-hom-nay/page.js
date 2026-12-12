@@ -41,7 +41,7 @@ export default function TodayStoryPage() {
           </GuardedAction>
           {request.data && !story && <p role="status">{AI_STATUS[request.data.trangThai]}</p>}
         </div>
-        {request.error && <p role="alert" className="notice">{request.error}</p>}
+        {request.error && <p role="alert" className="notice notice-danger">{request.error}</p>}
         {story && (
           <div className={styles.layout}>
             <section className={styles.story} aria-labelledby="story-title">

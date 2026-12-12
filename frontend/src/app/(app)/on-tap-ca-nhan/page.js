@@ -75,7 +75,7 @@ export default function PersonalReviewPage() {
                     {data.capNham.map(c => <li key={c.id} className={styles.item}><span lang="en">{c.the1.tu} / {c.the2.tu}</span><span className="small muted">Nhầm {c.soLanNham} lần</span></li>)}
                   </ul>
                 </>}
-                {error && <p role="alert" className="notice">{error}</p>}
+                {error && <p role="alert" className="notice notice-danger">{error}</p>}
                 <GuardedAction feature="CA_NHAN_HOA" className="btn btn-secondary" onClick={practice} disabled={starting}>
                   {starting ? 'Đang tạo bài…' : 'Luyện 10 câu từ các từ này'}
                 </GuardedAction>
@@ -92,7 +92,7 @@ export default function PersonalReviewPage() {
                     </GuardedAction>
                   </div>
                 )}
-                {request.error && <p role="alert" className="notice">{request.error}</p>}
+                {request.error && <p role="alert" className="notice notice-danger">{request.error}</p>}
                 {request.data && !plan && <p role="status">{AI_STATUS[request.data.trangThai]}</p>}
                 {plan && <>
                   {request.data.moPhong && <p className="small muted">Nhà cung cấp mô phỏng</p>}

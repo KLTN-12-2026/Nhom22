@@ -24,7 +24,7 @@ export function SensePicker({ picked, onChoose, onClose }) {
       <button type="button" className="btn btn-quiet btn-icon btn-sm" aria-label="Ẩn gợi ý nghĩa" title="Ẩn gợi ý nghĩa" onClick={onClose}><Icon name="x" /></button>
     </div>
     {lookup.isPending || picked.loading ? <p className={styles.status} role="status">Đang tra nghĩa…</p>
-      : lookup.isError || picked.failed ? <p className={styles.status} role="alert">Chưa tra được từ điển. Bạn vẫn nhập tay được.</p>
+      : lookup.isError || picked.failed ? <p className="notice notice-warning" role="alert">Chưa tra được từ điển. Bạn vẫn nhập tay được.</p>
         : !entry || !list.length ? <p className={styles.status}>Từ điển chưa có “{term}”{picked.hint ? `, đã điền nghĩa “${picked.hint}”` : ''}. Bạn tự nhập hoặc sửa nghĩa bên dưới.</p>
           : <>
             <div className={styles.list} role="radiogroup" aria-label="Chọn nghĩa để điền">

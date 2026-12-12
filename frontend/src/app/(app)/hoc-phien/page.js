@@ -324,8 +324,10 @@ function FlashcardSessionContent() {
   if (isLoading) return <div style={{ padding: 'var(--space-8)', textAlign: 'center' }}>Đang tải phiên học...</div>;
   if (error || !session) {
     return (
-      <div style={{ padding: 'var(--space-8)', textAlign: 'center', color: 'var(--color-danger)' }} role="alert">
-        {error?.status === 404 ? 'Không tìm thấy phiên học.' : 'Lỗi tải phiên học.'} <Link href="/luyen-tap">Chọn bài học khác</Link>
+      <div style={{ padding: 'var(--space-8)' }}>
+        <p className="notice notice-danger" role="alert">
+          {error?.status === 404 ? 'Không tìm thấy phiên học.' : 'Lỗi tải phiên học.'} <Link href="/luyen-tap">Chọn bài học khác</Link>
+        </p>
       </div>
     );
   }

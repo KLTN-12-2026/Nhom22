@@ -50,7 +50,7 @@ function HistoryLog({ theId }) {
     queryFn: () => apiFetch(`/api/v1/learning/history?theId=${theId}&size=10`)
   });
   if (isLoading) return <div className="skeleton" role="status" aria-label="Đang tải lịch sử"><div className="sk sk-line"></div></div>;
-  if (error) return <p className="small" role="alert" style={{ color: 'var(--danger)' }}>{error.message}</p>;
+  if (error) return <p className="notice notice-danger" role="alert">{error.message}</p>;
   if (!data?.items?.length) return <p className="small muted">Thẻ này chưa có lượt ôn nào.</p>;
   return (
     <div className="table-wrap">

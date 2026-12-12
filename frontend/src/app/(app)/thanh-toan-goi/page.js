@@ -167,7 +167,7 @@ function ThanhToanGoiContent() {
         </div>}
 
         <h2 className={styles.sectionHeading} id="compare-title">So sánh gói</h2>
-        {error && <p className="notice" role="alert">{error}</p>}
+        {error && <p className="notice notice-danger" role="alert">{error}</p>}
         <ScrollableTable className={styles.tableScroll} label="Bảng so sánh gói" hint="Vuốt ngang để xem đủ Free, Pro và Premium.">
           <table className={styles.planTable} aria-labelledby="compare-title">
             <thead><tr>

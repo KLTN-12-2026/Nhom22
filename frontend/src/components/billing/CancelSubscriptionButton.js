@@ -70,8 +70,8 @@ export function CancelSubscriptionButton({ subscription }) {
           <div><dt>Tự động gia hạn</dt><dd>Không</dd></div>
         </dl>
         <p className={styles.description}>Gói sẽ tự hết hiệu lực khi đến hạn. Bạn không cần hủy để ngừng gia hạn.</p>
-        <p id={noticeId} className={styles.notice} role="note">Hủy gói có hiệu lực ngay và không hoàn tiền cho thời gian còn lại. Bạn sẽ cần mua gói mới để tiếp tục dùng các tính năng yêu cầu gói. Dữ liệu học và lịch sử thanh toán vẫn được giữ nguyên.</p>
-        {cancel.isError && <p className={styles.error} role="alert">{cancel.error.message}</p>}
+        <p id={noticeId} className={`notice notice-warning ${styles.notice}`} role="note">Hủy gói có hiệu lực ngay và không hoàn tiền cho thời gian còn lại. Bạn sẽ cần mua gói mới để tiếp tục dùng các tính năng yêu cầu gói. Dữ liệu học và lịch sử thanh toán vẫn được giữ nguyên.</p>
+        {cancel.isError && <p className={`notice notice-danger ${styles.error}`} role="alert">{cancel.error.message}</p>}
         {conflict && <Button variant="secondary" loading={reloading} onClick={reloadSubscription}>Tải lại gói</Button>}
       </Modal>
     </>

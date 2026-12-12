@@ -335,11 +335,17 @@ body:has(.adm) .muc-companion { display: none; }
 
 .adm-empty { padding: var(--sp-7) var(--sp-4); text-align: center; color: var(--ink-3); }
 .adm-empty b { display: block; margin-bottom: var(--sp-1); color: var(--ink); font-size: var(--fs-body); }
-.adm-notice { display: flex; gap: var(--sp-3); align-items: flex-start; margin: 0; padding: var(--sp-3) var(--sp-4); border-radius: var(--radius-btn); font-size: var(--fs-small); }
-.adm-notice .icon { width: 16px; height: 16px; flex: none; margin-top: 2px; }
-.adm-notice-ok { background: var(--secondary-bg); color: var(--secondary-text); }
-.adm-notice-bad { background: var(--danger-bg); color: var(--danger); }
-.adm-notice-warn { background: var(--warning-bg); color: var(--warning-text); }
+/* Thông báo quản trị: cùng hệ tone với .notice (nền màu + viền màu + icon đặc). */
+.adm-notice {
+  --tone: var(--primary); --tone-bg: var(--primary-tint); --tone-text: var(--primary);
+  display: flex; gap: var(--sp-3); align-items: flex-start; margin: 0; padding: var(--sp-3) var(--sp-4);
+  border: 1px solid color-mix(in srgb, var(--tone) 42%, var(--tone-bg)); border-radius: var(--radius-btn);
+  background: var(--tone-bg); color: var(--tone-text); font-size: var(--fs-small); font-weight: 550;
+}
+.adm-notice .icon { width: 20px; height: 20px; flex: none; padding: 3px; border-radius: 50%; background: var(--tone); color: var(--sheet); stroke-width: 2.5; }
+.adm-notice-ok { --tone: var(--secondary); --tone-bg: var(--secondary-bg); --tone-text: var(--secondary-text); }
+.adm-notice-bad { --tone: var(--danger); --tone-bg: var(--danger-bg); --tone-text: var(--danger); }
+.adm-notice-warn { --tone: var(--warning); --tone-bg: var(--warning-bg); --tone-text: var(--warning-text); }
 .adm-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); padding: var(--sp-3) var(--adm-paper-padding); border-top: var(--rule) solid var(--line-2); color: var(--ink-3); font-size: var(--fs-small); }
 
 .adm .drawer { width: min(580px, 100vw); padding: 0; border-left: var(--rule) solid var(--line-2); background: var(--sheet); color: var(--ink); }

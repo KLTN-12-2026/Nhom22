@@ -63,7 +63,7 @@ function CreateTicketDialog({ onClose, onSave, saving, saveError }) {
         <Select name="priority" label="Độ ưu tiên" options={options(TICKET_PRIORITIES)} value={values.priority}
           disabled={saving} error={errors.priority} onChange={event => update('priority', event.target.value)} />
       </div>
-      {saveError && <p className={styles.saveError} role="alert">{saveError.message || 'Không gửi được phiếu hỗ trợ. Vui lòng thử lại.'}</p>}
+      {saveError && <p className="notice notice-danger" role="alert">{saveError.message || 'Không gửi được phiếu hỗ trợ. Vui lòng thử lại.'}</p>}
       <div className={styles.dialogActions}>
         <button type="button" className="btn btn-quiet" disabled={saving} onClick={onClose}>Hủy</button>
         <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'Đang lưu…' : 'Tạo phiếu hỗ trợ'}</button>

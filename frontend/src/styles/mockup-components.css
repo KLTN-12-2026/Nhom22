@@ -301,28 +301,70 @@ a.answer-title:hover { color: var(--primary); text-decoration: underline; text-d
 .kv dt { color: var(--primary); font-family: var(--font-form); font-stretch: var(--stretch-form); font-weight: 600; }
 .kv dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
 
-/* ---------- Notices ---------- */
+/* ---------- Notices ----------
+   Một khung thông báo dùng chung cho info / success / warning / danger.
+   - Màu lấy từ biến tone (--tone, --tone-bg, --tone-text) nên tự đổi theo dark mode.
+   - Khung có sẵn <Icon> con trực tiếp: giữ bố cục flex, icon thành chip đặc màu tone.
+   - Khung chỉ có chữ: tự vẽ icon bằng ::before (mask SVG), nội dung chảy dạng block
+     nên chữ + <Link>/<strong> lồng nhau không bị tách thành nhiều cột flex.
+   - .notice-plain: bỏ icon tự vẽ (dùng cho khung chứa danh sách/nút). */
 
 .notice {
   --tone: var(--primary); --tone-bg: var(--primary-tint); --tone-text: var(--primary);
+  --tone-on: var(--sheet);
+  /* Glyph = hình tròn đặc có khoét chữ "i"; đổi theo tone bên dưới. */
+  --notice-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Crect width='24' height='24' fill='white'/%3E%3Cpath d='M12 11v5.5M12 7.3v.2' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/mask%3E%3Ccircle cx='12' cy='12' r='11' fill='white' mask='url(%23m)'/%3E%3C/svg%3E");
+  --notice-icon: 22px;
   position: relative;
+  display: block;
+  padding: var(--sp-3) var(--sp-4) var(--sp-3) calc(var(--sp-4) + var(--notice-icon) + var(--sp-3));
+  border: 1px solid color-mix(in srgb, var(--tone) 42%, var(--tone-bg));
+  border-radius: var(--radius-control);
+  background: var(--tone-bg);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.notice::before {
+  content: ""; position: absolute;
+  left: var(--sp-4); top: calc(var(--sp-3) + 1px);
+  width: var(--notice-icon); height: var(--notice-icon);
+  background: var(--tone);
+  -webkit-mask: var(--notice-glyph) center / contain no-repeat;
+          mask: var(--notice-glyph) center / contain no-repeat;
+}
+/* Khung có <Icon> riêng: dùng icon đó, bỏ icon tự vẽ. */
+.notice:has(> .icon) {
   display: flex; gap: var(--sp-3); align-items: flex-start;
   padding: var(--sp-3) var(--sp-4);
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius-control);
-  background: var(--sheet);
-  box-shadow: 0 1px 0 var(--line);
-  color: var(--ink);
 }
+.notice:has(> .icon)::before, .notice-plain::before { content: none; }
+.notice-plain { padding: var(--sp-3) var(--sp-4); }
 .notice > .icon {
-  flex: none; width: 30px; height: 30px; padding: 6px; margin-top: -2px;
-  border: 1.5px solid var(--tone); border-radius: 50%;
-  background: var(--tone-bg); color: var(--tone-text);
+  flex: none; width: calc(var(--notice-icon) + 2px); height: calc(var(--notice-icon) + 2px);
+  padding: 4px; margin-top: 0;
+  border: 0; border-radius: 50%;
+  background: var(--tone); color: var(--tone-on);
+  stroke-width: 2.25;
 }
-.notice-title { font-weight: 700; }
-.notice-success { --tone: var(--secondary); --tone-bg: var(--secondary-bg); --tone-text: var(--secondary-text); }
-.notice-warning { --tone: var(--warning); --tone-bg: var(--warning-bg); --tone-text: var(--warning-text); }
-.notice-danger { --tone: var(--danger); --tone-bg: var(--danger-bg); --tone-text: var(--danger); }
+.notice > :first-child:not(.icon), .notice > .icon + * { margin-top: 0; }
+.notice > :last-child { margin-bottom: 0; }
+.notice-title, .notice > strong:first-child { font-weight: 700; color: var(--tone-text); }
+.notice a:not(.btn) { color: var(--tone-text); font-weight: 650; text-decoration: underline; text-underline-offset: 2px; }
+
+.notice-info { --tone: var(--primary); --tone-bg: var(--primary-tint); --tone-text: var(--primary); }
+.notice-success {
+  --tone: var(--secondary); --tone-bg: var(--secondary-bg); --tone-text: var(--secondary-text);
+  --notice-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Crect width='24' height='24' fill='white'/%3E%3Cpath d='m7 12.4 3.3 3.3L17 9' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Ccircle cx='12' cy='12' r='11' fill='white' mask='url(%23m)'/%3E%3C/svg%3E");
+}
+.notice-warning {
+  --tone: var(--warning); --tone-bg: var(--warning-bg); --tone-text: var(--warning-text);
+  /* Cảnh báo dùng tam giác để khác hẳn lỗi (hình tròn) kể cả khi không phân biệt được màu. */
+  --notice-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Crect width='24' height='24' fill='white'/%3E%3Cpath d='M12 9.2v4.6M12 17v.2' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/mask%3E%3Cpath d='M10.3 3.4a2 2 0 0 1 3.4 0l8.6 15a2 2 0 0 1-1.7 3H3.4a2 2 0 0 1-1.7-3Z' fill='white' mask='url(%23m)'/%3E%3C/svg%3E");
+}
+.notice-danger, .notice-error {
+  --tone: var(--danger); --tone-bg: var(--danger-bg); --tone-text: var(--danger);
+  --notice-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cmask id='m'%3E%3Crect width='24' height='24' fill='white'/%3E%3Cpath d='M12 6.8v6.4M12 16.8v.2' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/mask%3E%3Ccircle cx='12' cy='12' r='11' fill='white' mask='url(%23m)'/%3E%3C/svg%3E");
+}
 
 /* ---------- States ---------- */
 

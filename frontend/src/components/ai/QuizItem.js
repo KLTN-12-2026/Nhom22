@@ -55,7 +55,7 @@ export function QuizItem({ requestId, index, item }) {
           <button type="submit" className="btn btn-secondary" disabled={sending}>Chấm câu này</button>
         </form>
       )}
-      {error && <p role="alert" className="notice">{error}</p>}
+      {error && <p role="alert" className="notice notice-danger">{error}</p>}
       {result && (
         <div className={styles.result} role="status">
           <strong>{result.dung ? 'Đúng' : 'Chưa đúng'}</strong>

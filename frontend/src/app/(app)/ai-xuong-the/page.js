@@ -158,7 +158,7 @@ function AiCardWorkshop() {
               </div>
             ) : (
               <>
-                <div className={styles.notice}>
+                <div className="notice">
                   <Icon name="info" />
                   <span>Đọc từng thẻ rồi chọn thẻ muốn lưu. Thẻ có thể trùng được bỏ chọn mặc định. Bấm “Sửa” để đổi từ, nghĩa hoặc ví dụ.</span>
                 </div>

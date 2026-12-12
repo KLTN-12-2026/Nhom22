@@ -82,7 +82,7 @@ function GoalEditor({ g }) {
                 <input id="so-tu" className="input" type="number" min={100} max={20000} required value={form.soTuMucTieu} onChange={e => set('soTuMucTieu', e.target.value)} />
                 <p className="field-hint">Gợi ý: IELTS 6.5 khoảng 4.000 từ, TOEIC 750 khoảng 3.000 từ.</p>
               </div>
-              {error && <p role="alert" className="notice">{error}</p>}
+              {error && <p role="alert" className="notice notice-danger">{error}</p>}
               <div className={styles.row}>
                 <button className="btn btn-primary" type="submit" disabled={saving}>{saving ? 'Đang lưu…' : 'Lưu mục tiêu'}</button>
                 {g && <button className="btn btn-quiet" type="button" onClick={remove}>Bỏ mục tiêu</button>}
@@ -97,7 +97,7 @@ function GoalEditor({ g }) {
                   <div className={styles.stat}><span className="small muted">Còn lại</span><strong>{g.daQuaNgayThi ? 0 : fmt(g.soNgayConLai)}</strong><span className="small">ngày</span></div>
                   <div className={styles.stat}><span className="small muted">Cần học mỗi ngày</span><strong>{g.soTuMoiNgayCan ?? '–'}</strong><span className="small">từ mới</span></div>
                 </div>
-                {g.daQuaNgayThi && <p className="notice">Ngày thi đã qua, hãy đặt mục tiêu mới.</p>}
+                {g.daQuaNgayThi && <p className="notice notice-warning">Ngày thi đã qua, hãy đặt mục tiêu mới.</p>}
                 {g.coDuBao ? (
                   <div className={styles.lock}>
                     <p>Tốc độ 14 ngày gần nhất: <strong>{g.tocDoHienTai}</strong> từ mới/ngày.</p>

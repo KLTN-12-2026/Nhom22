@@ -35,17 +35,13 @@
   font-weight: 600;
 }
 
+/* Màu/viền/icon lấy từ .notice.notice-warning toàn cục; module chỉ chỉnh khoảng cách, cỡ chữ. */
 .notice {
   margin: 0;
-  padding: var(--sp-3);
-  border-radius: var(--radius-btn);
-  background: var(--warning-bg);
-  color: var(--warning-text);
   font-size: var(--fs-small);
 }
 
 .error {
   margin: var(--sp-3) 0;
-  color: var(--danger);
   font-size: var(--fs-small);
 }
