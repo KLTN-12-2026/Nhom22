@@ -19,7 +19,7 @@ test('a whole session can be graded offline and is sent in order', async ({ page
     const request = route.request();
     const path = new URL(request.url()).pathname;
     if (offline) return route.abort('internetdisconnected');
-    if (path.endsWith('/me')) return route.fulfill({ json: { id: '1', tenHienThi: 'Người thử', email: 'e2e@test.local', vaiTro: ['USER'], daHoanTatKhoiDau: true, muiGio: 'Asia/Ho_Chi_Minh' } });
+    if (path.endsWith('/session/profile')) return route.fulfill({ json: { id: '1', tenHienThi: 'Người thử', email: 'e2e@test.local', vaiTro: ['USER'], daHoanTatKhoiDau: true, muiGio: 'Asia/Ho_Chi_Minh' } });
     if (path.endsWith('/csrf')) return route.fulfill({ json: { headerName: 'X-XSRF-TOKEN', token: 't' } });
     if (path.endsWith('/sessions/9/reviews')) {
       const body = request.postDataJSON();
@@ -72,7 +72,7 @@ test('results left behind are sent from another page and a refusal is shown', as
   await page.route('**/api/v1/**', async route => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
-    if (path.endsWith('/me')) return route.fulfill({ json: { id: '1', tenHienThi: 'Người thử', email: 'e2e@test.local', vaiTro: ['USER'], daHoanTatKhoiDau: true, muiGio: 'Asia/Ho_Chi_Minh' } });
+    if (path.endsWith('/session/profile')) return route.fulfill({ json: { id: '1', tenHienThi: 'Người thử', email: 'e2e@test.local', vaiTro: ['USER'], daHoanTatKhoiDau: true, muiGio: 'Asia/Ho_Chi_Minh' } });
     if (path.endsWith('/csrf')) return route.fulfill({ json: { headerName: 'X-XSRF-TOKEN', token: 't' } });
     if (path.endsWith('/sessions/9/reviews')) {
       if (down) return route.abort('internetdisconnected');
