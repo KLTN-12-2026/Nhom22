@@ -44,3 +44,16 @@ Code đã xong và chạy bằng bản mô phỏng (`fake`). Mỗi mục cần �
 - Giờ nghiệp vụ thanh toán và doanh thu cố định `Asia/Ho_Chi_Minh`.
 - DB dev còn 30 bộ mẫu theo chủ đề nhập từ `data/xlsx` (IPA giọng Anh, lệch giọng TTS `alloy`). Chốt 16/11/2026: **không** đưa vào seed hay demo; môi trường sạch chỉ có 8 bộ × 30 thẻ của `R__library_starter.sql`.
 - Biên nhận thanh toán là HTML in được, không phải hóa đơn điện tử.
+
+## 5. Lách luật học tập đã biết (rà soát 14/12/2026)
+
+Kiểm trên API thật và mô phỏng `SM2-VN-7` với 10 kiểu người học (200 người/kiểu, 90 ngày, bộ 300 thẻ, mô hình trí nhớ FSRS-4.5 mặc định). Đã sửa: tạo thẻ đồng thời vượt giới hạn gói (khóa dòng `nguoi_dung` trước khi đếm, test `tc29_concurrentCardCreationNeverExceedsFreeCardLimit`). Còn lại, giữ làm hướng phát triển:
+
+| # | Hành vi | Hệ quả | Lý do giữ / hướng xử lý |
+|---|---|---|---|
+| 1 | Chiều Anh → Việt luôn bấm "Dễ" | Tỷ lệ nhớ báo 100%, có điểm và hạng; mô phỏng: app báo 300/300 thẻ khoảng ôn ≥ 21 ngày nhưng nhớ thật ~55% | Chiều tự chấm như Anki. Hướng: chèn ngẫu nhiên câu kiểm tra gõ/chọn, cảnh báo phiên toàn "Dễ" với thời gian ngắn |
+| 2 | Xóa bộ thẻ để quay về dưới giới hạn gói | Hạn mức tính thẻ đang lưu nên trống lại; `soTuDaHoc`, điểm, xếp hạng vẫn giữ lịch sử thẻ đã xóa | Giới hạn gói là số thẻ lưu cùng lúc, không phải số từ đã học; xóa bộ mất luôn lịch ôn nên tự gây thiệt cho người học |
+| 3 | Học riêng một bộ để vượt `tu_moi_moi_ngay` | Học quá số từ mới đã đặt trong ngày | Quyết định TC-09 (22/11/2026): học tự do vẫn lưu thẻ mới, vẫn cộng vào số từ mới trong ngày |
+| 4 | "Đã biết" không giới hạn số lần, dùng được cả cho thẻ ôn có khoảng < 30 ngày | Đẩy thẻ 30 ngày không kiểm tra; không trừ suất từ mới | Hướng: chỉ cho thẻ `MOI`, tính vào suất từ mới |
+| 5 | Bảng xếp hạng đếm lượt hợp lệ, không xét đúng sai | Khuyến khích bấm nhanh để lên hạng (kết hợp mục 1) | Hướng: xếp theo lượt đúng có kiểm (chiều Việt → Anh, bài luyện) |
+| 6 | Nhiều email để dùng thử nhiều lần | Mỗi tài khoản đã xác thực email được dùng thử một lần; điều kiện số ngày học dễ đạt nhờ mục 1 | Hướng: giới hạn theo thiết bị/số điện thoại |

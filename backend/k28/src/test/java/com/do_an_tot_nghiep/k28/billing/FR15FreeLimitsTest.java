@@ -17,6 +17,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -86,6 +92,39 @@ class FR15FreeLimitsTest extends AbstractIntegrationTest {
         for (int i = 0; i < 6; i++) {
             practice(pro).andExpect(status().isCreated());
         }
+    }
+
+    @Test
+    void tc29_concurrentCardCreationNeverExceedsFreeCardLimit() throws Exception {
+        Actor free = actor(false, null);
+        int limit = jdbc.queryForObject("SELECT gioi_han_the FROM goi_dich_vu WHERE ma = 'FREE'", Integer.class);
+        List<Object[]> rows = new ArrayList<>();
+        for (int i = 0; i < limit - 2; i++) {
+            rows.add(new Object[]{Long.valueOf(free.deckId()), "seed" + i, "nghĩa " + i});
+        }
+        jdbc.batchUpdate("INSERT INTO the_tu_vung (bo_the_id, tu, nghia_vi) VALUES (?, ?, ?)", rows);
+
+        ExecutorService pool = Executors.newFixedThreadPool(10);
+        CountDownLatch start = new CountDownLatch(1);
+        List<Future<Integer>> results = IntStream.range(0, 10)
+                .mapToObj(i -> pool.submit(() -> {
+                    start.await();
+                    return send(free, post("/api/v1/decks/" + free.deckId() + "/cards"),
+                            Map.of("tu", "race" + i, "nghiaVi", "đua " + i))
+                            .andReturn().getResponse().getStatus();
+                }))
+                .toList();
+        start.countDown();
+        List<Integer> statuses = new ArrayList<>();
+        for (Future<Integer> result : results) {
+            statuses.add(result.get(60, TimeUnit.SECONDS));
+        }
+        pool.shutdown();
+
+        assertThat(statuses).filteredOn(code -> code == 201).hasSize(2);
+        assertThat(statuses).filteredOn(code -> code != 201).containsOnly(422);
+        JsonNode usage = body(send(free, get("/api/v1/me/card-usage")).andExpect(status().isOk()));
+        assertThat(usage.get("soThe").asInt()).isEqualTo(limit);
     }
 
     @Test

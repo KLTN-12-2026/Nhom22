@@ -7,6 +7,7 @@ import com.do_an_tot_nghiep.k28.account.repository.VaiTroRepository;
 import com.do_an_tot_nghiep.k28.common.mail.MailRequestedEvent;
 import com.do_an_tot_nghiep.k28.common.realtime.LoaiSuKien;
 import com.do_an_tot_nghiep.k28.common.realtime.SuKienRealtime;
+import com.do_an_tot_nghiep.k28.common.storage.StorageService;
 import com.do_an_tot_nghiep.k28.support.AbstractIntegrationTest;
 import jakarta.servlet.http.Cookie;
 import java.time.Instant;
@@ -52,6 +53,9 @@ class FR13UserReportTest extends AbstractIntegrationTest {
 
     @Autowired
     private ApplicationEvents events;
+
+    @Autowired
+    private StorageService storage;
 
     private record Actor(Long id, String email, Cookie session) {
     }
@@ -236,6 +240,7 @@ class FR13UserReportTest extends AbstractIntegrationTest {
 
     private Long avatar(Actor owner) {
         String key = "avatars/" + UUID.randomUUID() + ".png";
+        storage.putVerified(key, new byte[100], "image/png");
         jdbc.update("INSERT INTO tep_tin (chu_so_huu_id, object_key, mime_type, kich_thuoc, checksum, loai, hoan_tat_at) "
                 + "VALUES (?, ?, 'image/png', 100, ?, 'ANH', CURRENT_TIMESTAMP(3))", owner.id(), key,
                 "0".repeat(64));
