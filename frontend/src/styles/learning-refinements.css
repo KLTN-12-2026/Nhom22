@@ -375,3 +375,7 @@ h1 { font-weight: 800; letter-spacing: -0.025em; }
 .outbox-notice { grid-column: 1 / -1; margin: var(--space-4); flex-direction: column; align-items: flex-start; }
 .deck-more { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-top: var(--sp-4); }
 .meter > span.is-partial { opacity: .35; }
+@media (min-width: 1280px) {
+  .today-page.with-side > .side-col { grid-column: 2; grid-row: 1 / span 3; }
+  .today-page.with-side > :not(.side-col), .today-page.with-side > div > .sheet { grid-column: 1; }
+}
