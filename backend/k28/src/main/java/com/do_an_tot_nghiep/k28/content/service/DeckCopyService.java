@@ -1,7 +1,6 @@
 package com.do_an_tot_nghiep.k28.content.service;
 
 import com.do_an_tot_nghiep.k28.account.service.AccountService;
-import com.do_an_tot_nghiep.k28.billing.service.EntitlementService;
 import com.do_an_tot_nghiep.k28.common.exception.ApiException;
 import com.do_an_tot_nghiep.k28.common.exception.ErrorCode;
 import com.do_an_tot_nghiep.k28.common.storage.StorageService;
@@ -23,11 +22,11 @@ import com.do_an_tot_nghiep.k28.content.repository.TepTinRepository;
 import com.do_an_tot_nghiep.k28.content.repository.TheTuVungRepository;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -53,7 +52,6 @@ public class DeckCopyService {
     private final JsonMapper json;
     private final Clock clock;
     private final CardLimitService limits;
-    private final EntitlementService entitlements;
 
     @Transactional(readOnly = true)
     public List<OwnCopyResponse> ownCopies(Long userId, List<Long> sourceIds) {
@@ -119,25 +117,25 @@ public class DeckCopyService {
         List<TheTuVung> originals = cards.findAllForCopy(sourceId);
         limits.requireCapacity(userId, originals.size());
         List<Long> originalIds = originals.stream().map(TheTuVung::getId).toList();
-        var tagLinks = links.findTags(originalIds).stream()
-                .collect(Collectors.groupingBy(CardLinkRepository.TagLink::theId));
-        var allFiles = links.findFiles(originalIds);
-        Map<Long, TepTin> sourceFiles = validateSourceFiles(allFiles);
-        var fileLinks = allFiles.stream()
-                .collect(Collectors.groupingBy(CardLinkRepository.FileLink::theId));
+        var tagLinks = links.findTags(originalIds);
+        var fileLinks = links.findFiles(originalIds);
+        Map<Long, TepTin> sourceFiles = validateSourceFiles(fileLinks);
 
         BoThe result = decks.saveAndFlush(BoThe.createCopy(userId, source));
         Instant now = clock.instant();
         Map<Long, Long> copiedFiles = copyFiles(userId, sourceFiles, now);
+        Map<Long, Long> copiedCards = new HashMap<>();
         for (TheTuVung original : originals) {
-            TheTuVung copied = cards.saveAndFlush(TheTuVung.createCopy(result.getId(), original));
-            links.replaceTags(copied.getId(), tagLinks.getOrDefault(original.getId(), List.of())
-                    .stream().map(CardLinkRepository.TagLink::nhanId).toList(), now);
-            links.replaceFiles(copied.getId(), fileLinks.getOrDefault(original.getId(), List.of())
-                    .stream().map(link -> new CardLinkRepository.FileSelection(
-                            copiedFiles.get(link.tepId()), link.vaiTro()))
-                    .toList(), now);
+            TheTuVung copied = cards.save(TheTuVung.createCopy(result.getId(), original));
+            copiedCards.put(original.getId(), copied.getId());
         }
+        links.insertTags(tagLinks.stream()
+                .map(link -> new CardLinkRepository.TagLink(copiedCards.get(link.theId()), link.nhanId()))
+                .toList(), now);
+        links.insertFiles(fileLinks.stream()
+                .map(link -> new CardLinkRepository.FileLink(
+                        copiedCards.get(link.theId()), copiedFiles.get(link.tepId()), link.vaiTro()))
+                .toList(), now);
 
         DeckResponse response = mapper.toResponse(result, false, originals.size(),
                 copyInfo.origins(List.of(result)).get(result.getId()), null);
@@ -156,18 +154,22 @@ public class DeckCopyService {
     }
 
     private Map<Long, TepTin> validateSourceFiles(List<CardLinkRepository.FileLink> selections) {
+        if (selections.isEmpty()) {
+            return Map.of();
+        }
+        List<Long> ids = selections.stream().map(CardLinkRepository.FileLink::tepId).distinct().sorted().toList();
         Map<Long, TepTin> locked = new TreeMap<>();
-        for (Long id : selections.stream().map(CardLinkRepository.FileLink::tepId).distinct().sorted().toList()) {
-            TepTin file = files.findForCopy(id).orElseThrow(this::invalidSourceFile);
+        for (TepTin file : files.findAllForCopy(ids)) {
             if (file.getHoanTatAt() == null || file.getXoaAt() != null
                     || file.getTrangThaiXoa() != TrangThaiXoaTep.CON_HIEU_LUC) {
                 throw invalidSourceFile();
             }
-            locked.put(id, file);
+            locked.put(file.getId(), file);
         }
         for (var selection : selections) {
             LoaiTep expected = selection.vaiTro() == VaiTroTep.ANH ? LoaiTep.ANH : LoaiTep.AM_THANH;
-            if (locked.get(selection.tepId()).getLoai() != expected) {
+            TepTin file = locked.get(selection.tepId());
+            if (file == null || file.getLoai() != expected) {
                 throw invalidSourceFile();
             }
         }

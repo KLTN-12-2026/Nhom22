@@ -16,6 +16,22 @@ test('Excel download returns bytes with cookies instead of parsing JSON', async 
   assert.equal(await blob.text(), 'PK-bytes');
 });
 afterEach(() => { globalThis.fetch = originalFetch; resetCsrf(); });
+test('external destinations are rejected before fetching a token', async () => {
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; };
+  for (const path of ['https://example.org/api/v1/me', '//example.org', '/\\example.org']) {
+    await assert.rejects(apiFetch(path, { method: 'POST' }), TypeError);
+  }
+  assert.equal(calls, 0);
+});
+test('ordinary permission denials preserve the shared token', async () => {
+  let tokens = 0;
+  globalThis.fetch = async path => path.endsWith('/csrf')
+    ? Response.json({ headerName: 'X-CSRF', token: String(++tokens) })
+    : Response.json({ code: 'FORBIDDEN' }, { status: 403 });
+  for (let i = 0; i < 2; i++) await assert.rejects(apiFetch('/api/v1/me', { method: 'PATCH' }), ApiError);
+  assert.equal(tokens, 1);
+});
 test('writes acquire one CSRF token, include cookies and preserve custom headers', async () => {
   const calls = [];
   globalThis.fetch = async (path, options) => {
@@ -24,6 +40,7 @@ test('writes acquire one CSRF token, include cookies and preserve custom headers
   };
   await Promise.all([apiFetch('/api/v1/decks/1/favorite', { method: 'PUT', headers: { 'X-Test': 'kept' } }), apiFetch('/api/v1/me', { method: 'PATCH', body: JSON.stringify({ tenHienThi: 'An' }) })]);
   assert.equal(calls.filter(c => c.path.endsWith('/csrf')).length, 1);
+  assert.ok(calls.every(({ options }) => options.mode === 'same-origin' && options.redirect === 'error'));
   const favorite = calls.find(c => c.path.endsWith('/favorite'));
   assert.equal(favorite.options.headers.get('X-Test'), 'kept');
   assert.equal(favorite.options.headers.get('X-XSRF-TOKEN'), 'token-1');

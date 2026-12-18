@@ -81,6 +81,20 @@ docker exec -i vocab-mysql-1 sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" vocab_
 | `binh@vocab.local` | User, `PREMIUM`, TOEIC | 1 bộ, ôn nhiều, toàn bộ thẻ đã học bị đẩy quá hạn 2–7 ngày (dùng cứu lịch ôn) |
 | `chi@vocab.local` | User, `PRO`, nâng cao | 1 bộ, 4 lượt ôn, 1 bài luyện, 1 yêu cầu AI giải thích lỗi (mô phỏng `#mo-phong:SAI_SCHEMA`, đã hoàn hạn mức) |
 
+Dữ liệu demo khối lượng lớn (backend đang chạy, profile `dev`):
+
+```bash
+python scripts/demo/seed_demo_bulk.py http://localhost:8080 60
+python scripts/demo/seed_demo_owner.py http://localhost:8080 <email-tai-khoan-chinh>...
+```
+
+| Script | Tạo ra |
+|---|---|
+| `seed_demo_bulk.py` | N học viên `*@demo.vocab.local` (mẫu: `hocvien@demo.vocab.local`, PREMIUM, chuỗi dài), bộ sao chép từ thư viện, ~75 ngày phiên học/lượt ôn/điểm/chuỗi, bài luyện, gói và giao dịch `SEED-…`, huy hiệu, phiếu hỗ trợ, báo cáo |
+| `seed_demo_owner.py` | Làm dày tài khoản chính (gói PREMIUM, thêm bộ, lịch sử ôn, luyện tập, bộ tự soạn xin công khai) và hàng chờ admin: yêu cầu công khai, báo cáo thẻ/người dùng, phiếu hỗ trợ mở, xác minh HSSV. Đổi tạm mật khẩu tài khoản sang `Vocab@12345` để gọi API rồi trả lại hash cũ |
+
+`seed_demo_bulk.py` chạy lại sẽ bỏ qua phần đã có; `seed_demo_owner.py` chạy lại sẽ thêm bài luyện và lịch sử cho thẻ chưa học. Sao lưu DB trước khi chạy.
+
 Mật khẩu chung `Vocab@12345`. Script chạy lại được: sao chép bộ theo `Idempotency-Key`, bỏ qua phần ôn/luyện đã có; riêng yêu cầu AI lỗi của Chi tạo thêm một bản ghi mỗi lần chạy.
 
 ## Công cụ demo gói (chỉ `dev`/`demo`)

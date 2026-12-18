@@ -42,12 +42,15 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import tools.jackson.databind.JsonNode;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -60,7 +63,7 @@ class FR04DeckCopyTest extends AbstractIntegrationTest {
     @Autowired BoTheRepository decks;
     @Autowired TheTuVungRepository cards;
     @Autowired NhanRepository tags;
-    @Autowired TepTinRepository files;
+    @MockitoSpyBean TepTinRepository files;
     @Autowired CardLinkRepository links;
     @Autowired DeckCopyService copies;
     @Autowired StorageService storage;
@@ -282,6 +285,25 @@ class FR04DeckCopyTest extends AbstractIntegrationTest {
             assertThat(results).hasSize(1);
         }
         assertThat(countCopies()).isEqualTo(1);
+    }
+
+    @Test
+    void tc03_missingFileInBatchRejectsEntireCopy() throws Exception {
+        Long secondCard = card(sourceId, "pear");
+        TepTin first = TepTin.pending(author.id(), "first/" + UUID.randomUUID(), "image/png", 1, "x", LoaiTep.ANH);
+        first.complete(first.getObjectKey(), "image/png", 1, "x", clock.instant());
+        Long firstId = files.saveAndFlush(first).getId();
+        Long secondId = files.saveAndFlush(TepTin.pending(author.id(), "second/" + UUID.randomUUID(),
+                "image/png", 1, "x", LoaiTep.ANH)).getId();
+        links.replaceFiles(sourceCardId, List.of(new CardLinkRepository.FileSelection(secondId, VaiTroTep.ANH)), clock.instant());
+        links.replaceFiles(secondCard, List.of(new CardLinkRepository.FileSelection(firstId, VaiTroTep.ANH)), clock.instant());
+        List<Long> ids = List.of(firstId, secondId);
+        doReturn(List.of(first)).when(files).findAllForCopy(ids);
+
+        copy(learner, sourceId, "missing-file").andExpect(status().isUnprocessableContent());
+
+        verify(files).findAllForCopy(ids);
+        assertThat(countCopies()).isZero();
     }
 
     @Test

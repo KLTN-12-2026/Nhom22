@@ -21,6 +21,10 @@ public interface TepTinRepository extends JpaRepository<TepTin, Long> {
     Optional<TepTin> findByIdAndChuSoHuuId(Long id, Long chuSoHuuId);
 
     @Lock(LockModeType.PESSIMISTIC_READ)
+    @Query("select f from TepTin f where f.id in :ids order by f.id")
+    List<TepTin> findAllForCopy(@Param("ids") List<Long> ids);
+
+    @Lock(LockModeType.PESSIMISTIC_READ)
     @Query("select f from TepTin f where f.id = :id")
     Optional<TepTin> findForCopy(@Param("id") Long id);
 

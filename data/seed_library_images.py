@@ -14,14 +14,14 @@ from pathlib import Path
 DATA = Path(__file__).resolve().parent
 PHOTO_DIR = DATA / "library_photos"
 SAMPLE_OWNER = "library-editor@vocab.local"
-READ_CARDS = """
+READ_CARDS = f"""
 SELECT JSON_ARRAY(b.id, c.id, b.ten, c.tu, c.nghia_vi, c.vi_du_en, x.tep_id)
 FROM bo_the b
 JOIN nguoi_dung u ON u.id = b.chu_so_huu_id
 JOIN the_tu_vung c ON c.bo_the_id = b.id AND c.xoa_at IS NULL
 LEFT JOIN the_tep x ON x.the_id = c.id AND x.vai_tro = 'ANH'
-WHERE b.bo_mau AND b.xoa_at IS NULL AND u.email = 'library-editor@vocab.local'
-ORDER BY b.id, c.id;
+WHERE b.bo_mau AND b.xoa_at IS NULL AND u.email = '{SAMPLE_OWNER}'
+
 """
 
 
@@ -180,10 +180,21 @@ def main():
     parser.add_argument("--s3-endpoint", default="http://localhost:9000")
     parser.add_argument("--bucket", default=os.environ.get("S3_BUCKET", "vocab-files"))
     parser.add_argument("--report", type=Path)
+    parser.add_argument("--tag", help="consider only cards with this library tag")
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
 
-    cards = [Card(*json.loads(row)) for row in mysql(args.mysql_container, READ_CARDS)]
+    query = READ_CARDS
+    if args.tag:
+        tag_hex = args.tag.encode("utf-8").hex()
+        query += f"""
+            AND EXISTS (
+                SELECT 1 FROM the_nhan link
+                JOIN nhan tag ON tag.id = link.nhan_id
+                WHERE link.the_id = c.id AND tag.ten = CONVERT(0x{tag_hex} USING utf8mb4)
+            )
+        """
+    cards = [Card(*json.loads(row)) for row in mysql(args.mysql_container, query + " ORDER BY b.id, c.id;")]
     matched = match_cards(cards)
     missing = [card for card in cards if card.file_id is None and card not in matched]
     assignments = {card: visual for card, visual in matched.items() if card.file_id is None}

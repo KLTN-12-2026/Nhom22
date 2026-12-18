@@ -92,6 +92,7 @@ public class AuthController {
 
     private static boolean isSafeNext(String next) {
         return next != null && next.length() <= 200 && next.startsWith("/")
-                && !next.startsWith("//") && !next.contains("\\");
+                && !next.startsWith("//") && !next.contains("\\")
+                && next.chars().noneMatch(Character::isISOControl);
     }
 }

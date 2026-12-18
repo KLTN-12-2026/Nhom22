@@ -19,12 +19,16 @@ let csrfPromise;
 export function resetCsrf() { csrfPromise = undefined; }
 async function csrf() {
   if (!csrfPromise) {
-    csrfPromise = fetch('/api/v1/auth/csrf', { credentials: 'include', cache: 'no-store' })
+    const pending = fetchWithTimeout('/api/v1/auth/csrf', { credentials: 'include', cache: 'no-store' })
       .then(async res => {
         const data = await res.json();
         if (!res.ok) throw new ApiError(res.status, data);
         return data;
-      }).catch(error => { resetCsrf(); throw error; });
+      }).catch(error => {
+        if (csrfPromise === pending) resetCsrf();
+        throw error;
+      });
+    csrfPromise = pending;
   }
   return csrfPromise;
 }
@@ -40,7 +44,7 @@ async function fetchWithTimeout(path, options) {
   const forward = () => controller.abort();
   if (signal) { if (signal.aborted) controller.abort(); else signal.addEventListener('abort', forward, { once: true }); }
   try {
-    return await fetch(path, { ...rest, signal: controller.signal });
+    return await fetch(path, { ...rest, mode: 'same-origin', redirect: 'error', signal: controller.signal });
   } catch (error) {
     if (timedOut) throw new ApiError(0, { code: 'TIMEOUT', message: 'Máy chủ phản hồi quá lâu. Kiểm tra mạng rồi thử lại; dữ liệu bạn đã nhập vẫn được giữ.' });
     throw error;
@@ -50,6 +54,7 @@ async function fetchWithTimeout(path, options) {
   }
 }
 export async function apiFetch(path, options = {}) {
+  if (typeof path !== 'string' || !path.startsWith('/api/v1/')) throw new TypeError('Invalid API path');
   const method = (options.method || 'GET').toUpperCase();
   const writing = !['GET', 'HEAD', 'OPTIONS'].includes(method);
   if (writing) mascotFeedback('start');
@@ -67,7 +72,7 @@ export async function apiFetch(path, options = {}) {
       } catch (error) { if (error instanceof ApiError) throw error; throw new ApiError(0); }
       if (res.ok) break;
       const data = await res.json().catch(() => ({}));
-      if (res.status === 403) resetCsrf();
+      if (res.status === 403 && data.code === 'CSRF_INVALID') resetCsrf();
       if (writing && attempt === 0 && res.status === 403 && data.code === 'CSRF_INVALID') continue;
       if (data.details?.quyenLoi && typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('vocab:upgrade', { detail: { status: res.status, data } }));
       throw new ApiError(res.status, data, Number.parseInt(res.headers.get('Retry-After'), 10));
