@@ -1,19 +1,27 @@
+import argparse
 import os
 import sys
 
 from build_library_expansion import SOURCE, existing_catalog, main as previous_library
 from build_life_library import build
+from build_situations_library import build as build_situations
 from import_library import Api
 
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--situations", action="store_true", help="publish only the situation decks")
+    args = parser.parse_args()
     password = os.environ.get("VOCAB_PASSWORD")
     if not password:
         raise SystemExit("Set VOCAB_PASSWORD for an administrator of the target environment")
-    expected = {item["ten"]: len(item["the"]) for item in [*previous_library(), *build()]}
-    starter = existing_catalog("daily_life", SOURCE)[0]
-    expected[starter["ten"]] = len(starter["the"])
+    if args.situations:
+        catalog = build_situations()
+    else:
+        starter = existing_catalog("daily_life", SOURCE)[0]
+        catalog = [*previous_library(), *build(), starter, *build_situations()]
+    expected = {item["ten"]: len(item["the"]) for item in catalog}
     api = Api()
     api.refresh_csrf()
     api.call("POST", "/auth/login", {

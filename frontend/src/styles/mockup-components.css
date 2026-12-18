@@ -24,8 +24,8 @@
 .btn-secondary:hover { background: var(--primary-tint); }
 .btn-quiet { background: transparent; color: var(--primary); }
 .btn-quiet:hover { background: var(--primary-tint); }
-.btn-accent { background: var(--accent); color: var(--on-accent); }
-.btn-accent:hover { background: var(--accent-hover); }
+.btn-accent { background: var(--primary-fill); color: var(--on-primary); }
+.btn-accent:hover { background: var(--primary-fill-hover); }
 .btn-danger { background: var(--field); color: var(--danger); border-color: var(--danger); }
 .btn-danger:hover { background: var(--danger-bg); }
 .btn-danger-solid { background: var(--danger-fill); color: var(--on-danger); }

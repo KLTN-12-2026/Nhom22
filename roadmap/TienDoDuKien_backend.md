@@ -228,6 +228,7 @@ ENTRYPOINT ["java", "-jar", "/app/app.jar"]
 - **Đã làm:** `FR01PasswordTest` 8 test xanh; cần `spring.session.data.redis.repository-type: indexed`; lỗi nghiệp vụ trả `fieldErrors` (`currentPassword`, `newPassword`).
 
 ### [x] B1.4 Đăng nhập Google — FR-01
+- 18/12/2026 — Loại đích chuyển hướng chứa ký tự điều khiển, xóa đích cũ khi không hợp lệ. [Luồng Google](../docs/luong-backend/B1.4-dang-nhap-google.md) đã qua 11 kiểm thử FR01GoogleLoginTest, chưa chạy OAuth thật.
 - API: `GET /auth/google/start`, `GET /auth/google/callback` (Spring OAuth2 Client).
 - Lưu `danh_tinh_oauth(nha_cung_cap, subject)` unique; **không tự nối** vào tài khoản có cùng email khi chưa có bằng chứng (TK §6.1) → báo cần đăng nhập mật khẩu rồi liên kết.
 - **Xong khi:** Google mới → tài khoản `HOAT_DONG` không mật khẩu; cùng `subject` → cùng tài khoản; email trùng → `?loi=OAUTH_LINK_REQUIRED`, liên kết sau khi đăng nhập mật khẩu trong 10 phút; bị khóa/email chưa xác minh bị từ chối.
@@ -288,6 +289,7 @@ ENTRYPOINT ["java", "-jar", "/app/app.jar"]
 
 
 ### [x] B1.11 Sao chép bộ — FR-04, TC-03
+- 18/12/2026 — [Gom truy vấn tệp và ghi liên kết theo lô](../docs/luong-backend/B1.11-sao-chep-bo.md). Đạt 31 kiểm thử FR04DeckCopyTest. Chưa đo tải. FE giữ hợp đồng API, không cần đổi Postman. Xem [bàn giao §10](../ban-giao-cho%20fe/SPRINT_1_BAO_CAO_BE_BAN_GIAO_CHO_FE.md).
 - API: `POST /decks/{id}/copy` với header `Idempotency-Key`, body tùy chọn (JSON `{}` hoặc không có body).
 - Tạo bộ + thẻ mới, giữ `bo_nguon_id`; **không** sao chép tiến độ/lịch sử/điểm. Gửi lại cùng key → trả kết quả cũ.
 - **Sửa 03/11/2026 (RS-059):** copy bộ sao chép từng tệp thành `tep_tin` mới của người gọi (S3 CopyObject); `countCardReferences` chỉ đếm thẻ và bộ chưa xóa; snapshot cũ không có `soThe` được bù khi replay. Test `FR04DeckCopyTest.tc03_copyOwnsItsMediaSoAuthorCanDeleteSourceFile`, `tc03_copyResponseCountsCardsAndOldSnapshotsStillReplay`.

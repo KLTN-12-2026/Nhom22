@@ -10,8 +10,10 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.do_an_tot_nghiep.k28.account.controller.AuthController;
 import com.do_an_tot_nghiep.k28.account.controller.GoogleLoginSuccessHandler;
 import com.do_an_tot_nghiep.k28.account.dto.GoogleProfile;
 import com.do_an_tot_nghiep.k28.account.entity.NguoiDung;
@@ -32,6 +34,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
@@ -56,6 +59,19 @@ class FR01GoogleLoginTest extends AbstractIntegrationTest {
 
     @Autowired
     JdbcTemplate jdbc;
+
+    @Test
+    void tc01_startDropsUnsafeDestinationsFromSession(@Autowired AuthController controller) throws Exception {
+        var mvc = MockMvcBuilders.standaloneSetup(controller).build();
+        mvc.perform(get("/api/v1/auth/google/start").param("next", "/bo-the"))
+                .andExpect(request().sessionAttribute(GoogleLoginSuccessHandler.NEXT, "/bo-the"));
+        for (String next : List.of("/\t/example.org", "/foo\r\nbar", "//example.org", "/\\example.org")) {
+            mvc.perform(get("/api/v1/auth/google/start").param("next", next)
+                            .sessionAttr(GoogleLoginSuccessHandler.NEXT, "/bo-the"))
+                    .andExpect(redirectedUrl("/api/v1/auth/oauth2/google"))
+                    .andExpect(request().sessionAttributeDoesNotExist(GoogleLoginSuccessHandler.NEXT));
+        }
+    }
 
     @Test
     void tc01_startRedirectsToGoogleWithCallback() throws Exception {

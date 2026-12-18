@@ -1,0 +1,409 @@
+# slug|level|title|description|optional goal
+# term|part of speech|IPA|Vietnamese meaning|English example|Vietnamese translation
+
+[utilities|CO_BAN|Trong hộp đồ nghề có gì?|Nhận biết dụng cụ, vật tư và phụ kiện thường dùng khi lắp ráp hoặc sơn sửa đồ trong nhà.]
+hex key|noun|hɛks kiː|chìa lục giác|Use a hex key to tighten the chair leg.|Dùng chìa lục giác để siết chặt chân ghế.
+spirit level|noun|ˈspɪrɪt ˈlɛvəl|thước thủy|Check the shelf with a spirit level.|Dùng thước thủy để kiểm tra kệ có cân bằng không.
+spring clamp|noun|sprɪŋ klæmp|kẹp lò xo|A spring clamp holds the two pieces together.|Kẹp lò xo giữ hai mảnh lại với nhau.
+masking tape|noun|ˈmæskɪŋ teɪp|băng keo giấy che sơn|Put masking tape around the window frame.|Dán băng keo giấy quanh khung cửa sổ.
+sandpaper|noun|ˈsændˌpeɪpər|giấy nhám|Smooth the rough edge with sandpaper.|Dùng giấy nhám làm mịn cạnh thô.
+putty knife|noun|ˈpʌti naɪf|dao trét bột|Spread the filler with a putty knife.|Dùng dao trét để dàn đều bột lấp khe.
+paint roller|noun|peɪnt ˈroʊlər|con lăn sơn|A paint roller covers a large wall quickly.|Con lăn sơn giúp sơn nhanh một mảng tường lớn.
+caulking gun|noun|ˈkɔkɪŋ ɡʌn|súng bơm keo trám khe|The caulking gun is next to the tubes of sealant.|Súng bơm keo nằm cạnh các tuýp keo trám.
+flat washer|noun|flæt ˈwɑʃər|vòng đệm phẳng|Place a flat washer under the bolt head.|Đặt một vòng đệm phẳng dưới đầu bu lông.
+wing nut|noun|wɪŋ nʌt|đai ốc cánh bướm|You can turn the wing nut by hand.|Bạn có thể vặn đai ốc cánh bướm bằng tay.
+wall plug|noun|wɔl plʌɡ|tắc kê nhựa đóng tường|Push the wall plug into the hole.|Ấn tắc kê nhựa vào lỗ trên tường.
+tape measure|noun|teɪp ˈmɛʒər|thước dây cuộn|A tape measure will fit in your pocket.|Một chiếc thước dây cuộn có thể bỏ vừa túi áo.
+safety goggles|noun|ˈseɪfti ˈɡɑɡəlz|kính bảo hộ|Wear safety goggles when sanding wood.|Đeo kính bảo hộ khi chà nhám gỗ.
+paint tray|noun|peɪnt treɪ|khay đựng sơn|Pour a little paint into the paint tray.|Rót một ít sơn vào khay.
+wire brush|noun|ˈwaɪər brʌʃ|bàn chải sợi thép|A wire brush removes loose rust.|Bàn chải sợi thép giúp loại bỏ phần gỉ bong.
+rubber mallet|noun|ˈrʌbər ˈmælɪt|búa cao su|Use a rubber mallet to tap the joint into place.|Dùng búa cao su gõ nhẹ cho khớp vào đúng vị trí.
+
+[am-nhac|TRUNG_CAP|Bấm thu cho tập podcast đầu tiên|Từ dựng kịch bản đến thu tiếng, cắt đoạn và chuẩn bị bản nghe thử.]
+room tone|noun|ruːm toʊn|âm nền tự nhiên của phòng|Record ten seconds of room tone before the interview.|Thu mười giây âm nền của phòng trước cuộc phỏng vấn.
+pop filter|noun|pɑp ˈfɪltər|màng lọc âm bật hơi cho micro|A pop filter softens the sound of a hard P.|Màng lọc giúp giảm tiếng bật hơi mạnh của âm P.
+cold open|noun|koʊld ˈoʊpən|đoạn mở đầu trước nhạc hoặc lời giới thiệu|The episode starts with a cold open from the interview.|Tập này mở bằng một trích đoạn phỏng vấn trước lời giới thiệu.
+show notes|noun|ʃoʊ noʊts|ghi chú kèm tập podcast|The links are in the show notes.|Các đường dẫn nằm trong phần ghi chú của tập.
+timecode|noun|ˈtaɪmˌkoʊd|mã thời gian trong bản thu|Write down the timecode for that quote.|Ghi lại mã thời gian của câu trích đó.
+voice track|noun|vɔɪs træk|rãnh âm thanh chứa giọng nói|Keep the music separate from the voice track.|Giữ nhạc riêng với rãnh thu giọng.
+fade-out|noun|ˈfeɪd aʊt|đoạn âm thanh nhỏ dần rồi tắt|Add a fade-out at the end of the music.|Thêm hiệu ứng nhỏ dần ở cuối đoạn nhạc.
+sound bed|noun|saʊnd bɛd|lớp âm thanh nền dưới lời nói|The sound bed should stay quiet under the narration.|Lớp âm nền nên đủ nhỏ khi có lời dẫn.
+audio clipping|noun|ˈɔdioʊ ˈklɪpɪŋ|hiện tượng âm bị vỡ khi tín hiệu quá lớn|Lower the input level to prevent audio clipping.|Giảm mức đầu vào để tránh vỡ tiếng.
+rough cut|noun|rʌf kʌt|bản dựng thô|Send the rough cut to the cohost for feedback.|Gửi bản dựng thô cho người đồng dẫn góp ý.
+transcript excerpt|noun|ˈtrænskrɪpt ˈɛksɜrpt|đoạn trích từ bản chép lời|We added a transcript excerpt under the player.|Chúng tôi thêm một đoạn trích bản chép lời bên dưới trình phát.
+
+[du-lich|CO_BAN|Một đêm ngủ dưới lều|Từ đồ cắm trại cơ bản đến các ký hiệu và vị trí quanh khu dựng lều.]
+tent peg|noun|tɛnt pɛɡ|cọc ghim lều|Push each tent peg firmly into the ground.|Ấn chắc từng cọc lều xuống đất.
+guyline|noun|ˈɡaɪˌlaɪn|dây neo lều|The guyline kept the tent steady in the wind.|Dây neo giúp lều đứng vững trong gió.
+groundsheet|noun|ˈɡraʊndˌʃiːt|tấm lót dưới lều|Lay the groundsheet under the tent.|Trải tấm lót bên dưới lều.
+sleeping pad|noun|ˈsliːpɪŋ pæd|tấm đệm ngủ dã ngoại|The sleeping pad fits inside my backpack.|Tấm đệm ngủ vừa trong ba lô của tôi.
+dry bag|noun|draɪ bæɡ|túi chống nước|Keep your spare clothes in a dry bag.|Cất quần áo dự phòng trong túi chống nước.
+headlamp|noun|ˈhɛdˌlæmp|đèn đeo trán|I use a headlamp to read in the tent.|Tôi dùng đèn đeo trán để đọc sách trong lều.
+tent fly|noun|tɛnt flaɪ|tấm phủ chống mưa bên ngoài lều|The tent fly dried in the morning sun.|Tấm phủ lều đã khô dưới nắng sáng.
+trailhead|noun|ˈtreɪlˌhɛd|điểm bắt đầu đường mòn|We met at the trailhead before sunrise.|Chúng tôi gặp nhau ở đầu đường mòn trước khi mặt trời mọc.
+trail marker|noun|treɪl ˈmɑrkər|dấu chỉ đường trên đường mòn|Look for a blue trail marker on the post.|Tìm dấu chỉ đường màu xanh trên cột.
+switchback|noun|ˈswɪtʃˌbæk|khúc cua gấp trên đường dốc|The first switchback is just past the bridge.|Khúc cua gấp đầu tiên nằm ngay sau cây cầu.
+camp stove|noun|kæmp stoʊv|bếp dã ngoại|We boiled water on a camp stove outside.|Chúng tôi đun nước bằng bếp dã ngoại ở ngoài trời.
+water refill station|noun|ˈwɔtər ˈriːfɪl ˈsteɪʃən|trạm châm thêm nước uống|Fill your bottle at the water refill station.|Châm đầy chai ở trạm nước uống.
+pack out|phrasal verb|pæk aʊt|mang đồ hoặc rác ra khỏi khu cắm trại|Please pack out every bit of trash.|Vui lòng mang toàn bộ rác ra khỏi khu cắm trại.
+campsite host|noun|ˈkæmpˌsaɪt hoʊst|người phụ trách khu cắm trại|Ask the campsite host where you can pitch a tent.|Hỏi người phụ trách khu cắm trại xem bạn có thể dựng lều ở đâu.
+tent footprint|noun|tɛnt ˈfʊtˌprɪnt|tấm lót vừa theo đáy lều|The tent footprint sits flat beneath the floor.|Tấm lót trải phẳng dưới đáy lều.
+bear locker|noun|bɛr ˈlɑkər|tủ chống gấu để cất đồ ăn ở khu cắm trại|The park map shows a bear locker near each campsite.|Bản đồ công viên chỉ vị trí tủ chống gấu gần mỗi điểm cắm trại.
+fire ring|noun|faɪər rɪŋ|vòng chắn quanh chỗ đốt lửa trại|The picnic table is beside the fire ring.|Bàn dã ngoại nằm cạnh vòng chắn lửa trại.
+walk-in campsite|noun|ˈwɔk ɪn ˈkæmpˌsaɪt|điểm cắm trại phải đi bộ vào|Our walk-in campsite is five minutes from the lot.|Điểm cắm trại của chúng tôi cách bãi đỗ xe năm phút đi bộ.
+
+[am-thuc|CO_BAN|Đọc nhãn trước khi bỏ vào giỏ|Hiểu hạn dùng, khẩu phần, ghi chú về thành phần và cách bảo quản trên bao bì.]
+serving size|noun|ˈsɜrvɪŋ saɪz|lượng dùng cho một khẩu phần|The serving size is two crackers.|Một khẩu phần gồm hai chiếc bánh quy giòn.
+best-before date|noun|bɛst bɪˈfɔr deɪt|mốc khuyến nghị dùng trước để giữ chất lượng tốt nhất|The best-before date is printed on the lid.|Mốc khuyến nghị dùng trước được in trên nắp.
+use-by date|noun|juːs baɪ deɪt|hạn sử dụng ghi trên bao bì|Check the use-by date on the front label.|Kiểm tra hạn sử dụng trên nhãn mặt trước.
+drained weight|noun|dreɪnd weɪt|khối lượng sau khi để ráo|The drained weight is listed below the net weight.|Khối lượng ráo nước được ghi bên dưới khối lượng tịnh.
+ingredient list|noun|ɪnˈɡriːdiənt lɪst|danh sách thành phần|The ingredient list appears on the side of the box.|Danh sách thành phần nằm ở mặt bên của hộp.
+added sugars|noun|ˈædɪd ˈʃʊɡərz|đường bổ sung|This label lists added sugars separately.|Nhãn này ghi riêng lượng đường bổ sung.
+cross-contact|noun|krɔs ˈkɑnˌtækt|sự tiếp xúc chéo có thể làm lẫn chất gây dị ứng|The kitchen has a policy to reduce cross-contact.|Nhà bếp có quy trình để giảm tiếp xúc chéo gây lẫn chất dị ứng.
+tamper seal|noun|ˈtæmpər siːl|tem niêm phong giúp nhận biết bao bì đã mở|The tamper seal was intact when I opened the box.|Tem niêm phong còn nguyên khi tôi mở hộp.
+keep refrigerated|phrase|kiːp rɪˈfrɪdʒəˌreɪtɪd|bảo quản trong ngăn mát|The label says keep refrigerated after opening.|Nhãn dặn bảo quản lạnh sau khi mở.
+store in a cool dry place|phrase|stɔr ɪn ə kuːl draɪ pleɪs|bảo quản nơi khô ráo, thoáng mát|The packet tells you to store in a cool dry place.|Gói sản phẩm dặn bảo quản ở nơi khô ráo, thoáng mát.
+lot number|noun|lɑt ˈnʌmbər|mã lô sản xuất|The lot number is stamped next to the date.|Mã lô được đóng cạnh ngày in trên bao bì.
+resealable|adjective|riːˈsiːləbəl|có thể đóng kín lại|The nuts come in a resealable pouch.|Các loại hạt được đựng trong túi có thể đóng kín lại.
+
+[giao-duc|TRUNG_CAP|Viết bài có nguồn, đọc bài có kiểm chứng|Tìm tài liệu, ghi nguồn và kiểm tra xem kết luận có thực sự được dữ liệu hỗ trợ.]
+in-text citation|noun|ˈɪn tɛkst saɪˈteɪʃən|trích dẫn ngay trong nội dung bài viết|Add an in-text citation next to the quoted sentence.|Thêm trích dẫn trong bài ngay cạnh câu được trích.
+reference list|noun|ˈrɛfərəns lɪst|danh mục tài liệu tham khảo|Put the book in your reference list.|Đưa cuốn sách vào danh mục tài liệu tham khảo.
+primary source|noun|ˈpraɪˌmɛri sɔrs|nguồn tư liệu gốc|A diary can be a primary source for a history essay.|Nhật ký có thể là tư liệu gốc cho bài luận lịch sử.
+secondary source|noun|ˈsɛkənˌdɛri sɔrs|nguồn tư liệu thứ cấp|The textbook is a secondary source for this topic.|Sách giáo khoa là nguồn thứ cấp cho chủ đề này.
+source credibility|noun|sɔrs ˌkrɛdəˈbɪləti|độ đáng tin của nguồn|Check source credibility before citing a webpage.|Kiểm tra độ đáng tin trước khi trích một trang web.
+working title|noun|ˈwɜrkɪŋ ˈtaɪtəl|tiêu đề tạm|A working title helps you keep the draft focused.|Tiêu đề tạm giúp bạn giữ trọng tâm khi viết nháp.
+research question|noun|rɪˈsɜrtʃ ˈkwɛstʃən|câu hỏi nghiên cứu|Narrow your research question to one clear issue.|Thu hẹp câu hỏi nghiên cứu còn một vấn đề rõ ràng.
+claim and evidence|phrase|kleɪm ænd ˈɛvədəns|luận điểm và bằng chứng|The worksheet has a column for claim and evidence.|Phiếu bài tập có một cột dành cho luận điểm và bằng chứng.
+anecdotal evidence|noun|ˌænɪkˈdoʊtəl ˈɛvədəns|bằng chứng dựa trên lời kể hoặc trải nghiệm riêng lẻ|The author relies on anecdotal evidence from two interviews.|Tác giả dựa vào lời kể riêng lẻ từ hai cuộc phỏng vấn.
+direct quotation|noun|dəˈrɛkt kwoʊˈteɪʃən|trích dẫn nguyên văn|Use quotation marks for a direct quotation.|Dùng dấu ngoặc kép cho phần trích nguyên văn.
+paraphrase accurately|phrase|ˈpɛrəˌfreɪz ˈækjərətli|diễn đạt lại chính xác|Read the passage twice so you can paraphrase accurately.|Đọc đoạn văn hai lần để có thể diễn đạt lại chính xác.
+scope of the study|noun|skoʊp əv ðə ˈstʌdi|phạm vi nghiên cứu|Explain the scope of the study in the introduction.|Giải thích phạm vi nghiên cứu trong phần mở đầu.
+sample bias|noun|ˈsæmpəl ˈbaɪəs|thiên lệch do cách chọn mẫu|Sample bias can affect a survey result.|Thiên lệch chọn mẫu có thể ảnh hưởng kết quả khảo sát.
+margin of error|noun|ˈmɑrdʒən əv ˈɛrər|biên độ sai số|Report the margin of error with the poll results.|Nêu biên độ sai số cùng với kết quả thăm dò.
+confounding factor|noun|kənˈfaʊndɪŋ ˈfæktər|yếu tố gây nhiễu|Age may be a confounding factor in this comparison.|Tuổi có thể là yếu tố gây nhiễu trong phép so sánh này.
+inclusion criteria|noun|ɪnˈkluːʒən kraɪˈtɪriə|tiêu chí đưa vào nghiên cứu|The paper lists its inclusion criteria in the methods section.|Bài báo liệt kê tiêu chí lựa chọn trong phần phương pháp.
+replication study|noun|ˌrɛplɪˈkeɪʃən ˈstʌdi|nghiên cứu lặp lại để kiểm tra kết quả|A replication study used the same procedure with a new group.|Nghiên cứu lặp lại áp dụng cùng quy trình với một nhóm mới.
+data availability|noun|ˈdeɪtə əˌveɪləˈbɪləti|mức độ sẵn có hoặc khả năng truy cập dữ liệu|Look for the data availability statement at the end.|Tìm tuyên bố về khả năng truy cập dữ liệu ở cuối bài.
+qualified conclusion|noun|ˈkwɑləˌfaɪd kənˈkluːʒən|kết luận có nêu giới hạn hoặc điều kiện|A qualified conclusion mentions what the study could not test.|Một kết luận có giới hạn nêu những điều nghiên cứu chưa kiểm tra được.
+cite out of context|phrase|saɪt aʊt əv ˈkɑnˌtɛkst|trích dẫn tách khỏi ngữ cảnh|A brief sentence is easy to cite out of context.|Một câu ngắn rất dễ bị trích dẫn tách khỏi ngữ cảnh.
+appendix table|noun|əˈpɛndɪks ˈteɪbəl|bảng trong phần phụ lục|The appendix table lists all survey questions.|Bảng phụ lục liệt kê mọi câu hỏi khảo sát.
+full-text access|noun|fʊl tɛkst ˈæksɛs|quyền truy cập toàn văn|The library offers full-text access to the journal.|Thư viện cung cấp quyền truy cập toàn văn tạp chí.
+mixed findings|noun|mɪkst ˈfaɪndɪŋz|các kết quả không đồng nhất|The review reports mixed findings across six studies.|Bài tổng quan ghi nhận kết quả không đồng nhất giữa sáu nghiên cứu.
+literature gap|noun|ˈlɪtərətʃər ɡæp|khoảng trống trong các nghiên cứu đã có|The author identifies a literature gap on rural schools.|Tác giả chỉ ra một khoảng trống nghiên cứu về trường học ở nông thôn.
+
+[moi-truong|CO_BAN|Một góc ban công có cây|Chọn giá thể, nhận biết các phần của cây và nói về việc chăm cây trong chậu.]
+potting mix|noun|ˈpɑtɪŋ mɪks|giá thể trồng cây trong chậu|Fill the small pot with fresh potting mix.|Cho giá thể mới vào chậu nhỏ.
+drainage hole|noun|ˈdreɪnɪdʒ hoʊl|lỗ thoát nước ở đáy chậu|This pot has a drainage hole in the bottom.|Chậu này có một lỗ thoát nước ở đáy.
+root ball|noun|ruːt bɔl|bầu rễ cùng đất bám quanh|Lift the plant without breaking the root ball.|Nhấc cây lên mà không làm vỡ bầu rễ.
+pinch back|phrasal verb|pɪntʃ bæk|bấm ngọn để cây đâm nhánh|Pinch back the basil to encourage new growth.|Bấm ngọn húng quế để kích thích cây ra nhánh mới.
+leggy seedling|noun|ˈlɛɡi ˈsiːdlɪŋ|cây con vống cao, thân yếu|The leggy seedling leaned toward the window.|Cây con thân vống nghiêng về phía cửa sổ.
+bottom watering|noun|ˈbɑtəm ˈwɔtərɪŋ|tưới thấm từ đáy chậu|Bottom watering lets the soil absorb water from a tray.|Tưới đáy giúp đất hút nước từ khay bên dưới.
+partial shade|noun|ˈpɑrʃəl ʃeɪd|nơi có bóng râm một phần|The mint grows well in partial shade.|Bạc hà phát triển tốt ở nơi có bóng râm một phần.
+leaf node|noun|liːf noʊd|mắt lá trên thân cây|Make the cut just below a leaf node.|Cắt ngay bên dưới một mắt lá.
+plant saucer|noun|plænt ˈsɔsər|đĩa kê dưới chậu cây|Empty the plant saucer after watering.|Đổ nước trong đĩa kê sau khi tưới.
+seed tray|noun|siːd treɪ|khay ươm hạt|Label each row in the seed tray.|Gắn nhãn cho từng hàng trong khay ươm.
+grow light|noun|ɡroʊ laɪt|đèn hỗ trợ cây phát triển|A grow light helps this plant through winter.|Đèn trồng cây giúp cây này phát triển suốt mùa đông.
+self-watering pot|noun|sɛlf ˈwɔtərɪŋ pɑt|chậu có ngăn cấp nước tự động|The self-watering pot has a small reservoir.|Chậu tự cấp nước có một ngăn chứa nhỏ.
+slow-release fertilizer|noun|sloʊ rɪˈliːs ˈfɜrtəˌlaɪzər|phân bón tan chậm|The shop sells slow-release fertilizer for balcony plants.|Cửa hàng bán phân tan chậm cho cây trồng ở ban công.
+stake a plant|phrase|steɪk ə plænt|cắm cọc đỡ cây|You may need to stake a plant with a heavy stem.|Có thể bạn cần cắm cọc đỡ cây có thân nặng.
+new shoot|noun|nuː ʃuːt|chồi non mới mọc|A new shoot appeared at the base of the plant.|Một chồi non mọc lên ở gốc cây.
+
+[access|CO_BAN|Mời ai cũng tham gia được|Hỏi về lối vào, chỗ ngồi, phụ đề và các điều chỉnh để sự kiện dễ tham gia hơn.]
+step-free entrance|noun|stɛp friː ˈɛntrəns|lối vào không có bậc|There is a step-free entrance at the back.|Có lối vào không có bậc ở phía sau.
+quiet room|noun|ˈkwaɪət ruːm|phòng yên tĩnh để nghỉ khỏi kích thích xung quanh|A quiet room is available beside the hall.|Có một phòng yên tĩnh bên cạnh hội trường.
+companion seat|noun|kəmˈpænjən siːt|ghế dành cho người đi cùng|We reserved a companion seat next to the wheelchair space.|Chúng tôi giữ một ghế cho người đi cùng cạnh chỗ xe lăn.
+live captioning|noun|laɪv ˈkæpʃənɪŋ|phụ đề trực tiếp theo lời nói|Live captioning will appear on the screen.|Phụ đề trực tiếp sẽ xuất hiện trên màn hình.
+large-print program|noun|lɑrdʒ prɪnt ˈproʊɡræm|tờ chương trình in chữ lớn|Ask at the desk for a large-print program.|Hỏi ở quầy để lấy tờ chương trình in chữ lớn.
+hearing loop|noun|ˈhɪrɪŋ luːp|hệ thống truyền âm tới máy trợ thính tương thích|The venue has a hearing loop in its main hall.|Hội trường chính có hệ thống truyền âm tới máy trợ thính.
+sensory-friendly session|noun|ˈsɛnsəri ˈfrɛndli ˈsɛʃən|suất có điều chỉnh ánh sáng và âm thanh để giảm kích thích|The cinema offers a sensory-friendly session on Sundays.|Rạp chiếu có suất điều chỉnh ánh sáng và âm thanh vào Chủ nhật.
+mobility aid|noun|moʊˈbɪləti eɪd|dụng cụ hỗ trợ di chuyển|Leave enough room to turn with a mobility aid.|Chừa đủ chỗ để xoay người cùng dụng cụ hỗ trợ di chuyển.
+access requirements|noun|ˈæksɛs rɪˈkwaɪərmənts|nhu cầu hỗ trợ tiếp cận|Tell us about your access requirements when you book.|Hãy cho chúng tôi biết nhu cầu hỗ trợ khi bạn đặt chỗ.
+audio description|noun|ˈɔdioʊ dɪˈskrɪpʃən|thuyết minh bằng âm thanh về những gì diễn ra|This performance has audio description.|Buổi biểu diễn này có thuyết minh về những gì diễn ra trên sân khấu.
+tactile map|noun|ˈtæktəl mæp|bản đồ nổi để đọc bằng cách sờ|A tactile map stands just inside the entrance.|Một bản đồ nổi được đặt ngay phía trong lối vào.
+aisle seat|noun|aɪl siːt|ghế cạnh lối đi|An aisle seat is available in the second row.|Có một ghế cạnh lối đi ở hàng thứ hai.
+accessible drop-off|noun|əkˈsɛsəbəl ˈdrɑp ɔf|điểm trả khách thuận tiện tiếp cận|The accessible drop-off is next to the entrance.|Điểm trả khách thuận tiện tiếp cận nằm cạnh lối vào.
+venue access guide|noun|ˈvɛnjuː ˈæksɛs ɡaɪd|hướng dẫn tiếp cận địa điểm|The venue access guide includes a floor plan.|Hướng dẫn tiếp cận địa điểm có sơ đồ tầng.
+
+[so-thich|CO_BAN|Một tối chơi board game|Hiểu luật, cách sắp bàn và những câu thường gặp khi đến lượt.]
+draw pile|noun|drɔ paɪl|chồng bài để rút|Put the remaining cards in the draw pile.|Đặt các lá còn lại vào chồng bài rút.
+discard pile|noun|ˈdɪskɑrd paɪl|chồng bài đã bỏ|Place your used card in the discard pile.|Đặt lá bài đã dùng vào chồng bài bỏ.
+face down|phrase|feɪs daʊn|úp mặt bài xuống|Keep the cards face down until your turn.|Úp các lá bài cho tới lượt bạn.
+starting player|noun|ˈstɑrtɪŋ ˈpleɪər|người đi đầu tiên|Choose a starting player before dealing the cards.|Chọn người đi đầu trước khi chia bài.
+turn order|noun|tɜrn ˈɔrdər|thứ tự lượt chơi|The turn order goes clockwise around the table.|Lượt chơi đi theo chiều kim đồng hồ quanh bàn.
+victory point|noun|ˈvɪktəri pɔɪnt|điểm dùng để xác định thắng cuộc|This card is worth one victory point.|Lá bài này đáng một điểm thắng.
+player token|noun|ˈpleɪər ˈtoʊkən|quân đại diện cho người chơi|Move your player token to the next square.|Di chuyển quân của bạn sang ô kế tiếp.
+meeple|noun|ˈmiːpəl|quân cờ nhỏ hình người|Put one meeple on each starting space.|Đặt một quân hình người vào mỗi ô xuất phát.
+house rule|noun|haʊs ruːl|luật riêng do nhóm chơi thống nhất|Our house rule lets each player swap one card.|Luật riêng của nhóm cho phép mỗi người đổi một lá.
+
+[cong-nghe|CO_BAN|Ảnh cũ chuyển sang máy mới|Chuẩn bị ảnh và dữ liệu trước khi dọn dung lượng, đổi máy hoặc chia sẻ album.]
+camera roll|noun|ˈkæmərə roʊl|thư viện ảnh trong điện thoại|Save the picture to your camera roll.|Lưu ảnh vào thư viện trên điện thoại.
+photo metadata|noun|ˈfoʊtoʊ ˈmɛtəˌdeɪtə|siêu dữ liệu của ảnh|Photo metadata may include the date and location.|Siêu dữ liệu ảnh có thể chứa ngày chụp và vị trí.
+original resolution|noun|əˈrɪdʒənəl ˌrɛzəˈluːʃən|độ phân giải gốc|Export the image at its original resolution.|Xuất ảnh ở độ phân giải gốc.
+duplicate finder|noun|ˈduːplɪkət ˈfaɪndər|công cụ tìm tệp trùng|A duplicate finder found three copies of this photo.|Công cụ tìm tệp trùng phát hiện ba bản của tấm ảnh này.
+device storage|noun|dɪˈvaɪs ˈstɔrɪdʒ|bộ nhớ trong của thiết bị|Check device storage before you copy the videos.|Kiểm tra dung lượng bộ nhớ thiết bị trước khi chép video.
+local copy|noun|ˈloʊkəl ˈkɑpi|bản sao lưu trên thiết bị|Keep a local copy of the album on your laptop.|Giữ một bản album trên máy tính xách tay.
+external drive|noun|ɪkˈstɜrnəl draɪv|ổ đĩa ngoài|I keep old videos on an external drive.|Tôi lưu video cũ trên ổ đĩa ngoài.
+cloud sync|noun|klaʊd sɪŋk|đồng bộ với bộ nhớ đám mây|Cloud sync paused while the phone was offline.|Đồng bộ đám mây tạm dừng khi điện thoại mất mạng.
+shared album|noun|ʃɛrd ˈælbəm|album được chia sẻ với người khác|I added the new photos to our shared album.|Tôi thêm ảnh mới vào album chung.
+recently deleted|phrase|ˈriːsəntli dɪˈliːtɪd|đã xóa gần đây|The Recently Deleted folder still contains the photo.|Thư mục Đã xóa gần đây vẫn còn ảnh.
+file format|noun|faɪl ˈfɔrˌmæt|định dạng tệp|Choose a file format the old laptop can open.|Chọn định dạng tệp mà máy tính cũ mở được.
+folder structure|noun|ˈfoʊldər ˈstrʌktʃər|cấu trúc thư mục|Keep the same folder structure on both drives.|Giữ cấu trúc thư mục giống nhau trên cả hai ổ đĩa.
+burst photo|noun|bɜrst ˈfoʊtoʊ|ảnh trong một loạt chụp liên tiếp|Choose the sharpest burst photo from the sequence.|Chọn tấm nét nhất trong loạt ảnh chụp liên tiếp.
+motion photo|noun|ˈmoʊʃən ˈfoʊtoʊ|ảnh có kèm một đoạn chuyển động ngắn|The motion photo plays when I hold the screen.|Ảnh chuyển động phát khi tôi nhấn giữ màn hình.
+strip location data|phrase|strɪp loʊˈkeɪʃən ˈdeɪtə|xóa thông tin vị trí khỏi tệp|Strip location data before sharing pictures publicly.|Xóa thông tin vị trí trước khi chia sẻ ảnh công khai.
+date taken|noun|deɪt ˈteɪkən|ngày chụp ảnh|Sort the photos by date taken.|Sắp xếp ảnh theo ngày chụp.
+image compression|noun|ˈɪmɪdʒ kəmˈprɛʃən|nén ảnh để giảm kích thước tệp|Image compression makes the upload smaller.|Nén ảnh giúp giảm kích thước tệp tải lên.
+lossless copy|noun|ˈlɔsləs ˈkɑpi|bản sao không làm mất dữ liệu ảnh|Keep a lossless copy of the original scan.|Giữ một bản sao không mất dữ liệu của ảnh quét gốc.
+upload queue|noun|ˈʌpˌloʊd kjuː|hàng đợi tải lên|The videos are still in the upload queue.|Những đoạn video vẫn đang chờ tải lên.
+
+[giao-tiep|CO_BAN|Nhắn một câu cho khỏi lỡ hẹn|Nhắn tin đổi giờ, báo tới trễ và xác nhận kế hoạch bằng các cụm gần với hội thoại thật.]
+run a little late|phrase|rʌn ə ˈlɪtəl leɪt|đến trễ một chút|I might run a little late after work.|Tôi có thể đến trễ một chút sau giờ làm.
+push it back|phrase|pʊʃ ɪt bæk|dời lịch muộn hơn|Can we push it back by half an hour?|Mình dời lại muộn hơn nửa tiếng được không?
+move it up|phrase|muːv ɪt ʌp|dời lịch lên sớm hơn|Could we move it up to ten?|Mình dời lên mười giờ được không?
+meet halfway|phrase|miːt ˈhæfˌweɪ|gặp nhau ở khoảng giữa hai nơi|We can meet halfway at the station.|Mình có thể gặp nhau ở ga, giữa đường của cả hai.
+drop me a pin|phrase|drɑp miː ə pɪn|gửi vị trí ghim trên bản đồ cho tôi|Could you drop me a pin for the café?|Bạn gửi tôi vị trí ghim của quán cà phê được không?
+rain check|noun|reɪn tʃɛk|lời hẹn để dịp khác|Can I take a rain check on dinner tonight?|Bữa tối hôm nay mình hẹn dịp khác được không?
+still on for|phrase|stɪl ɑn fɔr|vẫn giữ lịch hẹn vào|Are we still on for Saturday?|Mình vẫn hẹn thứ Bảy chứ?
+on my way|phrase|ɑn maɪ weɪ|tôi đang trên đường tới|I am on my way to the station.|Tôi đang trên đường đến nhà ga.
+hold a table|phrase|hoʊld ə ˈteɪbəl|giữ bàn trước|Could you hold a table for four until seven?|Bạn giữ giúp bàn bốn người đến bảy giờ được không?
+give me a heads-up|phrase|ɡɪv miː ə ˈhɛdz ʌp|báo trước cho tôi biết|Give me a heads-up if the bus is late.|Báo trước cho tôi nếu xe buýt đến muộn nhé.
+tentatively book|phrase|ˈtɛntətɪvli bʊk|tạm giữ chỗ hoặc giờ hẹn|Can we tentatively book the room for Friday?|Mình có thể tạm đặt phòng vào thứ Sáu được không?
+free up an hour|phrase|friː ʌp ən ˈaʊər|sắp xếp để rảnh một tiếng|I can free up an hour tomorrow morning.|Tôi có thể sắp xếp rảnh một tiếng sáng mai.
+pencil it in|phrase|ˈpɛnsəl ɪt ɪn|ghi lịch tạm|Let's pencil it in for next Thursday.|Mình ghi lịch tạm cho thứ Năm tuần sau nhé.
+
+[thoi-trang|CO_BAN|Khâu lại chiếc áo hay mặc|Gọi tên đồ may vá, các phần mép vải và vài lỗi nhỏ trên quần áo.]
+seam ripper|noun|siːm ˈrɪpər|dụng cụ tháo đường chỉ|A seam ripper helps you remove the old stitches.|Cây tháo chỉ giúp bạn gỡ đường may cũ.
+thread a needle|phrase|θrɛd ə ˈniːdəl|xâu chỉ qua kim|Hold the thread steady to thread a needle.|Giữ sợi chỉ cho chắc để xâu qua kim.
+needle threader|noun|ˈniːdəl ˈθrɛdər|dụng cụ xỏ chỉ|A needle threader came with the sewing kit.|Bộ đồ may có kèm dụng cụ xỏ chỉ.
+seam allowance|noun|siːm əˈlaʊəns|phần vải chừa ngoài đường may|Leave a small seam allowance along the edge.|Chừa một khoảng mép vải nhỏ ngoài đường may.
+running stitch|noun|ˈrʌnɪŋ stɪtʃ|mũi khâu tới đều nhau|Use a running stitch to join the fabric temporarily.|Dùng mũi khâu tới để nối tạm hai mảnh vải.
+frayed edge|noun|freɪd ɛdʒ|mép vải bị tưa|Trim the frayed edge before you sew.|Tỉa mép vải bị tưa trước khi khâu.
+snap fastener|noun|snæp ˈfæsənər|cúc bấm|One snap fastener has come loose from the jacket.|Một chiếc cúc bấm đã bung khỏi áo khoác.
+press cloth|noun|prɛs klɔθ|khăn lót khi là vải|Put a press cloth between the iron and the fabric.|Đặt khăn lót giữa bàn là và mặt vải.
+
+[am-thuc|CO_BAN|Pha một ấm trà cho khách|Nhận biết dụng cụ pha, các loại trà và cách mô tả hương vị.]
+loose-leaf tea|noun|luːs liːf tiː|trà lá rời|We keep loose-leaf tea in an airtight tin.|Chúng tôi đựng trà lá trong hộp thiếc kín.
+tea infuser|noun|tiː ɪnˈfjuːzər|dụng cụ lọc để ngâm trà|Put a spoonful of leaves in the tea infuser.|Cho một thìa lá trà vào dụng cụ lọc.
+tea strainer|noun|tiː ˈstreɪnər|rây lọc bã trà|Pour the tea through a tea strainer.|Rót trà qua rây để lọc bã.
+steeping time|noun|ˈstiːpɪŋ taɪm|thời gian ngâm trà|A longer steeping time can make the tea taste stronger.|Ngâm lâu hơn có thể làm trà có vị đậm hơn.
+herbal infusion|noun|ˈɜrbəl ɪnˈfjuːʒən|nước hãm thảo mộc|The café serves a mint herbal infusion.|Quán phục vụ nước hãm bạc hà.
+oolong|noun|ˈuːlɔŋ|trà ô long|Would you like a cup of oolong?|Bạn muốn dùng một tách trà ô long không?
+floral aroma|noun|ˈflɔrəl əˈroʊmə|hương hoa|This tea has a light floral aroma.|Trà này có hương hoa nhẹ.
+astringent|adjective|əˈstrɪndʒənt|có vị chát làm se miệng|The tea tastes a little astringent when it cools.|Trà có vị hơi chát khi nguội.
+second infusion|noun|ˈsɛkənd ɪnˈfjuːʒən|nước trà pha lần hai từ cùng lá|The second infusion had a softer flavor.|Nước trà thứ hai có vị dịu hơn.
+decaffeinated tea|noun|diːˈkæfəˌneɪtɪd tiː|trà đã loại phần lớn caffeine|They also serve decaffeinated tea.|Họ cũng phục vụ trà đã khử caffeine.
+
+[dong-vat|CO_BAN|Đón chó mèo về nhà|Hỏi về việc nhận nuôi, chuẩn bị chỗ ở và nhận biết đồ dùng cho thú cưng.]
+animal shelter|noun|ˈænəməl ˈʃɛltər|trung tâm cứu hộ động vật|We met the kitten at an animal shelter.|Chúng tôi gặp mèo con ở một trung tâm cứu hộ động vật.
+foster home|noun|ˈfɑstər hoʊm|nhà tạm nuôi thú trước khi có chủ lâu dài|The dog is currently staying in a foster home.|Chú chó hiện đang ở nhà tạm nuôi.
+adoption fee|noun|əˈdɑpʃən fiː|phí nhận nuôi|Ask the shelter what the adoption fee covers.|Hỏi trung tâm xem phí nhận nuôi bao gồm những gì.
+meet-and-greet|noun|miːt ænd ɡriːt|buổi gặp mặt làm quen|The shelter arranged a meet-and-greet with the dog.|Trung tâm sắp xếp buổi gặp để làm quen với chú chó.
+vaccination record|noun|ˌvæksəˈneɪʃən ˈrɛkərd|sổ ghi lịch sử tiêm chủng|The vet asked to see the vaccination record.|Bác sĩ thú y yêu cầu xem sổ tiêm chủng.
+microchip number|noun|ˈmaɪkroʊˌtʃɪp ˈnʌmbər|mã số chip nhận dạng thú cưng|Write the microchip number on the adoption form.|Ghi mã chip vào biểu mẫu nhận nuôi.
+pet carrier|noun|pɛt ˈkæriər|lồng hoặc túi vận chuyển thú cưng|Bring a pet carrier to take the kitten home.|Mang lồng để đưa mèo con về nhà.
+scratching post|noun|ˈskrætʃɪŋ poʊst|trụ cào móng cho mèo|Place the scratching post near the cat's bed.|Đặt trụ cào móng gần chỗ mèo nằm.
+litter scoop|noun|ˈlɪtər skuːp|xẻng xúc cát vệ sinh mèo|The litter scoop hangs next to the tray.|Xẻng xúc cát được treo cạnh khay.
+food puzzle|noun|fuːd ˈpʌzəl|đồ chơi khiến thú phải tìm cách lấy thức ăn|Hide a few treats in the food puzzle.|Giấu một ít đồ thưởng trong món đồ chơi tìm thức ăn.
+pet-proof|verb|pɛt pruːf|bố trí cho nhà an toàn với thú cưng|We need to pet-proof the living room before Saturday.|Chúng tôi cần sắp xếp phòng khách cho an toàn với thú cưng trước thứ Bảy.
+leash manners|noun|liːʃ ˈmænərz|thói quen đi dạo khi có dây dắt|The volunteer helped the puppy practice leash manners.|Tình nguyện viên giúp chó con tập thói quen đi dạo với dây dắt.
+harness clip|noun|ˈhɑrnəs klɪp|khóa gài của đai dắt|Check that the harness clip is closed before the walk.|Kiểm tra khóa đai dắt đã cài trước khi đi dạo.
+resource guarding|noun|ˈriːsɔrs ˈɡɑrdɪŋ|hành vi giữ khư khư đồ ăn, đồ chơi hoặc chỗ nằm|Tell the trainer if you notice resource guarding around toys.|Báo người huấn luyện nếu thấy thú giữ khư khư đồ chơi.
+slow feeder|noun|sloʊ ˈfiːdər|bát giúp thú cưng ăn chậm|The dog eats more slowly from a slow feeder.|Chú chó ăn chậm hơn khi dùng bát ăn chậm.
+settling-in period|noun|ˈsɛtəlɪŋ ɪn ˈpɪriəd|giai đoạn làm quen chỗ ở mới|Give the cat a quiet space during the settling-in period.|Cho mèo một nơi yên tĩnh trong giai đoạn làm quen nhà mới.
+enrichment toy|noun|ɪnˈrɪtʃmənt tɔɪ|đồ chơi kích thích hoạt động và khám phá của thú|The shelter sent home an enrichment toy with the rabbit.|Trung tâm gửi kèm một món đồ chơi kích thích khám phá khi giao thỏ về nhà.
+
+[giao-thong|TRUNG_CAP|Xem xe đạp cũ trước khi mua|Nhận biết các phần của xe và trao đổi về tình trạng từng bộ phận khi xem xe.]
+brake lever|noun|breɪk ˈlɛvər|tay phanh|Squeeze the brake lever gently during the test ride.|Bóp nhẹ tay phanh khi chạy thử.
+brake pad|noun|breɪk pæd|má phanh|The rear brake pad is worn down.|Má phanh sau đã bị mòn.
+chainring|noun|ˈtʃeɪnˌrɪŋ|đĩa xích trước của xe đạp|The chainring has a bent tooth.|Đĩa xích trước có một răng bị cong.
+rear derailleur|noun|rɪr dɪˈreɪlər|bộ đề sau chuyển xích giữa các líp|The rear derailleur shifts smoothly across the gears.|Bộ đề sau chuyển xích qua các líp rất mượt.
+front fork|noun|frʌnt fɔrk|phuộc trước giữ bánh xe|The front fork has a small scratch near the axle.|Phuộc trước có một vết xước nhỏ gần trục bánh.
+seatpost|noun|ˈsiːtˌpoʊst|cọc yên|The seatpost slides up easily.|Cọc yên trượt lên dễ dàng.
+saddle height|noun|ˈsædəl haɪt|độ cao yên xe|We adjusted the saddle height before riding.|Chúng tôi chỉnh độ cao yên trước khi chạy.
+inner tube|noun|ˈɪnər tuːb|săm xe|There is a spare inner tube in the bag.|Trong túi có một chiếc săm dự phòng.
+valve cap|noun|vælv kæp|nắp van|The valve cap is missing from the front tire.|Lốp trước bị mất nắp van.
+tire tread|noun|taɪər trɛd|hoa lốp giúp bám đường|The rear tire tread is starting to wear.|Hoa lốp sau bắt đầu mòn.
+wheel rim|noun|wiːl rɪm|vành bánh xe|The wheel rim has a dent on one side.|Vành bánh có một vết móp ở một bên.
+loose spoke|noun|luːs spoʊk|nan hoa bị lỏng|I can hear a loose spoke rubbing as the wheel turns.|Tôi nghe tiếng nan hoa lỏng cọ vào khi bánh quay.
+gear shifter|noun|ɡɪr ˈʃɪftər|tay bấm hoặc tay vặn chuyển số|Test the gear shifter while pedaling gently.|Thử chuyển số trong khi đạp nhẹ.
+frame size|noun|freɪm saɪz|cỡ khung xe|The seller listed the frame size in centimeters.|Người bán ghi cỡ khung bằng xentimét.
+quick-release skewer|noun|kwɪk rɪˈliːs ˈskjuːər|trục khóa tháo nhanh bánh xe|The quick-release skewer is fitted to the front wheel.|Trục khóa tháo nhanh được gắn vào bánh trước.
+pedal thread|noun|ˈpɛdəl θrɛd|ren ở trục bàn đạp|The shop checked the pedal thread before fitting a replacement.|Cửa hàng kiểm tra ren bàn đạp trước khi lắp cái mới.
+bottle cage|noun|ˈbɑtəl keɪdʒ|gọng giữ bình nước|There is space for a second bottle cage on the frame.|Khung còn chỗ để lắp gọng giữ bình thứ hai.
+chain wear|noun|tʃeɪn wɛr|độ mòn của xích|Ask the mechanic to check the chain wear.|Nhờ thợ xem độ mòn của xích.
+frame serial number|noun|freɪm ˈsɪriəl ˈnʌmbər|số sê-ri khung xe|The frame serial number is under the bottom bracket.|Số sê-ri khung nằm dưới cụm trục giữa.
+test ride route|noun|tɛst raɪd ruːt|lộ trình chạy thử|We agreed on a short test ride route around the block.|Chúng tôi thống nhất chạy thử một vòng ngắn quanh khu nhà.
+
+[mua-sam|CO_BAN|Gửi quà qua bưu điện|Chọn vật liệu gói hàng, điền địa chỉ, đọc nhãn và hiểu các tùy chọn khi gửi bưu kiện.]
+padded envelope|noun|ˈpædɪd ˈɛnvəˌloʊp|phong bì có lớp đệm|A padded envelope will protect the small gift.|Phong bì có đệm sẽ bảo vệ món quà nhỏ.
+bubble mailer|noun|ˈbʌbəl ˈmeɪlər|phong bì lót màng xốp hơi|I packed the key ring in a bubble mailer.|Tôi gói móc khóa trong phong bì lót xốp hơi.
+packing paper|noun|ˈpækɪŋ ˈpeɪpər|giấy chèn hoặc bọc đồ|Fill the gap with crumpled packing paper.|Lấp khoảng trống bằng giấy chèn đã vò.
+packing peanuts|noun|ˈpækɪŋ ˈpiːnʌts|hạt xốp chèn hàng|The glass arrived in a box full of packing peanuts.|Chiếc ly được gửi đến trong một hộp đầy hạt xốp chèn.
+double-wall box|noun|ˈdʌbəl wɔl bɑks|hộp carton hai lớp sóng|Use a double-wall box for the heavy books.|Dùng hộp carton hai lớp sóng cho những cuốn sách nặng.
+tamper-evident tape|noun|ˈtæmpər ˈɛvədənt teɪp|băng niêm phong để lộ dấu khi bị bóc|The courier sealed the box with tamper-evident tape.|Đơn vị vận chuyển dán hộp bằng băng niêm phong có dấu bóc.
+return address|noun|rɪˈtɜrn əˈdrɛs|địa chỉ người gửi để hoàn trả|Write your return address in the upper left corner.|Ghi địa chỉ hoàn trả vào góc trên bên trái.
+postage label|noun|ˈpoʊstɪdʒ ˈleɪbəl|nhãn bưu phí|Print the postage label before you leave.|In nhãn bưu phí trước khi đi.
+address line|noun|əˈdrɛs laɪn|dòng ghi địa chỉ|Put the apartment number on the second address line.|Ghi số căn hộ ở dòng địa chỉ thứ hai.
+postal scale|noun|ˈpoʊstəl skeɪl|cân dùng cho bưu phẩm|Set the box on the postal scale.|Đặt hộp lên cân bưu phẩm.
+dimensional weight|noun|dɪˈmɛnʃənəl weɪt|khối lượng quy đổi theo kích thước kiện hàng|The courier may charge based on dimensional weight.|Đơn vị vận chuyển có thể tính phí theo khối lượng quy đổi.
+customs label|noun|ˈkʌstəmz ˈleɪbəl|nhãn khai hải quan gắn ngoài kiện|The clerk asked me to sign the customs label.|Nhân viên yêu cầu tôi ký vào nhãn khai hải quan.
+declared value|noun|dɪˈklɛrd ˈvæljuː|giá trị hàng hóa khai báo|List the declared value on the form.|Ghi giá trị hàng hóa khai báo lên biểu mẫu.
+signature on delivery|phrase|ˈsɪɡnətʃər ɑn dɪˈlɪvəri|yêu cầu ký nhận khi giao|Choose signature on delivery for this parcel.|Chọn yêu cầu ký nhận khi giao cho bưu kiện này.
+delivery attempt|noun|dɪˈlɪvəri əˈtɛmpt|lần đơn vị vận chuyển đến giao hàng|The first delivery attempt was on Tuesday.|Lần giao hàng đầu tiên diễn ra vào thứ Ba.
+hold for pickup|phrase|hoʊld fɔr ˈpɪkˌʌp|giữ hàng tại điểm nhận để khách đến lấy|Please hold for pickup at the local branch.|Vui lòng giữ kiện ở chi nhánh địa phương để tôi đến lấy.
+undeliverable|adjective|ˌʌndɪˈlɪvərəbəl|không thể giao được|The parcel was marked undeliverable after two attempts.|Bưu kiện được đánh dấu không thể giao sau hai lần thử.
+mail forwarding|noun|meɪl ˈfɔrwərdɪŋ|dịch vụ chuyển tiếp thư từ|Set up mail forwarding before you move.|Đăng ký chuyển tiếp thư trước khi chuyển nhà.
+flat-rate shipping|noun|flæt reɪt ˈʃɪpɪŋ|gửi hàng theo mức phí cố định|The small box qualifies for flat-rate shipping.|Hộp nhỏ đủ điều kiện gửi theo mức phí cố định.
+fragile label|noun|ˈfrædʒəl ˈleɪbəl|nhãn báo hàng dễ vỡ|Put a fragile label on the side of the package.|Dán nhãn hàng dễ vỡ ở mặt bên kiện.
+intercept a parcel|phrase|ˌɪntərˈsɛpt ə ˈpɑrsəl|yêu cầu chặn bưu kiện trước khi giao|Is it still possible to intercept a parcel already in transit?|Có còn yêu cầu chặn được bưu kiện đang trên đường giao không?
+
+[tai-chinh|TRUNG_CAP|Nhìn biểu đồ và kể đúng câu chuyện|Mô tả xu hướng, mốc so sánh và các điểm dễ đọc nhầm khi xem số liệu.]
+axis label|noun|ˈæksɪs ˈleɪbəl|nhãn của trục biểu đồ|The axis label shows the units in thousands.|Nhãn trục cho biết đơn vị tính là nghìn.
+tick mark|noun|tɪk mɑrk|vạch chia trên trục|Each tick mark represents ten units.|Mỗi vạch chia biểu thị mười đơn vị.
+zero baseline|noun|ˈzɪroʊ ˈbeɪsˌlaɪn|đường gốc ở giá trị không|The bar chart uses a zero baseline.|Biểu đồ cột dùng đường gốc ở giá trị không.
+truncated axis|noun|ˈtrʌŋkeɪtɪd ˈæksɪs|trục biểu đồ bị cắt bớt khoảng giá trị|A truncated axis makes the gap look larger.|Trục bị cắt khiến khoảng cách trông lớn hơn.
+logarithmic scale|noun|ˌlɔɡəˈrɪðmɪk skeɪl|thang đo logarit|The graph uses a logarithmic scale for population size.|Biểu đồ dùng thang logarit cho quy mô dân số.
+data series|noun|ˈdeɪtə ˈsɪriːz|chuỗi dữ liệu trên biểu đồ|Each data series has its own color.|Mỗi chuỗi dữ liệu có màu riêng.
+stacked bar|noun|stækt bɑr|cột biểu đồ có các phần xếp chồng|The stacked bar shows how the total is divided.|Cột chồng cho thấy tổng được chia ra thế nào.
+scatter plot|noun|ˈskætər plɑt|biểu đồ phân tán|The scatter plot compares study time and test scores.|Biểu đồ phân tán đối chiếu thời gian học và điểm kiểm tra.
+trend line|noun|trɛnd laɪn|đường xu hướng|The trend line slopes downward after June.|Đường xu hướng dốc xuống sau tháng Sáu.
+rolling average|noun|ˈroʊlɪŋ ˈævərɪdʒ|trung bình trượt qua các giai đoạn|A rolling average smooths daily fluctuations.|Trung bình trượt làm các biến động hằng ngày bớt gắt.
+year-to-date total|noun|jɪr tə deɪt ˈtoʊtəl|tổng lũy kế từ đầu năm đến hiện tại|The table shows the year-to-date total for each store.|Bảng cho biết tổng lũy kế từ đầu năm của từng cửa hàng.
+quarter-on-quarter change|noun|ˈkwɔrtər ɑn ˈkwɔrtər tʃeɪndʒ|mức thay đổi so với quý liền trước|Compare the quarter-on-quarter change for each region.|So sánh mức thay đổi so với quý trước của từng vùng.
+percentage point|noun|pərˈsɛntɪdʒ pɔɪnt|điểm phần trăm|The rate rose by one percentage point.|Tỷ lệ tăng một điểm phần trăm.
+breakdown by category|noun|ˈbreɪkˌdaʊn baɪ ˈkætəˌɡɔri|bảng hoặc cách phân tách số liệu theo nhóm|The next slide shows the breakdown by category.|Trang chiếu tiếp theo phân tách số liệu theo nhóm.
+missing data point|noun|ˈmɪsɪŋ ˈdeɪtə pɔɪnt|điểm dữ liệu bị thiếu|Leave a gap where there is a missing data point.|Hãy để khoảng trống ở chỗ thiếu điểm dữ liệu.
+data label|noun|ˈdeɪtə ˈleɪbəl|nhãn ghi giá trị của điểm hoặc cột|Add a data label to the tallest bar.|Thêm nhãn giá trị vào cột cao nhất.
+cumulative total|noun|ˈkjuːmjəˌleɪtɪv ˈtoʊtəl|tổng cộng dồn|The cumulative total includes all previous months.|Tổng cộng dồn bao gồm mọi tháng trước đó.
+base period|noun|beɪs ˈpɪriəd|kỳ gốc làm mốc so sánh|January is the base period for the index.|Tháng Một là kỳ gốc của chỉ số.
+data annotation|noun|ˈdeɪtə ˌænəˈteɪʃən|chú giải gắn vào một điểm dữ liệu|The data annotation explains the sudden drop.|Chú giải trên biểu đồ giải thích cú giảm đột ngột.
+absolute change|noun|ˈæbsəˌluːt tʃeɪndʒ|chênh lệch tính bằng đơn vị gốc|The absolute change was fifty orders.|Chênh lệch tuyệt đối là năm mươi đơn hàng.
+seasonal pattern|noun|ˈsiːzənəl ˈpætərn|mẫu biến động lặp lại theo mùa|The series shows a seasonal pattern each winter.|Chuỗi số liệu có dạng biến động lặp lại mỗi mùa đông.
+rank by value|phrase|ræŋk baɪ ˈvæljuː|xếp hạng theo giá trị|Rank by value to show the largest categories first.|Xếp theo giá trị để các nhóm lớn nhất xuất hiện trước.
+
+[giao-tiep|TRUNG_CAP|Hỏi lại khi chưa nghe rõ|Giữ cuộc trò chuyện tự nhiên bằng cách xin nhắc lại, kiểm tra cách hiểu và tự sửa lời.]
+come again|phrase|kʌm əˈɡɛn|bạn nói lại được không|Come again? The line cut out for a second.|Bạn nói lại được không? Đường truyền vừa ngắt một giây.
+catch the last bit|phrase|kætʃ ðə læst bɪt|nghe được đoạn cuối|I did not catch the last bit of your message.|Tôi không nghe được đoạn cuối trong lời nhắn của bạn.
+say it another way|phrase|seɪ ɪt əˈnʌðər weɪ|diễn đạt lại theo cách khác|Could you say it another way for me?|Bạn có thể diễn đạt lại theo cách khác giúp tôi không?
+repeat that last part|phrase|rɪˈpiːt ðæt læst pɑrt|nhắc lại phần cuối|Could you repeat that last part more slowly?|Bạn nhắc lại phần cuối chậm hơn được không?
+speak a little slower|phrase|spiːk ə ˈlɪtəl ˈsloʊər|nói chậm hơn một chút|Please speak a little slower on the phone.|Bạn nói chậm hơn một chút qua điện thoại nhé.
+spell it out|phrase|spɛl ɪt aʊt|đánh vần từng chữ|Could you spell it out so I can write it down?|Bạn đánh vần từng chữ để tôi ghi lại được không?
+read it back|phrase|riːd ɪt bæk|đọc lại để người kia kiểm tra|I will read it back to make sure the address is right.|Tôi sẽ đọc lại để chắc rằng địa chỉ đúng.
+did I get that right|phrase|dɪd aɪ ɡɛt ðæt raɪt|tôi hiểu đúng ý đó chứ|Did I get that right about the new deadline?|Tôi hiểu đúng về hạn chót mới chứ?
+if I follow you|phrase|ɪf aɪ ˈfɑloʊ juː|nếu tôi hiểu đúng ý bạn|If I follow you, we should use the older file.|Nếu tôi hiểu đúng ý bạn thì mình nên dùng tệp cũ hơn.
+the other way around|phrase|ði ˈʌðər weɪ əˈraʊnd|theo chiều ngược lại|I thought it worked the other way around.|Tôi tưởng nó hoạt động theo chiều ngược lại.
+what I meant was|phrase|wɑt aɪ mɛnt wəz|ý tôi muốn nói là|What I meant was that we could start earlier.|Ý tôi là mình có thể bắt đầu sớm hơn.
+let me rephrase that|phrase|lɛt miː riːˈfreɪz ðæt|để tôi diễn đạt lại|Let me rephrase that so it is easier to follow.|Để tôi diễn đạt lại cho dễ hiểu hơn.
+put words in my mouth|phrase|pʊt wɜrdz ɪn maɪ maʊθ|gán cho tôi lời mà tôi không nói|Please do not put words in my mouth.|Xin đừng gán cho tôi lời mà tôi không nói.
+a slight misunderstanding|phrase|ə slaɪt ˌmɪsʌndərˈstændɪŋ|một sự hiểu nhầm nhỏ|There has been a slight misunderstanding about the time.|Có một chút hiểu nhầm về giờ hẹn.
+I lost my train of thought|phrase|aɪ lɔst maɪ treɪn əv θɔt|tôi quên mất mạch mình đang nói|I lost my train of thought when the phone rang.|Tôi quên mất mạch đang nói khi điện thoại reo.
+where were we|phrase|wɛr wɜr wiː|mình đang nói tới đâu rồi|Where were we before the call dropped?|Trước khi mất cuộc gọi mình đang nói tới đâu rồi?
+get back to the point|phrase|ɡɛt bæk tə ðə pɔɪnt|quay lại ý chính|Let us get back to the point about timing.|Mình quay lại ý chính về thời gian nhé.
+word for word|phrase|wɜrd fɔr wɜrd|đúng từng chữ|I cannot remember the message word for word.|Tôi không nhớ nội dung tin nhắn đúng từng chữ.
+give an example|phrase|ɡɪv ən ɪɡˈzæmpəl|đưa một ví dụ|Could you give an example of what you mean?|Bạn cho một ví dụ về điều bạn muốn nói được không?
+roughly speaking|phrase|ˈrʌfli ˈspiːkɪŋ|nói một cách ước chừng|Roughly speaking, the walk takes half an hour.|Nói ước chừng thì đi bộ mất nửa tiếng.
+I stand corrected|phrase|aɪ stænd kəˈrɛktɪd|tôi công nhận mình đã nhầm|I stand corrected about the opening times.|Tôi công nhận mình đã nhầm về giờ mở cửa.
+take that back|phrase|teɪk ðæt bæk|rút lại lời vừa nói|I take that back because the notice says otherwise.|Tôi rút lại lời vừa nói vì thông báo ghi khác.
+to be more specific|phrase|tə biː mɔr spəˈsɪfɪk|nói cụ thể hơn|To be more specific, use the side entrance by the lift.|Cụ thể hơn, hãy dùng cửa bên cạnh thang máy.
+
+[lich-su|TRUNG_CAP|Đi bộ và đọc mặt tiền phố cũ|Gọi tên các chi tiết mặt tiền, những kiểu nhà và dấu tích còn lại trong một khu phố lâu đời.]
+street frontage|noun|striːt ˈfrʌntɪdʒ|phần mặt tiền tiếp giáp đường|The café has a narrow street frontage.|Quán cà phê có phần mặt tiền giáp phố khá hẹp.
+shopfront|noun|ˈʃɑpˌfrʌnt|mặt tiền cửa hàng|The original shopfront still has its wooden frame.|Mặt tiền cửa hàng nguyên bản vẫn còn khung gỗ.
+bay window|noun|beɪ ˈwɪndoʊ|cửa sổ nhô ra ngoài mặt tường|A bay window overlooks the square.|Một cửa sổ nhô ra nhìn xuống quảng trường.
+fanlight|noun|ˈfænˌlaɪt|ô kính lấy sáng hình quạt trên cửa|There is a fanlight above the front door.|Phía trên cửa chính có một ô kính hình quạt.
+window sill|noun|ˈwɪndoʊ sɪl|bệ dưới khung cửa sổ|The cat sat on the window sill.|Con mèo ngồi trên bệ cửa sổ.
+door lintel|noun|dɔr ˈlɪntəl|lanh tô đỡ phía trên ô cửa|The year is carved into the stone door lintel.|Năm xây được khắc trên lanh tô đá phía trên cửa.
+decorative cornice|noun|ˈdɛkərətɪv ˈkɔrnɪs|gờ phào trang trí nhô ra trên tường|A decorative cornice runs along the roofline.|Một gờ phào trang trí chạy dọc mép mái.
+brick arch|noun|brɪk ɑrtʃ|vòm xây bằng gạch|A brick arch frames the old passage.|Một vòm gạch bao quanh lối đi cũ.
+terraced house|noun|ˈtɛrəst haʊs|nhà liền kề trong một dãy|The artist lives in a terraced house near the canal.|Nghệ sĩ sống trong căn nhà liền kề gần kênh.
+gable end|noun|ˈɡeɪbəl ɛnd|mặt tường đầu hồi dưới mái dốc|A mural covers the gable end of the house.|Một bức tranh tường phủ kín đầu hồi của ngôi nhà.
+corner lot|noun|ˈkɔrnər lɑt|lô đất ở góc giao lộ|The old bakery occupies a corner lot.|Tiệm bánh cũ nằm trên lô đất ở góc giao lộ.
+courtyard entrance|noun|ˈkɔrtˌjɑrd ˈɛntrəns|lối vào sân trong|The courtyard entrance is tucked behind the shops.|Lối vào sân trong nằm khuất phía sau các cửa hàng.
+covered walkway|noun|ˈkʌvərd ˈwɔkˌweɪ|lối đi bộ có mái che|Follow the covered walkway along the market.|Đi theo lối có mái che dọc khu chợ.
+wrought iron railing|noun|rɔt ˈaɪərn ˈreɪlɪŋ|lan can bằng sắt rèn|A wrought iron railing borders the small balcony.|Lan can sắt rèn bao quanh ban công nhỏ.
+slate roof|noun|sleɪt ruːf|mái lợp đá phiến|Several tiles on the slate roof are new.|Vài tấm lợp trên mái đá phiến là tấm mới.
+roof ridge|noun|ruːf rɪdʒ|đường nóc mái|Birds gathered along the roof ridge.|Chim đậu dọc theo đường nóc mái.
+shutter hinge|noun|ˈʃʌtər hɪndʒ|bản lề cánh chớp|One shutter hinge still shows the old green paint.|Một bản lề cánh chớp vẫn còn lớp sơn xanh cũ.
+plaque inscription|noun|plæk ɪnˈskrɪpʃən|dòng chữ khắc trên bảng kỷ niệm|The plaque inscription names the town's first doctor.|Dòng chữ trên bảng kỷ niệm ghi tên bác sĩ đầu tiên của thị trấn.
+former use|noun|ˈfɔrmər juːs|công năng trước đây của công trình|The tall doors suggest a former use as a carriage house.|Cửa cao gợi ý công trình từng là nhà để xe ngựa.
+adaptive reuse|noun|əˈdæptɪv riːˈjuːs|tái sử dụng công trình bằng cách đổi công năng|The old station is an example of adaptive reuse.|Nhà ga cũ là một ví dụ về chuyển đổi công năng.
+heritage trail|noun|ˈhɛrətɪdʒ treɪl|tuyến đi bộ qua các địa điểm di sản|The heritage trail starts near the clock tower.|Tuyến tham quan di sản bắt đầu gần tháp đồng hồ.
+infill building|noun|ˈɪnˌfɪl ˈbɪldɪŋ|công trình xây chen vào khoảng trống giữa các nhà có sẵn|An infill building now stands between the two older shops.|Một công trình xây chen hiện nằm giữa hai cửa hàng cũ.
+restoration work|noun|ˌrɛstəˈreɪʃən wɜrk|công việc trùng tu|Restoration work uncovered a painted sign.|Việc trùng tu phát hiện một bảng hiệu vẽ sơn.
+ghost sign|noun|ɡoʊst saɪn|quảng cáo vẽ tường cũ đã phai nhưng vẫn còn dấu|A ghost sign is visible above the new awning.|Dấu bảng quảng cáo vẽ cũ vẫn thấy phía trên mái che mới.
+stone threshold|noun|stoʊn ˈθrɛʃˌhoʊld|ngưỡng cửa bằng đá|Generations of footsteps wore down the stone threshold.|Bước chân qua nhiều thế hệ đã làm mòn ngưỡng cửa đá.
+
+[the-thao|CO_BAN|Nhìn bảng điểm sân bóng rổ|Đọc thời gian thi đấu, điểm số và tình huống đặc biệt trên bảng điểm.]
+shot clock|noun|ʃɑt klɑk|đồng hồ đếm thời gian tấn công|The shot clock showed five seconds.|Đồng hồ tấn công còn năm giây.
+game clock|noun|ɡeɪm klɑk|đồng hồ đếm thời gian trận đấu|The game clock stopped after the whistle.|Đồng hồ trận đấu dừng lại sau tiếng còi.
+team foul|noun|tiːm faʊl|lỗi được tính vào tổng lỗi của đội|The scorekeeper added one team foul.|Người ghi điểm cộng thêm một lỗi cho đội.
+possession arrow|noun|pəˈzɛʃən ˈæroʊ|mũi tên chỉ đội được quyền bóng ở lần luân phiên kế tiếp|The possession arrow points toward the home bench.|Mũi tên quyền bóng chỉ về phía ghế đội chủ nhà.
+buzzer-beater|noun|ˈbʌzər ˌbiːtər|cú ném ghi điểm ngay trước còi hết giờ|The crowd cheered when the buzzer-beater went in.|Khán giả reo hò khi cú ném sát còi vào rổ.
+free-throw line|noun|friː θroʊ laɪn|vạch ném phạt|She stepped up to the free-throw line.|Cô bước lên vạch ném phạt.
+
+[giao-thong|CO_BAN|Đi phà sang bờ bên kia|Phân biệt khách đi bộ và xe, đọc giờ lên phà và biết chỗ chờ.]
+walk-on passenger|noun|ˈwɔk ɑn ˈpæsəndʒər|hành khách lên phà bằng lối đi bộ|A walk-on passenger can board through this gate.|Khách đi bộ có thể lên phà qua cổng này.
+vehicle deck|noun|ˈviːɪkəl dɛk|boong dành cho xe trên phà|Cars must stay on the vehicle deck.|Ô tô phải đỗ ở boong dành cho xe.
+boarding cutoff|noun|ˈbɔrdɪŋ ˈkʌtˌɔf|giờ chót được lên phương tiện|The boarding cutoff is ten minutes before departure.|Hạn lên phà là mười phút trước giờ khởi hành.
+ferry slip|noun|ˈfɛri slɪp|vị trí phà cập bến để đón khách và xe|The ferry slip is just beyond the ticket booth.|Vị trí phà cập nằm ngay phía sau quầy vé.
+loading ramp|noun|ˈloʊdɪŋ ræmp|cầu dẫn cho phương tiện lên xuống|Wait for the crew to lower the loading ramp.|Chờ nhân viên hạ cầu dẫn xuống.
+car queue|noun|kɑr kjuː|hàng xe chờ lên phà|Join the car queue beside the terminal.|Xếp xe vào hàng bên cạnh nhà ga.
+round-trip fare|noun|raʊnd trɪp fɛr|giá vé khứ hồi|The round-trip fare includes the return crossing.|Giá vé khứ hồi bao gồm cả chuyến phà quay về.
+
+[am-nhac|TRUNG_CAP|Từ cục đất đến chiếc cốc gốm|Nhận biết dụng cụ làm gốm, kỹ thuật tạo dáng và các giai đoạn từ đất ẩm đến lúc ra lò.]
+clay body|noun|kleɪ ˈbɑdi|loại đất phối dùng làm gốm|The studio uses one clay body for beginner classes.|Xưởng dùng một loại đất phối cho các lớp nhập môn.
+wedging table|noun|ˈwɛdʒɪŋ ˈteɪbəl|bàn nhào đất gốm|Put the clay on the wedging table.|Đặt đất lên bàn nhào.
+potter's wheel|noun|ˈpɑtərz wiːl|bàn xoay làm gốm|She shapes a bowl on the potter's wheel.|Cô tạo dáng chiếc bát trên bàn xoay.
+center the clay|phrase|ˈsɛntər ðə kleɪ|đưa khối đất vào đúng tâm bàn xoay|Center the clay before opening the bowl.|Đưa đất vào đúng tâm trước khi mở lòng bát.
+pinch pot|noun|pɪntʃ pɑt|bình hoặc bát gốm nặn bằng cách vê bóp tay|A pinch pot is easy to shape by hand.|Bát gốm kiểu vê bóp dễ tạo dáng bằng tay.
+coil building|noun|kɔɪl ˈbɪldɪŋ|kỹ thuật xây dáng bằng dây đất cuộn|Coil building lets us form a wide jar.|Kỹ thuật dây cuộn giúp tạo một chiếc chum miệng rộng.
+slab roller|noun|slæb ˈroʊlər|máy cán đất gốm thành tấm|The slab roller makes an even sheet of clay.|Máy cán tạo một tấm đất có độ dày đều.
+wire cutter|noun|waɪər ˈkʌtər|dây cắt đất trong xưởng gốm|Use the wire cutter to lift the clay from the wheel.|Dùng dây cắt để tách khối đất khỏi bàn xoay.
+rib tool|noun|rɪb tuːl|miếng nạo và làm mịn bề mặt gốm|A rib tool smooths the outer wall of the bowl.|Miếng nạo làm nhẵn thành ngoài chiếc bát.
+trimming tool|noun|ˈtrɪmɪŋ tuːl|dụng cụ gọt sửa phôi gốm|The trimming tool removes extra clay at the base.|Dụng cụ gọt lấy phần đất thừa ở đáy.
+foot ring|noun|fʊt rɪŋ|vành chân đế của đồ gốm|The foot ring raises the bowl off the table.|Vành chân đế nâng bát lên khỏi mặt bàn.
+score and slip|phrase|skɔr ænd slɪp|khía mặt nối và quét hồ đất để gắn|Score and slip the joint before attaching the handle.|Khía mặt nối và quét hồ đất trước khi gắn quai.
+clay slip|noun|kleɪ slɪp|hồ đất sét loãng|Brush clay slip onto both sides of the joint.|Quét hồ đất lên cả hai mặt của mối nối.
+leather-hard|adjective|ˈlɛðər hɑrd|đất se cứng nhưng vẫn sửa hoặc khắc được|Trim the bowl when it is leather-hard.|Gọt sửa chiếc bát khi đất đã se cứng.
+bone-dry|adjective|boʊn draɪ|khô kiệt trước khi nung|The piece must be bone-dry before the first firing.|Sản phẩm phải khô kiệt trước lần nung đầu.
+greenware|noun|ˈɡriːnˌwɛr|đồ gốm đã tạo hình nhưng chưa nung|Handle the greenware with both hands.|Cầm đồ gốm chưa nung bằng cả hai tay.
+bisque firing|noun|bɪsk ˈfaɪərɪŋ|lần nung sơ bộ trước khi tráng men|The first stage is called bisque firing.|Công đoạn đầu tiên được gọi là nung sơ.
+glaze test tile|noun|ɡleɪz tɛst taɪl|miếng gốm nhỏ để thử màu men|Write the glaze name on each glaze test tile.|Ghi tên men lên từng miếng thử.
+kiln shelf|noun|kɪln ʃɛlf|tấm kê sản phẩm trong lò nung|The cups are spaced apart on the kiln shelf.|Các cốc được đặt cách nhau trên tấm kê trong lò.
+unglazed foot|noun|ʌnˈɡleɪzd fʊt|phần chân đế không phủ men|Keep the unglazed foot clean before firing.|Giữ cho phần chân không men sạch trước khi nung.
+glaze coat|noun|ɡleɪz koʊt|lớp men gốm|Wait for the first glaze coat to dry.|Chờ lớp men đầu tiên khô.
+dip glaze|verb|dɪp ɡleɪz|tráng men bằng cách nhúng|We dip glaze the cups in a bucket.|Chúng tôi nhúng cốc vào xô để tráng men.
+underglaze|noun|ˈʌndərˌɡleɪz|màu trang trí nằm dưới lớp men|She drew the pattern in blue underglaze.|Cô vẽ họa tiết bằng màu lam dưới men.
+glaze firing|noun|ɡleɪz ˈfaɪərɪŋ|lần nung để men chảy và bám vào gốm|The color deepened during glaze firing.|Màu đậm hơn trong quá trình nung men.
+food-safe glaze|noun|fuːd seɪf ɡleɪz|men được dùng trên bề mặt tiếp xúc với thực phẩm|Ask which food-safe glaze suits the inside of a mug.|Hỏi loại men dùng được với thực phẩm nào hợp với lòng cốc.
+kiln load|noun|kɪln loʊd|mẻ đồ xếp vào lò nung|This kiln load includes bowls and small plates.|Mẻ lò này có bát và đĩa nhỏ.
+
+[san-xuat|TRUNG_CAP|TOEIC: Từ báo giá đến giao hàng|Đọc email mua hàng, yêu cầu báo giá, kiểm tra đơn và xử lý sai lệch khi nhận hàng.|TOEIC]
+purchase requisition|noun|ˈpɜrtʃəs ˌrɛkwəˈzɪʃən|phiếu đề nghị mua hàng nội bộ|Submit a purchase requisition before ordering the supplies.|Nộp phiếu đề nghị mua trước khi đặt vật tư.
+request for quotation|noun|rɪˈkwɛst fɔr kwoʊˈteɪʃən|yêu cầu báo giá|We sent a request for quotation to three suppliers.|Chúng tôi gửi yêu cầu báo giá cho ba nhà cung cấp.
+quote validity|noun|kwoʊt vəˈlɪdəti|thời hạn hiệu lực của báo giá|Please confirm the quote validity before we proceed.|Vui lòng xác nhận thời hạn hiệu lực báo giá trước khi tiếp tục.
+unit pricing|noun|ˈjuːnɪt ˈpraɪsɪŋ|cách tính giá theo đơn vị hàng|The proposal lists unit pricing for each size.|Đề xuất ghi giá theo đơn vị cho từng kích cỡ.
+volume discount|noun|ˈvɑljuːm ˈdɪsˌkaʊnt|chiết khấu theo lượng mua|We receive a volume discount on larger orders.|Chúng tôi được chiết khấu khi đặt đơn lớn.
+minimum order quantity|noun|ˈmɪnəməm ˈɔrdər ˈkwɑntəti|số lượng đặt hàng tối thiểu|Please state the minimum order quantity on the quote.|Vui lòng ghi số lượng đặt hàng tối thiểu trong báo giá.
+vendor shortlist|noun|ˈvɛndər ˈʃɔrtˌlɪst|danh sách nhà cung cấp được chọn sơ bộ|The purchasing team approved the vendor shortlist.|Nhóm mua hàng đã duyệt danh sách nhà cung cấp sơ bộ.
+bid deadline|noun|bɪd ˈdɛdˌlaɪn|hạn chót nộp hồ sơ chào giá hoặc dự thầu|The bid deadline is noon on Friday.|Hạn nộp hồ sơ chào giá là trưa thứ Sáu.
+purchase order number|noun|ˈpɜrtʃəs ˈɔrdər ˈnʌmbər|mã đơn đặt mua|Put the purchase order number on every carton label.|Ghi mã đơn đặt mua lên nhãn mỗi thùng.
+order acknowledgment|noun|ˈɔrdər əkˈnɑlɪdʒmənt|văn bản xác nhận đã nhận đơn đặt hàng|The supplier sent an order acknowledgment by email.|Nhà cung cấp gửi xác nhận đã nhận đơn qua email.
+line item quantity|noun|laɪn ˈaɪtəm ˈkwɑntəti|số lượng của một dòng hàng|Check the line item quantity on the revised invoice.|Kiểm tra số lượng của dòng hàng trên hóa đơn đã sửa.
+partial shipment|noun|ˈpɑrʃəl ˈʃɪpmənt|lô giao một phần đơn hàng|A partial shipment will arrive on Monday.|Một phần của đơn hàng sẽ đến vào thứ Hai.
+substitute item|noun|ˈsʌbstəˌtuːt ˈaɪtəm|mặt hàng thay thế|Please approve the substitute item before we ship it.|Vui lòng duyệt mặt hàng thay thế trước khi chúng tôi gửi.
+rush order|noun|rʌʃ ˈɔrdər|đơn hàng cần xử lý gấp|Can you handle a rush order this week?|Tuần này bên bạn xử lý được đơn gấp không?
+delivery window|noun|dɪˈlɪvəri ˈwɪndoʊ|khung giờ giao hàng|The driver confirmed the delivery window by phone.|Tài xế xác nhận khung giờ giao hàng qua điện thoại.
+freight surcharge|noun|freɪt ˈsɜrˌtʃɑrdʒ|phụ phí vận chuyển hàng hóa|The quote includes a freight surcharge for oversized boxes.|Báo giá có phụ phí vận chuyển cho các thùng quá khổ.
+receiving dock|noun|rɪˈsiːvɪŋ dɑk|bến hoặc cửa kho nhận hàng|Bring the cartons to the receiving dock.|Đưa các thùng carton đến cửa kho nhận hàng.
+packing slip|noun|ˈpækɪŋ slɪp|phiếu liệt kê hàng bên trong kiện|Check the packing slip against the actual contents.|Đối chiếu phiếu hàng với đồ có trong kiện.
+carton count|noun|ˈkɑrtən kaʊnt|số lượng thùng carton|The carton count differs from the dispatch note.|Số thùng carton khác với số ghi trên phiếu xuất hàng.
+short shipment|noun|ʃɔrt ˈʃɪpmənt|lô hàng giao thiếu so với số lượng yêu cầu|Report a short shipment to the supplier.|Báo nhà cung cấp nếu lô đến bị thiếu hàng.
+goods receipt note|noun|ɡʊdz rɪˈsiːt noʊt|phiếu xác nhận đã nhận hàng|Attach the goods receipt note to the invoice.|Đính kèm phiếu xác nhận nhận hàng vào hóa đơn.
+proof of delivery|noun|pruːf əv dɪˈlɪvəri|bằng chứng đã giao hàng|Accounting asked for proof of delivery.|Bộ phận kế toán yêu cầu bằng chứng đã giao hàng.
+invoice discrepancy|noun|ˈɪnˌvɔɪs dɪˈskrɛpənsi|chênh lệch hoặc sai sót trên hóa đơn|Please review the invoice discrepancy before payment.|Vui lòng kiểm tra chênh lệch trên hóa đơn trước khi thanh toán.
+three-way match|noun|θriː weɪ mætʃ|đối chiếu đơn mua, chứng từ nhận hàng và hóa đơn|The accounts team performs a three-way match before payment.|Nhóm kế toán đối chiếu đơn mua, chứng từ nhận hàng và hóa đơn trước khi trả tiền.
+payment due date|noun|ˈpeɪmənt duː deɪt|ngày đến hạn thanh toán|The payment due date is on the invoice.|Ngày đến hạn thanh toán được ghi trên hóa đơn.
+supplier scorecard|noun|səˈplaɪər ˈskɔrˌkɑrd|bảng chấm hiệu quả nhà cung cấp|Late deliveries lowered the supplier scorecard rating.|Giao trễ làm giảm điểm đánh giá nhà cung cấp.
+reorder point|noun|riːˈɔrdər pɔɪnt|mức tồn kho kích hoạt đặt hàng bổ sung|The system sends an alert at the reorder point.|Hệ thống gửi cảnh báo khi tồn kho xuống mức cần đặt lại.

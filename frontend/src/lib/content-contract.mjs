@@ -32,5 +32,5 @@ export function normalizeTerm(value) {
 }
 
 export function safeNext(value, fallback = '/hom-nay') {
-  return value && value.length <= 200 && value.startsWith('/') && !value.startsWith('//') && !/[\\\r\n]/u.test(value) ? value : fallback;
+  return typeof value === 'string' && value.length <= 200 && value.startsWith('/') && !value.startsWith('//') && !/[\\\r\n\t]/u.test(value) ? value : fallback;
 }

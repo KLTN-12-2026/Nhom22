@@ -71,7 +71,12 @@ public class CardLinkRepository {
                 Map.of("cardId", cardId)
         );
 
-        if (tagIds.isEmpty()) {
+        insertTags(tagIds.stream()
+                .map(tagId -> new TagLink(cardId, tagId)).toList(), now);
+    }
+
+    public void insertTags(Collection<TagLink> links, Instant now) {
+        if (links.isEmpty()) {
             return;
         }
 
@@ -79,10 +84,10 @@ public class CardLinkRepository {
                 now, ZoneOffset.UTC
         );
 
-        MapSqlParameterSource[] parameters = tagIds.stream()
-                .map(tagId -> new MapSqlParameterSource()
-                        .addValue("cardId", cardId)
-                        .addValue("tagId", tagId)
+        MapSqlParameterSource[] parameters = links.stream()
+                .map(link -> new MapSqlParameterSource()
+                        .addValue("cardId", link.theId())
+                        .addValue("tagId", link.nhanId())
                         .addValue("createdAt", createdAt))
                 .toArray(MapSqlParameterSource[]::new);
 
@@ -106,7 +111,12 @@ public class CardLinkRepository {
                 Map.of("cardId", cardId)
         );
 
-        if (selections.isEmpty()) {
+        insertFiles(selections.stream()
+                .map(selection -> new FileLink(cardId, selection.tepId(), selection.vaiTro())).toList(), now);
+    }
+
+    public void insertFiles(Collection<FileLink> links, Instant now) {
+        if (links.isEmpty()) {
             return;
         }
 
@@ -114,11 +124,11 @@ public class CardLinkRepository {
                 now, ZoneOffset.UTC
         );
 
-        MapSqlParameterSource[] parameters = selections.stream()
-                .map(selection -> new MapSqlParameterSource()
-                        .addValue("cardId", cardId)
-                        .addValue("fileId", selection.tepId())
-                        .addValue("role", selection.vaiTro().name())
+        MapSqlParameterSource[] parameters = links.stream()
+                .map(link -> new MapSqlParameterSource()
+                        .addValue("cardId", link.theId())
+                        .addValue("fileId", link.tepId())
+                        .addValue("role", link.vaiTro().name())
                         .addValue("createdAt", createdAt))
                 .toArray(MapSqlParameterSource[]::new);
 

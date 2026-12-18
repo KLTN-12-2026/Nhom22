@@ -2251,6 +2251,12 @@ Sau CRUD topic invalidate `['topics']`, `['admin-topics']` và chi tiết topic;
 
 ## 10. Lưu ý / giới hạn / chưa kiểm chứng
 
+**Cập nhật 18/12/2026 cho B1.4 và B1.11**
+
+- BE kiểm tra đích đăng nhập Google, đọc tệp nguồn bằng một truy vấn khi có tệp và ghi liên kết theo lô. FE giới hạn apiFetch trong cùng nguồn, chặn chuyển hướng và chỉ làm mới token sau lỗi 403 khi mã là CSRF_INVALID. Hợp đồng API giữ nguyên nên không đổi Postman.
+- BE biên dịch thành công. Maven với `-Dtest=FR01GoogleLoginTest,FR04DeckCopyTest,*Card*Test` đạt 112/112 ca, gồm 11 ca Google và 31 ca sao chép. FE đạt 216/216 ca Node, lint, build production và 20/20 ca Playwright `round8.spec.mjs`.
+- Chưa đo tải, chạy OAuth Google thật hoặc kiểm thử toàn bộ BE. Sao chép đối tượng trong kho tệp vẫn chạy trong giao dịch MySQL.
+
 ### Tổng hợp bằng chứng triển khai BE Đợt1
 
 Báo cáo này là nơi ghi chung trạng thái triển khai BE, bằng chứng kiểm chứng và hợp đồng bàn giao FE. Không ghi tiếp báo cáo tiến độ BE cũ hoặc tạo báo cáo BAO_CAO_BE song song. Trạng thái từng bước đối chiếu mục1 và [roadmap BE](../roadmap/TienDoDuKien_backend.md); đường đi trong code xem [mục lục luồng backend](../docs/luong-backend/README.md).

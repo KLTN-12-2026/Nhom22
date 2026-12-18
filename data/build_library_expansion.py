@@ -415,7 +415,7 @@ def main():
     return catalog
 
 
-def write(catalog, *, output=OUTPUT, expected_count=62, prefix=""):
+def write(catalog, *, output=OUTPUT, expected_count=62, prefix="", minimum_size=51):
     if len(catalog) != expected_count or len({word_key(item["ten"]) for item in catalog}) != len(catalog):
         raise ValueError(f"Expected {expected_count} decks with unique names")
     sizes = dict(tu=100, loai=30, ipa=100, nghia=500, viDu=300, dich=300, nguon=500)
@@ -423,7 +423,7 @@ def write(catalog, *, output=OUTPUT, expected_count=62, prefix=""):
     for item in catalog:
         size = len(item["the"])
         cards = [*item["the"], *item["reserve"]]
-        if not 51 <= size <= 200 or len({word_key(card["tu"]) for card in cards}) != len(cards):
+        if not minimum_size <= size <= 200 or len({word_key(card["tu"]) for card in cards}) != len(cards):
             raise ValueError(f"Invalid card count or duplicate word: {item['ten']}")
         for card in cards:
             if (any(not card[key].strip() or len(card[key]) > length for key, length in sizes.items())

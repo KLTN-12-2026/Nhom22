@@ -81,3 +81,7 @@
 }
 
 .streakSlot { display: flex; justify-content: flex-end; margin: calc(-1 * var(--sp-2)) 0 var(--sp-3); }
+:global(.side-col) .week { margin-top: 0; padding-top: 0; border-top: 0; }
+:global(.side-col) .weekGrid { grid-template-columns: minmax(0, 1fr); }
+:global(.side-col) .miniX { gap: 2px; }
+:global(.side-col) .miniX span { white-space: nowrap; }

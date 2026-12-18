@@ -18,7 +18,7 @@ Mỗi tài liệu giải thích từng bước và nhánh lỗi. Tình trạng s
 - [B1.1 — Đăng ký và xác thực email](B1.1-dang-ky-xac-thuc-email.md)
 - [B1.2 — Đăng nhập, đăng xuất và thông tin phiên](B1.2-dang-nhap-dang-xuat-phien.md)
 - [B1.3 — Quên, đặt lại và đổi mật khẩu](B1.3-mat-khau.md)
-- [B1.4 — Đăng nhập Google](B1.4-dang-nhap-google.md)
+- [B1.4 — Đăng nhập Google](B1.4-dang-nhap-google.md) và kiểm tra đích sau đăng nhập
 - [B1.5 — Hồ sơ và thiết lập](B1.5-ho-so-va-thiet-lap.md)
 
 ## Tệp và nội dung B1
@@ -28,7 +28,7 @@ Mỗi tài liệu giải thích từng bước và nhánh lỗi. Tình trạng s
 - [B1.8 — Bộ thẻ cá nhân](B1.8-bo-the-ca-nhan.md)
 - [B1.9 — Thẻ từ vựng](B1.9-the-tu-vung.md)
 - [B1.10 — Thư viện công khai](B1.10-thu-vien-cong-khai.md)
-- [B1.11 — Sao chép bộ](B1.11-sao-chep-bo.md)
+- [B1.11 — Sao chép bộ](B1.11-sao-chep-bo.md), khóa tệp và ghi liên kết theo lô
 - [B1.12 — Nhập và xuất Excel](B1.12-excel.md)
 
 ## Học SRS B2

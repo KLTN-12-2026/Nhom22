@@ -89,7 +89,7 @@ export default function DecksPage() {
                       <CopyBadge banSao={deck.banSao} compact />
                       {deck.trangThaiKiemDuyet === 'DA_AN' && <span className="stamp stamp-danger">Đã bị ẩn</span>}
                       {deck.yeuCauCongKhai?.trangThai === 'CHO_DUYET' && <span className="stamp stamp-warning">Chờ duyệt công khai</span>}
-                      <span>Sửa {deck.updatedAt ? new Date(deck.updatedAt).toLocaleDateString('vi-VN') : '—'}</span>
+                      <span>Cập nhật {deck.updatedAt ? new Date(deck.updatedAt).toLocaleDateString('vi-VN') : '—'}</span>
                     </div>
                   </div>
                   <div className="deck-cols">
@@ -107,11 +107,17 @@ export default function DecksPage() {
                   </div>
                   <div className="deck-actions">
                     <Link className="btn btn-secondary btn-sm" href={`/bo-the/${deck.id}`}>Mở</Link>
-                    <Link className="btn btn-edit btn-sm" href={`/bo-the/tao?id=${deck.id}`}><Icon name="edit" />Sửa</Link>
+                    <Link className="btn btn-secondary btn-sm" href={`/bo-the/tao?id=${deck.id}`}><Icon name="edit" />Sửa</Link>
                   </div>
                 </li>
               ))}
             </ol>
+            {!search && activeTab !== 'fav' && myDecks.length > 0 && myDecks.length < 3 && (
+              <div className="notice notice-info deck-more">
+                <span>Thêm bộ có sẵn để có thêm từ mới mỗi ngày.</span>
+                <Link className="btn btn-secondary btn-sm" href="/thu-vien">Thêm bộ từ thư viện</Link>
+              </div>
+            )}
           </div>
 
           <div data-when="empty">
@@ -131,7 +137,6 @@ export default function DecksPage() {
           </div>
         </div>
         <Pagination page={page + 1} totalPages={data?.totalPages || 0} onPageChange={n => setPage(n - 1)} />
-        <p className="field-hint">Tìm kiếm và yêu thích lọc trong trang hiện tại.</p>
       </section>
 
       <aside className={styles.sideCol}>

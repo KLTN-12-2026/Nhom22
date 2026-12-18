@@ -135,7 +135,7 @@ function ThanhToanGoiContent() {
               {current?.quanTri ? 'Tài khoản quản trị có toàn bộ quyền lợi Premium'
                 : `Đang dùng gói ${current?.tenGoi || 'Free'}${current?.nguon && SOURCE[current.nguon] ? ` (${SOURCE[current.nguon]})` : ''}`}
             </strong>
-            <span>{current?.hetHanAt ? `Hết hạn ${new Date(current.hetHanAt).toLocaleString('vi-VN')} · còn ${current.soNgayConLai} ngày. Hết hạn sẽ về gói Free, dữ liệu giữ nguyên.` : 'Gói không tự gia hạn. Gia hạn cùng gói còn hiệu lực sẽ cộng dồn thời gian.'}</span>
+            <span>{current?.hetHanAt ? `Hết hạn ${new Date(current.hetHanAt).toLocaleDateString('vi-VN')} · còn ${current.soNgayConLai} ngày. Hết hạn sẽ về gói Free, dữ liệu giữ nguyên.` : 'Gói không tự gia hạn. Gia hạn cùng gói còn hiệu lực sẽ cộng dồn thời gian.'}</span>
           </div>
           <Link href="/thanh-toan-lich-su" className="btn btn-quiet btn-sm">Lịch sử thanh toán</Link>
           <CancelSubscriptionButton subscription={subscription} />
@@ -168,6 +168,27 @@ function ThanhToanGoiContent() {
 
         <h2 className={styles.sectionHeading} id="compare-title">So sánh gói</h2>
         {error && <p className="notice notice-danger" role="alert">{error}</p>}
+        <ul className={styles.planCards} role="list" aria-label="Các gói dịch vụ">
+          {[...plans].sort((x, y) => (y.ma === current?.goiMa && !current?.quanTri) - (x.ma === current?.goiMa && !current?.quanTri)).map(p => {
+            const isCurrent = !current?.quanTri && p.ma === current?.goiMa;
+            return <li key={p.ma} className={`${styles.planCard} ${pickCode === p.ma ? styles.picked : ''}`}>
+              <label className={styles.pick}>
+                <input type="radio" name="plan-pick-card" value={p.ma} checked={pickCode === p.ma} onChange={() => choose(p.ma)} />
+                <span className={styles.pickBubble} aria-hidden="true" />
+                <strong>{p.ten}</strong>
+                {isCurrent && <span className={styles.stamp}>Đang dùng</span>}
+              </label>
+              <p className={styles.cardPrice}>
+                {p.giaThang > 0 ? <><span className={styles.price}>{formatPrice(p.giaThang)}</span>{' '}<small className={styles.unit}>/tháng</small>
+                  <span className={styles.yearly}>hoặc {formatPrice(p.giaNam)}/năm, bớt {formatPrice(p.giaThang * 12 - p.giaNam)}</span></>
+                  : <><span className={styles.price}>0 đ</span>{' '}<small className={styles.unit}>dùng mãi</small></>}
+              </p>
+              <dl className={styles.cardRows}>
+                {ROWS.map(key => <div key={key} className={planValue(p, key) > 0 ? '' : styles.none}><dt>{FEATURES[key].label}</dt><dd>{rowText(key, p)}</dd></div>)}
+              </dl>
+            </li>;
+          })}
+        </ul>
         <ScrollableTable className={styles.tableScroll} label="Bảng so sánh gói" hint="Vuốt ngang để xem đủ Free, Pro và Premium.">
           <table className={styles.planTable} aria-labelledby="compare-title">
             <thead><tr>
