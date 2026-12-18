@@ -2,7 +2,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import styles from './MobileFold.module.css';
 
-export function MobileFold({ label, children }) {
+export function MobileFold({ label, always = false, children }) {
   const [open, setOpen] = useState(false);
   const body = useRef(null);
   const id = useId();
@@ -34,10 +34,10 @@ export function MobileFold({ label, children }) {
 
   return (
     <>
-      <button type="button" className={`btn btn-secondary ${styles.toggle}`} aria-expanded={open} aria-controls={id} onClick={() => setOpen(value => !value)}>
+      <button type="button" className={`btn btn-secondary ${styles.toggle} ${always ? styles.always : ''}`} aria-expanded={open} aria-controls={id} onClick={() => setOpen(value => !value)}>
         {open ? `Ẩn ${label}` : `Xem ${label}`}
       </button>
-      <div id={id} ref={body} className={styles.body} data-open={open || undefined}>{children}</div>
+      <div id={id} ref={body} className={`${styles.body} ${always ? styles.always : ''}`} data-open={open || undefined}>{children}</div>
     </>
   );
 }

@@ -6,3 +6,7 @@
   .body { display: none; }
   .body[data-open] { display: contents; }
 }
+
+.toggle.always { display: flex; width: 100%; min-height: 48px; justify-content: center; margin-block: var(--space-4); }
+.body.always { display: none; }
+.body.always[data-open] { display: contents; }

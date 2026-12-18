@@ -564,7 +564,7 @@ export default function TodayPage() {
                 <StudyCountdown soLuot={plan.daHocHomNay?.soLuot || 0} done={!!plan.homNayDaTinhChuoi} />
                 <OnboardingChecklist />
                 <AnnouncementBanner />
-                <MobileFold label="lịch ôn từng từ">
+                <MobileFold label="lịch ôn từng từ" always>
                   <ReviewSchedule decks={plan.boThe || []} />
                 </MobileFold>
 
@@ -588,10 +588,6 @@ export default function TodayPage() {
                 <OnboardingChecklist />
               </>
             )}
-
-            <MobileFold label="biểu đồ tuần này">
-              <WeekBlock plan={plan} activity={activity} />
-            </MobileFold>
           </section>
 
           <aside className="side-col" data-when="ready">
@@ -633,6 +629,12 @@ export default function TodayPage() {
             </section>
 
             <ChallengePanel />
+
+            <MobileFold label="biểu đồ tuần này">
+              <section className="panel">
+                <WeekBlock plan={plan} activity={activity} />
+              </section>
+            </MobileFold>
 
             {plan.boThe && plan.boThe.length > 0 && (
               <section className="panel" aria-labelledby="decks-title">

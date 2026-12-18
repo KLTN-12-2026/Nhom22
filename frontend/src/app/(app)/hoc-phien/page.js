@@ -361,8 +361,9 @@ function FlashcardSessionContent() {
         <SoundToggle />
         <ThemeToggle className="theme-session" />
       </header>
-      <div className="meter is-progress session-meter" role="progressbar" aria-label="Tiến độ phiên học" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progressPercent)}>
-        <span style={{ '--v': progressPercent / 100 }} />
+      <div className="meter is-progress session-meter" role="progressbar" aria-label="Tiến độ phiên học" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(cardCount ? (doneCount * 100) / cardCount : 0)}>
+        <span className="is-partial" style={{ '--v': progressPercent / 100 }} />
+        <span style={{ '--v': cardCount ? doneCount / cardCount : 0 }} />
       </div>
       <main className="session-main" id="main">
         <div className="sheet flash">

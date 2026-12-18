@@ -260,7 +260,7 @@ h1 { font-weight: 800; letter-spacing: -0.025em; }
 
 .btn { border-radius: var(--radius-control); }
 .btn-lg { min-height: 52px; padding: 0 1.75rem; }
-.btn-accent { box-shadow: 0 2px 0 var(--accent-hover); }
+.btn-accent { box-shadow: inset 0 -2px 0 rgba(0,0,0,.12); }
 .btn-secondary { border-color: var(--line-2); background: var(--sheet); }
 .btn-secondary:hover { background: var(--sunk); }
 .input, .select, .textarea { border-radius: var(--radius-control); border-color: var(--control-line); }
@@ -373,3 +373,5 @@ h1 { font-weight: 800; letter-spacing: -0.025em; }
 .flipcard-more small { color: var(--ink-2); }
 
 .outbox-notice { grid-column: 1 / -1; margin: var(--space-4); flex-direction: column; align-items: flex-start; }
+.deck-more { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-top: var(--sp-4); }
+.meter > span.is-partial { opacity: .35; }

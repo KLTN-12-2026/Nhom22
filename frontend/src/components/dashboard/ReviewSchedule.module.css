@@ -19,7 +19,7 @@
 .mean { min-width: 0; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dir { color: var(--ink-3); font-size: var(--fs-caption); white-space: nowrap; }
 .when { color: var(--ink-2); font-size: var(--fs-caption); font-weight: 600; white-space: nowrap; text-align: right; }
-.when[data-tone="late"] { color: var(--danger); }
+.when[data-tone="late"] { color: var(--ink-2); }
 .when[data-tone="today"] { color: var(--primary); }
 .rate { padding: 1px 8px; border-radius: 99px; font-size: var(--fs-caption); font-weight: 700; white-space: nowrap; background: var(--sunk); color: var(--ink-2); }
 .rate[data-rate="QUEN"] { background: var(--danger-bg); color: var(--danger); }

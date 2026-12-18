@@ -38,8 +38,8 @@
 @media (max-width:800px) { .paymentGrid { grid-template-columns:1fr; } .summary { position:static; } }
 @media (max-width:520px) { .cycleToggle, .currentBanner { flex-direction:column; align-items:stretch; } .currentBanner > a { margin-left:0; } }
 .offers { display:grid; gap:var(--sp-3); margin-bottom:var(--sp-6); }
-.offer { display:flex; align-items:center; gap:var(--sp-3); flex-wrap:wrap; padding:var(--sp-3) var(--sp-4); border:1.5px dashed var(--accent); border-radius:var(--radius-field); background:var(--accent-bg); }
-.offer > :global(.icon) { width:22px; height:22px; color:var(--accent-text); flex:none; }
+.offer { display:flex; align-items:center; gap:var(--sp-3); flex-wrap:wrap; padding:var(--sp-3) var(--sp-4); border:var(--rule) solid var(--primary-line); border-radius:var(--radius-field); background:var(--primary-tint); }
+.offer > :global(.icon) { width:22px; height:22px; color:var(--primary); flex:none; }
 .offer > div { display:flex; flex:1; flex-direction:column; gap:2px; min-width:200px; }
 .offer span { color:var(--ink-2); font-size:var(--fs-caption); }
 .promo { display:flex; gap:var(--sp-2); flex-wrap:wrap; margin-bottom:var(--sp-4); }
@@ -71,3 +71,16 @@
   .pickFoot :global(.btn) { width:100%; }
 }
 @media (max-width: 639px) { .pickFoot p { flex-basis: 100%; font-size: var(--fs-caption); } .pickFoot { gap: var(--sp-2); } }
+.planCards { display:none; }
+@media (max-width: 639px) {
+  .tableScroll { display:none; }
+  .planCards { display:grid; gap:var(--sp-3); margin:0 0 var(--sp-4); padding:0; list-style:none; }
+  .planCard { padding:var(--sp-3) var(--sp-4); border:var(--rule) solid var(--line); border-radius:var(--radius-card); background:var(--sheet); }
+  .planCard.picked { border-color:var(--primary); }
+  .cardPrice { margin:var(--sp-2) 0 var(--sp-3); }
+  .cardRows { display:grid; gap:0; margin:0; font-size:var(--fs-small); }
+  .cardRows > div { display:flex; justify-content:space-between; gap:var(--sp-3); padding:var(--sp-2) 0; border-top:var(--rule) dashed var(--line); }
+  .cardRows dt { color:var(--ink-2); }
+  .cardRows dd { margin:0; text-align:right; font-weight:600; }
+  .cardRows .none dd { color:var(--ink-3); font-weight:400; }
+}
